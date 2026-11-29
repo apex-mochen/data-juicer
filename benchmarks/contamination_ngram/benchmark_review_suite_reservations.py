@@ -53,6 +53,9 @@ def review(
     unique_id_key=None,
     payload_columns=None,
     use_manifests=False,
+    threshold=THRESHOLD,
+    group_key=None,
+    group_reservations=None,
 ):
     output = session / f"{tag}.parquet"
     command = [
@@ -63,13 +66,17 @@ def review(
         "--budget",
         str(budget),
         "--threshold",
-        str(THRESHOLD),
+        str(threshold),
         "--output",
         str(output),
         "--require-score-provenance",
     ]
     for name, count in reservations.items():
         command.extend(["--reserve-suite", name, str(count)])
+    if group_key is not None:
+        command.extend(["--group-key", group_key])
+    for name, count in (group_reservations or {}).items():
+        command.extend(["--reserve-group", name, str(count)])
     if union_payload_columns:
         command.append("--union-payload-columns")
     if unique_id_key is not None:

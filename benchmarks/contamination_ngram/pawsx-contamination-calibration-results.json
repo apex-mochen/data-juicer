@@ -1,0 +1,1149 @@
+{
+  "integration_commit": "7d3139aff91ed8adca27fed56b1fcc7dd8cd3bed",
+  "source_sha256": {
+    "en-test.parquet": "eb282c94a417529e43d565fa7bc8344066d0fe08f56b56ecac3f2e99a2b590c8",
+    "en-validation.parquet": "46f7bf3994c4f4caffc134118b2929de9240744bf05e0e43d05040f0f9d0f412",
+    "zh-test.parquet": "4e705819e3f1aa1db1fb079dc2098136e0c022a3b1afffc31998519d955e6dc7",
+    "zh-validation.parquet": "88d91c86fbae6c4a003a1ffd15da2dfccb609cfb53fa55eabda20b05bd479467"
+  },
+  "validation_rows_removed_for_heldout_text_overlap": 1753,
+  "validation_negative_pairs_excluded_for_verbatim_pool_overlap": 116,
+  "heldout_negative_pairs_excluded_for_verbatim_pool_overlap": 343,
+  "validation_rows": 2291,
+  "heldout_rows": 3817,
+  "heldout_references": 3670,
+  "validation_policy": {
+    "max_per_language_negative_hit_rate": 0.1,
+    "macro_recall": 0.22689322425005243,
+    "worst_language_fpr": 0.09846153846153846
+  },
+  "settings": {
+    "baseline": {
+      "char_ngram": 13,
+      "threshold": 0.3
+    },
+    "calibrated": {
+      "char_ngram": 13,
+      "threshold": 0.85
+    }
+  },
+  "review_budget": 319,
+  "reserved_zh_seats": 80,
+  "summary": {
+    "baseline": {
+      "median_end_to_end_seconds": 7.069582700030878,
+      "median_end_to_end_rows_per_second": 539.9187140116952,
+      "pooled_detection": {
+        "annotated_all": {
+          "true_positives": 1279,
+          "false_positives": 1074,
+          "false_negatives": 522,
+          "true_negatives": 782,
+          "recall": 0.7101610216546363,
+          "false_positive_rate": 0.5786637931034483,
+          "precision": 0.5435614109647259
+        },
+        "annotated_by_language": {
+          "en": {
+            "true_positives": 898,
+            "false_positives": 806,
+            "false_negatives": 9,
+            "true_negatives": 44,
+            "recall": 0.9900771775082691,
+            "false_positive_rate": 0.9482352941176471,
+            "precision": 0.5269953051643192
+          },
+          "zh": {
+            "true_positives": 381,
+            "false_positives": 268,
+            "false_negatives": 513,
+            "true_negatives": 738,
+            "recall": 0.4261744966442953,
+            "false_positive_rate": 0.2664015904572565,
+            "precision": 0.5870570107858244
+          }
+        },
+        "inserted_exact_selected": 160,
+        "inserted_exact_total": 160,
+        "selected_by_language": {
+          "en": 1784,
+          "zh": 729
+        },
+        "selected": 2513
+      },
+      "pooled_review": {
+        "annotated_all": {
+          "true_positives": 221,
+          "false_positives": 15,
+          "false_negatives": 1580,
+          "true_negatives": 1841,
+          "recall": 0.12270960577456969,
+          "false_positive_rate": 0.008081896551724138,
+          "precision": 0.9364406779661016
+        },
+        "annotated_by_language": {
+          "en": {
+            "true_positives": 213,
+            "false_positives": 14,
+            "false_negatives": 694,
+            "true_negatives": 836,
+            "recall": 0.2348401323042999,
+            "false_positive_rate": 0.01647058823529412,
+            "precision": 0.9383259911894273
+          },
+          "zh": {
+            "true_positives": 8,
+            "false_positives": 1,
+            "false_negatives": 886,
+            "true_negatives": 1005,
+            "recall": 0.008948545861297539,
+            "false_positive_rate": 0.0009940357852882703,
+            "precision": 0.8888888888888888
+          }
+        },
+        "inserted_exact_selected": 83,
+        "inserted_exact_total": 160,
+        "selected_by_language": {
+          "en": 302,
+          "zh": 17
+        },
+        "selected": 319
+      },
+      "pooled_review_with_zh_reservation": {
+        "annotated_all": {
+          "true_positives": 198,
+          "false_positives": 15,
+          "false_negatives": 1603,
+          "true_negatives": 1841,
+          "recall": 0.10993892282065519,
+          "false_positive_rate": 0.008081896551724138,
+          "precision": 0.9295774647887324
+        },
+        "annotated_by_language": {
+          "en": {
+            "true_positives": 159,
+            "false_positives": 12,
+            "false_negatives": 748,
+            "true_negatives": 838,
+            "recall": 0.175303197353914,
+            "false_positive_rate": 0.01411764705882353,
+            "precision": 0.9298245614035088
+          },
+          "zh": {
+            "true_positives": 39,
+            "false_positives": 3,
+            "false_negatives": 855,
+            "true_negatives": 1003,
+            "recall": 0.0436241610738255,
+            "false_positive_rate": 0.002982107355864811,
+            "precision": 0.9285714285714286
+          }
+        },
+        "inserted_exact_selected": 106,
+        "inserted_exact_total": 160,
+        "selected_by_language": {
+          "en": 239,
+          "zh": 80
+        },
+        "selected": 319
+      },
+      "median_review_with_zh_reservation_seconds": 0.9501293000066653,
+      "designated_pair_detection": {
+        "annotated_all": {
+          "true_positives": 1108,
+          "false_positives": 1052,
+          "false_negatives": 693,
+          "true_negatives": 1147,
+          "recall": 0.6152137701277068,
+          "false_positive_rate": 0.4783992723965439,
+          "precision": 0.512962962962963
+        },
+        "annotated_by_language": {
+          "en": {
+            "true_positives": 866,
+            "false_positives": 930,
+            "false_negatives": 41,
+            "true_negatives": 163,
+            "recall": 0.9547960308710033,
+            "false_positive_rate": 0.8508691674290942,
+            "precision": 0.4821826280623608
+          },
+          "zh": {
+            "true_positives": 242,
+            "false_positives": 122,
+            "false_negatives": 652,
+            "true_negatives": 984,
+            "recall": 0.27069351230425054,
+            "false_positive_rate": 0.11030741410488246,
+            "precision": 0.6648351648351648
+          }
+        },
+        "inserted_exact_selected": 0,
+        "inserted_exact_total": 0,
+        "selected_by_language": {
+          "en": 1796,
+          "zh": 364
+        },
+        "selected": 2160
+      }
+    },
+    "calibrated": {
+      "median_end_to_end_seconds": 7.013111999956891,
+      "median_end_to_end_rows_per_second": 544.2662258956456,
+      "pooled_detection": {
+        "annotated_all": {
+          "true_positives": 534,
+          "false_positives": 128,
+          "false_negatives": 1267,
+          "true_negatives": 1728,
+          "recall": 0.29650194336479735,
+          "false_positive_rate": 0.06896551724137931,
+          "precision": 0.8066465256797583
+        },
+        "annotated_by_language": {
+          "en": {
+            "true_positives": 379,
+            "false_positives": 112,
+            "false_negatives": 528,
+            "true_negatives": 738,
+            "recall": 0.4178610804851158,
+            "false_positive_rate": 0.13176470588235295,
+            "precision": 0.7718940936863544
+          },
+          "zh": {
+            "true_positives": 155,
+            "false_positives": 16,
+            "false_negatives": 739,
+            "true_negatives": 990,
+            "recall": 0.17337807606263983,
+            "false_positive_rate": 0.015904572564612324,
+            "precision": 0.9064327485380117
+          }
+        },
+        "inserted_exact_selected": 160,
+        "inserted_exact_total": 160,
+        "selected_by_language": {
+          "en": 571,
+          "zh": 251
+        },
+        "selected": 822
+      },
+      "pooled_review": {
+        "annotated_all": {
+          "true_positives": 221,
+          "false_positives": 15,
+          "false_negatives": 1580,
+          "true_negatives": 1841,
+          "recall": 0.12270960577456969,
+          "false_positive_rate": 0.008081896551724138,
+          "precision": 0.9364406779661016
+        },
+        "annotated_by_language": {
+          "en": {
+            "true_positives": 213,
+            "false_positives": 14,
+            "false_negatives": 694,
+            "true_negatives": 836,
+            "recall": 0.2348401323042999,
+            "false_positive_rate": 0.01647058823529412,
+            "precision": 0.9383259911894273
+          },
+          "zh": {
+            "true_positives": 8,
+            "false_positives": 1,
+            "false_negatives": 886,
+            "true_negatives": 1005,
+            "recall": 0.008948545861297539,
+            "false_positive_rate": 0.0009940357852882703,
+            "precision": 0.8888888888888888
+          }
+        },
+        "inserted_exact_selected": 83,
+        "inserted_exact_total": 160,
+        "selected_by_language": {
+          "en": 302,
+          "zh": 17
+        },
+        "selected": 319
+      },
+      "pooled_review_with_zh_reservation": {
+        "annotated_all": {
+          "true_positives": 198,
+          "false_positives": 15,
+          "false_negatives": 1603,
+          "true_negatives": 1841,
+          "recall": 0.10993892282065519,
+          "false_positive_rate": 0.008081896551724138,
+          "precision": 0.9295774647887324
+        },
+        "annotated_by_language": {
+          "en": {
+            "true_positives": 159,
+            "false_positives": 12,
+            "false_negatives": 748,
+            "true_negatives": 838,
+            "recall": 0.175303197353914,
+            "false_positive_rate": 0.01411764705882353,
+            "precision": 0.9298245614035088
+          },
+          "zh": {
+            "true_positives": 39,
+            "false_positives": 3,
+            "false_negatives": 855,
+            "true_negatives": 1003,
+            "recall": 0.0436241610738255,
+            "false_positive_rate": 0.002982107355864811,
+            "precision": 0.9285714285714286
+          }
+        },
+        "inserted_exact_selected": 106,
+        "inserted_exact_total": 160,
+        "selected_by_language": {
+          "en": 239,
+          "zh": 80
+        },
+        "selected": 319
+      },
+      "median_review_with_zh_reservation_seconds": 0.952039199997671,
+      "designated_pair_detection": {
+        "annotated_all": {
+          "true_positives": 174,
+          "false_positives": 14,
+          "false_negatives": 1627,
+          "true_negatives": 2185,
+          "recall": 0.0966129927817879,
+          "false_positive_rate": 0.006366530241018645,
+          "precision": 0.925531914893617
+        },
+        "annotated_by_language": {
+          "en": {
+            "true_positives": 90,
+            "false_positives": 10,
+            "false_negatives": 817,
+            "true_negatives": 1083,
+            "recall": 0.09922822491730982,
+            "false_positive_rate": 0.009149130832570906,
+            "precision": 0.9
+          },
+          "zh": {
+            "true_positives": 84,
+            "false_positives": 4,
+            "false_negatives": 810,
+            "true_negatives": 1102,
+            "recall": 0.09395973154362416,
+            "false_positive_rate": 0.003616636528028933,
+            "precision": 0.9545454545454546
+          }
+        },
+        "inserted_exact_selected": 0,
+        "inserted_exact_total": 0,
+        "selected_by_language": {
+          "en": 100,
+          "zh": 88
+        },
+        "selected": 188
+      }
+    }
+  },
+  "runs": [
+    {
+      "repeat": 0,
+      "mode": "baseline",
+      "ngram": 13,
+      "threshold": 0.3,
+      "ray": {
+        "seconds": 6.518786399974488,
+        "peak_process_tree_rss_mib": 1385.03125,
+        "missed_rss_samples": 0
+      },
+      "review": {
+        "seconds": 0.9603881000075489,
+        "peak_process_tree_rss_mib": 146.046875,
+        "missed_rss_samples": 1
+      },
+      "end_to_end_seconds": 7.479174499982037,
+      "end_to_end_rows_per_second": 510.35044041413494,
+      "pooled_detection": {
+        "annotated_all": {
+          "true_positives": 1279,
+          "false_positives": 1074,
+          "false_negatives": 522,
+          "true_negatives": 782,
+          "recall": 0.7101610216546363,
+          "false_positive_rate": 0.5786637931034483,
+          "precision": 0.5435614109647259
+        },
+        "annotated_by_language": {
+          "en": {
+            "true_positives": 898,
+            "false_positives": 806,
+            "false_negatives": 9,
+            "true_negatives": 44,
+            "recall": 0.9900771775082691,
+            "false_positive_rate": 0.9482352941176471,
+            "precision": 0.5269953051643192
+          },
+          "zh": {
+            "true_positives": 381,
+            "false_positives": 268,
+            "false_negatives": 513,
+            "true_negatives": 738,
+            "recall": 0.4261744966442953,
+            "false_positive_rate": 0.2664015904572565,
+            "precision": 0.5870570107858244
+          }
+        },
+        "inserted_exact_selected": 160,
+        "inserted_exact_total": 160,
+        "selected_by_language": {
+          "en": 1784,
+          "zh": 729
+        },
+        "selected": 2513
+      },
+      "pooled_review": {
+        "annotated_all": {
+          "true_positives": 221,
+          "false_positives": 15,
+          "false_negatives": 1580,
+          "true_negatives": 1841,
+          "recall": 0.12270960577456969,
+          "false_positive_rate": 0.008081896551724138,
+          "precision": 0.9364406779661016
+        },
+        "annotated_by_language": {
+          "en": {
+            "true_positives": 213,
+            "false_positives": 14,
+            "false_negatives": 694,
+            "true_negatives": 836,
+            "recall": 0.2348401323042999,
+            "false_positive_rate": 0.01647058823529412,
+            "precision": 0.9383259911894273
+          },
+          "zh": {
+            "true_positives": 8,
+            "false_positives": 1,
+            "false_negatives": 886,
+            "true_negatives": 1005,
+            "recall": 0.008948545861297539,
+            "false_positive_rate": 0.0009940357852882703,
+            "precision": 0.8888888888888888
+          }
+        },
+        "inserted_exact_selected": 83,
+        "inserted_exact_total": 160,
+        "selected_by_language": {
+          "en": 302,
+          "zh": 17
+        },
+        "selected": 319
+      },
+      "pooled_review_with_zh_reservation": {
+        "annotated_all": {
+          "true_positives": 198,
+          "false_positives": 15,
+          "false_negatives": 1603,
+          "true_negatives": 1841,
+          "recall": 0.10993892282065519,
+          "false_positive_rate": 0.008081896551724138,
+          "precision": 0.9295774647887324
+        },
+        "annotated_by_language": {
+          "en": {
+            "true_positives": 159,
+            "false_positives": 12,
+            "false_negatives": 748,
+            "true_negatives": 838,
+            "recall": 0.175303197353914,
+            "false_positive_rate": 0.01411764705882353,
+            "precision": 0.9298245614035088
+          },
+          "zh": {
+            "true_positives": 39,
+            "false_positives": 3,
+            "false_negatives": 855,
+            "true_negatives": 1003,
+            "recall": 0.0436241610738255,
+            "false_positive_rate": 0.002982107355864811,
+            "precision": 0.9285714285714286
+          }
+        },
+        "inserted_exact_selected": 106,
+        "inserted_exact_total": 160,
+        "selected_by_language": {
+          "en": 239,
+          "zh": 80
+        },
+        "selected": 319
+      },
+      "review_with_zh_reservation_seconds": 0.9544785000616685
+    },
+    {
+      "repeat": 0,
+      "mode": "calibrated",
+      "ngram": 13,
+      "threshold": 0.85,
+      "ray": {
+        "seconds": 6.117822400061414,
+        "peak_process_tree_rss_mib": 1382.9296875,
+        "missed_rss_samples": 0
+      },
+      "review": {
+        "seconds": 0.9465714000398293,
+        "peak_process_tree_rss_mib": 146.52734375,
+        "missed_rss_samples": 0
+      },
+      "end_to_end_seconds": 7.064393800101243,
+      "end_to_end_rows_per_second": 540.3152921550462,
+      "pooled_detection": {
+        "annotated_all": {
+          "true_positives": 534,
+          "false_positives": 128,
+          "false_negatives": 1267,
+          "true_negatives": 1728,
+          "recall": 0.29650194336479735,
+          "false_positive_rate": 0.06896551724137931,
+          "precision": 0.8066465256797583
+        },
+        "annotated_by_language": {
+          "en": {
+            "true_positives": 379,
+            "false_positives": 112,
+            "false_negatives": 528,
+            "true_negatives": 738,
+            "recall": 0.4178610804851158,
+            "false_positive_rate": 0.13176470588235295,
+            "precision": 0.7718940936863544
+          },
+          "zh": {
+            "true_positives": 155,
+            "false_positives": 16,
+            "false_negatives": 739,
+            "true_negatives": 990,
+            "recall": 0.17337807606263983,
+            "false_positive_rate": 0.015904572564612324,
+            "precision": 0.9064327485380117
+          }
+        },
+        "inserted_exact_selected": 160,
+        "inserted_exact_total": 160,
+        "selected_by_language": {
+          "en": 571,
+          "zh": 251
+        },
+        "selected": 822
+      },
+      "pooled_review": {
+        "annotated_all": {
+          "true_positives": 221,
+          "false_positives": 15,
+          "false_negatives": 1580,
+          "true_negatives": 1841,
+          "recall": 0.12270960577456969,
+          "false_positive_rate": 0.008081896551724138,
+          "precision": 0.9364406779661016
+        },
+        "annotated_by_language": {
+          "en": {
+            "true_positives": 213,
+            "false_positives": 14,
+            "false_negatives": 694,
+            "true_negatives": 836,
+            "recall": 0.2348401323042999,
+            "false_positive_rate": 0.01647058823529412,
+            "precision": 0.9383259911894273
+          },
+          "zh": {
+            "true_positives": 8,
+            "false_positives": 1,
+            "false_negatives": 886,
+            "true_negatives": 1005,
+            "recall": 0.008948545861297539,
+            "false_positive_rate": 0.0009940357852882703,
+            "precision": 0.8888888888888888
+          }
+        },
+        "inserted_exact_selected": 83,
+        "inserted_exact_total": 160,
+        "selected_by_language": {
+          "en": 302,
+          "zh": 17
+        },
+        "selected": 319
+      },
+      "pooled_review_with_zh_reservation": {
+        "annotated_all": {
+          "true_positives": 198,
+          "false_positives": 15,
+          "false_negatives": 1603,
+          "true_negatives": 1841,
+          "recall": 0.10993892282065519,
+          "false_positive_rate": 0.008081896551724138,
+          "precision": 0.9295774647887324
+        },
+        "annotated_by_language": {
+          "en": {
+            "true_positives": 159,
+            "false_positives": 12,
+            "false_negatives": 748,
+            "true_negatives": 838,
+            "recall": 0.175303197353914,
+            "false_positive_rate": 0.01411764705882353,
+            "precision": 0.9298245614035088
+          },
+          "zh": {
+            "true_positives": 39,
+            "false_positives": 3,
+            "false_negatives": 855,
+            "true_negatives": 1003,
+            "recall": 0.0436241610738255,
+            "false_positive_rate": 0.002982107355864811,
+            "precision": 0.9285714285714286
+          }
+        },
+        "inserted_exact_selected": 106,
+        "inserted_exact_total": 160,
+        "selected_by_language": {
+          "en": 239,
+          "zh": 80
+        },
+        "selected": 319
+      },
+      "review_with_zh_reservation_seconds": 0.952039199997671
+    },
+    {
+      "repeat": 1,
+      "mode": "calibrated",
+      "ngram": 13,
+      "threshold": 0.85,
+      "ray": {
+        "seconds": 5.972913300036453,
+        "peak_process_tree_rss_mib": 1380.8125,
+        "missed_rss_samples": 0
+      },
+      "review": {
+        "seconds": 0.8842151000862941,
+        "peak_process_tree_rss_mib": 146.34765625,
+        "missed_rss_samples": 0
+      },
+      "end_to_end_seconds": 6.857128400122747,
+      "end_to_end_rows_per_second": 556.6470069208086,
+      "pooled_detection": {
+        "annotated_all": {
+          "true_positives": 534,
+          "false_positives": 128,
+          "false_negatives": 1267,
+          "true_negatives": 1728,
+          "recall": 0.29650194336479735,
+          "false_positive_rate": 0.06896551724137931,
+          "precision": 0.8066465256797583
+        },
+        "annotated_by_language": {
+          "en": {
+            "true_positives": 379,
+            "false_positives": 112,
+            "false_negatives": 528,
+            "true_negatives": 738,
+            "recall": 0.4178610804851158,
+            "false_positive_rate": 0.13176470588235295,
+            "precision": 0.7718940936863544
+          },
+          "zh": {
+            "true_positives": 155,
+            "false_positives": 16,
+            "false_negatives": 739,
+            "true_negatives": 990,
+            "recall": 0.17337807606263983,
+            "false_positive_rate": 0.015904572564612324,
+            "precision": 0.9064327485380117
+          }
+        },
+        "inserted_exact_selected": 160,
+        "inserted_exact_total": 160,
+        "selected_by_language": {
+          "en": 571,
+          "zh": 251
+        },
+        "selected": 822
+      },
+      "pooled_review": {
+        "annotated_all": {
+          "true_positives": 221,
+          "false_positives": 15,
+          "false_negatives": 1580,
+          "true_negatives": 1841,
+          "recall": 0.12270960577456969,
+          "false_positive_rate": 0.008081896551724138,
+          "precision": 0.9364406779661016
+        },
+        "annotated_by_language": {
+          "en": {
+            "true_positives": 213,
+            "false_positives": 14,
+            "false_negatives": 694,
+            "true_negatives": 836,
+            "recall": 0.2348401323042999,
+            "false_positive_rate": 0.01647058823529412,
+            "precision": 0.9383259911894273
+          },
+          "zh": {
+            "true_positives": 8,
+            "false_positives": 1,
+            "false_negatives": 886,
+            "true_negatives": 1005,
+            "recall": 0.008948545861297539,
+            "false_positive_rate": 0.0009940357852882703,
+            "precision": 0.8888888888888888
+          }
+        },
+        "inserted_exact_selected": 83,
+        "inserted_exact_total": 160,
+        "selected_by_language": {
+          "en": 302,
+          "zh": 17
+        },
+        "selected": 319
+      },
+      "pooled_review_with_zh_reservation": {
+        "annotated_all": {
+          "true_positives": 198,
+          "false_positives": 15,
+          "false_negatives": 1603,
+          "true_negatives": 1841,
+          "recall": 0.10993892282065519,
+          "false_positive_rate": 0.008081896551724138,
+          "precision": 0.9295774647887324
+        },
+        "annotated_by_language": {
+          "en": {
+            "true_positives": 159,
+            "false_positives": 12,
+            "false_negatives": 748,
+            "true_negatives": 838,
+            "recall": 0.175303197353914,
+            "false_positive_rate": 0.01411764705882353,
+            "precision": 0.9298245614035088
+          },
+          "zh": {
+            "true_positives": 39,
+            "false_positives": 3,
+            "false_negatives": 855,
+            "true_negatives": 1003,
+            "recall": 0.0436241610738255,
+            "false_positive_rate": 0.002982107355864811,
+            "precision": 0.9285714285714286
+          }
+        },
+        "inserted_exact_selected": 106,
+        "inserted_exact_total": 160,
+        "selected_by_language": {
+          "en": 239,
+          "zh": 80
+        },
+        "selected": 319
+      },
+      "review_with_zh_reservation_seconds": 0.9530649000080302
+    },
+    {
+      "repeat": 1,
+      "mode": "baseline",
+      "ngram": 13,
+      "threshold": 0.3,
+      "ray": {
+        "seconds": 6.1181542000267655,
+        "peak_process_tree_rss_mib": 1384.4375,
+        "missed_rss_samples": 0
+      },
+      "review": {
+        "seconds": 0.9514285000041127,
+        "peak_process_tree_rss_mib": 144.1953125,
+        "missed_rss_samples": 0
+      },
+      "end_to_end_seconds": 7.069582700030878,
+      "end_to_end_rows_per_second": 539.9187140116952,
+      "pooled_detection": {
+        "annotated_all": {
+          "true_positives": 1279,
+          "false_positives": 1074,
+          "false_negatives": 522,
+          "true_negatives": 782,
+          "recall": 0.7101610216546363,
+          "false_positive_rate": 0.5786637931034483,
+          "precision": 0.5435614109647259
+        },
+        "annotated_by_language": {
+          "en": {
+            "true_positives": 898,
+            "false_positives": 806,
+            "false_negatives": 9,
+            "true_negatives": 44,
+            "recall": 0.9900771775082691,
+            "false_positive_rate": 0.9482352941176471,
+            "precision": 0.5269953051643192
+          },
+          "zh": {
+            "true_positives": 381,
+            "false_positives": 268,
+            "false_negatives": 513,
+            "true_negatives": 738,
+            "recall": 0.4261744966442953,
+            "false_positive_rate": 0.2664015904572565,
+            "precision": 0.5870570107858244
+          }
+        },
+        "inserted_exact_selected": 160,
+        "inserted_exact_total": 160,
+        "selected_by_language": {
+          "en": 1784,
+          "zh": 729
+        },
+        "selected": 2513
+      },
+      "pooled_review": {
+        "annotated_all": {
+          "true_positives": 221,
+          "false_positives": 15,
+          "false_negatives": 1580,
+          "true_negatives": 1841,
+          "recall": 0.12270960577456969,
+          "false_positive_rate": 0.008081896551724138,
+          "precision": 0.9364406779661016
+        },
+        "annotated_by_language": {
+          "en": {
+            "true_positives": 213,
+            "false_positives": 14,
+            "false_negatives": 694,
+            "true_negatives": 836,
+            "recall": 0.2348401323042999,
+            "false_positive_rate": 0.01647058823529412,
+            "precision": 0.9383259911894273
+          },
+          "zh": {
+            "true_positives": 8,
+            "false_positives": 1,
+            "false_negatives": 886,
+            "true_negatives": 1005,
+            "recall": 0.008948545861297539,
+            "false_positive_rate": 0.0009940357852882703,
+            "precision": 0.8888888888888888
+          }
+        },
+        "inserted_exact_selected": 83,
+        "inserted_exact_total": 160,
+        "selected_by_language": {
+          "en": 302,
+          "zh": 17
+        },
+        "selected": 319
+      },
+      "pooled_review_with_zh_reservation": {
+        "annotated_all": {
+          "true_positives": 198,
+          "false_positives": 15,
+          "false_negatives": 1603,
+          "true_negatives": 1841,
+          "recall": 0.10993892282065519,
+          "false_positive_rate": 0.008081896551724138,
+          "precision": 0.9295774647887324
+        },
+        "annotated_by_language": {
+          "en": {
+            "true_positives": 159,
+            "false_positives": 12,
+            "false_negatives": 748,
+            "true_negatives": 838,
+            "recall": 0.175303197353914,
+            "false_positive_rate": 0.01411764705882353,
+            "precision": 0.9298245614035088
+          },
+          "zh": {
+            "true_positives": 39,
+            "false_positives": 3,
+            "false_negatives": 855,
+            "true_negatives": 1003,
+            "recall": 0.0436241610738255,
+            "false_positive_rate": 0.002982107355864811,
+            "precision": 0.9285714285714286
+          }
+        },
+        "inserted_exact_selected": 106,
+        "inserted_exact_total": 160,
+        "selected_by_language": {
+          "en": 239,
+          "zh": 80
+        },
+        "selected": 319
+      },
+      "review_with_zh_reservation_seconds": 0.9479619000339881
+    },
+    {
+      "repeat": 2,
+      "mode": "baseline",
+      "ngram": 13,
+      "threshold": 0.3,
+      "ray": {
+        "seconds": 5.98856920003891,
+        "peak_process_tree_rss_mib": 1383.81640625,
+        "missed_rss_samples": 0
+      },
+      "review": {
+        "seconds": 0.8806982999667525,
+        "peak_process_tree_rss_mib": 146.48046875,
+        "missed_rss_samples": 0
+      },
+      "end_to_end_seconds": 6.869267500005662,
+      "end_to_end_rows_per_second": 555.663322180546,
+      "pooled_detection": {
+        "annotated_all": {
+          "true_positives": 1279,
+          "false_positives": 1074,
+          "false_negatives": 522,
+          "true_negatives": 782,
+          "recall": 0.7101610216546363,
+          "false_positive_rate": 0.5786637931034483,
+          "precision": 0.5435614109647259
+        },
+        "annotated_by_language": {
+          "en": {
+            "true_positives": 898,
+            "false_positives": 806,
+            "false_negatives": 9,
+            "true_negatives": 44,
+            "recall": 0.9900771775082691,
+            "false_positive_rate": 0.9482352941176471,
+            "precision": 0.5269953051643192
+          },
+          "zh": {
+            "true_positives": 381,
+            "false_positives": 268,
+            "false_negatives": 513,
+            "true_negatives": 738,
+            "recall": 0.4261744966442953,
+            "false_positive_rate": 0.2664015904572565,
+            "precision": 0.5870570107858244
+          }
+        },
+        "inserted_exact_selected": 160,
+        "inserted_exact_total": 160,
+        "selected_by_language": {
+          "en": 1784,
+          "zh": 729
+        },
+        "selected": 2513
+      },
+      "pooled_review": {
+        "annotated_all": {
+          "true_positives": 221,
+          "false_positives": 15,
+          "false_negatives": 1580,
+          "true_negatives": 1841,
+          "recall": 0.12270960577456969,
+          "false_positive_rate": 0.008081896551724138,
+          "precision": 0.9364406779661016
+        },
+        "annotated_by_language": {
+          "en": {
+            "true_positives": 213,
+            "false_positives": 14,
+            "false_negatives": 694,
+            "true_negatives": 836,
+            "recall": 0.2348401323042999,
+            "false_positive_rate": 0.01647058823529412,
+            "precision": 0.9383259911894273
+          },
+          "zh": {
+            "true_positives": 8,
+            "false_positives": 1,
+            "false_negatives": 886,
+            "true_negatives": 1005,
+            "recall": 0.008948545861297539,
+            "false_positive_rate": 0.0009940357852882703,
+            "precision": 0.8888888888888888
+          }
+        },
+        "inserted_exact_selected": 83,
+        "inserted_exact_total": 160,
+        "selected_by_language": {
+          "en": 302,
+          "zh": 17
+        },
+        "selected": 319
+      },
+      "pooled_review_with_zh_reservation": {
+        "annotated_all": {
+          "true_positives": 198,
+          "false_positives": 15,
+          "false_negatives": 1603,
+          "true_negatives": 1841,
+          "recall": 0.10993892282065519,
+          "false_positive_rate": 0.008081896551724138,
+          "precision": 0.9295774647887324
+        },
+        "annotated_by_language": {
+          "en": {
+            "true_positives": 159,
+            "false_positives": 12,
+            "false_negatives": 748,
+            "true_negatives": 838,
+            "recall": 0.175303197353914,
+            "false_positive_rate": 0.01411764705882353,
+            "precision": 0.9298245614035088
+          },
+          "zh": {
+            "true_positives": 39,
+            "false_positives": 3,
+            "false_negatives": 855,
+            "true_negatives": 1003,
+            "recall": 0.0436241610738255,
+            "false_positive_rate": 0.002982107355864811,
+            "precision": 0.9285714285714286
+          }
+        },
+        "inserted_exact_selected": 106,
+        "inserted_exact_total": 160,
+        "selected_by_language": {
+          "en": 239,
+          "zh": 80
+        },
+        "selected": 319
+      },
+      "review_with_zh_reservation_seconds": 0.9501293000066653
+    },
+    {
+      "repeat": 2,
+      "mode": "calibrated",
+      "ngram": 13,
+      "threshold": 0.85,
+      "ray": {
+        "seconds": 6.067588499980047,
+        "peak_process_tree_rss_mib": 1382.41015625,
+        "missed_rss_samples": 0
+      },
+      "review": {
+        "seconds": 0.9455234999768436,
+        "peak_process_tree_rss_mib": 146.64453125,
+        "missed_rss_samples": 0
+      },
+      "end_to_end_seconds": 7.013111999956891,
+      "end_to_end_rows_per_second": 544.2662258956456,
+      "pooled_detection": {
+        "annotated_all": {
+          "true_positives": 534,
+          "false_positives": 128,
+          "false_negatives": 1267,
+          "true_negatives": 1728,
+          "recall": 0.29650194336479735,
+          "false_positive_rate": 0.06896551724137931,
+          "precision": 0.8066465256797583
+        },
+        "annotated_by_language": {
+          "en": {
+            "true_positives": 379,
+            "false_positives": 112,
+            "false_negatives": 528,
+            "true_negatives": 738,
+            "recall": 0.4178610804851158,
+            "false_positive_rate": 0.13176470588235295,
+            "precision": 0.7718940936863544
+          },
+          "zh": {
+            "true_positives": 155,
+            "false_positives": 16,
+            "false_negatives": 739,
+            "true_negatives": 990,
+            "recall": 0.17337807606263983,
+            "false_positive_rate": 0.015904572564612324,
+            "precision": 0.9064327485380117
+          }
+        },
+        "inserted_exact_selected": 160,
+        "inserted_exact_total": 160,
+        "selected_by_language": {
+          "en": 571,
+          "zh": 251
+        },
+        "selected": 822
+      },
+      "pooled_review": {
+        "annotated_all": {
+          "true_positives": 221,
+          "false_positives": 15,
+          "false_negatives": 1580,
+          "true_negatives": 1841,
+          "recall": 0.12270960577456969,
+          "false_positive_rate": 0.008081896551724138,
+          "precision": 0.9364406779661016
+        },
+        "annotated_by_language": {
+          "en": {
+            "true_positives": 213,
+            "false_positives": 14,
+            "false_negatives": 694,
+            "true_negatives": 836,
+            "recall": 0.2348401323042999,
+            "false_positive_rate": 0.01647058823529412,
+            "precision": 0.9383259911894273
+          },
+          "zh": {
+            "true_positives": 8,
+            "false_positives": 1,
+            "false_negatives": 886,
+            "true_negatives": 1005,
+            "recall": 0.008948545861297539,
+            "false_positive_rate": 0.0009940357852882703,
+            "precision": 0.8888888888888888
+          }
+        },
+        "inserted_exact_selected": 83,
+        "inserted_exact_total": 160,
+        "selected_by_language": {
+          "en": 302,
+          "zh": 17
+        },
+        "selected": 319
+      },
+      "pooled_review_with_zh_reservation": {
+        "annotated_all": {
+          "true_positives": 198,
+          "false_positives": 15,
+          "false_negatives": 1603,
+          "true_negatives": 1841,
+          "recall": 0.10993892282065519,
+          "false_positive_rate": 0.008081896551724138,
+          "precision": 0.9295774647887324
+        },
+        "annotated_by_language": {
+          "en": {
+            "true_positives": 159,
+            "false_positives": 12,
+            "false_negatives": 748,
+            "true_negatives": 838,
+            "recall": 0.175303197353914,
+            "false_positive_rate": 0.01411764705882353,
+            "precision": 0.9298245614035088
+          },
+          "zh": {
+            "true_positives": 39,
+            "false_positives": 3,
+            "false_negatives": 855,
+            "true_negatives": 1003,
+            "recall": 0.0436241610738255,
+            "false_positive_rate": 0.002982107355864811,
+            "precision": 0.9285714285714286
+          }
+        },
+        "inserted_exact_selected": 106,
+        "inserted_exact_total": 160,
+        "selected_by_language": {
+          "en": 239,
+          "zh": 80
+        },
+        "selected": 319
+      },
+      "review_with_zh_reservation_seconds": 0.8821729000192136
+    }
+  ],
+  "same_ordered_global_queue_across_settings": true
+}

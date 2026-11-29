@@ -926,3 +926,46 @@ python benchmarks/contamination_ngram/benchmark_ray_score_retry.py \
 ```
 
 The replay runs four Ray scoring jobs on a local two-CPU cluster. It injects a failure in the second job after writing 512 real scored records. The legacy flat export gains 512 duplicate IDs. The manifest still points to the original completed export and produces the same ordered queue from all four jobs. A successful retry publishes a different generation with the same complete scores. The new manifest and the saved previous manifest both reproduce the original queue. The direct and manifest review times were 1.018 s and 1.016 s in this replay. [Failure and retry results](ray-score-retry-results.json)
+
+## Calibrate on labeled English and Chinese pairs
+
+The replay uses the English and Chinese validation and test splits of [PAWS-X](https://aclanthology.org/D19-1382/), downloaded from the [pinned Google XTREME release](https://huggingface.co/datasets/google/xtreme/tree/9bbaa7cc9806b860402a3dded4e62235006f6f63). PAWS-X labels describe the designated sentence pair. Pair-level precision, recall and false-positive rate use that pairing directly. A pooled contamination index can match other references, so its positive and negative hit rates use the pair labels as proxies.
+
+```bash
+revision=9bbaa7cc9806b860402a3dded4e62235006f6f63
+mkdir -p ./pawsx-eval
+for language in en zh; do
+  for split in validation test; do
+    curl --fail --location \
+      "https://huggingface.co/datasets/google/xtreme/resolve/${revision}/PAWS-X.${language}/${split}/0000.parquet" \
+      --output "./pawsx-eval/${language}-${split}.parquet"
+  done
+done
+
+python benchmarks/contamination_ngram/benchmark_pawsx_calibration.py \
+  --checkout ../pawsx-review-groups --corpus ./pawsx-eval \
+  --output ./pawsx-calibration-run --repeats 3
+```
+
+We remove 1,753 validation pairs with normalized text shared by the official test split. For pooled scoring we exclude annotated negative queries that appear verbatim in their split's reference pool and insert 160 known copies per split. Test coverage includes 3,657 annotated challenge rows, 160 inserted copies and 3,670 unique references. Validation selects character n-gram size and threshold for the highest macro recall subject to a 10% negative hit rate cap in each language. The grid uses n-gram sizes 5, 8, 13 and 20 and threshold steps of 0.01.
+
+| Held-out metric | Reference setting (13, 0.30) | Validation-selected setting (13, 0.85) |
+| --- | ---: | ---: |
+| Designated-pair false-positive rate | 47.84% | 0.64% |
+| Designated-pair paraphrase recall | 61.52% | 9.66% |
+| Pooled annotated-negative hit rate | 57.87% | 6.90% |
+| Pooled annotated-positive hit rate | 71.02% | 29.65% |
+| Pooled inserted copies flagged | 160 / 160 | 160 / 160 |
+| Median scoring and unreserved review wall time | 7.070 s | 7.013 s |
+
+The validation-selected rule produced a 13.18% pooled negative hit rate on English test rows and 1.59% on Chinese test rows. Both thresholds produced the same ordered top 319 under global ranking. The separate reservation experiment sets aside 80 Chinese seats within those 319, using the same signed scores and rejection decisions.
+
+| Review metric | Global rank | 80 Chinese seats |
+| --- | ---: | ---: |
+| Chinese records reviewed | 17 | 80 |
+| Chinese annotated positives reviewed | 8 | 39 |
+| English annotated positives reviewed | 213 | 159 |
+| All annotated negatives reviewed | 15 | 15 |
+| Inserted copies reviewed | 83 | 106 |
+
+All six Ray sessions wrote four signed score manifests, and the review outputs matched an independent full-sort oracle for both policies. Reserving seats increased Chinese annotated-positive recall from 0.89% to 4.36% while overall annotated-positive recall fell from 12.27% to 10.99%. The validation-selected arm had median review CLI time of 0.946 s with global ranking and 0.952 s with the reservation. [Input digests, confusion matrices and per-run results](pawsx-contamination-calibration-results.json)
