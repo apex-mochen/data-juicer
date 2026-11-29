@@ -21,6 +21,7 @@ SPILL_STATS_MARKER = "Ray object-store counters = "
 CPU_BATCH_MARKER = "Ray CPU batch = "
 MERGE_MARKER = "Ray merge barriers = "
 SESSION_MARKER = "Ray session phases = "
+PLACEMENT_MARKER = "Ray merge actor placement = "
 
 
 def report_cpu_batch(stage, rows, wall_started, cpu_started):
@@ -31,6 +32,12 @@ def report_cpu_batch(stage, rows, wall_started, cpu_started):
         "cpu_seconds": process_time() - cpu_started,
     }
     print(f"{CPU_BATCH_MARKER}{json.dumps(measurement)}", flush=True)
+
+
+def actor_node_id(_actor):
+    import ray
+
+    return ray.get_runtime_context().get_node_id()
 
 
 def worker(args):
@@ -84,15 +91,31 @@ def worker(args):
             return result
 
     session_started = perf_counter()
-    context = ray.init(
-        address="local",
-        num_cpus=4,
-        include_dashboard=False,
-        object_store_memory=args.object_store_mib << 20,
-        logging_level="ERROR",
-    )
-    cluster_ready = perf_counter()
+    cluster = None
     try:
+        if args.local_nodes == 2:
+            from ray.cluster_utils import Cluster
+
+            if sys.platform == "win32":
+                os.environ["RAY_ENABLE_WINDOWS_OR_OSX_CLUSTER"] = "1"
+            cluster = Cluster()
+            for _ in range(2):
+                cluster.add_node(
+                    num_cpus=2,
+                    object_store_memory=args.object_store_mib << 19,
+                    node_ip_address="127.0.0.1",
+                    include_dashboard=False,
+                )
+            context = ray.init(address=cluster.address, logging_level="ERROR")
+        else:
+            context = ray.init(
+                address="local",
+                num_cpus=4,
+                include_dashboard=False,
+                object_store_memory=args.object_store_mib << 20,
+                logging_level="ERROR",
+            )
+        cluster_ready = perf_counter()
         ray.data.DataContext.get_current().execution_options.preserve_order = True
         operator_class = TimedRayMinhash if args.profile_cpu_batches else base_class
         operator = operator_class(
@@ -135,6 +158,17 @@ def worker(args):
             for row in rows:
                 print(json.dumps(row, ensure_ascii=False, sort_keys=True), file=out)
         exported = perf_counter()
+        if cluster is not None:
+            placement = {}
+            for role, actors in (
+                ("union_find", operator.union_find_list),
+                ("edge_buffer", operator.remote_edge_buffers),
+            ):
+                placements = ray.get([actor.__ray_call__.remote(actor_node_id) for actor in actors], timeout=30)
+                placement[role] = {node: placements.count(node) for node in sorted(set(placements))}
+                if len(placement[role]) != 2:
+                    raise RuntimeError(f"Expected {role} actors on both Ray nodes, got {placement[role]}")
+            print(f"{PLACEMENT_MARKER}{json.dumps(placement)}", flush=True)
         if args.spill_stats:
             from ray._private.internal_api import get_memory_info_reply, get_state_from_address
 
@@ -152,6 +186,8 @@ def worker(args):
         teardown_started = perf_counter()
     finally:
         ray.shutdown()
+        if cluster is not None:
+            cluster.shutdown()
     if args.profile_session:
         closed = perf_counter()
         phases = {
@@ -170,6 +206,7 @@ def run(args, checkout, source, output):
     spill_stats = getattr(args, "spill_stats", False)
     profile_cpu_batches = getattr(args, "profile_cpu_batches", False)
     profile_session = getattr(args, "profile_session", False)
+    local_nodes = getattr(args, "local_nodes", 1)
     read_blocks = getattr(args, "read_blocks", None)
     env = os.environ | {
         "PYTHONPATH": os.pathsep.join(str(path) for path in [checkout, *args.extra_pythonpath]),
@@ -188,6 +225,8 @@ def run(args, checkout, source, output):
         str(args.object_store_mib),
         "--union-find-actors",
         str(getattr(args, "union_find_actors", 2)),
+        "--local-nodes",
+        str(local_nodes),
     ]
     if args.clean_html:
         argv.append("--clean-html")
@@ -244,6 +283,8 @@ def run(args, checkout, source, output):
         phases["outside_worker_phases"] = elapsed - sum(phases.values())
         measurement["merge_barriers"] = barriers
         measurement["session_phases"] = phases
+    if local_nodes == 2:
+        measurement["actor_placement"] = json.loads(read_measurement(PLACEMENT_MARKER))
     if profile_cpu_batches:
         batch_samples = [
             json.loads(line.split(CPU_BATCH_MARKER, 1)[1]) for line in log.splitlines() if CPU_BATCH_MARKER in line
@@ -256,7 +297,15 @@ def run(args, checkout, source, output):
 
 def main(args):
     source = pq.read_table(args.input)
-    if "__dj__uid" in source.column_names:
+    if args.prepared_uids:
+        if "__dj__uid" not in source.column_names:
+            raise ValueError("--prepared-uids requires a __dj__uid column")
+        uids = source["__dj__uid"]
+        if not pa.types.is_integer(uids.type) or uids.null_count:
+            raise ValueError("--prepared-uids requires non-null integer UIDs")
+        if len(set(uids.to_pylist())) != len(uids):
+            raise ValueError("--prepared-uids requires unique UIDs")
+    elif "__dj__uid" in source.column_names:
         raise ValueError("--input must be the source Parquet without a prepared __dj__uid column")
     args.output.mkdir(parents=True)
     if args.clean_html:
@@ -266,7 +315,8 @@ def main(args):
             for value in source["text"].to_pylist()
         ]
         source = source.set_column(source.schema.get_field_index("text"), "text", pa.array(text))
-    source = source.append_column("__dj__uid", pa.array(range(len(source)), type=pa.int64()))
+    if not args.prepared_uids:
+        source = source.append_column("__dj__uid", pa.array(range(len(source)), type=pa.int64()))
     input_path = args.output / "input.parquet"
     pq.write_table(source, input_path, row_group_size=256)
     checkouts = {"before": args.before, **dict(args.variant), "after": args.after}
@@ -289,6 +339,10 @@ def main(args):
         report["read_blocks"] = args.read_blocks
     if getattr(args, "profile_session", False):
         report["profile_session"] = True
+    if args.local_nodes == 2:
+        report["local_nodes"] = args.local_nodes
+    if args.prepared_uids:
+        report["provided_uid_type"] = str(source["__dj__uid"].type)
     expected = digest(args.expected_export) if args.expected_export else None
     if expected is not None:
         report["expected_export"] = expected
@@ -323,6 +377,8 @@ if __name__ == "__main__":
     parser.add_argument("--pairs", type=int, default=3)
     parser.add_argument("--object-store-mib", type=int, default=256)
     parser.add_argument("--union-find-actors", type=int, default=2)
+    parser.add_argument("--local-nodes", type=int, choices=(1, 2), default=1)
+    parser.add_argument("--prepared-uids", action="store_true", help="use the input Parquet integer UID column")
     parser.add_argument("--read-blocks", type=int, help="override the number of output blocks from the Parquet reader")
     parser.add_argument("--clean-html", action="store_true")
     parser.add_argument(

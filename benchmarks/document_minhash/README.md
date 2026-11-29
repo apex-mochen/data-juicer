@@ -651,3 +651,38 @@ The smaller scan used less peak working set in all six isolated comparisons. The
 | 105,567 repeated rows | 2 MiB scan | 593 ms | 20.047 s | 3,986.3 MiB |
 
 The 2 MiB revision retained its initial redistribution improvement relative to main. End-to-end throughput in this replay was 0.5% lower on the original rows and 2.1% lower on the repeated rows. The one-pair integration replay took 19.852 and 19.811 seconds, with initial redistribution taking 547 and 604 ms. All 20 sessions matched the same 33,305-row export byte for byte. The standalone and integration checkouts passed 30 and 42 selected tests, respectively. The image UID regression passed on the standalone checkout. [Per-run timings, peaks and checksums](results-ray-minhash-bts-column-scan.json)
+
+### Replay mixed UID layouts on two Ray nodes
+
+The synthetic fixtures contain 12,288 rows and 4,096 duplicate groups each. Each layout has forward-consecutive, reverse-ordered and shuffled sparse UID spans. The signed layout includes the minimum and maximum int64 values. The unsigned layout crosses the signed 64-bit boundary and reaches the maximum uint64 value. The fixture generator writes an independent oracle by taking the row with the minimum UID in each group and preserving input order. With four union-find partitions, 3,480 signed groups and all 4,096 unsigned groups span partitions.
+
+```bash
+python benchmarks/document_minhash/make_ray_bts_uid_fixture.py --output ./ray-uid-fixture
+
+python benchmarks/document_minhash/benchmark_ray_permutation.py \
+  --before ../main-0bb1066 --after ../bts-stack-6132aee \
+  --input ./ray-uid-fixture/signed.parquet --expected-export ./ray-uid-fixture/signed.expected.jsonl \
+  --output ./bts-signed-two-nodes --object-store-mib 256 --read-blocks 16 \
+  --union-find-actors 4 --local-nodes 2 --prepared-uids --profile-session --pairs 2
+```
+
+Repeat with the unsigned input and oracle and a new output directory. For the single-node checks, use `--local-nodes 1 --pairs 1`. The two-node runs start two raylets on loopback, each with two CPU slots and half the total object-store allocation. The benchmark queries the live node placement of the union-find and edge-buffer actors after export and requires both roles to span both nodes. The recorded host runs Windows and Ray 2.52.0. Ray lists Windows multi-node execution as experimental. [Ray mini-cluster testing guidance](https://docs.ray.io/en/latest/ray-contribute/testing-tips.html)
+
+To replay input reuse under object-store pressure, set `--attachment-bytes 16384` when generating the fixtures in a new directory. Use the wide signed fixture, add `--variant reuse ../reuse-a650518 --spill-stats` and change to `--object-store-mib 192 --pairs 3`. Keep the remaining two-node arguments and use a new output directory. Each wide input carries 192 MiB of decoded ASCII attachments before Arrow metadata. The driver reads Ray's spill and restore counters after writing the JSONL export.
+
+| UID fixture | Ray nodes | Completed runs | Median wall time, main and stack |
+| --- | ---: | ---: | ---: |
+| Signed | 1 | 2 | 10.832 and 10.336 s |
+| Unsigned | 1 | 2 | 10.368 and 10.393 s |
+| Signed | 2 | 4 | 11.218 and 11.170 s |
+| Unsigned | 2 | 4 | 11.726 and 11.518 s |
+
+All 12 timed runs matched the 4,096-row fixture oracle byte for byte. One initial unsigned stack trial stalled at Parquet sampling after a Ray worker registration failure. The replay reused the completed baseline observation and ran the missing trials. The timed two-node sessions all placed two union-find and two edge-buffer actors on each raylet.
+
+| 192 MiB wide signed replay, three runs per revision | Median full wall time | Median filter consumption | Median spilled | Median restored | Maximum sampled process-tree RSS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Main | 16.653 s | 1.994 s | 517.2 MiB | 177.8 MiB | 5,770.3 MiB |
+| Input reuse alone, `a650518` | 16.232 s | 1.402 s | 371.8 MiB | 202.0 MiB | 5,389.8 MiB |
+| Combined stack, `6132aee` | 17.204 s | 1.674 s | 371.7 MiB | 234.3 MiB | 5,405.6 MiB |
+
+The isolated input-reuse patch reduced median spilled bytes by 28.1% and increased median end-to-end throughput by 2.6% in this replay. The combined stack also reduced spill volume and used 3.3% more wall time than main. The restore counter was higher on both patched revisions. All nine wide runs matched the oracle, including the full attachment and row order. [Per-run measurements, live actor placement and output checksums](results-ray-minhash-bts-two-node-uids.json)
