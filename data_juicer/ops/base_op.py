@@ -813,12 +813,13 @@ class Mapper(OP):
 
 class Filter(OP):
     _supported_exec_modes = ("default", "ray", "ray_partitioned")
-    _NON_FINGERPRINT_ATTRS = OP._NON_FINGERPRINT_ATTRS | {"stats_export_columns"}
+    _NON_FINGERPRINT_ATTRS = OP._NON_FINGERPRINT_ATTRS | {"stats_export_columns", "stats_export_reuse_scored"}
 
     _BASE_PARAMS = {
         **OP._BASE_PARAMS,
         "stats_export_path": (None, None),
         "stats_export_columns": (list[str], None),
+        "stats_export_reuse_scored": (bool, None),
         "min_closed_interval": (bool, True),
         "max_closed_interval": (bool, True),
         "reversed_range": (bool, False),
@@ -847,6 +848,11 @@ class Filter(OP):
             complete stats field at stats_export_path.
             None exports all columns. An empty list exports only stats.
 
+        :param stats_export_reuse_scored: in Ray, materialize the scored blocks
+            once for both stats export and downstream processing. Defaults to
+            False. The complete scored data can spill to disk if it exceeds
+            available Ray object store memory.
+
         :param min_closed_interval: whether the min_val of the specified filter range is a closed interval. It's True
             by default.
         :param max_closed_interval: whether the max_val of the specified filter range is a closed interval. It's True
@@ -864,6 +870,9 @@ class Filter(OP):
                 not isinstance(name, str) or not name for name in self.stats_export_columns
             ):
                 raise ValueError("stats_export_columns must be a list of nonempty top-level column names")
+        self.stats_export_reuse_scored = kwargs.get("stats_export_reuse_scored", False)
+        if self.stats_export_reuse_scored and self.stats_export_path is None:
+            raise ValueError("stats_export_reuse_scored requires stats_export_path")
 
         # filter strategy related
         self.min_closed_interval = kwargs.get("min_closed_interval", True)

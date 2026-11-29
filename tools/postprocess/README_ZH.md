@@ -6,6 +6,8 @@
 
 如果输入包含较大的媒体或向量字段，可在筛选算子中配置 `stats_export_columns: [id, text]`。评分分片将保留指定列及完整统计字段，筛选后保留的样本仍携带原始业务字段。为每个 Ray 作业配置独立的、以 `.parquet` 结尾的 `stats_export_path`，即可导出下方复核命令所需的 Parquet 分片。
 
+Ray 作业同时导出分数并继续处理保留样本时，可以设置 `stats_export_reuse_scored: true`，让两条路径共用同一份评分结果。Ray 会先物化完整的评分数据块，再导出指定列。对象存储和溢写目录的容量应覆盖输入分片及中间数据。此选项默认关闭。
+
 ```shell
 python tools/postprocess/contamination_review.py \
     --shards scored-000.parquet scored-001.parquet scored-002.parquet \

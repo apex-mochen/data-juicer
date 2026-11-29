@@ -86,6 +86,8 @@ Use [contamination_review.py](contamination_review.py) to allocate one review bu
 
 For jobs with large media or embedding fields, set `stats_export_columns: [id, text]` on the filter to write those fields and the complete score struct. Include any IDs or other fields needed for review. The pipeline's retained dataset keeps its original payload. Use a distinct `stats_export_path` ending in `.parquet` per Ray job to write Parquet shards for the review command below.
 
+For Ray jobs that both export scores and consume filtered rows, set `stats_export_reuse_scored: true` to share one scored dataset. Ray materializes the full scored blocks before writing the selected columns. Size the object store and spill directory for the input shard and its intermediate data. The option defaults to `false`.
+
 ```shell
 python tools/postprocess/contamination_review.py \
     --shards scored-000.parquet scored-001.parquet scored-002.parquet \
