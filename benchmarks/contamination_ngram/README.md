@@ -868,3 +868,27 @@ Repeat with `--jobs 1 --repeats 2` and a fresh output directory for the single-j
 | One job with two workers | 2 | 17.246 to 6.046 s | 18.194 to 6.931 s | 1,934 to 5,077 rows/s |
 
 All pairs reproduced the full ordered scores, 8,396 retained IDs, and 319 ordered review records. Retained Parquet was byte-identical within each comparison. The four-job median throughput rose 50.8%. The single-job median throughput rose 162.5%. The [upstream PR checkout](https://github.com/apex-mochen/data-juicer/commit/7c220c43a22f70d67aee86142264d7edcd589851) also matched ordered scores and retained rows on a separate 8,797-row native run against its previous head. Its CPU-only run stubbed GPU model cleanup. That checkout passed 25 operator tests and the integration passed 74 focused tests. [Raw timings and verified revisions](single-reference-batches-results.json)
+
+## Project scored Ray Parquet before review
+
+Replay the four raw query shards from the suite-reservation run against the original pooled `reference.jsonl` from the contamination run. The harness attaches seeded 16 KiB binary payloads to the 35,189 real mixed-language records before measurement. Use the same integration revision recorded in the results for both arms. It combines [the Ray projection change](https://github.com/datajuicer/data-juicer/pull/1286) and [the Ray Parquet score writer](https://github.com/datajuicer/data-juicer/pull/1289).
+
+```bash
+python benchmarks/contamination_ngram/benchmark_ray_score_projection.py \
+  --checkout ../ray-score-projection \
+  --inputs ./suite-reservation-run/input-00.parquet ./suite-reservation-run/input-01.parquet \
+           ./suite-reservation-run/input-02.parquet ./suite-reservation-run/input-03.parquet \
+  --reference ./contamination-run/reference.jsonl \
+  --output ./ray-score-projection-run --workers 2 --repeats 3 --budget 319
+```
+
+Each arm launches a fresh two-CPU Ray cluster, reads the same input files, builds the reference index, updates the signed scores, and writes scored and retained Parquet. After Ray shuts down, the strict-provenance review CLI writes the 319-record queue. Only the scored writer's column selection changes. The harness checks the full scores and provenance in input order, the complete retained rows including binary fields, and the full ordered review queue. Fixture generation and these parity checks are outside the timed interval.
+
+The measurements use the median of three pairs on Windows with Python 3.12.14 and Ray 2.52.0. Peak RSS is the largest sampled sum across each Ray process tree.
+
+| Score export | Score stage (s) | End-to-end (s) | Rows/s | Scored Parquet (MiB) | Peak RSS (MiB) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| All columns | 6.495 | 23.615 | 1,490.1 | 554.9 | 6,631 |
+| ID, text and stats | 6.033 | 23.005 | 1,529.6 | 4.8 | 6,650 |
+
+Projection cut scored bytes by 99.13%, and median end-to-end throughput rose 2.65%. The projected arm finished 0.214 to 0.977 seconds sooner in the three pairs. All six runs matched 35,189 signed scores, 8,396 retained training rows, and 319 complete ordered review records. Ray still scored both the export and retained branches, and the local test showed no reduction in sampled peak memory. [Per-run timings and input digests](ray-score-projection-results.json)
