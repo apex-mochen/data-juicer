@@ -10,7 +10,6 @@ import subprocess
 import sys
 from collections import Counter
 from datetime import datetime
-from importlib.metadata import version
 from pathlib import Path
 from statistics import median
 from time import perf_counter, sleep
@@ -32,6 +31,17 @@ def sha256(path):
 def read_jsonl(path):
     with path.open(encoding="utf-8") as stream:
         return [json.loads(line) for line in stream]
+
+
+def cli_dependencies(checkout, overlay):
+    environment = {**os.environ, "PYTHONPATH": os.pathsep.join(str(path) for path in [*overlay, checkout])}
+    command = (
+        "import json; from importlib.metadata import version; "
+        'print(json.dumps({name: version(name) for name in ("datasets", "numpy", "psutil", "pyarrow")}))'
+    )
+    return json.loads(
+        subprocess.check_output([sys.executable, "-c", command], cwd=checkout, env=environment, text=True)
+    )
 
 
 def stage_times(log_path):
@@ -76,7 +86,7 @@ def prepare(corpus, directory, input_rows, injected_rows):
     return query_path, reference_path, injected, identities
 
 
-def run(checkout, recipe_root, tag, source, reference, cache, overlay, workers, *, threshold=THRESHOLD):
+def run(checkout, recipe_root, tag, source, reference, cache, overlay, workers, *, threshold=THRESHOLD, trace_num=None):
     job = recipe_root / tag
     job.mkdir()
     output = job / "retained.jsonl"
@@ -96,6 +106,11 @@ def run(checkout, recipe_root, tag, source, reference, cache, overlay, workers, 
                 "auto_op_parallelism": False,
                 "use_cache": False,
                 "cache_compress": None,
+                **(
+                    {"open_tracer": True, "trace_num": trace_num, "op_list_to_trace": [OP]}
+                    if trace_num is not None
+                    else {}
+                ),
                 "process": [
                     {
                         OP: {
@@ -112,10 +127,13 @@ def run(checkout, recipe_root, tag, source, reference, cache, overlay, workers, 
         + "\n",
         encoding="utf-8",
     )
+    temporary = job / "temporary"
+    temporary.mkdir()
     environment = {
         **os.environ,
         "PYTHONPATH": os.pathsep.join(str(path) for path in [*overlay, checkout]),
         "HF_DATASETS_CACHE": str(recipe_root / "reader-cache"),
+        "TMPDIR": str(temporary),
         "HF_HUB_OFFLINE": "1",
         "OMP_NUM_THREADS": "1",
         "MKL_NUM_THREADS": "1",
@@ -218,7 +236,7 @@ def benchmark(args):
         "python": platform.python_version(),
         "workers": args.workers,
         "revisions": revisions,
-        "dependencies": {name: version(name) for name in ("datasets", "numpy", "psutil", "pyarrow")},
+        "dependencies": cli_dependencies(checkouts["after"], overlay),
         "query_rows": args.query_rows,
         "reference_rows": sum(identities["reference_domains"].values()),
         "threshold": THRESHOLD,

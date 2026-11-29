@@ -46,7 +46,7 @@ Cold operator preparation fell from 6.038 s to 5.290 s. Both revisions retained 
 
 ## Columnar filtering after scoring
 
-The same harness also measures the change that builds the keep mask from the Arrow score column. The baseline already includes n-gram streaming. Both revisions use the same scores and cache format. The optimized standalone route scans the projected stats column in batches without launching a second worker pool for filtering. Traced runs and custom predicates use the ordinary filter implementation.
+The same harness also measures the change that builds the keep mask from the Arrow score column. The baseline already includes n-gram streaming. Both revisions use the same scores and cache format. The optimized standalone route scans the projected stats column in batches without launching a second worker pool for filtering. This revision used the ordinary filter implementation for traced runs and custom predicates.
 
 Use the revisions in [the columnar filtering results](results-columnar-mask.json) as `--before` and `--after` in the same command above. The worker count continues to apply to scoring. The result includes the executor's operator preparation and dataset processing timings from the CLI logs. `dataset_processing_seconds` includes stats setup, scoring, and the final keep-mask scan.
 
@@ -56,3 +56,24 @@ Use the revisions in [the columnar filtering results](results-columnar-mask.json
 | Warm | 21.712 | 18.525 | 1,621 | 1,900 | 1,243 | 1,086 |
 
 All three paired sessions favored the columnar implementation for each cache state. The reference hash, all-row score export, and retained export also match the first experiment's digests.
+
+## Ordered rejection traces from the CLI
+
+The audit revision keeps standalone columnar filtering active with tracing enabled. The main process walks the scored rows in order and writes up to `trace_num` complete rejected samples. The benchmark checks the retained export, the retained statistics, and the trace against the earlier all-row audit export. It also checks byte-identical traces across one and two scoring workers.
+
+Point `--dataset-run` to the completed full columnar filtering run above. Use the revisions in [the trace results](audit-results.json) for the original and traced columnar implementations.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_audit_cli.py \
+  --dataset-run ./contamination-run --before ../columnar-original --after ../columnar-audit \
+  --output ./trace-run --trace-num 319 --repeats 3
+```
+
+The Windows reproduction used a separate 1,024-query, 3,072-reference smoke fixture prepared with the columnar harness from the first 4,096 corpus rows. Pass that run directory as `--smoke-run` to include the original worker-proxy failure probes before the timed runs. The timed runs use the same warm index. Each CLI job keeps its temporary Datasets files and logs inside its own output directory.
+
+| Two-worker standalone session | Median wall time | Rows/s | Peak RSS (MiB) |
+| --- | ---: | ---: | ---: |
+| Trace off | 20.361 s | 1,728 | 1,094 |
+| Trace on, 319 rejection records | 21.687 s | 1,623 | 1,238 |
+
+Each median uses three full CLI sessions with 35,189 queries and 61,843 references. The one-worker traced run took 32.996 s and wrote the same 319 trace records byte for byte. All completed sessions kept the same 8,396 rows and exported identical retained statistics. The prior head failed the Windows trace probes at both worker counts while unpickling the tracer's manager proxy. The completed timing sessions used Python 3.12.14 and Datasets 4.7.0.
