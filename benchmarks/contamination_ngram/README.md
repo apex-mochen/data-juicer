@@ -430,3 +430,33 @@ Four independent Data-Juicer jobs score the same 35,189 queries, with a differen
 | Replay of 64 exports, 563,024 scored rows | 2.522 s | 1.387 s |
 
 Times are medians of three paired review runs including CLI startup and Parquet output. The native pipeline combines the same measured scoring phase with each review run. The 64-shard replay copies the native scored files and measures from scored Parquet through queue export. Both workflows selected identical complete records in all pairs. Datasets 4.8.4 reloaded the 319-record direct queue with all five optional payload columns. All 50 focused tests passed on the integration revision. Tests cover reordered columns, typed nulls, dotted names, incompatible types, and mixed score versions. The [raw report](payload-schema-union-results.json) includes the per-run timings and source checksums.
+
+## Spend one review slot per stable record ID
+
+Use `--unique-id-key id` when scored Parquet shards can overlap, for example after a scoring job is retried. The key must be a non-null string or integer column. Each global or suite shortlist keeps the highest-ranked occurrence of an ID. When several suite reservations pick the same ID, its highest globally ranked reserved occurrence occupies one slot. Global ranking fills the remaining slots with distinct IDs. The per-batch shortlist deduplicates before truncation, and the per-group heaps keep bounded state across shards.
+
+```bash
+python tools/postprocess/contamination_review.py \
+  --shards scored-00.parquet scored-01.parquet scored-02.parquet \
+  --threshold 0.3 --budget 319 --require-score-provenance --union-payload-columns \
+  --reserve-suite gsm8k 64 --unique-id-key id --output review.parquet
+```
+
+Use the [ID-aware review revision](https://github.com/apex-mochen/data-juicer/commit/79305ab54c05f7333913e16b2e1e1ba1fde1547e) and the [previous review revision](https://github.com/apex-mochen/data-juicer/commit/37f917ec44d6492d84af6331d5c0fe49886fe0af). Reuse the native scored exports and 64-shard replay from the optional payload column benchmark.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_unique_review_ids.py \
+  --before ../payload-schema-review --after ../distinct-id-review \
+  --prepared-run ./payload-schema-review --prepared-query ./columnar-mask-run/input.parquet \
+  --output ./unique-id-review
+```
+
+All cases use the same 319-slot budget, strict score provenance, optional payload union, and the 64-place GSM8K reservation. The retry fixture appends one exact copy of the third native scored shard. The larger replay copies all four scored shards 16 times. Reported times cover each complete review CLI from scored inputs to queue export, with alternating policy order across three pairs.
+
+| Workload | Distinct IDs by physical-row rank | Distinct IDs with ID-aware rank | Known copies reviewed | Median review time |
+| --- | ---: | ---: | ---: | ---: |
+| Native exports, 35,189 rows | 319 | 319 | 66 to 66 | 0.902 to 0.897 s |
+| One retried shard, 43,986 rows | 251 | 319 | 59 to 66 | 0.906 to 0.917 s |
+| 64-shard replay, 563,024 rows | 20 | 319 | 20 to 66 | 1.361 to 1.305 s |
+
+Every ID-aware queue matched the native, disjoint-input baseline record for record and in order. The default ranking on the native inputs also matched the previous CLI. All 53 integrated tests passed, including per-batch duplicates, later higher-scoring occurrences, overlapping suite reservations, and failed validation preserving an existing queue. The [raw report](unique-review-ids-results.json) lists each trial and input checksum.

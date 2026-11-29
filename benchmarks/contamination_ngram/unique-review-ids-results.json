@@ -1,0 +1,265 @@
+{
+  "revisions": {
+    "before": "37f917ec44d6492d84af6331d5c0fe49886fe0af",
+    "after": "79305ab54c05f7333913e16b2e1e1ba1fde1547e"
+  },
+  "dependencies": {
+    "datasets": "4.8.4",
+    "numpy": "2.2.6",
+    "psutil": "7.2.2",
+    "pyarrow": "26.0.1"
+  },
+  "native_shard_sha256": [
+    "9a4f2744eac7b109fb217f2766c32e203a72ec92a7547649ac45298e5b2d1fae",
+    "90836a896e1890b6d5124dbf65cc163d506cfac758632be8763a7fd4583b00f1",
+    "d8648ffd4baf8701e3478191ce2830c6fb7e99c0ff2d2c592b5e38f304434661",
+    "8c0839a49f1017a134a3724fbc67e703384f55ad7d271dcb3a740746eb68c972"
+  ],
+  "prepared_query_sha256": "5141806c9c9a425ca09652d1ff99a8ef95229bb14bf6c73fea6b36d542a1106b",
+  "reference": "native output of the optional payload column benchmark",
+  "budget": 319,
+  "reservations": {
+    "gsm8k": 64
+  },
+  "matches_native_queue_with_unique_ids": true,
+  "cases": {
+    "native": {
+      "input_rows": 35189,
+      "shards": 4,
+      "outcomes": {
+        "physical": {
+          "records": 319,
+          "distinct_ids": 319,
+          "known_exact_copies_in_queue": 66,
+          "threshold_matches_by_suite": {
+            "gsm8k": 64,
+            "paws-x-zh": 159,
+            "qqp": 98
+          },
+          "perfect_overlap_records": 282,
+          "reviewed_domains": {
+            "gsm8k": 62,
+            "qqp": 98,
+            "paws-x-zh": 159
+          }
+        },
+        "unique": {
+          "records": 319,
+          "distinct_ids": 319,
+          "known_exact_copies_in_queue": 66,
+          "threshold_matches_by_suite": {
+            "gsm8k": 64,
+            "paws-x-zh": 159,
+            "qqp": 98
+          },
+          "perfect_overlap_records": 282,
+          "reviewed_domains": {
+            "gsm8k": 62,
+            "qqp": 98,
+            "paws-x-zh": 159
+          }
+        }
+      },
+      "trials": [
+        {
+          "physical": {
+            "review_seconds": 0.8813165000174195,
+            "peak_review_rss_mib": 173.76953125
+          },
+          "unique": {
+            "review_seconds": 0.8870641998946667,
+            "peak_review_rss_mib": 179.33984375
+          }
+        },
+        {
+          "unique": {
+            "review_seconds": 0.9061295000137761,
+            "peak_review_rss_mib": 173.11328125
+          },
+          "physical": {
+            "review_seconds": 0.9019753999309614,
+            "peak_review_rss_mib": 174.69140625
+          }
+        },
+        {
+          "physical": {
+            "review_seconds": 0.9083648999221623,
+            "peak_review_rss_mib": 174.6953125
+          },
+          "unique": {
+            "review_seconds": 0.8971856000134721,
+            "peak_review_rss_mib": 174.3046875
+          }
+        }
+      ],
+      "summary": {
+        "physical": {
+          "median_review_seconds": 0.9019753999309614,
+          "max_peak_review_rss_mib": 174.6953125
+        },
+        "unique": {
+          "median_review_seconds": 0.8971856000134721,
+          "max_peak_review_rss_mib": 179.33984375
+        }
+      }
+    },
+    "one_retried_shard": {
+      "input_rows": 43986,
+      "shards": 5,
+      "outcomes": {
+        "physical": {
+          "records": 319,
+          "distinct_ids": 251,
+          "known_exact_copies_in_queue": 59,
+          "threshold_matches_by_suite": {
+            "gsm8k": 64,
+            "paws-x-zh": 152,
+            "qqp": 106
+          },
+          "perfect_overlap_records": 291,
+          "reviewed_domains": {
+            "gsm8k": 61,
+            "qqp": 106,
+            "paws-x-zh": 152
+          }
+        },
+        "unique": {
+          "records": 319,
+          "distinct_ids": 319,
+          "known_exact_copies_in_queue": 66,
+          "threshold_matches_by_suite": {
+            "gsm8k": 64,
+            "paws-x-zh": 159,
+            "qqp": 98
+          },
+          "perfect_overlap_records": 282,
+          "reviewed_domains": {
+            "gsm8k": 62,
+            "qqp": 98,
+            "paws-x-zh": 159
+          }
+        }
+      },
+      "trials": [
+        {
+          "physical": {
+            "review_seconds": 0.9063132000155747,
+            "peak_review_rss_mib": 170.91796875
+          },
+          "unique": {
+            "review_seconds": 0.9042553999461234,
+            "peak_review_rss_mib": 172.30078125
+          }
+        },
+        {
+          "unique": {
+            "review_seconds": 0.9203618000028655,
+            "peak_review_rss_mib": 172.98828125
+          },
+          "physical": {
+            "review_seconds": 0.8993000000482425,
+            "peak_review_rss_mib": 179.58203125
+          }
+        },
+        {
+          "physical": {
+            "review_seconds": 0.9246123000048101,
+            "peak_review_rss_mib": 178.875
+          },
+          "unique": {
+            "review_seconds": 0.9165631999494508,
+            "peak_review_rss_mib": 171.6171875
+          }
+        }
+      ],
+      "summary": {
+        "physical": {
+          "median_review_seconds": 0.9063132000155747,
+          "max_peak_review_rss_mib": 179.58203125
+        },
+        "unique": {
+          "median_review_seconds": 0.9165631999494508,
+          "max_peak_review_rss_mib": 172.98828125
+        }
+      }
+    },
+    "sixteen_copies": {
+      "input_rows": 563024,
+      "shards": 64,
+      "outcomes": {
+        "physical": {
+          "records": 319,
+          "distinct_ids": 20,
+          "known_exact_copies_in_queue": 20,
+          "threshold_matches_by_suite": {
+            "gsm8k": 319,
+            "paws-x-zh": 0,
+            "qqp": 0
+          },
+          "perfect_overlap_records": 319,
+          "reviewed_domains": {
+            "gsm8k": 319
+          }
+        },
+        "unique": {
+          "records": 319,
+          "distinct_ids": 319,
+          "known_exact_copies_in_queue": 66,
+          "threshold_matches_by_suite": {
+            "gsm8k": 64,
+            "paws-x-zh": 159,
+            "qqp": 98
+          },
+          "perfect_overlap_records": 282,
+          "reviewed_domains": {
+            "gsm8k": 62,
+            "qqp": 98,
+            "paws-x-zh": 159
+          }
+        }
+      },
+      "trials": [
+        {
+          "physical": {
+            "review_seconds": 1.3608774000313133,
+            "peak_review_rss_mib": 227.17578125
+          },
+          "unique": {
+            "review_seconds": 1.297313699964434,
+            "peak_review_rss_mib": 178.2890625
+          }
+        },
+        {
+          "unique": {
+            "review_seconds": 1.3053000000072643,
+            "peak_review_rss_mib": 182.4140625
+          },
+          "physical": {
+            "review_seconds": 1.3563759999815375,
+            "peak_review_rss_mib": 243.015625
+          }
+        },
+        {
+          "physical": {
+            "review_seconds": 1.3640873999102041,
+            "peak_review_rss_mib": 234.46484375
+          },
+          "unique": {
+            "review_seconds": 1.3055410999804735,
+            "peak_review_rss_mib": 178.1953125
+          }
+        }
+      ],
+      "summary": {
+        "physical": {
+          "median_review_seconds": 1.3608774000313133,
+          "max_peak_review_rss_mib": 243.015625
+        },
+        "unique": {
+          "median_review_seconds": 1.3053000000072643,
+          "max_peak_review_rss_mib": 182.4140625
+        }
+      }
+    }
+  }
+}
