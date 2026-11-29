@@ -1,0 +1,105 @@
+{
+  "rows": 24257,
+  "workers": 2,
+  "variants": {
+    "original_pr": {
+      "revision": "835652beb44a6000c096636a201e5c71f4446b01",
+      "first_job": {
+        "seconds": 9.329914400004782,
+        "rows_per_second": 2599.9166723316957,
+        "peak_process_tree_rss_mib": 915.86328125,
+        "missed_rss_samples": 0,
+        "before_clustering_seconds": 3.923,
+        "clustering_and_sampling_seconds": 0.124,
+        "trace_and_cleanup_seconds": 1.013,
+        "dataset_export_seconds": 0.15,
+        "retained": {
+          "sha256": "d4aecf26737fdc7b03c19eb063371f456fb87db19a62d6b5422a2650a6215149",
+          "lines": 23246,
+          "bytes": 5764946
+        },
+        "trace": {
+          "sha256": "e3813b7c420c11e404562d2ab9aa9ea62cd82b0c9bd30d769f17114692e640a8",
+          "lines": 809,
+          "bytes": 443000
+        },
+        "new_arrow_cache_files": [
+          "reader-cache\\parquet\\default-dd36dc225670066f\\0.0.0\\ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb\\cache-f0d64513dcbe3043_00000_of_00002.arrow",
+          "reader-cache\\parquet\\default-dd36dc225670066f\\0.0.0\\ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb\\cache-f0d64513dcbe3043_00001_of_00002.arrow"
+        ]
+      },
+      "second_job": {
+        "seconds": 9.422538100043312,
+        "rows_per_second": 2574.3594499117494,
+        "peak_process_tree_rss_mib": 892.82421875,
+        "missed_rss_samples": 0,
+        "before_clustering_seconds": 3.971,
+        "clustering_and_sampling_seconds": 0.134,
+        "trace_and_cleanup_seconds": 1.057,
+        "dataset_export_seconds": 0.152,
+        "retained": {
+          "sha256": "d4aecf26737fdc7b03c19eb063371f456fb87db19a62d6b5422a2650a6215149",
+          "lines": 23246,
+          "bytes": 5764946
+        },
+        "trace": {
+          "sha256": "e3813b7c420c11e404562d2ab9aa9ea62cd82b0c9bd30d769f17114692e640a8",
+          "lines": 809,
+          "bytes": 443000
+        },
+        "new_arrow_cache_files": [
+          "reader-cache\\parquet\\default-dd36dc225670066f\\0.0.0\\ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb\\cache-0648086aab1ee859_00000_of_00002.arrow",
+          "reader-cache\\parquet\\default-dd36dc225670066f\\0.0.0\\ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb\\cache-0648086aab1ee859_00001_of_00002.arrow"
+        ]
+      }
+    },
+    "stable_cache": {
+      "revision": "3873de7455fec21f702ce61712cb9aeac3563e50",
+      "first_job": {
+        "seconds": 9.387271499959752,
+        "rows_per_second": 2584.030940204936,
+        "peak_process_tree_rss_mib": 916.94921875,
+        "missed_rss_samples": 0,
+        "before_clustering_seconds": 3.925,
+        "clustering_and_sampling_seconds": 0.127,
+        "trace_and_cleanup_seconds": 0.992,
+        "dataset_export_seconds": 0.152,
+        "retained": {
+          "sha256": "d4aecf26737fdc7b03c19eb063371f456fb87db19a62d6b5422a2650a6215149",
+          "lines": 23246,
+          "bytes": 5764946
+        },
+        "trace": {
+          "sha256": "e3813b7c420c11e404562d2ab9aa9ea62cd82b0c9bd30d769f17114692e640a8",
+          "lines": 809,
+          "bytes": 443000
+        },
+        "new_arrow_cache_files": [
+          "reader-cache\\parquet\\default-dd36dc225670066f\\0.0.0\\ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb\\cache-1531ce7d5d85049a_00000_of_00002.arrow",
+          "reader-cache\\parquet\\default-dd36dc225670066f\\0.0.0\\ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb\\cache-1531ce7d5d85049a_00001_of_00002.arrow"
+        ]
+      },
+      "second_job": {
+        "seconds": 5.453560299938545,
+        "rows_per_second": 4447.920012963522,
+        "peak_process_tree_rss_mib": 598.4140625,
+        "missed_rss_samples": 0,
+        "before_clustering_seconds": 0.013,
+        "clustering_and_sampling_seconds": 0.13,
+        "trace_and_cleanup_seconds": 0.981,
+        "dataset_export_seconds": 0.189,
+        "retained": {
+          "sha256": "d4aecf26737fdc7b03c19eb063371f456fb87db19a62d6b5422a2650a6215149",
+          "lines": 23246,
+          "bytes": 5764946
+        },
+        "trace": {
+          "sha256": "e3813b7c420c11e404562d2ab9aa9ea62cd82b0c9bd30d769f17114692e640a8",
+          "lines": 809,
+          "bytes": 443000
+        },
+        "new_arrow_cache_files": []
+      }
+    }
+  }
+}
