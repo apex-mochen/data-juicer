@@ -10,7 +10,7 @@ import re
 import sys
 import tempfile
 import unicodedata
-from contextlib import nullcontext
+from contextlib import ExitStack, contextmanager, nullcontext
 from copy import copy
 from functools import partial
 from itertools import islice
@@ -29,7 +29,13 @@ from data_juicer.utils.contamination_provenance import (
 from data_juicer.utils.fingerprint_utils import generate_fingerprint
 from data_juicer.utils.ray_utils import is_ray_mode
 
-from ..base_op import DEFAULT_BATCH_SIZE, OPERATORS, Filter, convert_arrow_to_python
+from ..base_op import (
+    DEFAULT_BATCH_SIZE,
+    OPERATORS,
+    Filter,
+    catch_map_single_exception,
+    convert_arrow_to_python,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -48,6 +54,43 @@ HASH_LOOKUP_PREFIX_EDGES = np.arange(1, 64, dtype=np.uint64) << np.uint64(58)
 MIN_PARTITIONED_INDEX_HASHES = 1 << 18
 MIN_PARTITIONED_QUERY_HASHES = 1 << 14
 NGRAM_HASH_BLOCK_SIZE = 4096
+MIN_SHARED_INDEX_BYTES = 32 * 1024 * 1024
+MIN_SHARED_INDEX_WORKERS = 4
+
+
+class _MappedSuiteScorer:
+    """Open the run's read-only reference indexes on first use in each worker."""
+
+    def __init__(self, state, path, blocks, method):
+        self.state = state
+        self.path = path
+        self.blocks = blocks
+        self.method = method
+        self._worker = None
+
+    def __call__(self, *args, **kwargs):
+        if self._worker is None:
+            mapped = np.memmap(self.path, dtype=np.uint8, mode="r")
+            worker = object.__new__(BenchmarkContaminationFilter)
+            worker.__dict__.update(self.state)
+            worker._suite_blocks = []
+            for names, count, index_dtype, mask_dtype, offset in self.blocks:
+                hashes = np.ndarray(count, dtype=index_dtype, buffer=mapped, offset=offset)
+                masks = None
+                if mask_dtype is not None:
+                    masks = np.ndarray(count, dtype=mask_dtype, buffer=mapped, offset=offset + hashes.nbytes)
+                worker._suite_blocks.append((names, hashes, masks))
+            worker.compute_stats = catch_map_single_exception(
+                worker.compute_stats_single, skip_op_error=worker.skip_op_error, op_name=worker._name
+            )
+            self._worker = worker
+        return getattr(self._worker, self.method)(*args, **kwargs)
+
+    def close(self):
+        # A cached map may run only one missing shard in the parent process.
+        if self._worker is not None:
+            self._worker._suite_blocks.clear()
+            self._worker = None
 
 
 @OPERATORS.register_module(OP_NAME)
@@ -71,7 +114,8 @@ class BenchmarkContaminationFilter(Filter):
     memory footprint small enough to be shared by many worker processes.
     """
 
-    _NON_FINGERPRINT_ATTRS = Filter._NON_FINGERPRINT_ATTRS | {"trace_order"}
+    # _suite_signature already covers each suite's effective index and score settings.
+    _NON_FINGERPRINT_ATTRS = Filter._NON_FINGERPRINT_ATTRS | {"trace_order", "_suite_blocks"}
 
     def __init__(
         self,
@@ -765,6 +809,40 @@ class BenchmarkContaminationFilter(Filter):
     def _creates_stats_column(self):
         return self._suite_blocks is not None and self._score_provenance is None and self.is_batched_op()
 
+    @contextmanager
+    def _suite_worker(self, scorer, workers):
+        size = sum(hashes.nbytes + (0 if masks is None else masks.nbytes) for _, hashes, masks in self._suite_blocks)
+        if workers < MIN_SHARED_INDEX_WORKERS or size < MIN_SHARED_INDEX_BYTES:
+            yield partial(scorer)
+            return
+
+        with ExitStack() as stack:
+            try:
+                directory = Path(stack.enter_context(tempfile.TemporaryDirectory(prefix="dj-suite-index-")))
+                path = directory / "blocks.bin"
+                blocks = []
+                with path.open("wb") as stream:
+                    for names, index, membership in self._suite_blocks:
+                        mask_dtype = None if membership is None else membership.dtype
+                        blocks.append((names, index.size, index.dtype, mask_dtype, stream.tell()))
+                        stream.write(index)
+                        if membership is not None:
+                            stream.write(membership)
+            except OSError as exc:
+                logger.warning("could not share suite indexes with scoring workers: %s", exc)
+                yield partial(scorer)
+                return
+            state = {
+                key: value
+                for key, value in self.__dict__.items()
+                if key not in self._NON_FINGERPRINT_ATTRS and not callable(value)
+            }
+            callback = _MappedSuiteScorer(state, path, blocks, scorer.__name__)
+            try:
+                yield callback
+            finally:
+                callback.close()
+
     def _map_stats(self, dataset):
         if (
             self._suite_blocks is None
@@ -809,7 +887,8 @@ class BenchmarkContaminationFilter(Filter):
             options.update(with_indices=True, remove_columns=columns)
             scorer = self._score_suite_batch_with_positions
         fingerprint = generate_fingerprint(dataset, scorer, **options)
-        scores = source.map(partial(scorer), new_fingerprint=fingerprint, **options)
+        with self._suite_worker(scorer, min(len(source), options["num_proc"] or 1)) as worker:
+            scores = source.map(worker, new_fingerprint=fingerprint, **options)
         if not project:
             return scores
         if not len(scores):
