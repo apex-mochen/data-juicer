@@ -969,3 +969,30 @@ The validation-selected rule produced a 13.18% pooled negative hit rate on Engli
 | Inserted copies reviewed | 83 | 106 |
 
 All six Ray sessions wrote four signed score manifests, and the review outputs matched an independent full-sort oracle for both policies. Reserving seats increased Chinese annotated-positive recall from 0.89% to 4.36% while overall annotated-positive recall fell from 12.27% to 10.99%. The validation-selected arm had median review CLI time of 0.946 s with global ranking and 0.952 s with the reservation. [Input digests, confusion matrices and per-run results](pawsx-contamination-calibration-results.json)
+
+## Trace contamination scores to individual reference documents
+
+The original score counts distinct character n-grams found anywhere in the reference pool. The evidence pass verifies that score and counts how many of the candidate's n-grams occur together in its best individual reference. It indexes only shortlist n-grams and streams the reference JSONL once. The evidence records the source line and reference SHA-256. The original scoring files stay available to the pooled reviewer.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_reference_evidence.py \
+  --checkout ../contamination-reference-evidence --corpus ./pawsx-eval \
+  --paws-run ./pawsx-calibration-run \
+  --mixed-manifest ./ray-score-projection-run/round-0-published/scored.parquet/manifest.json \
+  --mixed-reference ./contamination-run/reference.jsonl \
+  --mixed-query ./contamination-run/input.parquet \
+  --output ./reference-evidence-run --repeats 3
+```
+
+Run the publication comparison above to generate the mixed `round-0-published` manifest. The PAWS-X validation split selects the smallest window among 319, 638, 1,276 and 2,552 that reproduces the full reference-evidence queue. The benchmark applies that same starting window to held-out PAWS-X and the original 35,189-row mixed workload. It uses a 319-record review budget with the original 0.30 pooled filter threshold throughout. Reported wall time covers the review CLI and the evidence CLI from the signed scored exports through exit. Scoring happened before these measurements.
+
+The exact reference-evidence queue of 319 can be certified with one additional row from the pooled order. If that row's pooled score ranks at or below the reranked cutoff, unseen rows cannot rank higher. Otherwise the benchmark doubles the prefix and retries, comparing the final output to a full evidence pass. PAWS-X pair labels serve as proxies when comparing pooled reference candidates.
+
+| Review outcome | PAWS-X global queue | PAWS-X best-reference rerank |
+| --- | ---: | ---: |
+| Annotated negative records | 15 | 1 |
+| Annotated positive records | 221 | 217 |
+| Injected exact copies | 83 | 101 |
+| Median wall time | 0.905 s | 1.914 s |
+
+The held-out PAWS-X queue used 638 candidates and matched the order from all 2,513 eligible rows. On the 35,189-row workload, the same 638-candidate window contained 139 of the exact 319. Tail certification rejected 638 and 1,276 and passed at 2,552, where the ordered queue matched a full scan of 26,793 eligible records. That last attempt took 4.36 seconds. The three sequential attempts took 12.04 seconds, and the full evidence pass took 10.75 seconds. [Per-run timings, coverage and input digests](reference-evidence-results.json)

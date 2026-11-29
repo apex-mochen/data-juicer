@@ -1,0 +1,641 @@
+{
+  "integration_commit": "66035eeebe48de93cbf4aa1472cd0c97c4e270b7",
+  "budget": 319,
+  "validation_window_grid": [
+    319,
+    638,
+    1276,
+    2552
+  ],
+  "validation": {
+    "validation_eligible": 1234,
+    "validation_queue_matches_full": true
+  },
+  "heldout_pawsx": {
+    "reference_sha256": "be01584ebc0ba2aba9e024776fcac1fafebaa4afc17c4e8a7dac1d6673aff816",
+    "manifest_sha256": [
+      "a3bdace6525a560ea519925bd381a3cea18fca98826c2a40b150144dc53d372a",
+      "004d9a5f089ffa6dd1107a7024c0af6b050c0b38337c55aa7a4f9081dc30e069",
+      "a8b658fea66643e91d787436ee04468e11894bdd83972210e2c8a1fd4f7cfe54",
+      "860f1138a12031f9e67ed9fb251cdef439fea9963ab402ed1c2b3f00318139c7"
+    ],
+    "candidate_window": 638,
+    "certified_against_pooled_upper_bound": true,
+    "summary": {
+      "global": {
+        "review": {
+          "seconds": 0.890432000043802,
+          "peak_process_tree_rss_mib": 145.83984375,
+          "missed_rss_samples": 0
+        },
+        "seconds": 0.890432000043802,
+        "candidates": 319,
+        "exact_copies_reviewed": 83,
+        "labels": {
+          "annotated_all": {
+            "true_positives": 221,
+            "false_positives": 15,
+            "false_negatives": 1580,
+            "true_negatives": 1841,
+            "recall": 0.12270960577456969,
+            "false_positive_rate": 0.008081896551724138,
+            "precision": 0.9364406779661016
+          },
+          "annotated_by_language": {
+            "en": {
+              "true_positives": 213,
+              "false_positives": 14,
+              "false_negatives": 694,
+              "true_negatives": 836,
+              "recall": 0.2348401323042999,
+              "false_positive_rate": 0.01647058823529412,
+              "precision": 0.9383259911894273
+            },
+            "zh": {
+              "true_positives": 8,
+              "false_positives": 1,
+              "false_negatives": 886,
+              "true_negatives": 1005,
+              "recall": 0.008948545861297539,
+              "false_positive_rate": 0.0009940357852882703,
+              "precision": 0.8888888888888888
+            }
+          },
+          "inserted_exact_selected": 83,
+          "inserted_exact_total": 160,
+          "selected_by_language": {
+            "en": 302,
+            "zh": 17
+          },
+          "selected": 319
+        },
+        "median_seconds": 0.9052666999632493
+      },
+      "shortlist": {
+        "review": {
+          "seconds": 0.9505719000007957,
+          "peak_process_tree_rss_mib": 146.4609375,
+          "missed_rss_samples": 1
+        },
+        "seconds": 1.9276417000219226,
+        "candidates": 638,
+        "reference_evidence": {
+          "seconds": 0.9770698000211269,
+          "peak_process_tree_rss_mib": 157.25,
+          "missed_rss_samples": 0
+        },
+        "exact_copies_reviewed": 101,
+        "labels": {
+          "annotated_all": {
+            "true_positives": 217,
+            "false_positives": 1,
+            "false_negatives": 1584,
+            "true_negatives": 1855,
+            "recall": 0.12048861743475847,
+            "false_positive_rate": 0.0005387931034482759,
+            "precision": 0.9954128440366973
+          },
+          "annotated_by_language": {
+            "en": {
+              "true_positives": 195,
+              "false_positives": 1,
+              "false_negatives": 712,
+              "true_negatives": 849,
+              "recall": 0.21499448732083792,
+              "false_positive_rate": 0.001176470588235294,
+              "precision": 0.9948979591836735
+            },
+            "zh": {
+              "true_positives": 22,
+              "false_positives": 0,
+              "false_negatives": 872,
+              "true_negatives": 1006,
+              "recall": 0.024608501118568233,
+              "false_positive_rate": 0.0,
+              "precision": 1.0
+            }
+          },
+          "inserted_exact_selected": 101,
+          "inserted_exact_total": 160,
+          "selected_by_language": {
+            "en": 274,
+            "zh": 45
+          },
+          "selected": 319
+        },
+        "median_seconds": 1.9136135000735521
+      }
+    },
+    "runs": [
+      {
+        "global": {
+          "review": {
+            "seconds": 0.890432000043802,
+            "peak_process_tree_rss_mib": 145.83984375,
+            "missed_rss_samples": 0
+          },
+          "seconds": 0.890432000043802,
+          "candidates": 319,
+          "exact_copies_reviewed": 83,
+          "labels": {
+            "annotated_all": {
+              "true_positives": 221,
+              "false_positives": 15,
+              "false_negatives": 1580,
+              "true_negatives": 1841,
+              "recall": 0.12270960577456969,
+              "false_positive_rate": 0.008081896551724138,
+              "precision": 0.9364406779661016
+            },
+            "annotated_by_language": {
+              "en": {
+                "true_positives": 213,
+                "false_positives": 14,
+                "false_negatives": 694,
+                "true_negatives": 836,
+                "recall": 0.2348401323042999,
+                "false_positive_rate": 0.01647058823529412,
+                "precision": 0.9383259911894273
+              },
+              "zh": {
+                "true_positives": 8,
+                "false_positives": 1,
+                "false_negatives": 886,
+                "true_negatives": 1005,
+                "recall": 0.008948545861297539,
+                "false_positive_rate": 0.0009940357852882703,
+                "precision": 0.8888888888888888
+              }
+            },
+            "inserted_exact_selected": 83,
+            "inserted_exact_total": 160,
+            "selected_by_language": {
+              "en": 302,
+              "zh": 17
+            },
+            "selected": 319
+          }
+        },
+        "shortlist": {
+          "review": {
+            "seconds": 0.9505719000007957,
+            "peak_process_tree_rss_mib": 146.4609375,
+            "missed_rss_samples": 1
+          },
+          "seconds": 1.9276417000219226,
+          "candidates": 638,
+          "reference_evidence": {
+            "seconds": 0.9770698000211269,
+            "peak_process_tree_rss_mib": 157.25,
+            "missed_rss_samples": 0
+          },
+          "exact_copies_reviewed": 101,
+          "labels": {
+            "annotated_all": {
+              "true_positives": 217,
+              "false_positives": 1,
+              "false_negatives": 1584,
+              "true_negatives": 1855,
+              "recall": 0.12048861743475847,
+              "false_positive_rate": 0.0005387931034482759,
+              "precision": 0.9954128440366973
+            },
+            "annotated_by_language": {
+              "en": {
+                "true_positives": 195,
+                "false_positives": 1,
+                "false_negatives": 712,
+                "true_negatives": 849,
+                "recall": 0.21499448732083792,
+                "false_positive_rate": 0.001176470588235294,
+                "precision": 0.9948979591836735
+              },
+              "zh": {
+                "true_positives": 22,
+                "false_positives": 0,
+                "false_negatives": 872,
+                "true_negatives": 1006,
+                "recall": 0.024608501118568233,
+                "false_positive_rate": 0.0,
+                "precision": 1.0
+              }
+            },
+            "inserted_exact_selected": 101,
+            "inserted_exact_total": 160,
+            "selected_by_language": {
+              "en": 274,
+              "zh": 45
+            },
+            "selected": 319
+          }
+        }
+      },
+      {
+        "shortlist": {
+          "review": {
+            "seconds": 0.917207800084725,
+            "peak_process_tree_rss_mib": 146.859375,
+            "missed_rss_samples": 0
+          },
+          "seconds": 1.8987035000463948,
+          "candidates": 638,
+          "reference_evidence": {
+            "seconds": 0.9814956999616697,
+            "peak_process_tree_rss_mib": 158.1015625,
+            "missed_rss_samples": 0
+          },
+          "exact_copies_reviewed": 101,
+          "labels": {
+            "annotated_all": {
+              "true_positives": 217,
+              "false_positives": 1,
+              "false_negatives": 1584,
+              "true_negatives": 1855,
+              "recall": 0.12048861743475847,
+              "false_positive_rate": 0.0005387931034482759,
+              "precision": 0.9954128440366973
+            },
+            "annotated_by_language": {
+              "en": {
+                "true_positives": 195,
+                "false_positives": 1,
+                "false_negatives": 712,
+                "true_negatives": 849,
+                "recall": 0.21499448732083792,
+                "false_positive_rate": 0.001176470588235294,
+                "precision": 0.9948979591836735
+              },
+              "zh": {
+                "true_positives": 22,
+                "false_positives": 0,
+                "false_negatives": 872,
+                "true_negatives": 1006,
+                "recall": 0.024608501118568233,
+                "false_positive_rate": 0.0,
+                "precision": 1.0
+              }
+            },
+            "inserted_exact_selected": 101,
+            "inserted_exact_total": 160,
+            "selected_by_language": {
+              "en": 274,
+              "zh": 45
+            },
+            "selected": 319
+          }
+        },
+        "global": {
+          "review": {
+            "seconds": 0.9052666999632493,
+            "peak_process_tree_rss_mib": 146.1953125,
+            "missed_rss_samples": 0
+          },
+          "seconds": 0.9052666999632493,
+          "candidates": 319,
+          "exact_copies_reviewed": 83,
+          "labels": {
+            "annotated_all": {
+              "true_positives": 221,
+              "false_positives": 15,
+              "false_negatives": 1580,
+              "true_negatives": 1841,
+              "recall": 0.12270960577456969,
+              "false_positive_rate": 0.008081896551724138,
+              "precision": 0.9364406779661016
+            },
+            "annotated_by_language": {
+              "en": {
+                "true_positives": 213,
+                "false_positives": 14,
+                "false_negatives": 694,
+                "true_negatives": 836,
+                "recall": 0.2348401323042999,
+                "false_positive_rate": 0.01647058823529412,
+                "precision": 0.9383259911894273
+              },
+              "zh": {
+                "true_positives": 8,
+                "false_positives": 1,
+                "false_negatives": 886,
+                "true_negatives": 1005,
+                "recall": 0.008948545861297539,
+                "false_positive_rate": 0.0009940357852882703,
+                "precision": 0.8888888888888888
+              }
+            },
+            "inserted_exact_selected": 83,
+            "inserted_exact_total": 160,
+            "selected_by_language": {
+              "en": 302,
+              "zh": 17
+            },
+            "selected": 319
+          }
+        }
+      },
+      {
+        "global": {
+          "review": {
+            "seconds": 0.9092687000520527,
+            "peak_process_tree_rss_mib": 145.9375,
+            "missed_rss_samples": 0
+          },
+          "seconds": 0.9092687000520527,
+          "candidates": 319,
+          "exact_copies_reviewed": 83,
+          "labels": {
+            "annotated_all": {
+              "true_positives": 221,
+              "false_positives": 15,
+              "false_negatives": 1580,
+              "true_negatives": 1841,
+              "recall": 0.12270960577456969,
+              "false_positive_rate": 0.008081896551724138,
+              "precision": 0.9364406779661016
+            },
+            "annotated_by_language": {
+              "en": {
+                "true_positives": 213,
+                "false_positives": 14,
+                "false_negatives": 694,
+                "true_negatives": 836,
+                "recall": 0.2348401323042999,
+                "false_positive_rate": 0.01647058823529412,
+                "precision": 0.9383259911894273
+              },
+              "zh": {
+                "true_positives": 8,
+                "false_positives": 1,
+                "false_negatives": 886,
+                "true_negatives": 1005,
+                "recall": 0.008948545861297539,
+                "false_positive_rate": 0.0009940357852882703,
+                "precision": 0.8888888888888888
+              }
+            },
+            "inserted_exact_selected": 83,
+            "inserted_exact_total": 160,
+            "selected_by_language": {
+              "en": 302,
+              "zh": 17
+            },
+            "selected": 319
+          }
+        },
+        "shortlist": {
+          "review": {
+            "seconds": 0.9313860000111163,
+            "peak_process_tree_rss_mib": 144.72265625,
+            "missed_rss_samples": 0
+          },
+          "seconds": 1.9136135000735521,
+          "candidates": 638,
+          "reference_evidence": {
+            "seconds": 0.9822275000624359,
+            "peak_process_tree_rss_mib": 157.44921875,
+            "missed_rss_samples": 0
+          },
+          "exact_copies_reviewed": 101,
+          "labels": {
+            "annotated_all": {
+              "true_positives": 217,
+              "false_positives": 1,
+              "false_negatives": 1584,
+              "true_negatives": 1855,
+              "recall": 0.12048861743475847,
+              "false_positive_rate": 0.0005387931034482759,
+              "precision": 0.9954128440366973
+            },
+            "annotated_by_language": {
+              "en": {
+                "true_positives": 195,
+                "false_positives": 1,
+                "false_negatives": 712,
+                "true_negatives": 849,
+                "recall": 0.21499448732083792,
+                "false_positive_rate": 0.001176470588235294,
+                "precision": 0.9948979591836735
+              },
+              "zh": {
+                "true_positives": 22,
+                "false_positives": 0,
+                "false_negatives": 872,
+                "true_negatives": 1006,
+                "recall": 0.024608501118568233,
+                "false_positive_rate": 0.0,
+                "precision": 1.0
+              }
+            },
+            "inserted_exact_selected": 101,
+            "inserted_exact_total": 160,
+            "selected_by_language": {
+              "en": 274,
+              "zh": 45
+            },
+            "selected": 319
+          }
+        }
+      }
+    ],
+    "full_eligible_rows": 2513,
+    "full_evidence_seconds": 2.046134299831465,
+    "full_evidence_peak_rss_mib": 201.28515625,
+    "minimum_window_matching_full_evidence_queue": 355,
+    "shortlist_matches_full_evidence_order": true,
+    "shortlist_overlap_with_full_evidence_queue": 319,
+    "adaptive_verified_attempts": [
+      {
+        "window": 638,
+        "accepted": true,
+        "used_tail_bound": true,
+        "seconds": 1.9296595000196248,
+        "review_seconds": 0.9436120999744162,
+        "evidence_seconds": 0.98301620001439
+      }
+    ],
+    "full_evidence_queue_metrics": {
+      "annotated_all": {
+        "true_positives": 217,
+        "false_positives": 1,
+        "false_negatives": 1584,
+        "true_negatives": 1855,
+        "recall": 0.12048861743475847,
+        "false_positive_rate": 0.0005387931034482759,
+        "precision": 0.9954128440366973
+      },
+      "annotated_by_language": {
+        "en": {
+          "true_positives": 195,
+          "false_positives": 1,
+          "false_negatives": 712,
+          "true_negatives": 849,
+          "recall": 0.21499448732083792,
+          "false_positive_rate": 0.001176470588235294,
+          "precision": 0.9948979591836735
+        },
+        "zh": {
+          "true_positives": 22,
+          "false_positives": 0,
+          "false_negatives": 872,
+          "true_negatives": 1006,
+          "recall": 0.024608501118568233,
+          "false_positive_rate": 0.0,
+          "precision": 1.0
+        }
+      },
+      "inserted_exact_selected": 101,
+      "inserted_exact_total": 160,
+      "selected_by_language": {
+        "en": 274,
+        "zh": 45
+      },
+      "selected": 319
+    }
+  },
+  "mixed_35189": {
+    "reference_sha256": "a49e2a021856994c712d2bd577401548289bd3946f55f28edc89355b7b26e1f5",
+    "manifest_sha256": [
+      "9a3cbd24ebff675ed22efe7249e3351863164fe9cc1417c9fa6dd4415ab95a6b"
+    ],
+    "candidate_window": 638,
+    "certified_against_pooled_upper_bound": false,
+    "summary": {
+      "global": {
+        "review": {
+          "seconds": 0.9911885000765324,
+          "peak_process_tree_rss_mib": 147.703125,
+          "missed_rss_samples": 0
+        },
+        "seconds": 0.9911885000765324,
+        "candidates": 319,
+        "exact_copies_reviewed": 65,
+        "median_seconds": 0.9813150999834761
+      },
+      "shortlist": {
+        "review": {
+          "seconds": 0.9768668999895453,
+          "peak_process_tree_rss_mib": 150.7109375,
+          "missed_rss_samples": 0
+        },
+        "seconds": 3.7333570000482723,
+        "candidates": 638,
+        "reference_evidence": {
+          "seconds": 2.756490100058727,
+          "peak_process_tree_rss_mib": 173.9453125,
+          "missed_rss_samples": 1
+        },
+        "exact_copies_reviewed": 87,
+        "median_seconds": 3.755084100062959
+      }
+    },
+    "runs": [
+      {
+        "global": {
+          "review": {
+            "seconds": 0.9911885000765324,
+            "peak_process_tree_rss_mib": 147.703125,
+            "missed_rss_samples": 0
+          },
+          "seconds": 0.9911885000765324,
+          "candidates": 319,
+          "exact_copies_reviewed": 65
+        },
+        "shortlist": {
+          "review": {
+            "seconds": 0.9768668999895453,
+            "peak_process_tree_rss_mib": 150.7109375,
+            "missed_rss_samples": 0
+          },
+          "seconds": 3.7333570000482723,
+          "candidates": 638,
+          "reference_evidence": {
+            "seconds": 2.756490100058727,
+            "peak_process_tree_rss_mib": 173.9453125,
+            "missed_rss_samples": 1
+          },
+          "exact_copies_reviewed": 87
+        }
+      },
+      {
+        "shortlist": {
+          "review": {
+            "seconds": 1.0268398999469355,
+            "peak_process_tree_rss_mib": 150.8671875,
+            "missed_rss_samples": 1
+          },
+          "seconds": 3.769141500000842,
+          "candidates": 638,
+          "reference_evidence": {
+            "seconds": 2.7423016000539064,
+            "peak_process_tree_rss_mib": 174.37109375,
+            "missed_rss_samples": 0
+          },
+          "exact_copies_reviewed": 87
+        },
+        "global": {
+          "review": {
+            "seconds": 0.9813150999834761,
+            "peak_process_tree_rss_mib": 149.7265625,
+            "missed_rss_samples": 0
+          },
+          "seconds": 0.9813150999834761,
+          "candidates": 319,
+          "exact_copies_reviewed": 65
+        }
+      },
+      {
+        "global": {
+          "review": {
+            "seconds": 0.9743971999268979,
+            "peak_process_tree_rss_mib": 149.51953125,
+            "missed_rss_samples": 0
+          },
+          "seconds": 0.9743971999268979,
+          "candidates": 319,
+          "exact_copies_reviewed": 65
+        },
+        "shortlist": {
+          "review": {
+            "seconds": 1.0025202000979334,
+            "peak_process_tree_rss_mib": 147.1640625,
+            "missed_rss_samples": 0
+          },
+          "seconds": 3.755084100062959,
+          "candidates": 638,
+          "reference_evidence": {
+            "seconds": 2.7525638999650255,
+            "peak_process_tree_rss_mib": 173.94140625,
+            "missed_rss_samples": 0
+          },
+          "exact_copies_reviewed": 87
+        }
+      }
+    ],
+    "full_eligible_rows": 26793,
+    "full_evidence_seconds": 10.75264890003018,
+    "full_evidence_peak_rss_mib": 846.66796875,
+    "minimum_window_matching_full_evidence_queue": 1642,
+    "shortlist_matches_full_evidence_order": false,
+    "shortlist_overlap_with_full_evidence_queue": 139,
+    "adaptive_verified_attempts": [
+      {
+        "window": 638,
+        "accepted": false,
+        "seconds": 3.696385100018233
+      },
+      {
+        "window": 1276,
+        "accepted": false,
+        "seconds": 3.9855440000537783
+      },
+      {
+        "window": 2552,
+        "accepted": true,
+        "used_tail_bound": true,
+        "seconds": 4.362342600012198,
+        "review_seconds": 1.0516923000104725,
+        "evidence_seconds": 3.306808000081219
+      }
+    ]
+  }
+}
