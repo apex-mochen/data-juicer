@@ -124,6 +124,7 @@ def run(
     trace_num=None,
     trace_order=None,
     scored_parquet=False,
+    scoring_options=None,
 ):
     job = recipe_root / tag
     job.mkdir()
@@ -160,6 +161,7 @@ def run(
                             **({"index_cache_dir": cache.as_posix()} if cache is not None else {}),
                             **({"trace_order": trace_order} if trace_order is not None else {}),
                             **({"stats_export_path": scored_path.as_posix()} if scored_parquet else {}),
+                            **(scoring_options or {}),
                         }
                     }
                 ],

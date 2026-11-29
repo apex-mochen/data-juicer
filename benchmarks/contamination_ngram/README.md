@@ -155,3 +155,16 @@ python benchmarks/contamination_ngram/benchmark_review_queue_projection.py \
 | Wide scored shards | 1.795 s / 281 MiB | 1.478 s / 261 MiB |
 
 Each cell reports median CLI wall time and max sampled RSS across five runs. Both methods produced the same 319 full records within each fixture, and the narrow and wide fixtures selected the same IDs in the same order with exact score and count equality. The benchmark measures the review merge stage on previously scored inputs.
+
+## Validate score provenance across independent jobs
+
+Replay the same four input shards from the ranked-trace experiment and the reference JSONL from the columnar-mask experiment. Use the prior review-queue run for the unsigned scores and output queue. The [provenance results](review-queue-provenance-results.json) record the source hashes, tested revision, and process wall times.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_review_queue_provenance.py \
+  --checkout ../review-provenance --ranked-run ./ranked-run \
+  --index-run ./columnar-mask-run --legacy-run ./merge-review-run \
+  --output ./review-provenance-run
+```
+
+Each Data-Juicer job builds its reference index independently and records the scoring digest. The replay compares every overlap ratio, match count, and row ID with the prior scores. It compares the 319 selected records with the prior queue, excluding the new digest field. Two additional scoring jobs use a different reference and a different normalization setting, respectively. The strict merge must reject each mismatch and unsigned inputs without replacing the previously published queue.
