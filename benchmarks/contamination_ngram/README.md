@@ -239,3 +239,25 @@ Both arms build the reference index separately in each of four CLI scoring jobs.
 The [full replay report](review-provenance-rescore-results.json) contains one complete run per version. The smaller 5.1.0 files reflect Snappy and dictionary encoding of nested scalar columns. The time samples also include dependency-version differences and independent reference index rebuilds.
 
 The local [CPU cleanup smoke results](cpu-cleanup-smoke-results.json) record the same 96-row filter fixture before and after the cleanup change on upstream main. With PyTorch absent and package indexes disabled, the patched run finishes and its scored intermediate matches the original run's intermediate.
+
+## Reuse a reference index across signed scoring jobs
+
+Use the [combined validation revision](https://github.com/apex-mochen/data-juicer/commit/24e122f10c5ce94f53f4aec9ce66dca0bacfe104), which combines the persistent index in Data-Juicer #1279, the typed scoring and strict review in #1286, and the CPU cleanup in #1287. Use a standard Python virtual environment with Datasets 4.8.4. The inputs and baseline queue are the same as in the full CPU replay above.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_review_shared_index.py \
+  --checkout ../shared-contamination-index-review \
+  --query ./ranked-run/combined.parquet --reference ./columnar-mask-run/reference.jsonl \
+  --baseline ./full-cpu-review/locked_writer --output ./shared-index-review
+```
+
+Each trial launches four fresh scoring processes with two workers per job and finishes by merging a strict 319-record queue. The shared-cache arm starts with an empty index directory on every trial, so the first build and cache write are timed. The rebuild arm builds the index in every job. The runner alternates arm order and checks all scored rows, the retained IDs in order, and the full review queue against the recorded baseline. It also verifies the number of index builds from the score-job logs.
+
+| Mode | Median full pipeline | Input rows/s | Median operator preparation | Max sampled RSS |
+| --- | ---: | ---: | ---: | ---: |
+| Rebuild each reference index | 53.315 s | 660.0 | 23.411 s | 899 MiB |
+| Share one cache per trial | 35.613 s | 988.1 | 6.068 s | 900 MiB |
+
+The [raw report](review-shared-index-results.json) records three paired trials with dataset transformation caching disabled. Each shared-cache trial wrote the same 36,414,416-byte index and reduced the number of index builds from four to one. All trials reproduced the 35,189 complete scored rows, 8,396 ordered retained IDs, and 319 ordered review records.
+
+The invalidation probe replaces the reference at the same path using the same byte length and modification time. The two overlap scores change from `[1.0, 0.0]` to `[0.0, 1.0]`. The cache gets a new entry and the score provenance changes. The strict merge rejects the mixed inputs and preserves the previous queue byte for byte. All 37 focused scoring and review tests passed on the combined revision.

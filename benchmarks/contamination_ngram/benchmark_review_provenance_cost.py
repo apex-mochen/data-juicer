@@ -35,7 +35,7 @@ def split_input(query, root, shard_count):
     return table.num_rows, paths
 
 
-def execute(checkout, root, tag, signed, shards, reference, overlay, workers, budget):
+def execute(checkout, root, tag, signed, shards, reference, overlay, workers, budget, *, cache=None):
     session = root / tag
     session.mkdir()
     scoring = []
@@ -49,7 +49,7 @@ def execute(checkout, root, tag, signed, shards, reference, overlay, workers, bu
             job,
             shard,
             reference,
-            None,
+            cache,
             overlay,
             workers,
             scored_parquet=True,
