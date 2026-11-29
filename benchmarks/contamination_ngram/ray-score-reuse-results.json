@@ -1,0 +1,240 @@
+{
+  "integration_commit": "fc2fadb21a0c971096ff8e259c0db0340a859016",
+  "input_shards_sha256": [
+    "31368753f71e04434d5f5007daf38f33f6f6f43f4048090cf8b59a1d14de5f6b",
+    "1adde1bbfca5e3c533124bf4db8d06bae1b2b04127475e90901d3b89ae8d4789",
+    "37a7b8115b101758f3373d52f8e1f38c7517c3fbb605d73fbe3a61851020ef60",
+    "ea1aec90226435d997c2349eaf08088485025337444cde71f1d886013deef283"
+  ],
+  "reference_sha256": "a49e2a021856994c712d2bd577401548289bd3946f55f28edc89355b7b26e1f5",
+  "input_rows": 35189,
+  "rows_with_deterministic_synthetic_binary_payload": 35189,
+  "synthetic_binary_bytes_per_row": 16384,
+  "review_budget": 319,
+  "workers": 2,
+  "ray_object_store_mib": 4096,
+  "os": "win32",
+  "python": "3.12.14",
+  "ray_version": "2.52.0",
+  "pyarrow_version": "26.0.1",
+  "runs": [
+    {
+      "repeat": 0,
+      "mode": "projected",
+      "ray": {
+        "seconds": 22.217376500018872,
+        "peak_process_tree_rss_mib": 6563.203125,
+        "missed_rss_samples": 1,
+        "ray_startup_seconds": 2.2135273000458255,
+        "read_plan_and_index_seconds": 5.533816699986346,
+        "score_export_path_seconds": 6.203220600029454,
+        "retain_export_path_seconds": 6.4431519999634475,
+        "ray_shutdown_seconds": 0.328679500031285,
+        "spilled_bytes": 0,
+        "restored_bytes": 0
+      },
+      "review": {
+        "seconds": 1.0299355000024661,
+        "peak_process_tree_rss_mib": 148.02734375,
+        "missed_rss_samples": 0
+      },
+      "end_to_end_seconds": 23.24731200002134,
+      "end_to_end_rows_per_second": 1513.6803773256754,
+      "scored_parquet_bytes": 5072854,
+      "executed_scoring_plans": 2,
+      "retained_rows": 8396,
+      "review_rows": 319
+    },
+    {
+      "repeat": 0,
+      "mode": "reused",
+      "ray": {
+        "seconds": 16.89556159998756,
+        "peak_process_tree_rss_mib": 6097.1796875,
+        "missed_rss_samples": 0,
+        "ray_startup_seconds": 2.2076005999697372,
+        "read_plan_and_index_seconds": 5.517778999987058,
+        "score_export_path_seconds": 6.452112099970691,
+        "retain_export_path_seconds": 0.5576104000210762,
+        "ray_shutdown_seconds": 0.7275379999773577,
+        "spilled_bytes": 0,
+        "restored_bytes": 0
+      },
+      "review": {
+        "seconds": 0.9548253000248224,
+        "peak_process_tree_rss_mib": 149.9453125,
+        "missed_rss_samples": 0
+      },
+      "end_to_end_seconds": 17.85038690001238,
+      "end_to_end_rows_per_second": 1971.329820306337,
+      "scored_parquet_bytes": 5072854,
+      "executed_scoring_plans": 1,
+      "retained_rows": 8396,
+      "review_rows": 319
+    },
+    {
+      "repeat": 1,
+      "mode": "reused",
+      "ray": {
+        "seconds": 16.802552900044248,
+        "peak_process_tree_rss_mib": 6152.30859375,
+        "missed_rss_samples": 1,
+        "ray_startup_seconds": 2.1069334000349045,
+        "read_plan_and_index_seconds": 5.480683600064367,
+        "score_export_path_seconds": 5.989370099967346,
+        "retain_export_path_seconds": 1.1421384999994189,
+        "ray_shutdown_seconds": 0.5708891999674961,
+        "spilled_bytes": 0,
+        "restored_bytes": 0
+      },
+      "review": {
+        "seconds": 1.0234833001159132,
+        "peak_process_tree_rss_mib": 149.8203125,
+        "missed_rss_samples": 1
+      },
+      "end_to_end_seconds": 17.82603620016016,
+      "end_to_end_rows_per_second": 1974.0226938215148,
+      "scored_parquet_bytes": 5072854,
+      "executed_scoring_plans": 1,
+      "retained_rows": 8396,
+      "review_rows": 319
+    },
+    {
+      "repeat": 1,
+      "mode": "projected",
+      "ray": {
+        "seconds": 21.88906469999347,
+        "peak_process_tree_rss_mib": 6509.390625,
+        "missed_rss_samples": 0,
+        "ray_startup_seconds": 2.187385500059463,
+        "read_plan_and_index_seconds": 5.445191900013015,
+        "score_export_path_seconds": 6.026937099988572,
+        "retain_export_path_seconds": 6.435157999978401,
+        "ray_shutdown_seconds": 0.31421350000891834,
+        "spilled_bytes": 0,
+        "restored_bytes": 0
+      },
+      "review": {
+        "seconds": 1.017701500095427,
+        "peak_process_tree_rss_mib": 147.828125,
+        "missed_rss_samples": 0
+      },
+      "end_to_end_seconds": 22.906766200088896,
+      "end_to_end_rows_per_second": 1536.1836626185777,
+      "scored_parquet_bytes": 5072854,
+      "executed_scoring_plans": 2,
+      "retained_rows": 8396,
+      "review_rows": 319
+    },
+    {
+      "repeat": 2,
+      "mode": "projected",
+      "ray": {
+        "seconds": 21.903646199963987,
+        "peak_process_tree_rss_mib": 6658.33203125,
+        "missed_rss_samples": 0,
+        "ray_startup_seconds": 2.1388005999615416,
+        "read_plan_and_index_seconds": 5.4142312000039965,
+        "score_export_path_seconds": 6.02058620005846,
+        "retain_export_path_seconds": 6.5107802000129595,
+        "ray_shutdown_seconds": 0.3198885000310838,
+        "spilled_bytes": 0,
+        "restored_bytes": 0
+      },
+      "review": {
+        "seconds": 1.090433600009419,
+        "peak_process_tree_rss_mib": 149.39453125,
+        "missed_rss_samples": 0
+      },
+      "end_to_end_seconds": 22.994079799973406,
+      "end_to_end_rows_per_second": 1530.3504339425967,
+      "scored_parquet_bytes": 5072854,
+      "executed_scoring_plans": 2,
+      "retained_rows": 8396,
+      "review_rows": 319
+    },
+    {
+      "repeat": 2,
+      "mode": "reused",
+      "ray": {
+        "seconds": 16.494132000021636,
+        "peak_process_tree_rss_mib": 6176.67578125,
+        "missed_rss_samples": 0,
+        "ray_startup_seconds": 2.173395499936305,
+        "read_plan_and_index_seconds": 5.483133899979293,
+        "score_export_path_seconds": 5.960415199981071,
+        "retain_export_path_seconds": 1.159753300016746,
+        "ray_shutdown_seconds": 0.3108669000212103,
+        "spilled_bytes": 0,
+        "restored_bytes": 0
+      },
+      "review": {
+        "seconds": 1.0172218000516295,
+        "peak_process_tree_rss_mib": 150.09765625,
+        "missed_rss_samples": 1
+      },
+      "end_to_end_seconds": 17.511353800073266,
+      "end_to_end_rows_per_second": 2009.496261782614,
+      "scored_parquet_bytes": 5072854,
+      "executed_scoring_plans": 1,
+      "retained_rows": 8396,
+      "review_rows": 319
+    }
+  ],
+  "median": {
+    "projected": {
+      "end_to_end_seconds": 22.994079799973406,
+      "end_to_end_rows_per_second": 1530.3504339425967,
+      "scored_parquet_bytes": 5072854
+    },
+    "reused": {
+      "end_to_end_seconds": 17.82603620016016,
+      "end_to_end_rows_per_second": 1974.0226938215148,
+      "scored_parquet_bytes": 5072854
+    }
+  },
+  "known_copy_audits": [
+    {
+      "run": "round-0-projected",
+      "prepared_query_sha256": "5141806c9c9a425ca09652d1ff99a8ef95229bb14bf6c73fea6b36d542a1106b",
+      "known_exact_copies": 319,
+      "removed_by_filter": 319,
+      "selected_for_review": 65
+    },
+    {
+      "run": "round-0-reused",
+      "prepared_query_sha256": "5141806c9c9a425ca09652d1ff99a8ef95229bb14bf6c73fea6b36d542a1106b",
+      "known_exact_copies": 319,
+      "removed_by_filter": 319,
+      "selected_for_review": 65
+    },
+    {
+      "run": "round-1-projected",
+      "prepared_query_sha256": "5141806c9c9a425ca09652d1ff99a8ef95229bb14bf6c73fea6b36d542a1106b",
+      "known_exact_copies": 319,
+      "removed_by_filter": 319,
+      "selected_for_review": 65
+    },
+    {
+      "run": "round-1-reused",
+      "prepared_query_sha256": "5141806c9c9a425ca09652d1ff99a8ef95229bb14bf6c73fea6b36d542a1106b",
+      "known_exact_copies": 319,
+      "removed_by_filter": 319,
+      "selected_for_review": 65
+    },
+    {
+      "run": "round-2-projected",
+      "prepared_query_sha256": "5141806c9c9a425ca09652d1ff99a8ef95229bb14bf6c73fea6b36d542a1106b",
+      "known_exact_copies": 319,
+      "removed_by_filter": 319,
+      "selected_for_review": 65
+    },
+    {
+      "run": "round-2-reused",
+      "prepared_query_sha256": "5141806c9c9a425ca09652d1ff99a8ef95229bb14bf6c73fea6b36d542a1106b",
+      "known_exact_copies": 319,
+      "removed_by_filter": 319,
+      "selected_for_review": 65
+    }
+  ]
+}

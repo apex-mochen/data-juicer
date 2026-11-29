@@ -892,3 +892,20 @@ The measurements use the median of three pairs on Windows with Python 3.12.14 an
 | ID, text and stats | 6.033 | 23.005 | 1,529.6 | 4.8 | 6,650 |
 
 Projection cut scored bytes by 99.13%, and median end-to-end throughput rose 2.65%. The projected arm finished 0.214 to 0.977 seconds sooner in the three pairs. All six runs matched 35,189 signed scores, 8,396 retained training rows, and 319 complete ordered review records. Ray still scored both the export and retained branches, and the local test showed no reduction in sampled peak memory. [Per-run timings and input digests](ray-score-projection-results.json)
+
+## Reuse scored Ray blocks across both outputs
+
+Use the same projected Parquet export in both arms. The benchmark toggles `stats_export_reuse_scored` to share the scored blocks between the early score writer and downstream filtering. Both arms keep the same Arrow schemas and use the same n-gram index and review settings. The candidate executes the blocking steps against a local scored dataset and only publishes it to the executor after the writer succeeds. The Ray regression tests count the rows sent through scoring and retry an injected writer failure on the same input.
+
+Run the projection command above against the integration revision recorded in the reuse results. Add `--compare-reuse --object-store-mib 4096 --payload-bytes 16384`. Use a new directory for each run. The measurement uses Ray 2.52.0 with gRPC support to read the local cluster's spill and restore counters. The runner checks the number of executed scoring plans as well as exact signed scores, retained payloads and ordered review records.
+
+| Scored block reuse | Scoring plans | Downstream write median (s) | End-to-end median (s) | Median rows/s |
+| --- | ---: | ---: | ---: | ---: |
+| Off | 2 | 6.443 | 22.994 | 1,530.4 |
+| On | 1 | 1.142 | 17.826 | 1,974.0 |
+
+Median throughput rose 28.99% in the three paired 4 GiB sessions, with zero bytes spilled. All six runs matched 35,189 signed scores, 8,396 complete retained rows, and the 319 ordered review records. The contamination filter removed all 319 injected exact copies, and the budgeted queue included the same 65 copies on both paths. That audit checks the known positives only. Independently labelled negatives would be needed to compute a false-positive rate. [Raw timings and input digests](ray-score-reuse-results.json)
+
+For the spill test, use the same input with `--object-store-mib 1024 --repeats 2`. The 1 GiB runs reproduced the same signed scores and output records. Median time fell from 44.665 to 28.851 seconds, and median throughput rose from 787.9 to 1,219.8 rows/s. Mean cumulative spilled bytes fell from 9.30 to 5.33 GiB. The spill counter includes repeated spills of the same logical data during execution. [Spill run timings and audit](ray-score-reuse-spill-results.json)
+
+The Windows run with a 2 GiB object store and a 64 KiB payload per input row stopped in the control arm while restoring spilled objects. The raylet reported `CreateFileMapping() failed` with Windows error 1455. An earlier 512 MiB trial timed out while starting the local raylet. Both configurations lack paired results.

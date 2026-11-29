@@ -1,4 +1,4 @@
-"""Compare full and projected Ray score exports through signed Parquet review."""
+"""Measure Ray score export projection and scoring reuse through signed Parquet review."""
 
 import argparse
 import json
@@ -19,6 +19,7 @@ from benchmark_review_suite_reservations import review
 
 REVIEW_COLUMNS = ["id", "text"]
 FORMATS = ("full", "projected")
+REUSE_MODES = ("projected", "reused")
 
 
 def stage_inputs(sources, output, payload_bytes):
@@ -37,12 +38,17 @@ def stage_inputs(sources, output, payload_bytes):
 
 def run_ray(args):
     import ray
+    from ray._private.internal_api import get_memory_info_reply, get_state_from_address
 
     from data_juicer.core.data.ray_dataset import RayDataset
     from data_juicer.ops.filter.benchmark_contamination_filter import BenchmarkContaminationFilter
 
     began = perf_counter()
-    ray.init(address="local", num_cpus=args.workers, include_dashboard=False, logging_level="ERROR")
+    options = {}
+    if args.object_store_mib is not None:
+        options["object_store_memory"] = args.object_store_mib * 2**20
+        options["object_spilling_directory"] = (args.output / "spill").as_posix()
+    context = ray.init(address="local", num_cpus=args.workers, include_dashboard=False, logging_level="ERROR", **options)
     started = perf_counter()
     try:
         ray.data.DataContext.get_current().execution_options.preserve_order = True
@@ -56,13 +62,16 @@ def run_ray(args):
             batch_size=256,
             num_proc=args.workers,
             stats_export_path=(args.output / "scored.parquet").as_posix(),
-            stats_export_columns=REVIEW_COLUMNS if args.mode == "projected" else None,
+            stats_export_columns=REVIEW_COLUMNS if args.mode != "full" else None,
+            **({"stats_export_reuse_scored": True} if args.mode == "reused" else {}),
         )
         prepared = perf_counter()
         retained = dataset.process(op).data
         scores_written = perf_counter()
         retained.write_parquet((args.output / "retained.parquet").as_posix())
         retained_written = perf_counter()
+        memory = get_memory_info_reply(get_state_from_address(context.address_info["gcs_address"])).store_stats
+        shutdown_started = perf_counter()
     finally:
         ray.shutdown()
     timings = {
@@ -70,7 +79,9 @@ def run_ray(args):
         "read_plan_and_index_seconds": prepared - started,
         "score_export_path_seconds": scores_written - prepared,
         "retain_export_path_seconds": retained_written - scores_written,
-        "ray_shutdown_seconds": perf_counter() - retained_written,
+        "ray_shutdown_seconds": perf_counter() - shutdown_started,
+        "spilled_bytes": memory.spilled_bytes_total,
+        "restored_bytes": memory.restored_bytes_total,
     }
     (args.output / "ray-timings.json").write_text(json.dumps(timings), encoding="utf-8")
 
@@ -94,8 +105,10 @@ def run_benchmark(args):
     }
     runs = []
     expected = None
+    modes = REUSE_MODES if args.compare_reuse else FORMATS
+    object_store = [] if args.object_store_mib is None else ["--object-store-mib", str(args.object_store_mib)]
     for repeat in range(args.repeats):
-        order = FORMATS if repeat % 2 == 0 else tuple(reversed(FORMATS))
+        order = modes if repeat % 2 == 0 else tuple(reversed(modes))
         for mode in order:
             session = args.output / f"round-{repeat}-{mode}"
             session.mkdir()
@@ -112,6 +125,7 @@ def run_benchmark(args):
                     str(args.reference),
                     "--output",
                     str(session),
+                    *object_store,
                     "--inputs",
                     *map(str, paths),
                 ],
@@ -121,7 +135,7 @@ def run_benchmark(args):
             )
             scored = parquet_parts(session / "scored.parquet")
             total_bytes = sum(path.stat().st_size for path in scored)
-            if mode == "projected":
+            if mode != "full":
                 for path in scored:
                     assert set(pq.read_schema(path).names) == {*REVIEW_COLUMNS, STATS}
             review_result, queue = review(
@@ -149,6 +163,12 @@ def run_benchmark(args):
             assert retained.equals(expected[1]), "Ordered retained training rows differ"
             assert queue.equals(expected[2]), "Ordered review records differ"
             elapsed = ray_result["seconds"] + review_result["seconds"]
+            scoring_passes = sum(
+                "Execution plan" in line and "MapBatches(compute_stats_batched)" in line
+                for line in (session / "ray.log").read_text(encoding="utf-8").splitlines()
+            )
+            if args.compare_reuse:
+                assert scoring_passes == (1 if mode == "reused" else 2), "Unexpected number of scoring plans"
             runs.append(
                 {
                     "repeat": repeat,
@@ -158,6 +178,7 @@ def run_benchmark(args):
                     "end_to_end_seconds": elapsed,
                     "end_to_end_rows_per_second": len(query_ids) / elapsed,
                     "scored_parquet_bytes": total_bytes,
+                    "executed_scoring_plans": scoring_passes,
                     "retained_rows": len(retained),
                     "review_rows": len(queue),
                 }
@@ -174,6 +195,7 @@ def run_benchmark(args):
         "synthetic_binary_bytes_per_row": args.payload_bytes,
         "review_budget": args.budget,
         "workers": args.workers,
+        "ray_object_store_mib": args.object_store_mib,
         "os": sys.platform,
         "python": sys.version.split()[0],
         "ray_version": version("ray"),
@@ -184,7 +206,7 @@ def run_benchmark(args):
                 key: median(run[key] for run in runs if run["mode"] == mode)
                 for key in ("end_to_end_seconds", "end_to_end_rows_per_second", "scored_parquet_bytes")
             }
-            for mode in FORMATS
+            for mode in modes
         },
     }
     (args.output / "ray-score-projection-results.json").write_text(
@@ -202,8 +224,10 @@ def main():
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--payload-bytes", type=int, default=4096)
     parser.add_argument("--budget", type=int, default=319)
+    parser.add_argument("--object-store-mib", type=int)
+    parser.add_argument("--compare-reuse", action="store_true")
     parser.add_argument("--run-ray", action="store_true", help=argparse.SUPPRESS)
-    parser.add_argument("--mode", choices=FORMATS, help=argparse.SUPPRESS)
+    parser.add_argument("--mode", choices=(*FORMATS, "reused"), help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.run_ray:
         run_ray(args)
