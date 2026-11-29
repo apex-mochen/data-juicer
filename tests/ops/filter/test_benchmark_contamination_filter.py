@@ -547,6 +547,9 @@ class BenchmarkContaminationFilterTest(DataJuicerTestCaseBase):
         expected = [scalar.compute_stats_single({"text": text, Fields.stats: {}})[Fields.stats] for text in texts]
         scored = batch.compute_stats_batched({"text": texts, Fields.stats: [{} for _ in texts]})
         self.assertEqual(scored[Fields.stats], expected)
+        inferred = pa.struct(list(pa.Table.from_pylist(scored[Fields.stats]).schema))
+        declared = batch._add_stats_column(Dataset.from_dict({"text": texts})).data.schema.field(Fields.stats).type
+        self.assertEqual(inferred, declared)
         for stats in scored[Fields.stats]:
             self.assertEqual(len(stats["contamination_ratio_reference_provenance"]), 64)
 
