@@ -241,6 +241,15 @@ def _iter_word_shingles(tokens, window_size):
         carry = words[-(window_size - 1) :] if window_size > 1 else []
 
 
+def _minhash_block_minima(hashes, perm_a, perm_b):
+    """Reduce one nonempty block with the existing unsigned hash arithmetic."""
+    permuted = hashes[:, None] * perm_a[None, :]
+    permuted += perm_b
+    np.remainder(permuted, MERSENNE_PRIME, out=permuted)
+    # Casting keeps the low 32 bits. It must happen before taking the minimum.
+    return permuted.astype(np.uint32).min(axis=0)
+
+
 def sha1_hash32(data):
     """
     Directly taken from datasketch package to avoid dependency.
@@ -499,11 +508,8 @@ class DocumentMinhashDeduplicator(Deduplicator):
         if not unique_shingles:
             return
         hv = np.fromiter((sha1_hash32(shingle) for shingle in unique_shingles), dtype=np.uint64)
-        phv = np.bitwise_and(
-            (hv[:, None] * self.perm_a + self.perm_b) % MERSENNE_PRIME,
-            MAX_HASH,
-        )
-        np.minimum(hash_values, phv.min(axis=0), out=hash_values)
+        block_min = _minhash_block_minima(hv, self.perm_a, self.perm_b)
+        np.minimum(hash_values, block_min, out=hash_values)
 
     def compute_hash(self, sample):
         """
