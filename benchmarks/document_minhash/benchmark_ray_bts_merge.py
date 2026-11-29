@@ -27,8 +27,23 @@ def chained_parent_map(rows):
     return dict(links)
 
 
+def skewed_parent_map(rows, owned_percent, block_size):
+    owned_rows = rows * owned_percent // 100
+    graph = {}
+    for index in range(owned_rows):
+        block, offset = divmod(index, block_size)
+        uid = (block * 4 + 4) * block_size + offset
+        graph[uid] = uid % 67
+    for index in range(rows - owned_rows):
+        block, offset = divmod(index, block_size)
+        group, partition = divmod(block, 3)
+        uid = (group * 4 + partition + 1) * block_size + offset
+        graph[uid] = uid % 67
+    return graph
+
+
 def worker(args):
-    from data_juicer.ops.deduplicator.ray_bts_minhash_deduplicator import BTSUnionFind
+    from data_juicer.ops.deduplicator.ray_bts_minhash_deduplicator import BATCH_SIZE, BTSUnionFind
 
     actor = BTSUnionFind(256, 1 if args.case == "exchange-one" else 4, 0, [], 20, 10)
     edges = []
@@ -36,7 +51,10 @@ def worker(args):
         actor.parent = chained_parent_map(args.rows)
         run = actor.rebalancing
     else:
-        actor.parent = {uid: uid % 67 for uid in range(67, args.rows + 67)}
+        if args.owned_percent is None:
+            actor.parent = {uid: uid % 67 for uid in range(67, args.rows + 67)}
+        else:
+            actor.parent = skewed_parent_map(args.rows, args.owned_percent, BATCH_SIZE)
         actor.old_parent = {uid: root for uid, root in actor.parent.items() if uid % 3}
         actor.set_edge_buffer = lambda uids, roots: edges.extend([uids, roots])
         run = actor.communication
@@ -88,7 +106,11 @@ def main(args):
         },
         "cases": {},
     }
-    for case in ("exchange-four", "exchange-one", "rebalance"):
+    cases = ("exchange-four", "exchange-one", "rebalance")
+    if args.owned_percent is not None:
+        report["owned_percent"] = args.owned_percent
+        cases = ("exchange-four",)
+    for case in cases:
         runs = {arm: [] for arm in checkouts}
         output = args.output / case
         output.mkdir()
@@ -98,6 +120,8 @@ def main(args):
                 checkout = checkouts[arm]
                 env = os.environ | {"PYTHONPATH": os.pathsep.join(str(p) for p in [checkout, *args.extra_pythonpath])}
                 argv = [sys.executable, __file__, "--worker", "--case", case, "--rows", str(args.rows)]
+                if args.owned_percent is not None:
+                    argv.extend(["--owned-percent", str(args.owned_percent)])
                 log = output / f"pair-{pair}-{arm}.log"
                 with log.open("wb") as handle:
                     subprocess.run(argv, env=env, cwd=checkout, stdout=handle, stderr=subprocess.STDOUT, check=True)
@@ -122,6 +146,7 @@ if __name__ == "__main__":
         parser.add_argument(f"--{name}", type=lambda path: Path(path).resolve())
     parser.add_argument("--rows", type=int, default=400000)
     parser.add_argument("--pairs", type=int, default=3)
+    parser.add_argument("--owned-percent", type=int, choices=range(101), metavar="0-100")
     parser.add_argument("--extra-pythonpath", type=Path, action="append", default=[])
     parser.add_argument("--worker", action="store_true")
     parser.add_argument("--case", choices=("exchange-four", "exchange-one", "rebalance"))
@@ -130,6 +155,8 @@ if __name__ == "__main__":
         parser.error("use positive --rows and --pairs")
     if args.worker and args.case is None:
         parser.error("provide --case for a worker")
+    if args.worker and args.owned_percent is not None and args.case != "exchange-four":
+        parser.error("--owned-percent selects the four-partition exchange")
     if not args.worker and any(getattr(args, name) is None for name in ("before", "after", "output")):
         parser.error("provide --before, --after and --output")
     worker(args) if args.worker else main(args)

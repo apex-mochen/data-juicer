@@ -509,3 +509,33 @@ The isolated benchmark times production merge methods on deterministic graphs. I
 The four-partition edge fixture has 400,000 parent entries, of which 100,000 belong to the actor. Actual retention varies with the distribution of document UIDs and duplicates. The full-session results cover one local CPU cluster on Windows.
 
 The same full command with `--pairs 1` compared the integration revisions `f45afdd` and `0579f6d` containing #1291 through #1294. Both exported the exact oracle and merge time fell from 1.582 to 1.199 seconds. The standalone and combined checkouts passed 31 and 41 selected tests respectively. Each run deselected the two C++ deduplication tests and the tag selection. [Per-run timings, working sets and checksums](results-ray-minhash-bts-merge.json)
+
+### Exchange memory across partition loads
+
+The four-partition probe uses 100,000, 400,000 and 1,600,000 parent entries with 25%, 90% or 100% retained by the measured actor. It places the local keys first and distributes the remaining keys among the other three partitions. The grid includes a fully local workload in a four-actor configuration. Each cell uses three alternating pairs in fresh processes. The outgoing buffers are captured locally without Ray transport. All paired checksums cover the ordered outgoing edges, the next parent map and the full previous graph.
+
+```bash
+for rows in 100000 400000 1600000; do
+  for owned in 25 90 100; do
+    python benchmarks/document_minhash/benchmark_ray_bts_merge.py \
+      --before ../main-0bb1066 --after ../bts-merge-b18c81a \
+      --output "./bts-exchange-${rows}-${owned}" --rows "$rows" --owned-percent "$owned" --pairs 3
+  done
+done
+```
+
+| Parent entries | Local entries | Median exchange time, before and after | Median incremental peak working set, before and after |
+| ---: | ---: | ---: | ---: |
+| 100,000 | 25% | 23.6 and 16.0 ms | 5.9 and 2.6 MiB |
+| 400,000 | 25% | 96.6 and 64.4 ms | 27.4 and 10.2 MiB |
+| 1,600,000 | 25% | 383.4 and 267.4 ms | 109.6 and 40.4 MiB |
+| 100,000 | 90% | 13.0 and 15.2 ms | 5.1 and 8.6 MiB |
+| 400,000 | 90% | 56.0 and 74.2 ms | 22.9 and 31.9 MiB |
+| 1,600,000 | 90% | 228.4 and 260.9 ms | 91.1 and 127.2 MiB |
+| 100,000 | 100% | 11.0 and 15.2 ms | 5.0 and 8.6 MiB |
+| 400,000 | 100% | 48.0 and 70.9 ms | 22.1 and 31.8 MiB |
+| 1,600,000 | 100% | 180.1 and 245.5 ms | 88.2 and 127.1 MiB |
+
+Incremental peak is the median of the per-run process peak minus the working set before exchange. With 25% local entries the increase above the starting working set at 1.6 million entries fell by 69.2 MiB. At 90% or 100% local entries, inserting most keys individually into a new dictionary was more expensive than the original dictionary copy on this machine. These synthetic graphs measure the effect of ownership skew. Its prevalence in production jobs is unknown.
+
+For the full-session control with fewer duplicate rows, pass the original 35,189-row `./contamination-run/input.parquet` to the full command. Use the original input preparation linked in the CPU MinHash section and a fresh output directory. All six runs reproduced the same expected 33,305 rows in order. Merge time changed from 221 to 206 ms. Overall throughput changed from 2,925 to 2,915 rows/s and the maximum sampled process-tree RSS changed from 3,741 to 3,768 MiB. [Scale matrix, lower-duplicate runs and checksums](results-ray-minhash-bts-merge-skew.json)

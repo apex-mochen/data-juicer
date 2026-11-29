@@ -198,8 +198,10 @@ def run(args, checkout, source, output):
 
 
 def main(args):
-    args.output.mkdir(parents=True)
     source = pq.read_table(args.input)
+    if "__dj__uid" in source.column_names:
+        raise ValueError("--input must be the source Parquet without a prepared __dj__uid column")
+    args.output.mkdir(parents=True)
     if args.clean_html:
         words = re.compile(r"(\S+)")
         text = [

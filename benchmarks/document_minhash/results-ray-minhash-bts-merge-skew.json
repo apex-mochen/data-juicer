@@ -1,0 +1,928 @@
+{
+  "environment": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.14",
+    "numpy": "2.2.6",
+    "scipy": "1.14.1",
+    "pyarrow": "26.0.1",
+    "psutil": "7.2.2",
+    "ray": "2.52.0"
+  },
+  "isolated_exchange_matrix": [
+    {
+      "rows": 100000,
+      "revisions": {
+        "before": "0bb106602bd621e4f84f280580a5a494ca407bc6",
+        "after": "b18c81a5f8f5e415d18d95f02001e9215e4b9b26"
+      },
+      "cases": {
+        "exchange-four": {
+          "runs": {
+            "before": [
+              {
+                "seconds": 0.024726799922063947,
+                "before_mib": 165.6171875,
+                "peak_mib": 171.53125,
+                "parent_rows": 25000,
+                "previous_rows": 100000,
+                "edge_rows": 83333,
+                "sha256": "51947975a326d6a62e92dc68f21633f7563ca4fe37b4f7eff419cac80673387f"
+              },
+              {
+                "seconds": 0.023638700018636882,
+                "before_mib": 165.47265625,
+                "peak_mib": 171.39453125,
+                "parent_rows": 25000,
+                "previous_rows": 100000,
+                "edge_rows": 83333,
+                "sha256": "51947975a326d6a62e92dc68f21633f7563ca4fe37b4f7eff419cac80673387f"
+              },
+              {
+                "seconds": 0.022731799981556833,
+                "before_mib": 165.65234375,
+                "peak_mib": 171.60546875,
+                "parent_rows": 25000,
+                "previous_rows": 100000,
+                "edge_rows": 83333,
+                "sha256": "51947975a326d6a62e92dc68f21633f7563ca4fe37b4f7eff419cac80673387f"
+              }
+            ],
+            "after": [
+              {
+                "seconds": 0.01508869999088347,
+                "before_mib": 165.57421875,
+                "peak_mib": 168.23046875,
+                "parent_rows": 25000,
+                "previous_rows": 100000,
+                "edge_rows": 83333,
+                "sha256": "51947975a326d6a62e92dc68f21633f7563ca4fe37b4f7eff419cac80673387f"
+              },
+              {
+                "seconds": 0.01595969998743385,
+                "before_mib": 165.54296875,
+                "peak_mib": 168.18359375,
+                "parent_rows": 25000,
+                "previous_rows": 100000,
+                "edge_rows": 83333,
+                "sha256": "51947975a326d6a62e92dc68f21633f7563ca4fe37b4f7eff419cac80673387f"
+              },
+              {
+                "seconds": 0.01648270001169294,
+                "before_mib": 165.41015625,
+                "peak_mib": 168.05859375,
+                "parent_rows": 25000,
+                "previous_rows": 100000,
+                "edge_rows": 83333,
+                "sha256": "51947975a326d6a62e92dc68f21633f7563ca4fe37b4f7eff419cac80673387f"
+              }
+            ]
+          },
+          "medians": {
+            "before": {
+              "seconds": 0.023638700018636882,
+              "before_mib": 165.6171875,
+              "peak_mib": 171.53125,
+              "incremental_peak_mib": 5.921875
+            },
+            "after": {
+              "seconds": 0.01595969998743385,
+              "before_mib": 165.54296875,
+              "peak_mib": 168.18359375,
+              "incremental_peak_mib": 2.6484375
+            }
+          }
+        }
+      },
+      "owned_percent": 25
+    },
+    {
+      "rows": 100000,
+      "revisions": {
+        "before": "0bb106602bd621e4f84f280580a5a494ca407bc6",
+        "after": "b18c81a5f8f5e415d18d95f02001e9215e4b9b26"
+      },
+      "cases": {
+        "exchange-four": {
+          "runs": {
+            "before": [
+              {
+                "seconds": 0.012622199952602386,
+                "before_mib": 165.25390625,
+                "peak_mib": 170.35546875,
+                "parent_rows": 90000,
+                "previous_rows": 100000,
+                "edge_rows": 40000,
+                "sha256": "dc6905fb6c37ad1044178dc241e7dd44806fc1cab645057742989a9f2470bd65"
+              },
+              {
+                "seconds": 0.012986599933356047,
+                "before_mib": 165.71875,
+                "peak_mib": 170.82421875,
+                "parent_rows": 90000,
+                "previous_rows": 100000,
+                "edge_rows": 40000,
+                "sha256": "dc6905fb6c37ad1044178dc241e7dd44806fc1cab645057742989a9f2470bd65"
+              },
+              {
+                "seconds": 0.013535400037653744,
+                "before_mib": 165.66015625,
+                "peak_mib": 170.765625,
+                "parent_rows": 90000,
+                "previous_rows": 100000,
+                "edge_rows": 40000,
+                "sha256": "dc6905fb6c37ad1044178dc241e7dd44806fc1cab645057742989a9f2470bd65"
+              }
+            ],
+            "after": [
+              {
+                "seconds": 0.015007899957709014,
+                "before_mib": 166.05078125,
+                "peak_mib": 174.65625,
+                "parent_rows": 90000,
+                "previous_rows": 100000,
+                "edge_rows": 40000,
+                "sha256": "dc6905fb6c37ad1044178dc241e7dd44806fc1cab645057742989a9f2470bd65"
+              },
+              {
+                "seconds": 0.01588710001669824,
+                "before_mib": 165.92578125,
+                "peak_mib": 174.53125,
+                "parent_rows": 90000,
+                "previous_rows": 100000,
+                "edge_rows": 40000,
+                "sha256": "dc6905fb6c37ad1044178dc241e7dd44806fc1cab645057742989a9f2470bd65"
+              },
+              {
+                "seconds": 0.01515969994943589,
+                "before_mib": 165.67578125,
+                "peak_mib": 174.28125,
+                "parent_rows": 90000,
+                "previous_rows": 100000,
+                "edge_rows": 40000,
+                "sha256": "dc6905fb6c37ad1044178dc241e7dd44806fc1cab645057742989a9f2470bd65"
+              }
+            ]
+          },
+          "medians": {
+            "before": {
+              "seconds": 0.012986599933356047,
+              "before_mib": 165.66015625,
+              "peak_mib": 170.765625,
+              "incremental_peak_mib": 5.10546875
+            },
+            "after": {
+              "seconds": 0.01515969994943589,
+              "before_mib": 165.92578125,
+              "peak_mib": 174.53125,
+              "incremental_peak_mib": 8.60546875
+            }
+          }
+        }
+      },
+      "owned_percent": 90
+    },
+    {
+      "rows": 100000,
+      "revisions": {
+        "before": "0bb106602bd621e4f84f280580a5a494ca407bc6",
+        "after": "b18c81a5f8f5e415d18d95f02001e9215e4b9b26"
+      },
+      "cases": {
+        "exchange-four": {
+          "runs": {
+            "before": [
+              {
+                "seconds": 0.010977700003422797,
+                "before_mib": 166.0625,
+                "peak_mib": 171.08984375,
+                "parent_rows": 100000,
+                "previous_rows": 100000,
+                "edge_rows": 33333,
+                "sha256": "22a5095f7da9315078a1c08ef520c04d83f915cf668fff773becc90530630832"
+              },
+              {
+                "seconds": 0.011186900082975626,
+                "before_mib": 165.453125,
+                "peak_mib": 170.48046875,
+                "parent_rows": 100000,
+                "previous_rows": 100000,
+                "edge_rows": 33333,
+                "sha256": "22a5095f7da9315078a1c08ef520c04d83f915cf668fff773becc90530630832"
+              },
+              {
+                "seconds": 0.010042699985206127,
+                "before_mib": 165.37109375,
+                "peak_mib": 170.3984375,
+                "parent_rows": 100000,
+                "previous_rows": 100000,
+                "edge_rows": 33333,
+                "sha256": "22a5095f7da9315078a1c08ef520c04d83f915cf668fff773becc90530630832"
+              }
+            ],
+            "after": [
+              {
+                "seconds": 0.015212199999950826,
+                "before_mib": 165.4765625,
+                "peak_mib": 174.09765625,
+                "parent_rows": 100000,
+                "previous_rows": 100000,
+                "edge_rows": 33333,
+                "sha256": "22a5095f7da9315078a1c08ef520c04d83f915cf668fff773becc90530630832"
+              },
+              {
+                "seconds": 0.013678699964657426,
+                "before_mib": 165.71875,
+                "peak_mib": 174.32421875,
+                "parent_rows": 100000,
+                "previous_rows": 100000,
+                "edge_rows": 33333,
+                "sha256": "22a5095f7da9315078a1c08ef520c04d83f915cf668fff773becc90530630832"
+              },
+              {
+                "seconds": 0.01596849993802607,
+                "before_mib": 165.64453125,
+                "peak_mib": 174.265625,
+                "parent_rows": 100000,
+                "previous_rows": 100000,
+                "edge_rows": 33333,
+                "sha256": "22a5095f7da9315078a1c08ef520c04d83f915cf668fff773becc90530630832"
+              }
+            ]
+          },
+          "medians": {
+            "before": {
+              "seconds": 0.010977700003422797,
+              "before_mib": 165.453125,
+              "peak_mib": 170.48046875,
+              "incremental_peak_mib": 5.02734375
+            },
+            "after": {
+              "seconds": 0.015212199999950826,
+              "before_mib": 165.64453125,
+              "peak_mib": 174.265625,
+              "incremental_peak_mib": 8.62109375
+            }
+          }
+        }
+      },
+      "owned_percent": 100
+    },
+    {
+      "rows": 400000,
+      "revisions": {
+        "before": "0bb106602bd621e4f84f280580a5a494ca407bc6",
+        "after": "b18c81a5f8f5e415d18d95f02001e9215e4b9b26"
+      },
+      "cases": {
+        "exchange-four": {
+          "runs": {
+            "before": [
+              {
+                "seconds": 0.09661240002606064,
+                "before_mib": 197.1171875,
+                "peak_mib": 224.57421875,
+                "parent_rows": 100000,
+                "previous_rows": 400000,
+                "edge_rows": 333333,
+                "sha256": "b97eb90fda0961bbfbd4907687b43ec92bffa8f234dcfa614b9dc99643f56463"
+              },
+              {
+                "seconds": 0.09817080001812428,
+                "before_mib": 196.8046875,
+                "peak_mib": 224.2421875,
+                "parent_rows": 100000,
+                "previous_rows": 400000,
+                "edge_rows": 333333,
+                "sha256": "b97eb90fda0961bbfbd4907687b43ec92bffa8f234dcfa614b9dc99643f56463"
+              },
+              {
+                "seconds": 0.09565039991866797,
+                "before_mib": 197.37109375,
+                "peak_mib": 224.80859375,
+                "parent_rows": 100000,
+                "previous_rows": 400000,
+                "edge_rows": 333333,
+                "sha256": "b97eb90fda0961bbfbd4907687b43ec92bffa8f234dcfa614b9dc99643f56463"
+              }
+            ],
+            "after": [
+              {
+                "seconds": 0.06440569995902479,
+                "before_mib": 197.58203125,
+                "peak_mib": 207.73828125,
+                "parent_rows": 100000,
+                "previous_rows": 400000,
+                "edge_rows": 333333,
+                "sha256": "b97eb90fda0961bbfbd4907687b43ec92bffa8f234dcfa614b9dc99643f56463"
+              },
+              {
+                "seconds": 0.06349380000028759,
+                "before_mib": 197.16015625,
+                "peak_mib": 207.3125,
+                "parent_rows": 100000,
+                "previous_rows": 400000,
+                "edge_rows": 333333,
+                "sha256": "b97eb90fda0961bbfbd4907687b43ec92bffa8f234dcfa614b9dc99643f56463"
+              },
+              {
+                "seconds": 0.06666580005548894,
+                "before_mib": 197.14453125,
+                "peak_mib": 207.28515625,
+                "parent_rows": 100000,
+                "previous_rows": 400000,
+                "edge_rows": 333333,
+                "sha256": "b97eb90fda0961bbfbd4907687b43ec92bffa8f234dcfa614b9dc99643f56463"
+              }
+            ]
+          },
+          "medians": {
+            "before": {
+              "seconds": 0.09661240002606064,
+              "before_mib": 197.1171875,
+              "peak_mib": 224.57421875,
+              "incremental_peak_mib": 27.4375
+            },
+            "after": {
+              "seconds": 0.06440569995902479,
+              "before_mib": 197.16015625,
+              "peak_mib": 207.3125,
+              "incremental_peak_mib": 10.15234375
+            }
+          }
+        }
+      },
+      "owned_percent": 25
+    },
+    {
+      "rows": 400000,
+      "revisions": {
+        "before": "0bb106602bd621e4f84f280580a5a494ca407bc6",
+        "after": "b18c81a5f8f5e415d18d95f02001e9215e4b9b26"
+      },
+      "cases": {
+        "exchange-four": {
+          "runs": {
+            "before": [
+              {
+                "seconds": 0.05599610006902367,
+                "before_mib": 197.37890625,
+                "peak_mib": 220.23046875,
+                "parent_rows": 360000,
+                "previous_rows": 400000,
+                "edge_rows": 160000,
+                "sha256": "bb6c3706850e9cc5729be2e1aeb7e5bf3f29027b12ddcdee62f98d445450cb26"
+              },
+              {
+                "seconds": 0.06050720007624477,
+                "before_mib": 197.39453125,
+                "peak_mib": 220.30078125,
+                "parent_rows": 360000,
+                "previous_rows": 400000,
+                "edge_rows": 160000,
+                "sha256": "bb6c3706850e9cc5729be2e1aeb7e5bf3f29027b12ddcdee62f98d445450cb26"
+              },
+              {
+                "seconds": 0.054957699961960316,
+                "before_mib": 197.37890625,
+                "peak_mib": 220.2421875,
+                "parent_rows": 360000,
+                "previous_rows": 400000,
+                "edge_rows": 160000,
+                "sha256": "bb6c3706850e9cc5729be2e1aeb7e5bf3f29027b12ddcdee62f98d445450cb26"
+              }
+            ],
+            "after": [
+              {
+                "seconds": 0.07257059996481985,
+                "before_mib": 197.15234375,
+                "peak_mib": 228.9609375,
+                "parent_rows": 360000,
+                "previous_rows": 400000,
+                "edge_rows": 160000,
+                "sha256": "bb6c3706850e9cc5729be2e1aeb7e5bf3f29027b12ddcdee62f98d445450cb26"
+              },
+              {
+                "seconds": 0.07513729995116591,
+                "before_mib": 197.73046875,
+                "peak_mib": 229.58203125,
+                "parent_rows": 360000,
+                "previous_rows": 400000,
+                "edge_rows": 160000,
+                "sha256": "bb6c3706850e9cc5729be2e1aeb7e5bf3f29027b12ddcdee62f98d445450cb26"
+              },
+              {
+                "seconds": 0.07417750009335577,
+                "before_mib": 197.55078125,
+                "peak_mib": 229.453125,
+                "parent_rows": 360000,
+                "previous_rows": 400000,
+                "edge_rows": 160000,
+                "sha256": "bb6c3706850e9cc5729be2e1aeb7e5bf3f29027b12ddcdee62f98d445450cb26"
+              }
+            ]
+          },
+          "medians": {
+            "before": {
+              "seconds": 0.05599610006902367,
+              "before_mib": 197.37890625,
+              "peak_mib": 220.2421875,
+              "incremental_peak_mib": 22.86328125
+            },
+            "after": {
+              "seconds": 0.07417750009335577,
+              "before_mib": 197.55078125,
+              "peak_mib": 229.453125,
+              "incremental_peak_mib": 31.8515625
+            }
+          }
+        }
+      },
+      "owned_percent": 90
+    },
+    {
+      "rows": 400000,
+      "revisions": {
+        "before": "0bb106602bd621e4f84f280580a5a494ca407bc6",
+        "after": "b18c81a5f8f5e415d18d95f02001e9215e4b9b26"
+      },
+      "cases": {
+        "exchange-four": {
+          "runs": {
+            "before": [
+              {
+                "seconds": 0.046524800010956824,
+                "before_mib": 197.59765625,
+                "peak_mib": 219.71875,
+                "parent_rows": 400000,
+                "previous_rows": 400000,
+                "edge_rows": 133333,
+                "sha256": "dc76ca413e4bcefee2f67bb65d9bcdf21b701b2319ad5b120293f777374a8c7b"
+              },
+              {
+                "seconds": 0.04943549993913621,
+                "before_mib": 197.10546875,
+                "peak_mib": 219.23046875,
+                "parent_rows": 400000,
+                "previous_rows": 400000,
+                "edge_rows": 133333,
+                "sha256": "dc76ca413e4bcefee2f67bb65d9bcdf21b701b2319ad5b120293f777374a8c7b"
+              },
+              {
+                "seconds": 0.04800230008549988,
+                "before_mib": 197.140625,
+                "peak_mib": 219.25,
+                "parent_rows": 400000,
+                "previous_rows": 400000,
+                "edge_rows": 133333,
+                "sha256": "dc76ca413e4bcefee2f67bb65d9bcdf21b701b2319ad5b120293f777374a8c7b"
+              }
+            ],
+            "after": [
+              {
+                "seconds": 0.07092930004000664,
+                "before_mib": 197.44921875,
+                "peak_mib": 229.2890625,
+                "parent_rows": 400000,
+                "previous_rows": 400000,
+                "edge_rows": 133333,
+                "sha256": "dc76ca413e4bcefee2f67bb65d9bcdf21b701b2319ad5b120293f777374a8c7b"
+              },
+              {
+                "seconds": 0.06967539992183447,
+                "before_mib": 197.50390625,
+                "peak_mib": 229.35546875,
+                "parent_rows": 400000,
+                "previous_rows": 400000,
+                "edge_rows": 133333,
+                "sha256": "dc76ca413e4bcefee2f67bb65d9bcdf21b701b2319ad5b120293f777374a8c7b"
+              },
+              {
+                "seconds": 0.07259709993377328,
+                "before_mib": 197.33984375,
+                "peak_mib": 229.15625,
+                "parent_rows": 400000,
+                "previous_rows": 400000,
+                "edge_rows": 133333,
+                "sha256": "dc76ca413e4bcefee2f67bb65d9bcdf21b701b2319ad5b120293f777374a8c7b"
+              }
+            ]
+          },
+          "medians": {
+            "before": {
+              "seconds": 0.04800230008549988,
+              "before_mib": 197.140625,
+              "peak_mib": 219.25,
+              "incremental_peak_mib": 22.12109375
+            },
+            "after": {
+              "seconds": 0.07092930004000664,
+              "before_mib": 197.44921875,
+              "peak_mib": 229.2890625,
+              "incremental_peak_mib": 31.83984375
+            }
+          }
+        }
+      },
+      "owned_percent": 100
+    },
+    {
+      "rows": 1600000,
+      "revisions": {
+        "before": "0bb106602bd621e4f84f280580a5a494ca407bc6",
+        "after": "b18c81a5f8f5e415d18d95f02001e9215e4b9b26"
+      },
+      "cases": {
+        "exchange-four": {
+          "runs": {
+            "before": [
+              {
+                "seconds": 0.3765895999968052,
+                "before_mib": 324.1796875,
+                "peak_mib": 433.73828125,
+                "parent_rows": 400000,
+                "previous_rows": 1600000,
+                "edge_rows": 1333333,
+                "sha256": "213c0c1df7e904139aa92609a8c7ceebbd0d323bb2320d19803edae3116f1c5d"
+              },
+              {
+                "seconds": 0.38338240003213286,
+                "before_mib": 323.73828125,
+                "peak_mib": 433.39453125,
+                "parent_rows": 400000,
+                "previous_rows": 1600000,
+                "edge_rows": 1333333,
+                "sha256": "213c0c1df7e904139aa92609a8c7ceebbd0d323bb2320d19803edae3116f1c5d"
+              },
+              {
+                "seconds": 0.4000994000816718,
+                "before_mib": 324.19140625,
+                "peak_mib": 433.75,
+                "parent_rows": 400000,
+                "previous_rows": 1600000,
+                "edge_rows": 1333333,
+                "sha256": "213c0c1df7e904139aa92609a8c7ceebbd0d323bb2320d19803edae3116f1c5d"
+              }
+            ],
+            "after": [
+              {
+                "seconds": 0.26743200002238154,
+                "before_mib": 324.0859375,
+                "peak_mib": 364.50390625,
+                "parent_rows": 400000,
+                "previous_rows": 1600000,
+                "edge_rows": 1333333,
+                "sha256": "213c0c1df7e904139aa92609a8c7ceebbd0d323bb2320d19803edae3116f1c5d"
+              },
+              {
+                "seconds": 0.265638199984096,
+                "before_mib": 323.97265625,
+                "peak_mib": 364.359375,
+                "parent_rows": 400000,
+                "previous_rows": 1600000,
+                "edge_rows": 1333333,
+                "sha256": "213c0c1df7e904139aa92609a8c7ceebbd0d323bb2320d19803edae3116f1c5d"
+              },
+              {
+                "seconds": 0.27380920003633946,
+                "before_mib": 323.95703125,
+                "peak_mib": 364.35546875,
+                "parent_rows": 400000,
+                "previous_rows": 1600000,
+                "edge_rows": 1333333,
+                "sha256": "213c0c1df7e904139aa92609a8c7ceebbd0d323bb2320d19803edae3116f1c5d"
+              }
+            ]
+          },
+          "medians": {
+            "before": {
+              "seconds": 0.38338240003213286,
+              "before_mib": 324.1796875,
+              "peak_mib": 433.73828125,
+              "incremental_peak_mib": 109.55859375
+            },
+            "after": {
+              "seconds": 0.26743200002238154,
+              "before_mib": 323.97265625,
+              "peak_mib": 364.359375,
+              "incremental_peak_mib": 40.3984375
+            }
+          }
+        }
+      },
+      "owned_percent": 25
+    },
+    {
+      "rows": 1600000,
+      "revisions": {
+        "before": "0bb106602bd621e4f84f280580a5a494ca407bc6",
+        "after": "b18c81a5f8f5e415d18d95f02001e9215e4b9b26"
+      },
+      "cases": {
+        "exchange-four": {
+          "runs": {
+            "before": [
+              {
+                "seconds": 0.22890880005434155,
+                "before_mib": 323.9765625,
+                "peak_mib": 415.0078125,
+                "parent_rows": 1440000,
+                "previous_rows": 1600000,
+                "edge_rows": 640000,
+                "sha256": "950785bc89be6af82d046ac00d6fd9b448b31fdc89c753efdc5376a52399b056"
+              },
+              {
+                "seconds": 0.2275880000088364,
+                "before_mib": 324.0390625,
+                "peak_mib": 415.09765625,
+                "parent_rows": 1440000,
+                "previous_rows": 1600000,
+                "edge_rows": 640000,
+                "sha256": "950785bc89be6af82d046ac00d6fd9b448b31fdc89c753efdc5376a52399b056"
+              },
+              {
+                "seconds": 0.22840650007128716,
+                "before_mib": 324.1328125,
+                "peak_mib": 415.234375,
+                "parent_rows": 1440000,
+                "previous_rows": 1600000,
+                "edge_rows": 640000,
+                "sha256": "950785bc89be6af82d046ac00d6fd9b448b31fdc89c753efdc5376a52399b056"
+              }
+            ],
+            "after": [
+              {
+                "seconds": 0.26091539999470115,
+                "before_mib": 323.88671875,
+                "peak_mib": 451.11328125,
+                "parent_rows": 1440000,
+                "previous_rows": 1600000,
+                "edge_rows": 640000,
+                "sha256": "950785bc89be6af82d046ac00d6fd9b448b31fdc89c753efdc5376a52399b056"
+              },
+              {
+                "seconds": 0.25603899999987334,
+                "before_mib": 323.953125,
+                "peak_mib": 451.14453125,
+                "parent_rows": 1440000,
+                "previous_rows": 1600000,
+                "edge_rows": 640000,
+                "sha256": "950785bc89be6af82d046ac00d6fd9b448b31fdc89c753efdc5376a52399b056"
+              },
+              {
+                "seconds": 0.2684591000434011,
+                "before_mib": 324.04296875,
+                "peak_mib": 451.19921875,
+                "parent_rows": 1440000,
+                "previous_rows": 1600000,
+                "edge_rows": 640000,
+                "sha256": "950785bc89be6af82d046ac00d6fd9b448b31fdc89c753efdc5376a52399b056"
+              }
+            ]
+          },
+          "medians": {
+            "before": {
+              "seconds": 0.22840650007128716,
+              "before_mib": 324.0390625,
+              "peak_mib": 415.09765625,
+              "incremental_peak_mib": 91.05859375
+            },
+            "after": {
+              "seconds": 0.26091539999470115,
+              "before_mib": 323.953125,
+              "peak_mib": 451.14453125,
+              "incremental_peak_mib": 127.19140625
+            }
+          }
+        }
+      },
+      "owned_percent": 90
+    },
+    {
+      "rows": 1600000,
+      "revisions": {
+        "before": "0bb106602bd621e4f84f280580a5a494ca407bc6",
+        "after": "b18c81a5f8f5e415d18d95f02001e9215e4b9b26"
+      },
+      "cases": {
+        "exchange-four": {
+          "runs": {
+            "before": [
+              {
+                "seconds": 0.17955759994219989,
+                "before_mib": 324.09765625,
+                "peak_mib": 412.3359375,
+                "parent_rows": 1600000,
+                "previous_rows": 1600000,
+                "edge_rows": 533333,
+                "sha256": "0ad91823cbe3a45c74280dad7aeb675a9ba0bee08e728d1df39ef9bc4aa0fd61"
+              },
+              {
+                "seconds": 0.180143800098449,
+                "before_mib": 324.0859375,
+                "peak_mib": 412.26171875,
+                "parent_rows": 1600000,
+                "previous_rows": 1600000,
+                "edge_rows": 533333,
+                "sha256": "0ad91823cbe3a45c74280dad7aeb675a9ba0bee08e728d1df39ef9bc4aa0fd61"
+              },
+              {
+                "seconds": 0.18852050008717924,
+                "before_mib": 323.875,
+                "peak_mib": 412.12890625,
+                "parent_rows": 1600000,
+                "previous_rows": 1600000,
+                "edge_rows": 533333,
+                "sha256": "0ad91823cbe3a45c74280dad7aeb675a9ba0bee08e728d1df39ef9bc4aa0fd61"
+              }
+            ],
+            "after": [
+              {
+                "seconds": 0.24299719999544322,
+                "before_mib": 324.0625,
+                "peak_mib": 451.19140625,
+                "parent_rows": 1600000,
+                "previous_rows": 1600000,
+                "edge_rows": 533333,
+                "sha256": "0ad91823cbe3a45c74280dad7aeb675a9ba0bee08e728d1df39ef9bc4aa0fd61"
+              },
+              {
+                "seconds": 0.2507367000216618,
+                "before_mib": 323.8984375,
+                "peak_mib": 451.03515625,
+                "parent_rows": 1600000,
+                "previous_rows": 1600000,
+                "edge_rows": 533333,
+                "sha256": "0ad91823cbe3a45c74280dad7aeb675a9ba0bee08e728d1df39ef9bc4aa0fd61"
+              },
+              {
+                "seconds": 0.2454631000291556,
+                "before_mib": 324.3125,
+                "peak_mib": 451.50390625,
+                "parent_rows": 1600000,
+                "previous_rows": 1600000,
+                "edge_rows": 533333,
+                "sha256": "0ad91823cbe3a45c74280dad7aeb675a9ba0bee08e728d1df39ef9bc4aa0fd61"
+              }
+            ]
+          },
+          "medians": {
+            "before": {
+              "seconds": 0.180143800098449,
+              "before_mib": 324.0859375,
+              "peak_mib": 412.26171875,
+              "incremental_peak_mib": 88.23828125
+            },
+            "after": {
+              "seconds": 0.2454631000291556,
+              "before_mib": 324.0625,
+              "peak_mib": 451.19140625,
+              "incremental_peak_mib": 127.13671875
+            }
+          }
+        }
+      },
+      "owned_percent": 100
+    }
+  ],
+  "fewer_duplicate_rows": {
+    "input_rows": 35189,
+    "source_sha256": "5141806c9c9a425ca09652d1ff99a8ef95229bb14bf6c73fea6b36d542a1106b",
+    "prepared_sha256": "755241d25bc657ac6030499586f4434b6e8edf44d78b90a67111eba2ed6c2034",
+    "clean_html": false,
+    "object_store_mib": 256,
+    "union_find_actors": 4,
+    "revisions": {
+      "before": "0bb106602bd621e4f84f280580a5a494ca407bc6",
+      "after": "b18c81a5f8f5e415d18d95f02001e9215e4b9b26"
+    },
+    "runs": {
+      "before": [
+        {
+          "seconds": 12.207426400040276,
+          "minhash_seconds": 4.782615900039673,
+          "merge_seconds": 0.2348039150238037,
+          "filter_consumption_seconds": 0.25249710003845394,
+          "peak_rss_mib": 3738.03125,
+          "missed_samples": 0,
+          "output": {
+            "sha256": "ffdd57959bb635b98c9eac1f30981d9ce768c51e02fee27323603152b338ae04",
+            "lines": 33305,
+            "bytes": 8235397
+          }
+        },
+        {
+          "seconds": 11.85435190005228,
+          "minhash_seconds": 4.441903829574585,
+          "merge_seconds": 0.22065234184265137,
+          "filter_consumption_seconds": 0.3533171999733895,
+          "peak_rss_mib": 3740.5,
+          "missed_samples": 1,
+          "output": {
+            "sha256": "ffdd57959bb635b98c9eac1f30981d9ce768c51e02fee27323603152b338ae04",
+            "lines": 33305,
+            "bytes": 8235397
+          }
+        },
+        {
+          "seconds": 12.029963599983603,
+          "minhash_seconds": 4.615663290023804,
+          "merge_seconds": 0.20049262046813965,
+          "filter_consumption_seconds": 0.27806290006265044,
+          "peak_rss_mib": 3740.26171875,
+          "missed_samples": 0,
+          "output": {
+            "sha256": "ffdd57959bb635b98c9eac1f30981d9ce768c51e02fee27323603152b338ae04",
+            "lines": 33305,
+            "bytes": 8235397
+          }
+        }
+      ],
+      "after": [
+        {
+          "seconds": 12.072570499964058,
+          "minhash_seconds": 4.5973920822143555,
+          "merge_seconds": 0.19360089302062988,
+          "filter_consumption_seconds": 0.2690500000026077,
+          "peak_rss_mib": 3735.59765625,
+          "missed_samples": 0,
+          "output": {
+            "sha256": "ffdd57959bb635b98c9eac1f30981d9ce768c51e02fee27323603152b338ae04",
+            "lines": 33305,
+            "bytes": 8235397
+          }
+        },
+        {
+          "seconds": 12.019109099986963,
+          "minhash_seconds": 4.58320951461792,
+          "merge_seconds": 0.20618486404418945,
+          "filter_consumption_seconds": 0.31264489993918687,
+          "peak_rss_mib": 3731.3203125,
+          "missed_samples": 1,
+          "output": {
+            "sha256": "ffdd57959bb635b98c9eac1f30981d9ce768c51e02fee27323603152b338ae04",
+            "lines": 33305,
+            "bytes": 8235397
+          }
+        },
+        {
+          "seconds": 12.241586500080302,
+          "minhash_seconds": 4.748434066772461,
+          "merge_seconds": 0.2704336643218994,
+          "filter_consumption_seconds": 0.27696139994077384,
+          "peak_rss_mib": 3768.05078125,
+          "missed_samples": 1,
+          "output": {
+            "sha256": "ffdd57959bb635b98c9eac1f30981d9ce768c51e02fee27323603152b338ae04",
+            "lines": 33305,
+            "bytes": 8235397
+          }
+        }
+      ]
+    },
+    "run_order": [
+      [
+        "before",
+        "after"
+      ],
+      [
+        "after",
+        "before"
+      ],
+      [
+        "before",
+        "after"
+      ]
+    ],
+    "read_blocks": 16,
+    "expected_export": {
+      "sha256": "ffdd57959bb635b98c9eac1f30981d9ce768c51e02fee27323603152b338ae04",
+      "lines": 33305,
+      "bytes": 8235397
+    },
+    "medians": {
+      "before": {
+        "seconds": 12.029963599983603,
+        "minhash_seconds": 4.615663290023804,
+        "merge_seconds": 0.22065234184265137,
+        "filter_consumption_seconds": 0.27806290006265044,
+        "peak_rss_mib": 3740.26171875,
+        "input_rows_per_second": 2925.1127576186486,
+        "maximum_sampled_peak_mib": 3740.5
+      },
+      "after": {
+        "seconds": 12.072570499964058,
+        "minhash_seconds": 4.5973920822143555,
+        "merge_seconds": 0.20618486404418945,
+        "filter_consumption_seconds": 0.27696139994077384,
+        "peak_rss_mib": 3735.59765625,
+        "input_rows_per_second": 2914.789356591851,
+        "maximum_sampled_peak_mib": 3768.05078125
+      }
+    }
+  },
+  "preparation_retry": {
+    "reason": "The first invocation passed the prepared Parquet, causing a repeated __dj__uid column.",
+    "resolution": "Replay from the original source Parquet in a new run directory.",
+    "failed_run_included_in_timings": false
+  }
+}
