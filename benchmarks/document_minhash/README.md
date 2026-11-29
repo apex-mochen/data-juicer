@@ -322,3 +322,72 @@ Repeat the profiled command with `--read-blocks 16` and a new output directory. 
 Ray reported 16 fused-map tasks and zero failed tasks in each replay. With all three changes, the median full-session throughput was 12.7% higher at 16 blocks than with default splitting and the median spilled bytes were 68.5% lower. The first-two-PR revision ran longer at 16 blocks than with default splitting. These are three-pair results on one fixture with a deliberately small object store. All 12 profiled exports matched the same independent 1,101-row file byte for byte.
 
 [Per-run checksums, phase totals and Ray scheduler metrics](results-ray-minhash-single-group-cpu.json)
+
+## Keep the single-group character shingle path bounded
+
+The candidate in `d9df608` builds a set directly when a character-tokenized document fits in one 131,072-window group. ASCII input is encoded once and sliced by byte offset. Non-ASCII input still slices by Unicode code point before encoding. This character-tokenization path uses the previous 8 MiB permutation tile. Longer character documents use the 4 MiB tile and exact digest table. The integration checkout `8d2061d` includes #1291 and #1292.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_permutation.py \
+  --before ../minhash-combined-08d3e34 --variant streamed ../minhash-combined-dee3bc1 \
+  --after ../minhash-combined-8d2061d \
+  --input ./long-with-attachments.parquet --expected-export ./expected-retained.jsonl \
+  --output ./single-group-wide --object-store-mib 96 --clean-html --spill-stats \
+  --profile-cpu-batches --pairs 3
+```
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_permutation.py \
+  --before ../minhash-combined-dee3bc1 --after ../minhash-combined-8d2061d \
+  --input ./very-long.parquet --expected-export ./very-long-expected.jsonl \
+  --output ./single-group-very-long --object-store-mib 256 --pairs 3
+```
+
+| Wide Ray fixture | Median full session | Input rows/s | Median MinHash | Maximum sampled process-tree RSS |
+| --- | ---: | ---: | ---: | ---: |
+| #1291 and #1292, `08d3e34` | 17.241 s | 67.22 | 9.657 s | 4,624.2 MiB |
+| All three before single-group handling, `dee3bc1` | 18.421 s | 62.92 | 11.083 s | 4,628.0 MiB |
+| All three with single-group handling, `8d2061d` | 16.998 s | 68.19 | 9.657 s | 4,685.6 MiB |
+
+With default reader splitting, the single-group revision was faster than the earlier three-PR revision in all three rounds, with an 8.4% increase in median session throughput. The nine exports matched the independent 1,101-row oracle byte for byte.
+
+| Very-long Ray fixture | Median full session | Median sampled process-tree RSS peak | Maximum sampled process-tree RSS |
+| --- | ---: | ---: | ---: |
+| Earlier integration, `dee3bc1` | 14.787 s | 2,611.0 MiB | 2,612.4 MiB |
+| Single-group integration, `8d2061d` | 14.737 s | 2,612.2 MiB | 2,690.7 MiB |
+
+The six very-long sessions matched the independent two-row export. The single-group checkout had a higher sampled maximum across the full process tree in one session. The median sampled peak differed by 1.2 MiB.
+
+Use the earlier 35,189-row contamination input for the short-text full-session replay and the two isolated 2,097,152-character profiles. The isolated profile captures the complete band messages, UID and actor destination produced by the standalone PR revisions.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_permutation.py \
+  --before ../minhash-combined-dee3bc1 --after ../minhash-combined-8d2061d \
+  --input ./contamination-run/input.parquet --output ./single-group-short \
+  --object-store-mib 256 --pairs 3
+
+python benchmarks/document_minhash/benchmark_ray_shingles.py \
+  --before ../streamed-ray-80a9f60 --after ../streamed-ray-d9df608 \
+  --input ./contamination-run/input.parquet --output ./single-group-worker \
+  --sizes 2097152 --pairs 3
+```
+
+The short-text full-session median was 12.109 s before and 12.052 s with single-group handling. The MinHash stage medians were 5.090 s and 4.961 s. All six completed sessions kept the same 33,305 rows in the same order. One initial session on the earlier revision stopped when the Windows Ray runtime agent could not bind its local port. That session was retried with identical settings.
+
+| Isolated 2,097,152-character input | Median hash time, before and after | Median peak working set, before and after |
+| --- | ---: | ---: |
+| Mixed text | 3.354 and 3.327 s | 279.16 and 279.23 MiB |
+| Repeated text | 0.258 and 0.249 s | 238.11 and 238.52 MiB |
+
+All isolated runs matched the original actor band bytes, UID and destination.
+
+Repeat the isolated command with `--sizes 131081 131082` and a new output directory to exercise the two sides of the threshold with the same 10-character window.
+
+| Isolated mixed input | Character windows | Median peak working set, before and after |
+| --- | ---: | ---: |
+| 131,081 characters | 131,072 | 228.70 and 238.84 MiB |
+| 131,082 characters | 131,073 | 228.82 and 228.51 MiB |
+
+At the highest window count that uses the direct set and larger tile, median working set rose by 10.14 MiB. The fixture with one additional window uses streaming. Its working set stayed within 0.31 MiB of the earlier revision. All boundary signatures and actor destinations matched.
+
+The standalone patch passed 11 focused tests. The combined checkout passed 37 selected tests, with three deselected. [Per-session timings, signatures, sampled peaks and retry details](results-ray-minhash-single-window-fast-path.json)
