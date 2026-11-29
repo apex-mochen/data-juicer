@@ -432,3 +432,39 @@ python benchmarks/document_minhash/benchmark_ray_shingles.py \
 | 131,082 characters | 131,073 | 228.61 and 229.14 MiB |
 
 Every isolated replay matched the same band messages, destination and UID as the preceding cutoff benchmark. The 4 MiB tile saved 10.10 MiB at the direct-path boundary. The PR keeps the 8 MiB single-group tile given the throughput difference on this mixed fixture. The uniform candidate passed 11 focused tests and 37 selected integration tests, with three integration tests deselected. [Per-run throughput, spill counters, working sets and checksums](results-ray-minhash-mixed-shingle-lengths.json)
+
+## Send contiguous UIDs as ranges during Ray MinHash filtering
+
+The patch checks for consecutive integer UIDs across Arrow chunks. It sends each union-find actor the start UID, row offset and length of a range within its partition. The actor looks up the same UIDs in its duplicate set and returns the dropped row indices. The existing per-row query route handles shuffled or gapped inputs. Both signed and unsigned UIDs retain Python integer semantics at the partition boundaries.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_uid_filter.py \
+  --before ../main-0bb1066 --after ../ray-uid-ranges-ff836c6 \
+  --output ./uid-filter-actors --rows 262144 --batch-size 16384 --pairs 3 --repeats 5
+```
+
+The isolated benchmark uses four real Ray actors with a prepared duplicate set. It times the production filter, including Ray requests and responses, after actors and inputs are ready. It checks the exact retained row positions and values on every iteration.
+
+```bash
+python benchmarks/document_minhash/make_repeated_uid_fixture.py \
+  --input ./contamination-run/input.parquet --output ./uid-repeated.parquet --copies 2
+
+python benchmarks/document_minhash/benchmark_ray_permutation.py \
+  --before ../main-0bb1066 --after ../ray-uid-ranges-ff836c6 \
+  --input ./uid-repeated.parquet --expected-export ./short-text-retained.jsonl \
+  --output ./uid-filter-complete --object-store-mib 256 --read-blocks 16 --profile-cpu-batches --pairs 3
+```
+
+The full-pipeline fixture keeps the original 35,189 query rows at the beginning of the input and appends two exact text copies with separate external IDs. The 33,305-row export from the original short-text fixture is the oracle for the resulting 105,567-row input. This verifies that the original rows are retained in order after the copies are added.
+
+| Measurement | Main | UID ranges |
+| --- | ---: | ---: |
+| Prepared actors, consecutive UID median | 0.465 s | 0.033 s |
+| Prepared actors, shuffled UID median | 0.461 s | 0.500 s |
+| Full Ray session, wall-time median | 19.409 s | 19.712 s |
+| Full Ray session, time to consume the filtered result | 0.408 s | 0.341 s |
+| Full Ray session, summed filter worker CPU-time median | 0.313 s | 0.063 s |
+
+Each session used a fresh local Ray instance. The isolated test alternates UID layouts within each process. All three consecutive pairs got faster. The shuffled comparisons were within 0.5% in two pairs and about 26% slower in one pair. The full-session results show a 16.5% reduction in filter consumption time and a 1.6% increase in total median wall time. The six complete exports matched the same 33,305-row oracle byte for byte.
+
+The patch also reproduced that export on an integration checkout containing #1291, #1292 and #1293. The standalone and integrated checkouts passed 31 and 39 selected tests, respectively, with three deselected in each run. [Per-run timings, paired differences, and retained-row checksums](results-ray-minhash-contiguous-uid-ranges.json)

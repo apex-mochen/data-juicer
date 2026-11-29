@@ -46,6 +46,13 @@ def worker(args):
             report_cpu_batch("minhash", len(text_list), wall_started, cpu_started)
             return result
 
+        def filter_with_union_find(self, samples):
+            wall_started = perf_counter()
+            cpu_started = process_time()
+            result = super().filter_with_union_find(samples)
+            report_cpu_batch("filter", len(samples), wall_started, cpu_started)
+            return result
+
     context = ray.init(
         address="local",
         num_cpus=4,
@@ -256,7 +263,7 @@ if __name__ == "__main__":
         "--spill-stats", action="store_true", help="sample Ray's cumulative object-store counters before shutdown"
     )
     parser.add_argument(
-        "--profile-cpu-batches", action="store_true", help="time the HTML cleaner and CPU hash batch calls"
+        "--profile-cpu-batches", action="store_true", help="time HTML cleaning, CPU hashing and duplicate filtering"
     )
     parser.add_argument("--extra-pythonpath", type=Path, action="append", default=[])
     parser.add_argument("--variant", nargs=2, action="append", default=[], metavar=("NAME", "CHECKOUT"))
