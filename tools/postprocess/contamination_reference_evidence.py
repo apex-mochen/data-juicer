@@ -6,6 +6,7 @@ import heapq
 import json
 import math
 import re
+import tempfile
 import unicodedata
 from collections import Counter, defaultdict
 from itertools import pairwise
@@ -112,6 +113,7 @@ def _annotate_table(
     normalize_whitespace=True,
     budget=None,
     certify_tail=False,
+    _reference_result=None,
 ):
     if ngram_size <= 0 or (budget is not None and budget <= 0):
         raise ValueError("n-gram size and optional budget must be positive")
@@ -134,14 +136,16 @@ def _annotate_table(
         if stats.type.get_field_index(count_key) >= 0
         else [None] * len(table)
     )
-    evidence, pooled, sizes, digest = reference_evidence(
-        table[text_key].to_pylist(),
-        reference,
-        ngram_size,
-        reference_text_key,
-        lowercase=lowercase,
-        normalize_whitespace=normalize_whitespace,
-    )
+    if _reference_result is None:
+        _reference_result = reference_evidence(
+            table[text_key].to_pylist(),
+            reference,
+            ngram_size,
+            reference_text_key,
+            lowercase=lowercase,
+            normalize_whitespace=normalize_whitespace,
+        )
+    evidence, pooled, sizes, digest = _reference_result
     for index, (ratio, count, pooled_count, size) in enumerate(zip(ratios, counts, pooled, sizes, strict=True)):
         expected = pooled_count / size if size else 0.0
         if ratio is None or not math.isclose(ratio, expected, rel_tol=1e-6, abs_tol=1e-8):
@@ -199,6 +203,80 @@ def enrich_reference_evidence(candidates, reference, output, **options):
         if _file_version(candidates) != candidate_version or _file_version(reference) != reference_version:
             raise ValueError("candidate or reference file changed during evidence generation")
     return table.num_rows
+
+
+def enrich_reference_evidence_batch(
+    candidates,
+    reference,
+    output,
+    *,
+    ngram_size=13,
+    text_key="text",
+    reference_text_key="text",
+    lowercase=True,
+    normalize_whitespace=True,
+    **options,
+):
+    """Share one reference scan while keeping each shortlist's independent order and budget."""
+    reference, output = Path(reference).resolve(), Path(output).resolve()
+    candidates = [Path(path).resolve() for path in candidates]
+    names = [path.name for path in candidates]
+    if not names or len(set(name.casefold() for name in names)) != len(names):
+        raise ValueError("batch candidate filenames must be unique")
+    if output.exists():
+        raise FileExistsError(f"batch output directory already exists: {output}")
+    if ngram_size <= 0:
+        raise ValueError("n-gram size must be positive")
+    versions = {path: _file_version(path) for path in [*candidates, reference]}
+    text_ids = {}
+    table_ids = []
+    for path in candidates:
+        ids = []
+        text_column = pq.read_table(path, columns=[text_key])[text_key]
+        for text in text_column.to_pylist():
+            if not isinstance(text, str):
+                raise ValueError("expected string text in candidates")
+            ids.append(text_ids.setdefault(text, len(text_ids)))
+        table_ids.append(ids)
+
+    evidence, pooled, sizes, digest = reference_evidence(
+        text_ids,
+        reference,
+        ngram_size,
+        reference_text_key,
+        lowercase=lowercase,
+        normalize_whitespace=normalize_whitespace,
+    )
+    output.parent.mkdir(parents=True, exist_ok=True)
+    count = 0
+    with tempfile.TemporaryDirectory(prefix=".reference-review-", dir=output.parent) as temporary:
+        staged = Path(temporary) / "queues"
+        staged.mkdir()
+        for path, indices in zip(candidates, table_ids, strict=True):
+            result = _annotate_table(
+                pq.read_table(path),
+                reference,
+                ngram_size=ngram_size,
+                text_key=text_key,
+                reference_text_key=reference_text_key,
+                lowercase=lowercase,
+                normalize_whitespace=normalize_whitespace,
+                _reference_result=(
+                    [evidence[i] for i in indices],
+                    [pooled[i] for i in indices],
+                    [sizes[i] for i in indices],
+                    digest,
+                ),
+                **options,
+            )
+            pq.write_table(result, staged / path.name)
+            count += result.num_rows
+        if any(_file_version(path) != version for path, version in versions.items()):
+            raise ValueError("candidate or reference file changed during batch evidence generation")
+        if output.exists():
+            raise FileExistsError(f"batch output directory already exists: {output}")
+        staged.rename(output)
+    return count
 
 
 def rerank_review_manifests(
@@ -259,6 +337,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     inputs = parser.add_mutually_exclusive_group(required=True)
     inputs.add_argument("--candidates", type=Path)
+    inputs.add_argument("--batch-candidates", nargs="+", type=Path, help="Shortlists sharing one reference scan")
     inputs.add_argument("--shard-manifest", nargs="+", type=Path, help="Ordered score manifests for a certified review")
     for name in ("reference", "output"):
         parser.add_argument(f"--{name}", required=True, type=Path)
@@ -285,6 +364,7 @@ def main():
         options = vars(args)
         manifests = options.pop("shard_manifest")
         candidates = options.pop("candidates")
+        batch = options.pop("batch_candidates")
         certify_tail = options.pop("certify_tail")
         if manifests is not None:
             if certify_tail:
@@ -301,7 +381,10 @@ def main():
                 value = options.pop(key)
                 if value is not None and value is not False:
                     raise ValueError(f"{key.replace('_', '-')} requires --shard-manifest")
-            count = enrich_reference_evidence(candidates, certify_tail=certify_tail, **options)
+            if batch is not None:
+                count = enrich_reference_evidence_batch(batch, certify_tail=certify_tail, **options)
+            else:
+                count = enrich_reference_evidence(candidates, certify_tail=certify_tail, **options)
     except (OSError, ValueError, pa.ArrowException) as exc:
         parser.error(str(exc))
     print(f"Wrote {count} records with reference evidence to {args.output}")

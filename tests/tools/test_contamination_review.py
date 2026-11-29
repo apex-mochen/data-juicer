@@ -555,7 +555,9 @@ class ContaminationReviewTest(unittest.TestCase):
         self.assertEqual(pq.read_table(self.output)["id"].to_pylist(), [2])
 
     def test_reference_evidence_tracks_single_document_matches(self):
-        from tools.postprocess.contamination_reference_evidence import enrich_reference_evidence
+        from tools.postprocess.contamination_reference_evidence import (
+            enrich_reference_evidence,
+        )
 
         reference = self.root / "reference.jsonl"
         reference.write_text(
@@ -593,7 +595,9 @@ class ContaminationReviewTest(unittest.TestCase):
         self.assertEqual(self.output.read_bytes(), previous)
 
     def test_manifest_evidence_rerank_certifies_before_replacing_output(self):
-        from tools.postprocess.contamination_reference_evidence import rerank_review_manifests
+        from tools.postprocess.contamination_reference_evidence import (
+            rerank_review_manifests,
+        )
 
         reference = self.root / "reference.jsonl"
         reference.write_text(
@@ -627,6 +631,37 @@ class ContaminationReviewTest(unittest.TestCase):
         result = pq.read_table(self.output)
         self.assertEqual(result["id"].to_pylist(), [2])
         self.assertFalse(json.loads(result.schema.metadata[b"reference_evidence"])["certified_against_tail"])
+
+    def test_batch_evidence_matches_separate_queues_from_one_scan(self):
+        from tools.postprocess import contamination_reference_evidence as evidence
+
+        reference = self.root / "reference.jsonl"
+        reference.write_text('{"text":"abc"}\n{"text":"cdef"}\n{"text":"wxyz"}\n', encoding="utf-8")
+        first = self.write_shard("first.parquet", [(1, 1.0, 5), (2, 1.0, 3), (3, 1.0, 1)])
+        second = self.write_shard("second.parquet", [(4, 1.0, 3), (5, 1.0, 2), (6, 1.0, 1)])
+        for path, texts in ((first, ["abcdef", "wxyz", "ab"]), (second, ["wxyz", "cde", "ab"])):
+            pq.write_table(pq.read_table(path).set_column(1, "text", pa.array(texts)), path)
+        options = dict(ngram_size=2, budget=1, certify_tail=True)
+        expected = {}
+        for candidate in (first, second):
+            evidence.enrich_reference_evidence(candidate, reference, self.output, **options)
+            expected[candidate.name] = pq.read_table(self.output)
+
+        batch = self.root / "queues"
+        with patch.object(evidence, "reference_evidence", wraps=evidence.reference_evidence) as scan:
+            self.assertEqual(evidence.enrich_reference_evidence_batch([first, second], reference, batch, **options), 2)
+            scan.assert_called_once()
+            self.assertEqual(len(scan.call_args.args[0]), 4)
+        for name, table in expected.items():
+            self.assertTrue(table.equals(pq.read_table(batch / name), check_metadata=True))
+
+        with self.assertRaises(FileExistsError):
+            evidence.enrich_reference_evidence_batch([first, second], reference, batch, **options)
+        pq.write_table(pq.read_table(second).slice(0, 1), second)
+        failed = self.root / "failed"
+        with self.assertRaisesRegex(ValueError, "extra pooled-score boundary"):
+            evidence.enrich_reference_evidence_batch([first, second], reference, failed, **options)
+        self.assertFalse(failed.exists())
 
     def test_review_reserves_groups_and_fills_unavailable_seats_globally(self):
         first = self.write_shard("first.parquet", [(1, 0.99, 9), (2, 0.98, 8), (3, 0.8, 5)])
