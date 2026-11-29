@@ -761,3 +761,34 @@ python benchmarks/document_minhash/benchmark_ray_permutation.py \
 Summed filter worker CPU time fell in all four pairs. In one session all column-query batches were below the Windows process CPU timer's resolution. Filter consumption took less time in three pairs. The full sessions were faster in two pairs and slower in two, with paired changes ranging from −0.94 to +0.57 seconds. The measured 0.3% difference in median throughput is within that run-to-run variation. All eight exports matched the independent 33,305-row file byte for byte, including row order.
 
 The combined #1291–#1296 checkout also matched both independent signed and unsigned UID oracles on two Ray nodes on the same Windows host. Use the earlier two-node fixture command with `--before ../bts-stack-6132aee --after ../bts-stack-71eab38 --pairs 1` and a fresh output directory for each layout. Each of the four full sessions placed union-find and edge-buffer actors on both nodes and exported the expected 4,096 rows from its 12,288 input rows. The focused suites passed 32 tests on the standalone branch and 43 on the combined checkout, with three deselected in each run. The shared image operator's UID regression passed on the combined checkout. [Per-run measurements, output checksums and actor placement](results-ray-minhash-sparse-uid-columns.json)
+
+## Send CPU MinHash band keys and UIDs as columns
+
+The CPU worker writes the existing band key bytes into a fixed-width array and groups keys and UIDs by their original partition rule. The receiving actor reuses the existing packed key buffer and exact union logic. The worker's multiband buffer grows with nonempty documents, and each empty document contributes a single sentinel key in its original position. The baseline is main at `0bb1066` and the patch is `b3de762`.
+
+Use the same 35,189 original multilingual query rows and the 105,567-row gapped-UID file from the preceding benchmark. Both workloads have the same independent 33,305-row JSONL oracle. Each pair alternates the order of fresh Ray sessions. The full session includes startup, input, hashing, merge, filtering, export and shutdown. The profiling code checks every recorded input row for hashing and filtering and sums process CPU time across workers.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_permutation.py \
+  --before ../main-0bb1066 --after ../band-columns-b3de762 \
+  --input ./uid-gapped-repeated.parquet --expected-export ./short-text-retained.jsonl \
+  --output ./bts-band-columns-repeated --object-store-mib 256 --read-blocks 16 \
+  --union-find-actors 4 --prepared-uids --profile-session --profile-cpu-batches --pairs 3
+```
+
+For the original workload use `--input ./contamination-run/input.parquet --output ./bts-band-columns-original` and omit `--prepared-uids`. This assigns consecutive UIDs to the original records.
+
+### Band column replay results
+
+All timings in the table are medians.
+
+| Input rows | Full wall time | Input rows/s | MinHash wall time | MinHash worker CPU | Max sampled peak RSS |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 35,189 | 13.099 → 12.809 s | 2,686 → 2,747 | 5.123 → 4.954 s | 9.344 → 8.422 s | 3,763 → 3,711 MiB |
+| 105,567 | 21.743 → 20.559 s | 4,855 → 5,135 | 12.311 → 11.270 s | 31.453 → 27.297 s | 3,997 → 3,961 MiB |
+
+With 35,189 input rows, median throughput changed by +2.3%. The patch finished faster in 2 of the three pairs. The paired wall-time differences ranged from -0.427 to +0.144 seconds. With 105,567 input rows, median throughput changed by +5.8%. The patch finished faster in 3 of the three pairs. The paired wall-time differences ranged from -1.632 to -0.844 seconds. The process-tree RSS sampler missed 4 samples across the full sessions. The RSS column reports the largest observed peak per revision and workload.
+
+All 12 full-session exports matched the expected 33,305 records byte for byte, including input order. The signed and unsigned integration fixtures each passed one before-and-after pair on two Ray nodes running on the same Windows host. Every 12,288-row session matched its independent 4,096-row oracle and placed both union-find actors and edge buffers across the two nodes. The focused suite passed 30 tests on the standalone change and 44 on the combined branch, with three deselected in each.
+
+Repeat the signed and unsigned two-node runs from the earlier UID replay section with `--before ../bts-stack-71eab38 --after ../bts-stack-3754874 --pairs 1`. Use a fresh output directory for each layout. [Per-run measurements, actor placement and output checksums](results-ray-minhash-bts-band-columns.json)
