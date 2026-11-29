@@ -996,3 +996,22 @@ The exact reference-evidence queue of 319 can be certified with one additional r
 | Median wall time | 0.905 s | 1.914 s |
 
 The held-out PAWS-X queue used 638 candidates and matched the order from all 2,513 eligible rows. On the 35,189-row workload, the same 638-candidate window contained 139 of the exact 319. Tail certification rejected 638 and 1,276 and passed at 2,552, where the ordered queue matched a full scan of 26,793 eligible records. That last attempt took 4.36 seconds. The three sequential attempts took 12.04 seconds, and the full evidence pass took 10.75 seconds. [Per-run timings, coverage and input digests](reference-evidence-results.json)
+
+## Certify a review directly from score manifests
+
+Use the same stored Ray manifests, reference files, and full evidence outputs from the previous replay. The single-command arm reads the manifests, selects a bounded pooled shortlist, scans the references once, and writes the certified evidence queue. The two-command arm uses the same candidate ceiling and certification rules, with a Parquet shortlist between the two commands.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_manifest_evidence.py \
+  --checkout ../certified-reference-review --paws-run ./pawsx-calibration-run \
+  --mixed-manifest ./ray-score-projection-run/round-0-published/scored.parquet/manifest.json \
+  --mixed-reference ./contamination-run/reference.jsonl \
+  --previous-run ./reference-evidence-run --output ./certified-reference-review-run --repeats 3
+```
+
+| Workload | Candidate ceiling | First certified prefix | Two commands, median | One command, median |
+| --- | ---: | ---: | ---: | ---: |
+| PAWS-X holdout | 638 | 355 | 1.883 s | 0.979 s |
+| Mixed 35,189 rows | 2,552 | 1,642 | 4.152 s | 3.233 s |
+
+The combined command reduced median wall time by 48.00% and 22.13% respectively, measured from the existing signed manifests through writing the 319-row queue. Both paths used the same limits, produced the same ordered queue and evidence, and matched their prior full evidence pass. A separate mixed-data run with a 638-row limit failed certification and preserved the previous queue byte for byte. Peak process-tree RSS on the mixed run was 243 MiB with two commands and 246 MiB with one. [Raw paired timings and input digests](manifest-evidence-results.json)
