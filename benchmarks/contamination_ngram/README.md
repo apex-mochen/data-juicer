@@ -1335,3 +1335,27 @@ Repeat the exact PR command with `--before ../review-with-screen --after ../revi
 | 1,137,308 | 2.715 and 2.162 s | 465 and 339 MiB |
 
 Across five alternating pairs per workload, the expanded retry case cut median wall time by 20.4% and peak sampled process-tree RSS by 27.1%. The native case kept approximately the same wall time and cut peak sampled RSS by 19.0%. All 20 independently published 319-row queues matched their controls in order, scores, exact reference evidence and certificate metadata. [Exact PR timing and input digests](dedup-exact-evidence-pr-results.json)
+
+### Load wide review fields after certification
+
+The manifest reviewer reads text, stats, and row IDs for the candidate window. It loads the remaining fields at the physical positions of the certified rows. Dictionary-encoded columns stay in the first pass to preserve the original dictionaries when taking the final rows. Final publication still checks the versions of the scored shards and the reference. The regression suite verifies that a failed certification keeps the existing output and skips the deferred payload read.
+
+Use the same native scored manifest and the `round-0-full/scored.parquet` directory from the earlier Ray score-projection replay. The latter contains the 35,189 scored rows with seeded 16 KiB attachments. Write a manifest over those Parquet parts using `--write-shard-manifest` and pass it as the second input below.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_cold_reference_screen.py \
+  --before ../review-with-query-reuse --after ../review-with-late-payload \
+  --manifests ./cross-executor-run/round-0/ray/scored.parquet/manifest.json \
+              ./wide-ray-score-manifest.json \
+  --reference ./contamination-run/reference.jsonl \
+  --output ./late-payload-replay --all-payload --repeats 5
+```
+
+Both revisions retain every source column in the certified output. The stopwatch starts with a fresh CLI process and includes the reference scan, scored-shard receipt checks, Parquet reads and publication.
+
+| 35,189-row input | Median time before and after | Peak RSS before and after |
+| --- | ---: | ---: |
+| Native scored payload | 2.678 and 2.629 s | 231 and 230 MiB |
+| Synthetic 16 KiB attachment per row | 3.508 and 3.336 s | 577 and 241 MiB |
+
+Across five alternating pairs, the wide case reduced median wall time by 4.9% and maximum sampled process-tree RSS by 58.2%. All 20 independently published 319-row queues matched in order, scores, payload and certificate metadata. [Exact PR measurements and input digests](late-certify-payload-results.json)

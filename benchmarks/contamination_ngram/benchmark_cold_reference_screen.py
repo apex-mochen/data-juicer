@@ -25,6 +25,7 @@ def main(args):
         "python": sys.version.split()[0],
         "pyarrow": pa.__version__,
         "budget": 319,
+        "all_payload": args.all_payload,
         "cases": [],
     }
     for case, manifest in enumerate(args.manifests, start=1):
@@ -48,11 +49,9 @@ def main(args):
             "--require-score-provenance",
             "--unique-id-key",
             "id",
-            "--payload-column",
-            "id",
-            "--payload-column",
-            "text",
         ]
+        if not args.all_payload:
+            command.extend(["--payload-column", "id", "--payload-column", "text"])
         runs = []
         expected = None
         for number in range(args.repeats):
@@ -94,4 +93,5 @@ if __name__ == "__main__":
         parser.add_argument(f"--{name}", type=lambda path: Path(path).resolve(), required=True)
     parser.add_argument("--manifests", nargs="+", type=lambda path: Path(path).resolve(), required=True)
     parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--all-payload", action="store_true", help="Retain every scored payload column")
     main(parser.parse_args())
