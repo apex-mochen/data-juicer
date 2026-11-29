@@ -766,3 +766,23 @@ Repeat with `--workers 2 --repeats 3` and a fresh output directory for the contr
 The four-worker median throughput rose 4.3%. The slowest round went from 7.554 to 7.302 s. Aggregate process-tree peak scoring RSS was 5,230 MiB for the baseline and 5,201 MiB for the candidate. The isolated `multiprocess.reduction.ForkingPickler` probe serialized 41,000,496 bytes for the projected scorer before the change and 1,648 bytes for the new callback. The temporary snapshot held 40,966,182 bytes. RSS can include shared pages in multiple workers.
 
 All eight pairs matched the ordered per-suite scores, the 8,701 ordered retained IDs, the retained Parquet checksums, and the ordered 319-record review queue. The benchmark ran on Windows with Python 3.12.14 and Datasets 4.8.4. The upstream PR checkout passed 23 operator tests on the local CPU-only machine with the GPU cleanup stub. The integration checkout passed 69 focused tests without the stub. [Paired timings, input checksums, and serialized sizes](suite-worker-index-results.json)
+
+## Verify the complete scored batch before review
+
+Generate the manifest from the expected outputs of the scoring jobs, in their intended order. The manifest pins the shard row counts and SHA-256 digests. Its paths stay relative when the run is moved together. The review CLI checks each shard against the manifest and only publishes a queue after a successful review.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_review_shard_manifest.py \
+  --checkout ../review-shard-manifest --prepared-run ./suite-reservation-review \
+  --warm-cache ./contamination-tolerant-batches-run/shared_cold-0-baseline/index-cache \
+  --output ./review-shard-manifest-run --repeats 3 --copies 16
+```
+
+The [integrated checkout](https://github.com/apex-mochen/data-juicer/commit/3133d8a42f96a9b8d1e4b708c67b0ee33d040d4d) scored the original 35,189 rows in four concurrent jobs with two workers each and a warm reference cache. Scoring and export took 6.217 s and retained 8,701 IDs. The replay then ran each review mode three times in alternating order. Both modes used a 319-record budget, 64 GSM8K places, and stable-ID deduplication. Each timing includes CLI startup and Parquet output.
+
+| Scored input | Direct review median | Manifest review median | One-time manifest creation |
+| --- | ---: | ---: | ---: |
+| 35,189 rows in 4 real export shards | 0.963 s | 0.965 s | 0.908 s |
+| 563,024 rows in 64 shards simulating retries | 1.152 s | 1.357 s | 1.154 s |
+
+All six pairs returned identical ordered queues. Dropping one export from the direct command still wrote a full 319-row queue and displaced 76 IDs selected by the complete run. Manifest review rejected both a missing shard and a replacement with the same number of rows, preserving the existing queue byte for byte. The repeated case reads 212 MiB of Parquet to verify the manifest. [Raw timings, digests, and fault replay](review-shard-manifest-results.json)

@@ -1,0 +1,145 @@
+{
+  "revision": "3133d8a42f96a9b8d1e4b708c67b0ee33d040d4d",
+  "dependencies": {
+    "datasets": "4.8.4",
+    "numpy": "2.2.6",
+    "psutil": "7.2.2",
+    "pyarrow": "26.0.1"
+  },
+  "input_sha256": [
+    "31368753f71e04434d5f5007daf38f33f6f6f43f4048090cf8b59a1d14de5f6b",
+    "1adde1bbfca5e3c533124bf4db8d06bae1b2b04127475e90901d3b89ae8d4789",
+    "37a7b8115b101758f3373d52f8e1f38c7517c3fbb605d73fbe3a61851020ef60",
+    "ea1aec90226435d997c2349eaf08088485025337444cde71f1d886013deef283"
+  ],
+  "reference_sha256": {
+    "gsm8k": "2a4b3ccd80428853583c4dc305a2b5e5b0e0002e8821806ac5e58882893f708c",
+    "paws-x-zh": "a4e7594011e4ec508cf5a4594b6ffc9c80295202f1780a48827844432890f69a",
+    "qqp": "1771aa5780cfe529eb28883eea03f213b363ba72f339a1fb613a1338669db730"
+  },
+  "scored_shard_sha256": [
+    "f2e9c1238835a213eb64dfe8623b1ee7341587641a7abbf6d80e317385bd7a3b",
+    "f22a61b3989fc76d0ad4eb8ea7d02c47be2801882f6bc4d6574235c7e16a1061",
+    "7b0e0125b8f277e1bc8396d678dd86529e48755583525174800caa69762351f2",
+    "9909e86677b50b2283321e22a17e53ac9c144a127bf526a47e5569e6e98e1259"
+  ],
+  "scoring": {
+    "seconds": 6.216652800096199,
+    "peak_process_tree_rss_mib": 3407.29296875,
+    "retained_rows": 8701
+  },
+  "budget": 319,
+  "reservations": {
+    "gsm8k": 64
+  },
+  "native": {
+    "rows": 35189,
+    "shards": 4,
+    "input_bytes": 13875831,
+    "identical_ordered_queues": true,
+    "manifest_creation": {
+      "seconds": 0.9075297999661416,
+      "peak_process_tree_rss_mib": 138.7578125,
+      "missed_rss_samples": 0
+    },
+    "medians_seconds": {
+      "direct": 0.9631686999928206,
+      "manifest": 0.9646833000006154
+    },
+    "trials": {
+      "direct": [
+        {
+          "seconds": 0.9738724998896942,
+          "peak_process_tree_rss_mib": 166.41015625,
+          "missed_rss_samples": 0
+        },
+        {
+          "seconds": 0.9631686999928206,
+          "peak_process_tree_rss_mib": 163.9921875,
+          "missed_rss_samples": 0
+        },
+        {
+          "seconds": 0.9580717999488115,
+          "peak_process_tree_rss_mib": 170.89453125,
+          "missed_rss_samples": 0
+        }
+      ],
+      "manifest": [
+        {
+          "seconds": 0.9613168999785557,
+          "peak_process_tree_rss_mib": 165.51171875,
+          "missed_rss_samples": 0
+        },
+        {
+          "seconds": 0.9646833000006154,
+          "peak_process_tree_rss_mib": 163.41796875,
+          "missed_rss_samples": 0
+        },
+        {
+          "seconds": 0.9664263000013307,
+          "peak_process_tree_rss_mib": 163.203125,
+          "missed_rss_samples": 0
+        }
+      ]
+    }
+  },
+  "repeated": {
+    "rows": 563024,
+    "shards": 64,
+    "input_bytes": 222013296,
+    "identical_ordered_queues": true,
+    "manifest_creation": {
+      "seconds": 1.1539929000427946,
+      "peak_process_tree_rss_mib": 140.68359375,
+      "missed_rss_samples": 1
+    },
+    "medians_seconds": {
+      "direct": 1.1519187999656424,
+      "manifest": 1.3571372999576852
+    },
+    "trials": {
+      "direct": [
+        {
+          "seconds": 1.1507372999330983,
+          "peak_process_tree_rss_mib": 165.88671875,
+          "missed_rss_samples": 0
+        },
+        {
+          "seconds": 1.1519187999656424,
+          "peak_process_tree_rss_mib": 163.9296875,
+          "missed_rss_samples": 0
+        },
+        {
+          "seconds": 1.1562303999671713,
+          "peak_process_tree_rss_mib": 165.11328125,
+          "missed_rss_samples": 0
+        }
+      ],
+      "manifest": [
+        {
+          "seconds": 1.3571372999576852,
+          "peak_process_tree_rss_mib": 163.02734375,
+          "missed_rss_samples": 0
+        },
+        {
+          "seconds": 1.343262100010179,
+          "peak_process_tree_rss_mib": 164.25,
+          "missed_rss_samples": 0
+        },
+        {
+          "seconds": 1.416328400024213,
+          "peak_process_tree_rss_mib": 165.328125,
+          "missed_rss_samples": 1
+        }
+      ]
+    }
+  },
+  "faults": {
+    "partial_direct_review_rows": 319,
+    "partial_direct_review_same_as_complete": false,
+    "missing_manifest_shard_exit_code": 2,
+    "changed_same_row_count_exit_code": 2,
+    "preserved_review_sha256": "dc74873f3b55f6fa881715a1694445d33d837607ab28a524c018c3026e5c49ed",
+    "complete_queue_ids_omitted_from_partial_review": 76
+  }
+}
