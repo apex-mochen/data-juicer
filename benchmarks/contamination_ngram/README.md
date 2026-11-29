@@ -848,3 +848,23 @@ The [baseline](https://github.com/apex-mochen/data-juicer/commit/bccec58e6ed827b
 All three pairs matched every ordered score and all four retained JSONL files byte for byte. The combined score files shrank from 27,417,595 to 13,875,831 bytes (49.4%). The scoring and export medians were 6.078 s and 5.955 s. One candidate run took 9.87 s. These timings cover the two exports before manifest validation and review.
 
 A local Ray 2.52.0 run with pandas 2.3.3 also exercised the real filter path. The baseline wrote JSON shards under the requested Parquet directory. The candidate wrote a readable Parquet shard containing both scored rows. Both runs retained the same clean row, and the exported score values matched. The automated Ray regression lives in `RayFilterStatsExportTest`. [Replay timings and format checks](mixed-score-export-results.json)
+
+## Batch standalone scoring for one benchmark reference
+
+The single-reference scorer reuses the bounded scoring path used for named suites. It collects row-local distinct hashes, looks up each shared hash once per block, and adds the exact hits back to their rows. Cached scores follow the existing reuse rule. The row-level retry still handles failures. The default row-tolerant standalone path also uses the existing Arrow score projection when the dataset format permits it.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_single_reference_batches.py \
+  --before ../mixed-score-export --after ../batched-single-reference \
+  --prepared-run ./suite-reservation-review --reference ./columnar-mask-run/reference.jsonl \
+  --output ./single-reference-batch-replay --jobs 4 --repeats 3
+```
+
+Repeat with `--jobs 1 --repeats 2` and a fresh output directory for the single-job comparison. The [baseline](https://github.com/apex-mochen/data-juicer/commit/a7497f4af39640427c4cd5b0d846acc191a948db) and [measured candidate](https://github.com/apex-mochen/data-juicer/commit/d53fb398d17fe3da6a19e23fab45fbdcac4ad7c1) process the same 35,189 queries against the same 61,843-reference file. Each trial starts its processes with a warm copy of the reference index and includes Parquet export and signed review through exit.
+
+| Workload | Paired runs | Median score and export | Median full pipeline | Throughput |
+| --- | ---: | ---: | ---: | ---: |
+| Four concurrent jobs, two workers per job | 3 | 9.248 to 5.767 s | 10.207 to 6.769 s | 3,448 to 5,198 rows/s |
+| One job with two workers | 2 | 17.246 to 6.046 s | 18.194 to 6.931 s | 1,934 to 5,077 rows/s |
+
+All pairs reproduced the full ordered scores, 8,396 retained IDs, and 319 ordered review records. Retained Parquet was byte-identical within each comparison. The four-job median throughput rose 50.8%. The single-job median throughput rose 162.5%. The [upstream PR checkout](https://github.com/apex-mochen/data-juicer/commit/7c220c43a22f70d67aee86142264d7edcd589851) also matched ordered scores and retained rows on a separate 8,797-row native run against its previous head. Its CPU-only run stubbed GPU model cleanup. That checkout passed 25 operator tests and the integration passed 74 focused tests. [Raw timings and verified revisions](single-reference-batches-results.json)
