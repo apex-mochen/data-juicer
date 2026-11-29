@@ -43,3 +43,16 @@ Windows, Python 3.12.14, two data-processing workers. Each cell reports the medi
 | Warm | 21.966 | 21.618 | 1,602 | 1,628 | 1,248 | 1,247 |
 
 Cold operator preparation fell from 6.038 s to 5.290 s. Both revisions retained the same 8,396 records in the same order and rejected all 319 injected copies. They produced identical index bytes, retained exports and all-row audit stats. The [session results](results.json) include the individual timings and input and output digests.
+
+## Columnar filtering after scoring
+
+The same harness also measures the change that builds the keep mask from the Arrow score column. The baseline already includes n-gram streaming. Both revisions use the same scores and cache format. The optimized standalone route scans the projected stats column in batches without launching a second worker pool for filtering. Traced runs and custom predicates use the ordinary filter implementation.
+
+Use the revisions in [the columnar filtering results](results-columnar-mask.json) as `--before` and `--after` in the same command above. The worker count continues to apply to scoring. The result includes the executor's operator preparation and dataset processing timings from the CLI logs. `dataset_processing_seconds` includes stats setup, scoring, and the final keep-mask scan.
+
+| Reference index | Original seconds | Columnar seconds | Original rows/s | Columnar rows/s | Original peak RSS (MiB) | Columnar peak RSS (MiB) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Cold | 26.906 | 23.778 | 1,308 | 1,480 | 1,254 | 1,088 |
+| Warm | 21.712 | 18.525 | 1,621 | 1,900 | 1,243 | 1,086 |
+
+All three paired sessions favored the columnar implementation for each cache state. The reference hash, all-row score export, and retained export also match the first experiment's digests.
