@@ -37,6 +37,8 @@ INDEX_DTYPE = np.dtype("<u8")
 # Bound exact-text reuse when several suites share reference records.
 INDEX_SEEN_TEXTS = 65536
 INDEX_SEEN_TEXT_BYTES = 32 * 1024 * 1024
+SUITE_MASK_BITS = 64
+MAX_BATCH_HASHES = 65536
 
 
 @OPERATORS.register_module(OP_NAME)
@@ -78,6 +80,8 @@ class BenchmarkContaminationFilter(Filter):
         trace_order: str = "input",
         record_score_provenance: bool = False,
         deduplicate_reference_texts: bool = False,
+        benchmark_suites: dict[str, str] = None,
+        contamination_breakdown_key: str = "contamination_breakdown",
         **kwargs,
     ):
         """
@@ -144,26 +148,35 @@ class BenchmarkContaminationFilter(Filter):
             texts before generating n-grams. Enable for references with substantial
             repetition. Uses a bounded set during index construction and preserves
             the resulting index and scores. Defaults to False.
+        :param benchmark_suites: optional mapping of suite names to reference
+            file paths. Mutually exclusive with benchmark_path. Each suite is
+            scored separately, using the same benchmark_text_key and
+            normalization settings. A row is dropped if any suite exceeds
+            threshold. The aggregate stats are the maximum ratio and hit
+            count across suites. Multi-suite scoring defaults to batched
+            execution when row-level error skipping is disabled. An explicit
+            batch_mode setting overrides this default.
+        :param contamination_breakdown_key: stats field for per-suite scores
+            and fingerprints of the scoring configuration and normalized
+            input text in multi-suite mode.
         :param args: extra args
         :param kwargs: extra args
         """
+        # Keep row-level error skipping when requested. Explicit batch mode still
+        # follows the framework's batch-level fault tolerance.
+        if benchmark_suites is not None and kwargs.get("batch_mode") is None and not kwargs.get("skip_op_error"):
+            kwargs["batch_mode"] = True
         super().__init__(*args, **kwargs)
         if tokenization not in ("char", "word"):
-            raise ValueError(
-                f'tokenization must be "char" or "word", got {tokenization!r}'
-            )
+            raise ValueError(f'tokenization must be "char" or "word", got {tokenization!r}')
         if ngram_size < 1:
             raise ValueError(f"ngram_size must be a positive integer, got {ngram_size}")
         if threshold < 0:
             raise ValueError(f"threshold must be non-negative, got {threshold}")
         if trace_order not in ("input", "highest_overlap"):
-            raise ValueError(
-                f"trace_order must be 'input' or 'highest_overlap', got {trace_order!r}"
-            )
+            raise ValueError(f"trace_order must be 'input' or 'highest_overlap', got {trace_order!r}")
         if trace_order == "highest_overlap" and is_ray_mode():
-            raise ValueError(
-                "trace_order='highest_overlap' is supported by the standalone executor"
-            )
+            raise ValueError("trace_order='highest_overlap' is supported by the standalone executor")
 
         self.benchmark_path = benchmark_path
         self.benchmark_text_key = benchmark_text_key
@@ -178,31 +191,94 @@ class BenchmarkContaminationFilter(Filter):
         self.index_cache_dir = Path(index_cache_dir) if index_cache_dir else None
         self.trace_order = trace_order
         self._provenance_key = contamination_provenance_key(contamination_ratio_key)
-        if (
-            record_score_provenance
-            and self._provenance_key == contamination_ngram_count_key
-        ):
-            raise ValueError(
-                "contamination_ngram_count_key conflicts with the score provenance field"
-            )
-
-        self._index = self._build_index(benchmark_path)
+        self.contamination_breakdown_key = contamination_breakdown_key
         self._score_provenance = None
-        if record_score_provenance:
-            self._score_provenance = contamination_score_provenance(
-                self._index,
-                {
-                    "text_key": self.text_key,
-                    "benchmark_text_key": self.benchmark_text_key,
-                    "ratio_key": self.contamination_ratio_key,
-                    "count_key": self.contamination_ngram_count_key,
-                    "ngram_size": self.ngram_size,
-                    "tokenization": self.tokenization,
-                    "lowercase": self.lowercase,
-                    "normalize_whitespace": self.normalize_whitespace,
-                    "unicode_version": unicodedata.unidata_version,
-                },
-            )
+        if record_score_provenance and self._provenance_key in (
+            contamination_ngram_count_key,
+            contamination_breakdown_key if benchmark_suites is not None else None,
+        ):
+            raise ValueError("contamination stats keys conflict with the score provenance field")
+
+        if benchmark_suites is None:
+            self._suite_blocks = None
+            self._index = self._build_index(benchmark_path)
+            if record_score_provenance:
+                self._score_provenance = contamination_score_provenance(
+                    self._index,
+                    {
+                        "text_key": self.text_key,
+                        "benchmark_text_key": self.benchmark_text_key,
+                        "ratio_key": self.contamination_ratio_key,
+                        "count_key": self.contamination_ngram_count_key,
+                        "ngram_size": self.ngram_size,
+                        "tokenization": self.tokenization,
+                        "lowercase": self.lowercase,
+                        "normalize_whitespace": self.normalize_whitespace,
+                        "unicode_version": unicodedata.unidata_version,
+                    },
+                )
+        else:
+            if benchmark_path:
+                raise ValueError("benchmark_path and benchmark_suites are mutually exclusive")
+            if (
+                not isinstance(benchmark_suites, dict)
+                or not benchmark_suites
+                or not all(
+                    isinstance(name, str) and name.strip() and isinstance(path, str) and path.strip()
+                    for name, path in benchmark_suites.items()
+                )
+            ):
+                raise ValueError("benchmark_suites must map nonempty suite names to nonempty file paths")
+            if len({contamination_ratio_key, contamination_ngram_count_key, contamination_breakdown_key}) != 3:
+                raise ValueError("multi-suite contamination stats keys must be distinct")
+            suites = [(name, self._build_index(benchmark_suites[name])) for name in sorted(benchmark_suites)]
+            self._suite_signature = self._scoring_signature(suites)
+            if record_score_provenance:
+                self._score_provenance = self._suite_signature
+            self._suite_blocks = [
+                self._merge_suite_indexes(suites[start : start + SUITE_MASK_BITS])
+                for start in range(0, len(suites), SUITE_MASK_BITS)
+            ]
+
+    def _scoring_signature(self, suites):
+        """Identify the effective scoring configuration and reference indexes."""
+        digest = hashlib.sha256()
+        digest.update(
+            json.dumps(
+                [
+                    "distinct-benchmark-suite-ngram-overlap-v1",
+                    self.text_key,
+                    self.benchmark_text_key,
+                    self.contamination_ratio_key,
+                    self.contamination_ngram_count_key,
+                    self.contamination_breakdown_key,
+                    unicodedata.unidata_version,
+                    self.ngram_size,
+                    self.tokenization,
+                    self.lowercase,
+                    self.normalize_whitespace,
+                ]
+            ).encode("utf-8")
+        )
+        for name, index in suites:
+            digest.update(json.dumps([name, index.size]).encode("utf-8"))
+            digest.update(index.astype("<u8", copy=False))
+        return digest.hexdigest()
+
+    @staticmethod
+    def _merge_suite_indexes(suites):
+        """Store one sorted hash array and one membership mask per hash."""
+        names, indexes = zip(*suites)
+        if len(indexes) == 1:
+            return names, indexes[0], None
+        combined = np.unique(np.concatenate(indexes))
+        # Use the smallest integer type that fits this block's membership bits.
+        mask_dtype = np.min_scalar_type((1 << len(indexes)) - 1)
+        membership = np.zeros(combined.size, dtype=mask_dtype)
+        for bit, index in enumerate(indexes):
+            positions = np.searchsorted(combined, index)
+            membership[positions] |= mask_dtype.type(1 << bit)
+        return names, combined, membership
 
     # ---------------------------------------------------------------- #
     # index construction
@@ -247,13 +323,9 @@ class BenchmarkContaminationFilter(Filter):
                     return cached
                 try:
                     cache_path.parent.mkdir(parents=True, exist_ok=True)
-                    lease = FileLock(str(cache_path.with_suffix(".lock"))).acquire(
-                        timeout=INDEX_CACHE_LOCK_TIMEOUT
-                    )
+                    lease = FileLock(str(cache_path.with_suffix(".lock"))).acquire(timeout=INDEX_CACHE_LOCK_TIMEOUT)
                 except (OSError, Timeout) as exc:
-                    logger.warning(
-                        "could not lock benchmark index cache %s: %s", cache_path, exc
-                    )
+                    logger.warning("could not lock benchmark index cache %s: %s", cache_path, exc)
 
             with lease if lease is not None else nullcontext():
                 # A different process may have published the index while this one waited.
@@ -298,9 +370,7 @@ class BenchmarkContaminationFilter(Filter):
             original.st_size,
             original.st_mtime_ns,
         ):
-            raise ValueError(
-                f"benchmark file {benchmark_path!r} changed while being read"
-            )
+            raise ValueError(f"benchmark file {benchmark_path!r} changed while being read")
 
     @staticmethod
     def _read_cached_index(path):
@@ -316,10 +386,7 @@ class BenchmarkContaminationFilter(Filter):
         payload = memoryview(entry)[checksum_length:]
         checksum = hashlib.sha256(path.name.encode("ascii"))
         checksum.update(payload)
-        if (
-            len(payload) % INDEX_DTYPE.itemsize
-            or entry[:checksum_length] != checksum.digest()
-        ):
+        if len(payload) % INDEX_DTYPE.itemsize or entry[:checksum_length] != checksum.digest():
             logger.warning("rebuilding invalid benchmark index cache %s", path)
             return None
         return np.frombuffer(payload, dtype=INDEX_DTYPE)
@@ -332,9 +399,7 @@ class BenchmarkContaminationFilter(Filter):
         temp_path = None
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
-            with tempfile.NamedTemporaryFile(
-                dir=path.parent, suffix=".tmp", delete=False
-            ) as stream:
+            with tempfile.NamedTemporaryFile(dir=path.parent, suffix=".tmp", delete=False) as stream:
                 temp_path = Path(stream.name)
                 stream.write(checksum.digest())
                 stream.write(payload)
@@ -354,17 +419,13 @@ class BenchmarkContaminationFilter(Filter):
     def _index_texts(self, source, suffix, benchmark_path):
         texts = self._iter_benchmark_texts(source, suffix)
         if self.deduplicate_reference_texts:
-            hashes = [
-                self._ngram_hashes(text)
-                for text in self._distinct_normalized_texts(texts)
-            ]
+            hashes = [self._ngram_hashes(text) for text in self._distinct_normalized_texts(texts)]
         else:
             hashes = [self._ngram_hashes(self._normalize(text)) for text in texts]
 
         if not hashes:
             logger.warning(
-                "benchmark file %r contains no usable text, %s "
-                "will keep every sample.",
+                "benchmark file %r contains no usable text, %s " "will keep every sample.",
                 benchmark_path,
                 OP_NAME,
             )
@@ -504,14 +565,96 @@ class BenchmarkContaminationFilter(Filter):
         digest = hashlib.blake2b(text.encode("utf-8"), digest_size=8).digest()
         return int.from_bytes(digest, byteorder="big", signed=False)
 
-    def _count_hits(self, hashes):
-        """Count how many of the given hashes occur in the benchmark index."""
-        if self._index.size == 0 or hashes.size == 0:
-            return 0
+    @staticmethod
+    def _lookup_hashes(index, hashes):
         # binary search over the sorted index, O(k log N)
-        positions = np.searchsorted(self._index, hashes)
-        positions = np.clip(positions, 0, self._index.size - 1)
-        return int(np.count_nonzero(self._index[positions] == hashes))
+        positions = np.searchsorted(index, hashes)
+        positions = np.clip(positions, 0, index.size - 1)
+        return positions, index[positions] == hashes
+
+    def _matched_positions(self, index, hashes):
+        if index.size == 0 or hashes.size == 0:
+            return np.empty(0, dtype=np.intp)
+        positions, found = self._lookup_hashes(index, hashes)
+        return positions[found]
+
+    def _count_hits(self, hashes):
+        return self._matched_positions(self._index, hashes).size
+
+    def _count_suite_hits(self, hashes):
+        for names, index, membership in self._suite_blocks:
+            matched = self._matched_positions(index, hashes)
+            if membership is None:
+                yield names[0], matched.size
+                continue
+            masks = membership[matched]
+            for bit, name in enumerate(names):
+                yield name, np.count_nonzero(masks & membership.dtype.type(1 << bit))
+
+    def _suite_stats_current(self, stats, text_signature):
+        breakdown = stats.get(self.contamination_breakdown_key)
+        return (
+            self._score_provenance is None
+            and isinstance(breakdown, dict)
+            and breakdown.get("signature") == self._suite_signature
+            and breakdown.get("text_signature") == text_signature
+            and self.contamination_ratio_key in stats
+            and self.contamination_ngram_count_key in stats
+        )
+
+    def _set_suite_stats(self, stats, text_signature, size, counts):
+        suite_scores = {}
+        max_hits = 0
+        for name, hits in counts:
+            hits = int(hits)
+            suite_scores[name] = {"ngram_count": hits, "ratio": hits / size if size else 0.0}
+            max_hits = max(max_hits, hits)
+        stats[self.contamination_ratio_key] = max_hits / size if size else 0.0
+        stats[self.contamination_ngram_count_key] = max_hits
+        if self._score_provenance is not None:
+            stats[self._provenance_key] = self._score_provenance
+        else:
+            stats.pop(self._provenance_key, None)
+        stats[self.contamination_breakdown_key] = {
+            "signature": self._suite_signature,
+            "text_signature": text_signature,
+            "suites": suite_scores,
+        }
+
+    def _compute_suite_stats(self, sample):
+        stats = sample[Fields.stats]
+        text = self._normalize(sample.get(self.text_key))
+        signature = hashlib.sha256(text.encode("utf-8")).hexdigest()
+        if not self._suite_stats_current(stats, signature):
+            hashes = np.unique(self._ngram_hashes(text))
+            self._set_suite_stats(stats, signature, hashes.size, self._count_suite_hits(hashes))
+        return sample
+
+    def _score_hash_batch(self, rows):
+        # Each row has its own distinct hashes. A hash shared across rows needs
+        # just one search per index block, then contributes to each original row.
+        lengths = [hashes.size for _, _, hashes in rows]
+        starts = np.cumsum([0, *lengths[:-1]], dtype=np.intp)
+        unique, inverse = np.unique(np.concatenate([row[2] for row in rows]), return_inverse=True)
+        suite_counts = {}
+        for names, index, membership in self._suite_blocks:
+            if not index.size:
+                suite_counts.update({name: np.zeros(len(rows), dtype=np.intp) for name in names})
+                continue
+            positions, found = self._lookup_hashes(index, unique)
+            if membership is None:
+                suite_counts[names[0]] = np.add.reduceat(found[inverse], starts, dtype=np.intp)
+                continue
+            masks = np.zeros(unique.size, dtype=membership.dtype)
+            masks[found] = membership[positions[found]]
+            row_masks = masks[inverse]
+            for bit, name in enumerate(names):
+                hits = (row_masks & membership.dtype.type(1 << bit)) != 0
+                suite_counts[name] = np.add.reduceat(hits, starts, dtype=np.intp)
+
+        for position, (stats, signature, hashes) in enumerate(rows):
+            counts = ((name, hits[position]) for name, hits in suite_counts.items())
+            self._set_suite_stats(stats, signature, hashes.size, counts)
 
     # ---------------------------------------------------------------- #
     # operator interface
@@ -523,18 +666,63 @@ class BenchmarkContaminationFilter(Filter):
         ]
         if self._score_provenance is not None:
             fields.insert(0, pa.field(self._provenance_key, pa.string()))
+        if self._suite_blocks is not None:
+            score = pa.struct([pa.field("ngram_count", pa.int64()), pa.field("ratio", pa.float64())])
+            suites = pa.struct([pa.field(name, score) for names, _, _ in self._suite_blocks for name in names])
+            breakdown = pa.struct(
+                [
+                    pa.field("signature", pa.string()),
+                    pa.field("text_signature", pa.string()),
+                    pa.field("suites", suites),
+                ]
+            )
+            fields.append(pa.field(self.contamination_breakdown_key, breakdown))
         # An empty Python dict can be inferred as JSON by Datasets.
         column = pa.StructArray.from_arrays(
             [pa.nulls(len(dataset), type=field.type) for field in fields], fields=fields
         )
         return dataset.add_column(Fields.stats, column)
 
+    def _creates_stats_column(self):
+        return self._suite_blocks is not None and self._score_provenance is None and self.is_batched_op()
+
+    def compute_stats_batched(self, samples, context=False):
+        if self._suite_blocks is None:
+            return super().compute_stats_batched(samples, context=context)
+        if Fields.stats not in samples:
+            # Create empty stats in this batch. A separate map starts another
+            # process pool for the local multi-worker executor.
+            samples[Fields.stats] = [{} for _ in range(len(next(iter(samples.values()))))]
+        stats_column = samples[Fields.stats]
+        texts = samples.get(self.text_key)
+        if texts is None:
+            texts = [None] * len(stats_column)
+        pending = []
+        size = 0
+        for text, stats in zip(texts, stats_column, strict=True):
+            text = self._normalize(text)
+            signature = hashlib.sha256(text.encode("utf-8")).hexdigest()
+            if self._suite_stats_current(stats, signature):
+                continue
+            hashes = np.unique(self._ngram_hashes(text))
+            if not hashes.size or hashes.size > MAX_BATCH_HASHES:
+                self._set_suite_stats(stats, signature, hashes.size, self._count_suite_hits(hashes))
+                continue
+            if size + hashes.size > MAX_BATCH_HASHES:
+                self._score_hash_batch(pending)
+                pending = []
+                size = 0
+            pending.append((stats, signature, hashes))
+            size += hashes.size
+        if pending:
+            self._score_hash_batch(pending)
+        return samples
+
     def compute_stats_single(self, sample, context=False):
+        if self._suite_blocks is not None:
+            return self._compute_suite_stats(sample)
         stats = sample[Fields.stats]
-        if (
-            self._score_provenance is None
-            and stats.get(self.contamination_ratio_key) is not None
-        ):
+        if self._score_provenance is None and stats.get(self.contamination_ratio_key) is not None:
             return sample
 
         text = self._normalize(sample.get(self.text_key))
@@ -559,16 +747,10 @@ class BenchmarkContaminationFilter(Filter):
         """Yield the score batches and positions of rejected logical rows."""
         projected = dataset.with_format("arrow", columns=[Fields.stats])
         offset = 0
-        batch_size = (
-            self.batch_size
-            if self.batch_size and self.batch_size > 0
-            else DEFAULT_BATCH_SIZE
-        )
+        batch_size = self.batch_size if self.batch_size and self.batch_size > 0 else DEFAULT_BATCH_SIZE
         for batch in projected.iter(batch_size=batch_size):
             stats = batch[Fields.stats]
-            rejected = pc.indices_nonzero(
-                pc.invert(self._ratio_mask(stats, ratio_key, threshold))
-            )
+            rejected = pc.indices_nonzero(pc.invert(self._ratio_mask(stats, ratio_key, threshold)))
             if len(rejected):
                 yield offset, stats, rejected
             offset += batch.num_rows
@@ -579,9 +761,7 @@ class BenchmarkContaminationFilter(Filter):
             ratios = pc.take(pc.struct_field(stats, [ratio_key]), rejected).to_pylist()
             count_field = stats.type.get_field_index(count_key)
             if count_field >= 0 and pa.types.is_integer(stats.type[count_field].type):
-                counts = pc.take(
-                    pc.struct_field(stats, [count_key]), rejected
-                ).to_pylist()
+                counts = pc.take(pc.struct_field(stats, [count_key]), rejected).to_pylist()
             else:
                 counts = [0] * len(rejected)
             for index, ratio, count in zip(rejected.to_pylist(), ratios, counts):
@@ -597,16 +777,10 @@ class BenchmarkContaminationFilter(Filter):
             return
         batches = self._rejected_batches(dataset, ratio_key, threshold)
         if self.trace_order == "highest_overlap":
-            ranks = heapq.nlargest(
-                tracer.show_num, self._rejection_ranks(batches, ratio_key)
-            )
+            ranks = heapq.nlargest(tracer.show_num, self._rejection_ranks(batches, ratio_key))
             positions = (-index for _, _, index in ranks)
         else:
-            positions = (
-                offset + index
-                for offset, _, rejected in batches
-                for index in rejected.to_pylist()
-            )
+            positions = (offset + index for offset, _, rejected in batches for index in rejected.to_pylist())
 
         # Decode complete records only for trace entries.
         for index in islice(positions, tracer.show_num):
@@ -616,8 +790,7 @@ class BenchmarkContaminationFilter(Filter):
     def _can_reduce_columnar(self, dataset, original_format, ratio_key):
         if (
             getattr(self.process, "__wrapped__", None) != self.process_single
-            or type(self).process_single
-            is not BenchmarkContaminationFilter.process_single
+            or type(self).process_single is not BenchmarkContaminationFilter.process_single
             or original_format["type"] is not None
             or set(original_format["columns"]) != set(dataset.column_names)
             or Fields.stats not in dataset.column_names
@@ -629,10 +802,7 @@ class BenchmarkContaminationFilter(Filter):
         # The scorer writes a non-null double. Fall back for user-supplied stats
         # with another type or missing values, so the usual predicate handles errors.
         stats_type = dataset.data.schema.field(Fields.stats).type
-        if (
-            not pa.types.is_struct(stats_type)
-            or stats_type.get_field_index(ratio_key) < 0
-        ):
+        if not pa.types.is_struct(stats_type) or stats_type.get_field_index(ratio_key) < 0:
             return False
         ratios = pc.struct_field(dataset.data.column(Fields.stats), [ratio_key])
         return ratios.type == pa.float64() and not ratios.null_count
@@ -641,14 +811,8 @@ class BenchmarkContaminationFilter(Filter):
         ratio_key = self.contamination_ratio_key
         original_format = dataset.format
         if not self._can_reduce_columnar(dataset, original_format, ratio_key):
-            if (
-                tracer is not None
-                and len(dataset)
-                and self.trace_order == "highest_overlap"
-            ):
-                raise ValueError(
-                    "trace_order='highest_overlap' requires columnar contamination scores"
-                )
+            if tracer is not None and len(dataset) and self.trace_order == "highest_overlap":
+                raise ValueError("trace_order='highest_overlap' requires columnar contamination scores")
             return super()._filter_dataset(dataset, tracer=tracer)
 
         # Only the score column is needed here. Keep this scan inline and avoid

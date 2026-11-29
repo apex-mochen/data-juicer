@@ -146,7 +146,9 @@ class BenchmarkContaminationFilterTest(DataJuicerTestCaseBase):
         with patch.object(Filter, "_filter_dataset", side_effect=AssertionError("expected batched ratio mask")):
             result = op.run(dataset)
         self.assertEqual(list(result["id"]), [2, 0])
-        self.assertEqual(list(result[Fields.stats]), [{ratio_key: 0.0, "other_stat": 2}, {ratio_key: 0.25, "other_stat": 0}])
+        self.assertEqual(
+            list(result[Fields.stats]), [{ratio_key: 0.0, "other_stat": 2}, {ratio_key: 0.25, "other_stat": 0}]
+        )
         self.assertEqual(result.format, dataset.format)
 
     def test_run_uses_normal_predicate_for_custom_filter(self):
@@ -476,8 +478,207 @@ class BenchmarkContaminationFilterTest(DataJuicerTestCaseBase):
         filtered = dataset.filter(op_b.process, batch_size=1)
         self.assertEqual(filtered.num_rows, 0)
 
+    def test_suite_scores_match_independent_filters(self):
+        other_path = os.path.join(self.tmp_dir, "science.txt")
+        with open(other_path, "w", encoding="utf-8") as fout:
+            fout.write(LONG_TAIL)
+
+        suites = {"math": self.bench_path, "science": other_path}
+        records = [{"text": text} for text in [BENCH_EN, LONG_TAIL, UNRELATED_ZH, ""]]
+        op = BenchmarkContaminationFilter(benchmark_suites=suites, threshold=0.5, auto_op_parallelism=False)
+        dataset = Dataset.from_list(records)
+        scored = op.run(dataset, reduce=False)
+        for row in scored:
+            stats = row[Fields.stats]
+            scores = stats["contamination_breakdown"]["suites"]
+            self.assertEqual(set(scores), set(suites))
+            for suite, path in suites.items():
+                single = BenchmarkContaminationFilter(benchmark_path=path)
+                expected = single.compute_stats_single({"text": row["text"], Fields.stats: {}})[Fields.stats]
+                self.assertEqual(
+                    scores[suite],
+                    {
+                        "ratio": expected["contamination_ratio"],
+                        "ngram_count": expected["contamination_ngram_count"],
+                    },
+                )
+            self.assertEqual(stats["contamination_ratio"], max(score["ratio"] for score in scores.values()))
+        self.assertEqual(op.run(dataset).select_columns("text").to_list(), records[2:])
+
+    def test_suite_hashes_once_and_refreshes_when_reference_changes(self):
+        opts = {"benchmark_suites": {"a": self.bench_path, "b": self.bench_path}}
+        op = BenchmarkContaminationFilter(**opts)
+        row = {"text": BENCH_EN, Fields.stats: {"contamination_ratio": 0.0}}
+        with patch.object(op, "_ngram_hashes", wraps=op._ngram_hashes) as hashes:
+            op.compute_stats_single(row)
+            op.compute_stats_single(row)
+            hashes.assert_called_once()
+        self.assertEqual(row[Fields.stats]["contamination_ratio"], 1.0)
+
+        with open(self.bench_path, "w", encoding="utf-8") as fout:
+            fout.write(json.dumps({"text": UNRELATED_ZH}) + "\n")
+        revised = BenchmarkContaminationFilter(**opts)
+        revised.compute_stats_single(row)
+        self.assertEqual(row[Fields.stats]["contamination_ratio"], 0.0)
+
+    def test_suite_membership_crosses_uint64_block_boundary(self):
+        empty_path = os.path.join(self.tmp_dir, "empty.txt")
+        with open(empty_path, "w", encoding="utf-8"):
+            pass
+        matching = {"suite_00", "suite_07", "suite_31", "suite_63", "suite_64"}
+        suites = {f"suite_{idx:02d}": empty_path for idx in range(65)}
+        for name in matching:
+            suites[name] = self.bench_path
+        op = BenchmarkContaminationFilter(benchmark_suites=suites)
+        row = op.compute_stats_single({"text": BENCH_EN, Fields.stats: {}})[Fields.stats]
+        scores = row["contamination_breakdown"]["suites"]
+        self.assertEqual(list(scores), sorted(suites))
+        self.assertEqual({name for name, score in scores.items() if score["ratio"] == 1.0}, matching)
+        self.assertTrue(all(score["ngram_count"] == 0 for name, score in scores.items() if name not in matching))
+        batched = op.compute_stats_batched({"text": [BENCH_EN, "short"], Fields.stats: [{}, {}]})
+        self.assertEqual(batched[Fields.stats][0], row)
+        self.assertTrue(
+            all(
+                score["ngram_count"] == 0
+                for score in batched[Fields.stats][1]["contamination_breakdown"]["suites"].values()
+            )
+        )
+
+    def test_multi_suite_run_batches_in_order_with_cached_and_oversized_rows(self):
+        options = {
+            "benchmark_suites": {"a": self.bench_path, "b": self.bench_path},
+            "auto_op_parallelism": False,
+            "num_proc": None,
+            "batch_size": 8,
+            "threshold": 0.5,
+        }
+        scalar = BenchmarkContaminationFilter(**options, batch_mode=False)
+        batched = BenchmarkContaminationFilter(**options)
+        self.assertTrue(batched.is_batched_op())
+        self.assertFalse(BenchmarkContaminationFilter(**options, skip_op_error=True).is_batched_op())
+        short = BENCH_EN[:44]
+        records = [
+            {"row_id": i, "text": text, Fields.stats: {"other": i}}
+            for i, text in enumerate([short, UNRELATED_EN[:42], short + " extra", BENCH_EN, "a", BENCH_ZH[:45], short])
+        ]
+        scalar.compute_stats_single(records[0])
+        records[2][Fields.stats] = dict(records[0][Fields.stats], other=2)
+        dataset = Dataset.from_list(records)
+        with patch("data_juicer.ops.filter.benchmark_contamination_filter.MAX_BATCH_HASHES", 64):
+            self.assertEqual(batched.run(dataset, reduce=False).to_list(), scalar.run(dataset, reduce=False).to_list())
+        self.assertEqual(batched.run(dataset).to_list(), scalar.run(dataset).to_list())
+
+    def test_batched_run_adds_missing_stats_without_an_extra_map(self):
+        options = {
+            "benchmark_suites": {"a": self.bench_path, "b": self.bench_path},
+            "auto_op_parallelism": False,
+            "num_proc": None,
+        }
+        records = [
+            {"row_id": 1, "text": BENCH_EN},
+            {"row_id": 2, "text": UNRELATED_EN},
+            {"row_id": 3, "text": BENCH_ZH},
+        ]
+        dataset = Dataset.from_list(records).select([2, 0, 1])
+        scalar = BenchmarkContaminationFilter(**options, batch_mode=False)
+        expected = scalar.run(dataset, reduce=False).to_list()
+        descriptions = []
+        original_map = Dataset.map
+
+        def track_map(instance, *args, **kwargs):
+            descriptions.append(kwargs.get("desc"))
+            return original_map(instance, *args, **kwargs)
+
+        with patch.object(Dataset, "map", track_map):
+            batched = BenchmarkContaminationFilter(**options)
+            self.assertEqual(batched.run(dataset, reduce=False).to_list(), expected)
+        self.assertEqual(descriptions, ["benchmark_contamination_filter_compute_stats"])
+
+    def test_invalid_suite_settings_fail_early(self):
+        for sources in ({}, {"": self.bench_path}, {"broken": ""}):
+            with self.subTest(sources=sources), self.assertRaisesRegex(ValueError, "benchmark_suites"):
+                BenchmarkContaminationFilter(benchmark_suites=sources)
+        with self.assertRaisesRegex(ValueError, "mutually exclusive"):
+            BenchmarkContaminationFilter(benchmark_path=self.bench_path, benchmark_suites={"a": self.bench_path})
+        with self.assertRaisesRegex(ValueError, "distinct"):
+            BenchmarkContaminationFilter(
+                benchmark_suites={"a": self.bench_path},
+                contamination_breakdown_key="contamination_ratio",
+            )
+
+    def test_suite_stats_refresh_after_text_rewrite(self):
+        op = BenchmarkContaminationFilter(
+            benchmark_suites={"math": self.bench_path},
+            threshold=0.5,
+            auto_op_parallelism=False,
+            num_proc=None,
+        )
+        clean = Dataset.from_list([{"text": UNRELATED_EN}])
+        scored = op.run(clean, reduce=False)
+        self.assertEqual(scored[0][Fields.stats]["contamination_ratio"], 0.0)
+        rewritten = scored.map(lambda _: {"text": BENCH_EN})
+        rescored = op.run(rewritten, reduce=False)
+        self.assertEqual(rescored[0][Fields.stats]["contamination_ratio"], 1.0)
+        self.assertEqual(len(op.run(rewritten)), 0)
+
+        normalized_equivalent = dict(rescored[0])
+        normalized_equivalent["text"] = "  " + BENCH_EN.upper() + "  "
+        with patch.object(op, "_ngram_hashes", side_effect=AssertionError("unexpected recomputation")):
+            op.compute_stats_single(normalized_equivalent)
+
 
 class ContaminationParquetExportTest(unittest.TestCase):
+
+    def test_signed_suite_scores_export_and_reject_reference_changes(self):
+        from tools.postprocess.contamination_review import build_review_queue
+
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            alpha, zeta = root / "alpha.txt", root / "zeta.txt"
+            alpha.write_text("abc", encoding="utf-8")
+            zeta.write_text("xyz", encoding="utf-8")
+            options = dict(
+                benchmark_suites={"zeta": str(zeta), "alpha": str(alpha)},
+                ngram_size=1,
+                threshold=0.5,
+                record_score_provenance=True,
+                auto_op_parallelism=False,
+                index_cache_dir=str(root / "indexes"),
+            )
+            dataset = Dataset.from_dict({"id": [1, 2, 3], "text": ["abx", "xy", "n"]})
+
+            def score(name, batch_mode):
+                scored = root / name
+                op = BenchmarkContaminationFilter(**options, stats_export_path=str(scored), batch_mode=batch_mode)
+                retained = op.run(dataset, exporter=Exporter(str(root / "retained.parquet")))
+                return scored, list(retained["id"])
+
+            scored, retained = score("scored.parquet", True)
+            scalar, scalar_retained = score("scalar.parquet", False)
+            table = pq.read_table(scored)
+            self.assertTrue(table.equals(pq.read_table(scalar)))
+            self.assertEqual(retained, scalar_retained)
+            self.assertEqual(retained, [3])
+            stats = table[Fields.stats]
+            rows = stats.to_pylist()
+            provenance = contamination_provenance_key("contamination_ratio")
+            self.assertEqual(stats.type.field(provenance).type, pa.string())
+            self.assertEqual(len({row[provenance] for row in rows}), 1)
+            self.assertEqual(
+                rows[0]["contamination_breakdown"]["suites"],
+                {"alpha": {"ngram_count": 2, "ratio": 2 / 3}, "zeta": {"ngram_count": 1, "ratio": 1 / 3}},
+            )
+
+            queue = root / "review.parquet"
+            build_review_queue([scored], queue, budget=2, threshold=0.5, require_score_provenance=True)
+            self.assertEqual(pq.read_table(queue)["id"].to_pylist(), [2, 1])
+            before = queue.read_bytes()
+            alpha.write_text("uvw", encoding="utf-8")
+            updated, _ = score("updated.parquet", True)
+            with self.assertRaisesRegex(ValueError, "score provenance differs"):
+                build_review_queue([scored, updated], queue, budget=2, threshold=0.5, require_score_provenance=True)
+            self.assertEqual(queue.read_bytes(), before)
+
     def test_writes_typed_scores_and_keeps_overlap_at_threshold(self):
         with tempfile.TemporaryDirectory() as temp_dir:
             reference = Path(temp_dir) / "benchmark.txt"
