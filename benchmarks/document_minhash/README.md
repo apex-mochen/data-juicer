@@ -592,3 +592,34 @@ Run the same command with both revisions set to `../main-0bb1066`, `--output ./b
 | Exchange barriers, summed per session | 9.6 and 10.2 ms | −37 to +53 ms | −0.5 to +21 ms |
 
 The paired differences are after minus before within each pair. The profiled A/B timing was near flat, following a 2.7% throughput drop in the earlier unprofiled A/B run. The same-revision comparison showed hundreds of milliseconds of full-session variation, including in MinHash and shutdown. This study leaves the cause of the earlier drop unresolved. All sessions used four exchange rounds and wrote exactly the same 33,305 expected rows. [Individual session timings, paired differences and digests](results-ray-minhash-bts-attribution.json)
+
+### Sort buffered band pairs as contiguous columns
+
+The column-sort revision `682088f` copies each pending packed block into contiguous key and UID columns and releases the original block. NumPy returns the row order with the key first and UID as the tie breaker. The actor reads the ordered keys in bounded chunks across run boundaries and gathers UIDs for repeated-key runs. The underlying union operations still receive the same sequence of UIDs.
+
+Replay the initial redistribution barrier on the same 35,189 original rows and 105,567 rows with repeated copies, using the full-session command above with `--after ../bts-flush-682088f`, `--profile-session` and `--pairs 4`. Use a fresh output directory for each input. The separate integration command compares `ef0e386` with `17a8051` on the repeated workload with one pair and the same flags.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_bts_flush.py \
+  --before ../main-0bb1066 --after ../bts-flush-682088f \
+  --output ./bts-flush-1m --rows 1048576 --width 36 --duplicate-percent 50 --pairs 3
+```
+
+The isolated command feeds deterministic packed blocks into the real actor flush method. It measures consolidation, sorting, boundary scans and union of equal-key groups. Each run uses a fresh process and hashes the ordered parent map after timing. The increment in working set is the process peak minus the working set immediately before flush.
+
+| Buffered pairs | Key width | Extra repeated pairs | Median flush time, main and column sort | Median incremental peak working set, main and column sort |
+| ---: | ---: | ---: | ---: | ---: |
+| 65,536 | 36 bytes | 0% | 31.4 and 7.7 ms | 2.76 and 2.30 MiB |
+| 262,144 | 36 bytes | 0% | 136.5 and 37.2 ms | 8.00 and 13.62 MiB |
+| 262,144 | 36 bytes | 50% | 251.5 and 169.5 ms | 17.13 and 17.55 MiB |
+| 1,048,576 | 36 bytes | 0% | 604.2 and 205.6 ms | 25.05 and 23.19 MiB |
+| 1,048,576 | 36 bytes | 50% | 1,081.5 and 794.6 ms | 68.86 and 64.05 MiB |
+| 262,144 | 20 bytes | 50% | 242.7 and 163.4 ms | 18.37 and 20.38 MiB |
+
+| Full Ray workload | Median initial redistribution | Median merge | Input throughput | Maximum sampled process-tree RSS |
+| --- | ---: | ---: | ---: | ---: |
+| 35,189 original rows, four pairs | 158 and 105 ms | 200 and 167 ms | 2,836 and 2,850 rows/s | 3,740.1 and 3,766.2 MiB |
+| 105,567 repeated rows, four pairs | 648 and 595 ms | 1,329 and 1,274 ms | 5,299 and 5,303 rows/s | 3,988.4 and 4,031.7 MiB |
+| 105,567 rows on the integration branch, one pair | 633 and 545 ms | 1,244 and 1,170 ms | 5,340 and 5,507 rows/s | 3,962.5 and 3,968.0 MiB |
+
+Both standalone workloads had near-flat end-to-end throughput and higher maximum sampled process-tree RSS. The integration result is a one-pair compatibility check with #1291 through #1295. All 18 sessions reproduced the expected 33,305 rows in order. The standalone and integration branches passed 30 and 42 selected tests respectively, with three deselected in each. The shared image operator's UID regression also passed. [Individual runs, parent-map checksums and exact output digests](results-ray-minhash-bts-column-sort.json)
