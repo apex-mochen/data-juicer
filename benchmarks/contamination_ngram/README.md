@@ -570,7 +570,7 @@ All 72 captured batches used the partitioned path on the 4,551,798-hash suite in
 
 ## Batch suite scoring with row-level error handling
 
-The standalone scorer batches clean rows with the CLI default `skip_op_error: true`. It copies each stats dictionary before scoring. If a batch raises, it retries the original rows through the existing row-level scorer, which skips failing rows and preserves their successful neighbors. The filter and tracer continue using their original execution mode. Explicit `batch_mode` settings retain their existing behavior.
+The standalone scorer batches clean rows with the CLI default `skip_op_error: true`. It copies each stats dictionary before scoring. In the revisions measured in this section, a failed batch retries the original rows through the existing row-level scorer, which skips failing rows and preserves their successful neighbors. The filter and tracer continue using their original execution mode. Explicit `batch_mode` settings retain their existing behavior.
 
 ```bash
 python benchmarks/contamination_ngram/benchmark_suite_index_membership.py \
@@ -597,3 +597,25 @@ python benchmarks/contamination_ngram/benchmark_tolerant_suite_batches.py \
 ```
 
 The fault replay injects 26 null stats records into two public-data shards containing 512 rows. This includes an entirely invalid batch and invalid rows on both sides of a worker partition. Two workers per job skipped exactly those 26 rows in both arms, leaving 486 scored rows in order, 92 retained IDs, and the same 319-record review queue. A separate disk-cache check reused scored outputs across work directories and recomputed scores after changing the reference at the same path. The integration suite passed 60 focused tests. The #1277 checkout passed 21 operator tests with GPU model cleanup stubbed in the local CPU-only harness. [Raw timings and fault replay](tolerant-suite-batches-results.json)
+
+## Retry individual scoring errors without recalculating valid rows
+
+The scorer now keeps the scores it computed for valid rows. A failure during normalization, hash generation, or per-row scoring retries that row through the existing scalar scorer. A shared batch operation can still trigger a retry of all original rows. Both paths preserve input ordering and score provenance.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_tolerant_suite_batches.py \
+  --before ../contamination-tolerant-batches --after ../contamination-row-local-retry \
+  --prepared-run ./suite-reservation-review --output ./contamination-row-local-retry-run \
+  --warm-cache ./contamination-tolerant-batches-run/shared_cold-0-baseline/index-cache \
+  --fault-stride 1024 --repeats 3
+```
+
+The fixture injects 36 null stats rows at fixed offsets across all four original shards. Four concurrent jobs use two workers each, a batch size of 1,000 rows, a warm cache, and `skip_op_error: true`. Both revisions skip exactly those 36 rows, produce identical scores for the remaining 35,153 inputs, retain the same 8,695 IDs in order, and return the complete 319-record review queue in the same order. [Baseline checkout](https://github.com/apex-mochen/data-juicer/commit/736fc875c0e1326534b0f1b4ef70baed45b965ec) · [Candidate checkout](https://github.com/apex-mochen/data-juicer/commit/51edee6b93ee5a077309c170b112a345fc564103)
+
+All three noisy-input pairs improved. Median end-to-end wall time fell from 7.532 s to 6.608 s, a 14.0% throughput improvement. Peak scoring process-tree RSS was 3,381 MiB for the baseline and 3,389 MiB for the candidate.
+
+With one invalid row in a 128-row batch, the baseline called the scalar scorer 128 times and the candidate called it once. Both scored the same 127 rows.
+
+In the clean control, three paired runs used the same 35,189 inputs and warm cache. Their median end-to-end times were 6.666 s and 6.596 s, with identical per-suite scores, 8,701 retained IDs, and all 319 review records in order. The 512-row fault replay also matched all 486 scores, 92 retained IDs, and the complete review queue, including when entire batches contained invalid rows.
+
+The integration checkout passed 60 focused tests. The #1277 checkout passed 21 operator tests with GPU model cleanup stubbed in the local CPU-only harness. The new regression also verifies that a failure in the shared batch operation still retries all rows. [Per-run timings and fault checks](row-local-retry-results.json)
