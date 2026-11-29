@@ -115,3 +115,24 @@ python benchmarks/contamination_ngram/benchmark_review_queue_cli.py \
 | Projected selection | 0.923 s | 38,120 | 169 |
 
 Both queues matched in every field and matched the order of the single-job ranked trace. The four jobs scored 35,189 rows in 41.44 seconds total and retained the same 8,396 records as the combined job. Scoring and merging took 42.36 seconds for the projected implementation when run serially. A separate 1,024-row smoke test produced the exact expected 31-row queue from the upstream filter's Parquet exports.
+
+## Scale the review queue to 64 scored shards
+
+The follow-up revision shortlists candidates inside each Arrow batch before creating Python heap entries. For a budget of 319, any row outside its batch's first 319 under the same total order cannot enter the global queue. The original workload has 26,793 rejections in 20 batches, and the local shortlist emits 6,380 candidates to the Python heap.
+
+Use the completed review-queue benchmark as `--scored-run` and the revisions in the [scale results](review-queue-scale-results.json).
+
+```bash
+python benchmarks/contamination_ngram/benchmark_review_queue_scale.py \
+  --scored-run ./merge-review-run --before ../row-heap --after ../batch-shortlist \
+  --output ./review-scale-run --copies 16 --budget 319 --repeats 5
+```
+
+The larger case copies the same four scored files 16 times to measure scale and exact rank ties across shards. It reuses existing scores and keeps the review budget fixed. The runs include CLI startup, complete candidate selection, and writing the Parquet queue.
+
+| Workload | Full-row sort | Original projected selector | Arrow batch shortlist |
+| --- | ---: | ---: | ---: |
+| 35,189 rows, 4 shards | 1.046 s / 211 MiB | 0.975 s / 169 MiB | 0.936 s / 169 MiB |
+| 563,024 rows, 64 shards | 3.004 s / 907 MiB | 1.301 s / 204 MiB | 1.219 s / 197 MiB |
+
+Each cell gives the median of five runs and the largest sampled process-tree RSS. All methods selected the same 319 rows in the same order, with exact score and payload equality. The scale comparison measures replayed scored inputs during the merge stage.

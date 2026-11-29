@@ -1,0 +1,257 @@
+{
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.14",
+  "budget": 319,
+  "copies": 16,
+  "revisions": {
+    "full_sort": "0269986f795db70cfa9f221dec0793fdeba84948",
+    "row_heap": "c20790534cd644d0de0c12d9cafbd0093c5bcb4b",
+    "batch_shortlist": "0269986f795db70cfa9f221dec0793fdeba84948"
+  },
+  "dependencies": {
+    "datasets": "4.7.0",
+    "numpy": "2.2.6",
+    "psutil": "7.2.2",
+    "pyarrow": "26.0.1"
+  },
+  "original": {
+    "rows": 35189,
+    "shards": 4,
+    "input_bytes": 4993151,
+    "trials": {
+      "full_sort": [
+        {
+          "seconds": 1.0712230999488384,
+          "peak_process_tree_rss_mib": 206.75390625,
+          "missed_rss_samples": 0,
+          "queue_sha256": "2aa405d14276c7cc40d5cbcdbb007490d3a6f9741dde3272b7ade87d9908368b"
+        },
+        {
+          "seconds": 1.0817760999780148,
+          "peak_process_tree_rss_mib": 196.34375,
+          "missed_rss_samples": 0,
+          "queue_sha256": "2aa405d14276c7cc40d5cbcdbb007490d3a6f9741dde3272b7ade87d9908368b"
+        },
+        {
+          "seconds": 1.0457457000156865,
+          "peak_process_tree_rss_mib": 210.5546875,
+          "missed_rss_samples": 0,
+          "queue_sha256": "2aa405d14276c7cc40d5cbcdbb007490d3a6f9741dde3272b7ade87d9908368b"
+        },
+        {
+          "seconds": 1.0306228999979794,
+          "peak_process_tree_rss_mib": 211.00390625,
+          "missed_rss_samples": 0,
+          "queue_sha256": "2aa405d14276c7cc40d5cbcdbb007490d3a6f9741dde3272b7ade87d9908368b"
+        },
+        {
+          "seconds": 1.0356476000742987,
+          "peak_process_tree_rss_mib": 207.84765625,
+          "missed_rss_samples": 0,
+          "queue_sha256": "2aa405d14276c7cc40d5cbcdbb007490d3a6f9741dde3272b7ade87d9908368b"
+        }
+      ],
+      "row_heap": [
+        {
+          "seconds": 1.0106150000356138,
+          "peak_process_tree_rss_mib": 165.20703125,
+          "missed_rss_samples": 0,
+          "queue_sha256": "2aa405d14276c7cc40d5cbcdbb007490d3a6f9741dde3272b7ade87d9908368b"
+        },
+        {
+          "seconds": 0.9747995000798255,
+          "peak_process_tree_rss_mib": 163.46484375,
+          "missed_rss_samples": 0,
+          "queue_sha256": "2aa405d14276c7cc40d5cbcdbb007490d3a6f9741dde3272b7ade87d9908368b"
+        },
+        {
+          "seconds": 0.9720143999438733,
+          "peak_process_tree_rss_mib": 162.41015625,
+          "missed_rss_samples": 0,
+          "queue_sha256": "2aa405d14276c7cc40d5cbcdbb007490d3a6f9741dde3272b7ade87d9908368b"
+        },
+        {
+          "seconds": 0.9759617999661714,
+          "peak_process_tree_rss_mib": 166.34765625,
+          "missed_rss_samples": 1,
+          "queue_sha256": "2aa405d14276c7cc40d5cbcdbb007490d3a6f9741dde3272b7ade87d9908368b"
+        },
+        {
+          "seconds": 0.9216018000151962,
+          "peak_process_tree_rss_mib": 169.1953125,
+          "missed_rss_samples": 0,
+          "queue_sha256": "2aa405d14276c7cc40d5cbcdbb007490d3a6f9741dde3272b7ade87d9908368b"
+        }
+      ],
+      "batch_shortlist": [
+        {
+          "seconds": 0.9592387999873608,
+          "peak_process_tree_rss_mib": 161.7109375,
+          "missed_rss_samples": 0,
+          "queue_sha256": "2aa405d14276c7cc40d5cbcdbb007490d3a6f9741dde3272b7ade87d9908368b"
+        },
+        {
+          "seconds": 0.9813673000317067,
+          "peak_process_tree_rss_mib": 168.69140625,
+          "missed_rss_samples": 0,
+          "queue_sha256": "2aa405d14276c7cc40d5cbcdbb007490d3a6f9741dde3272b7ade87d9908368b"
+        },
+        {
+          "seconds": 0.9364118999801576,
+          "peak_process_tree_rss_mib": 165.19921875,
+          "missed_rss_samples": 0,
+          "queue_sha256": "2aa405d14276c7cc40d5cbcdbb007490d3a6f9741dde3272b7ade87d9908368b"
+        },
+        {
+          "seconds": 0.92338719998952,
+          "peak_process_tree_rss_mib": 161.19921875,
+          "missed_rss_samples": 0,
+          "queue_sha256": "2aa405d14276c7cc40d5cbcdbb007490d3a6f9741dde3272b7ade87d9908368b"
+        },
+        {
+          "seconds": 0.9095295999431983,
+          "peak_process_tree_rss_mib": 165.98828125,
+          "missed_rss_samples": 0,
+          "queue_sha256": "2aa405d14276c7cc40d5cbcdbb007490d3a6f9741dde3272b7ade87d9908368b"
+        }
+      ]
+    },
+    "summary": {
+      "full_sort": {
+        "median_seconds": 1.0457457000156865,
+        "rows_per_second": 33649.672190353886,
+        "max_rss_mib": 211.00390625
+      },
+      "row_heap": {
+        "median_seconds": 0.9747995000798255,
+        "rows_per_second": 36098.705423134095,
+        "max_rss_mib": 169.1953125
+      },
+      "batch_shortlist": {
+        "median_seconds": 0.9364118999801576,
+        "rows_per_second": 37578.5485006605,
+        "max_rss_mib": 168.69140625
+      }
+    }
+  },
+  "replay": {
+    "rows": 563024,
+    "shards": 64,
+    "input_bytes": 79890416,
+    "trials": {
+      "full_sort": [
+        {
+          "seconds": 3.0483418999938294,
+          "peak_process_tree_rss_mib": 905.18359375,
+          "missed_rss_samples": 1,
+          "queue_sha256": "f1849159fd628932be1786ec2bffdc8dda8009e9d836eaa2a9a14fd689dbf18c"
+        },
+        {
+          "seconds": 3.055934900068678,
+          "peak_process_tree_rss_mib": 906.40625,
+          "missed_rss_samples": 1,
+          "queue_sha256": "f1849159fd628932be1786ec2bffdc8dda8009e9d836eaa2a9a14fd689dbf18c"
+        },
+        {
+          "seconds": 3.0036675001028925,
+          "peak_process_tree_rss_mib": 904.65234375,
+          "missed_rss_samples": 0,
+          "queue_sha256": "f1849159fd628932be1786ec2bffdc8dda8009e9d836eaa2a9a14fd689dbf18c"
+        },
+        {
+          "seconds": 2.9915107999695465,
+          "peak_process_tree_rss_mib": 906.87890625,
+          "missed_rss_samples": 0,
+          "queue_sha256": "f1849159fd628932be1786ec2bffdc8dda8009e9d836eaa2a9a14fd689dbf18c"
+        },
+        {
+          "seconds": 2.981943199993111,
+          "peak_process_tree_rss_mib": 901.82421875,
+          "missed_rss_samples": 0,
+          "queue_sha256": "f1849159fd628932be1786ec2bffdc8dda8009e9d836eaa2a9a14fd689dbf18c"
+        }
+      ],
+      "row_heap": [
+        {
+          "seconds": 1.3028939000796527,
+          "peak_process_tree_rss_mib": 199.61328125,
+          "missed_rss_samples": 0,
+          "queue_sha256": "f1849159fd628932be1786ec2bffdc8dda8009e9d836eaa2a9a14fd689dbf18c"
+        },
+        {
+          "seconds": 1.305345300002955,
+          "peak_process_tree_rss_mib": 203.66796875,
+          "missed_rss_samples": 0,
+          "queue_sha256": "f1849159fd628932be1786ec2bffdc8dda8009e9d836eaa2a9a14fd689dbf18c"
+        },
+        {
+          "seconds": 1.300945600029081,
+          "peak_process_tree_rss_mib": 179.98046875,
+          "missed_rss_samples": 0,
+          "queue_sha256": "f1849159fd628932be1786ec2bffdc8dda8009e9d836eaa2a9a14fd689dbf18c"
+        },
+        {
+          "seconds": 1.2880850000074133,
+          "peak_process_tree_rss_mib": 181.94921875,
+          "missed_rss_samples": 0,
+          "queue_sha256": "f1849159fd628932be1786ec2bffdc8dda8009e9d836eaa2a9a14fd689dbf18c"
+        },
+        {
+          "seconds": 1.2869396000169218,
+          "peak_process_tree_rss_mib": 195.84765625,
+          "missed_rss_samples": 0,
+          "queue_sha256": "f1849159fd628932be1786ec2bffdc8dda8009e9d836eaa2a9a14fd689dbf18c"
+        }
+      ],
+      "batch_shortlist": [
+        {
+          "seconds": 1.2079020000528544,
+          "peak_process_tree_rss_mib": 181.8515625,
+          "missed_rss_samples": 0,
+          "queue_sha256": "f1849159fd628932be1786ec2bffdc8dda8009e9d836eaa2a9a14fd689dbf18c"
+        },
+        {
+          "seconds": 1.2231314000673592,
+          "peak_process_tree_rss_mib": 197.2421875,
+          "missed_rss_samples": 0,
+          "queue_sha256": "f1849159fd628932be1786ec2bffdc8dda8009e9d836eaa2a9a14fd689dbf18c"
+        },
+        {
+          "seconds": 1.2341134999878705,
+          "peak_process_tree_rss_mib": 196.16796875,
+          "missed_rss_samples": 0,
+          "queue_sha256": "f1849159fd628932be1786ec2bffdc8dda8009e9d836eaa2a9a14fd689dbf18c"
+        },
+        {
+          "seconds": 1.2040090000955388,
+          "peak_process_tree_rss_mib": 184.86328125,
+          "missed_rss_samples": 0,
+          "queue_sha256": "f1849159fd628932be1786ec2bffdc8dda8009e9d836eaa2a9a14fd689dbf18c"
+        },
+        {
+          "seconds": 1.2187317999778315,
+          "peak_process_tree_rss_mib": 183.49609375,
+          "missed_rss_samples": 0,
+          "queue_sha256": "f1849159fd628932be1786ec2bffdc8dda8009e9d836eaa2a9a14fd689dbf18c"
+        }
+      ]
+    },
+    "summary": {
+      "full_sort": {
+        "median_seconds": 3.0036675001028925,
+        "rows_per_second": 187445.5145187386,
+        "max_rss_mib": 906.87890625
+      },
+      "row_heap": {
+        "median_seconds": 1.300945600029081,
+        "rows_per_second": 432780.5866651259,
+        "max_rss_mib": 203.66796875
+      },
+      "batch_shortlist": {
+        "median_seconds": 1.2187317999778315,
+        "rows_per_second": 461975.30909609585,
+        "max_rss_mib": 197.2421875
+      }
+    }
+  }
+}
