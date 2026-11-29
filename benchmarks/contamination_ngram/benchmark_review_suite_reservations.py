@@ -41,7 +41,7 @@ def source_suites(corpus, query_rows, reference, output):
     return paths, domains
 
 
-def review(checkout, session, tag, shards, budget, reservations):
+def review(checkout, session, tag, shards, budget, reservations, *, union_payload_columns=False):
     output = session / f"{tag}.parquet"
     command = [
         sys.executable,
@@ -58,6 +58,8 @@ def review(checkout, session, tag, shards, budget, reservations):
     ]
     for name, count in reservations.items():
         command.extend(["--reserve-suite", name, str(count)])
+    if union_payload_columns:
+        command.append("--union-payload-columns")
     result = measure_cli(command, checkout, {**os.environ, "PYTHONPATH": str(checkout)}, session / f"{tag}.log")
     return result, pq.read_table(output)
 

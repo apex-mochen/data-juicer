@@ -1,0 +1,166 @@
+{
+  "revisions": {
+    "before": "d063ed3cbc5dfe3e8f5ea15f1f7fb258130b254c",
+    "after": "37f917ec44d6492d84af6331d5c0fe49886fe0af"
+  },
+  "dependencies": {
+    "datasets": "4.8.4",
+    "numpy": "2.2.6",
+    "psutil": "7.2.2",
+    "pyarrow": "26.0.1"
+  },
+  "query_sha256": [
+    "31368753f71e04434d5f5007daf38f33f6f6f43f4048090cf8b59a1d14de5f6b",
+    "1adde1bbfca5e3c533124bf4db8d06bae1b2b04127475e90901d3b89ae8d4789",
+    "37a7b8115b101758f3373d52f8e1f38c7517c3fbb605d73fbe3a61851020ef60",
+    "ea1aec90226435d997c2349eaf08088485025337444cde71f1d886013deef283"
+  ],
+  "references_sha256": {
+    "gsm8k": "2a4b3ccd80428853583c4dc305a2b5e5b0e0002e8821806ac5e58882893f708c",
+    "paws-x-zh": "a4e7594011e4ec508cf5a4594b6ffc9c80295202f1780a48827844432890f69a",
+    "qqp": "1771aa5780cfe529eb28883eea03f213b363ba72f339a1fb613a1338669db730"
+  },
+  "source_payload_columns": [
+    [
+      "source_record",
+      "source_ordinal"
+    ],
+    [
+      "source_record",
+      "text_bytes"
+    ],
+    [
+      "text_bytes",
+      "audit_tags"
+    ],
+    [
+      "source_partition"
+    ]
+  ],
+  "provenance_required": true,
+  "concurrent_jobs": 4,
+  "workers_per_job": 2,
+  "native_scoring_seconds": 19.224547900026664,
+  "peak_native_scoring_rss_mib": 3798.12109375,
+  "review_budget": 319,
+  "native": {
+    "input_rows": 35189,
+    "shards": 4,
+    "legacy_rejects_the_unaligned_shards": true,
+    "all_selected_rows_equal": true,
+    "trials": [
+      {
+        "rewrite": {
+          "alignment_seconds": 0.07841810001991689,
+          "review_cli_seconds": 0.905759199988097,
+          "scored_input_to_review_seconds": 0.9841773000080138,
+          "score_and_review_seconds": 20.208725200034678
+        },
+        "direct": {
+          "alignment_seconds": 0.0,
+          "review_cli_seconds": 0.9002101999940351,
+          "scored_input_to_review_seconds": 0.9002101999940351,
+          "score_and_review_seconds": 20.1247581000207
+        }
+      },
+      {
+        "direct": {
+          "alignment_seconds": 0.0,
+          "review_cli_seconds": 0.9045319999568164,
+          "scored_input_to_review_seconds": 0.9045319999568164,
+          "score_and_review_seconds": 20.12907989998348
+        },
+        "rewrite": {
+          "alignment_seconds": 0.07654159993398935,
+          "review_cli_seconds": 0.8994928998872638,
+          "scored_input_to_review_seconds": 0.9760344998212531,
+          "score_and_review_seconds": 20.200582399847917
+        }
+      },
+      {
+        "rewrite": {
+          "alignment_seconds": 0.06761439994443208,
+          "review_cli_seconds": 0.9013843999709934,
+          "scored_input_to_review_seconds": 0.9689987999154255,
+          "score_and_review_seconds": 20.19354669994209
+        },
+        "direct": {
+          "alignment_seconds": 0.0,
+          "review_cli_seconds": 0.8992616999894381,
+          "scored_input_to_review_seconds": 0.8992616999894381,
+          "score_and_review_seconds": 20.123809600016102
+        }
+      }
+    ],
+    "summary": {
+      "rewrite": {
+        "alignment_seconds": 0.07654159993398935,
+        "review_cli_seconds": 0.9013843999709934,
+        "scored_input_to_review_seconds": 0.9760344998212531,
+        "score_and_review_seconds": 20.200582399847917
+      },
+      "direct": {
+        "alignment_seconds": 0.0,
+        "review_cli_seconds": 0.9002101999940351,
+        "scored_input_to_review_seconds": 0.9002101999940351,
+        "score_and_review_seconds": 20.1247581000207
+      }
+    }
+  },
+  "replicated": {
+    "input_rows": 563024,
+    "shards": 64,
+    "legacy_rejects_the_unaligned_shards": true,
+    "all_selected_rows_equal": true,
+    "trials": [
+      {
+        "rewrite": {
+          "alignment_seconds": 1.2001455000136048,
+          "review_cli_seconds": 1.3463261000579223,
+          "scored_input_to_review_seconds": 2.546471600071527
+        },
+        "direct": {
+          "alignment_seconds": 0.0,
+          "review_cli_seconds": 1.3869968999642879,
+          "scored_input_to_review_seconds": 1.3869968999642879
+        }
+      },
+      {
+        "direct": {
+          "alignment_seconds": 0.0,
+          "review_cli_seconds": 1.4364875999744982,
+          "scored_input_to_review_seconds": 1.4364875999744982
+        },
+        "rewrite": {
+          "alignment_seconds": 1.161692599998787,
+          "review_cli_seconds": 1.3530944000231102,
+          "scored_input_to_review_seconds": 2.5147870000218973
+        }
+      },
+      {
+        "rewrite": {
+          "alignment_seconds": 1.1713382999878377,
+          "review_cli_seconds": 1.3509195999940857,
+          "scored_input_to_review_seconds": 2.5222578999819234
+        },
+        "direct": {
+          "alignment_seconds": 0.0,
+          "review_cli_seconds": 1.3624166999943554,
+          "scored_input_to_review_seconds": 1.3624166999943554
+        }
+      }
+    ],
+    "summary": {
+      "rewrite": {
+        "alignment_seconds": 1.1713382999878377,
+        "review_cli_seconds": 1.3509195999940857,
+        "scored_input_to_review_seconds": 2.5222578999819234
+      },
+      "direct": {
+        "alignment_seconds": 0.0,
+        "review_cli_seconds": 1.3869968999642879,
+        "scored_input_to_review_seconds": 1.3869968999642879
+      }
+    }
+  }
+}

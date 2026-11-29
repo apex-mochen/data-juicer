@@ -401,3 +401,32 @@ Use the earlier suite-reservation run as input. Each arm uses the same 35,189 ro
 | Warm | 13.192 s | 12.726 s | 0.491 s | 0.088 s |
 
 Each candidate cold arm merged the suite block once. Each candidate warm arm loaded it with zero merges. The block added 40,966,214 bytes to the local cache. All runs matched every scored row, retained ID, and complete review record from the previous run in order. The focused suite passed 48 tests, including corruption recovery with two simultaneous cache misses and strict review after replacing a reference at the same path, size, and modification time. The [raw report](shared-suite-index-results.json) includes each scoring job's preparation time and the full pipeline timing.
+
+## Review native scored shards with optional payload columns
+
+The `--union-payload-columns` option keeps payload columns from independently produced Parquet shards. The complete score struct must have the same Arrow type in every shard. Same-name payload columns keep their concrete types, with null accepted as a placeholder. Absent payloads are filled with typed nulls on the selected rows. Schema-level layout metadata from Hugging Face or pandas is dropped if the layout changes. Metadata shared by all inputs is retained where it still applies.
+
+```bash
+python tools/postprocess/contamination_review.py \
+  --shards scored-00.parquet scored-01.parquet scored-02.parquet scored-03.parquet \
+  --threshold 0.3 --budget 319 --require-score-provenance --union-payload-columns \
+  --output review.parquet
+```
+
+Use the [direct union revision](https://github.com/apex-mochen/data-juicer/commit/37f917ec44d6492d84af6331d5c0fe49886fe0af) and the [previous review revision](https://github.com/apex-mochen/data-juicer/commit/d063ed3cbc5dfe3e8f5ea15f1f7fb258130b254c) with the output directory from the suite reservation benchmark.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_payload_schema_union.py \
+  --before ../shared-suite-index --after ../payload-schema-review \
+  --prepared-run ./suite-reservation-review --output ./payload-schema-review
+```
+
+Four independent Data-Juicer jobs score the same 35,189 queries, with a different combination of five derived payload columns in each output. Every row's existing fields and complete score struct match the prior native replay. The previous CLI rejects those shards directly. Its measured workflow first aligns and rewrites all scored inputs with PyArrow, then runs strict review. The direct workflow aligns only the selected rows. Both workflows use the same scored inputs and the same 319-record budget with 64 GSM8K places reserved.
+
+| Workload | Align and rewrite, then review | Direct union and review |
+| --- | ---: | ---: |
+| Native four-shard review, 35,189 rows | 0.976 s | 0.900 s |
+| Native score through queue output | 20.201 s | 20.125 s |
+| Replay of 64 exports, 563,024 scored rows | 2.522 s | 1.387 s |
+
+Times are medians of three paired review runs including CLI startup and Parquet output. The native pipeline combines the same measured scoring phase with each review run. The 64-shard replay copies the native scored files and measures from scored Parquet through queue export. Both workflows selected identical complete records in all pairs. Datasets 4.8.4 reloaded the 319-record direct queue with all five optional payload columns. All 50 focused tests passed on the integration revision. Tests cover reordered columns, typed nulls, dotted names, incompatible types, and mixed score versions. The [raw report](payload-schema-union-results.json) includes the per-run timings and source checksums.
