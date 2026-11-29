@@ -19,6 +19,8 @@ from benchmark_multilingual import digest
 
 SPILL_STATS_MARKER = "Ray object-store counters = "
 CPU_BATCH_MARKER = "Ray CPU batch = "
+MERGE_MARKER = "Ray merge barriers = "
+SESSION_MARKER = "Ray session phases = "
 
 
 def report_cpu_batch(stage, rows, wall_started, cpu_started):
@@ -38,7 +40,35 @@ def worker(args):
         RayBTSMinhashDeduplicatorWithUid,
     )
 
-    class TimedRayMinhash(RayBTSMinhashDeduplicatorWithUid):
+    class MergeProfileRayMinhash(RayBTSMinhashDeduplicatorWithUid):
+        def merge(self):
+            self.merge_barriers = []
+            super().merge()
+            durations = self.merge_barriers
+            if len(durations) < 3 or len(durations) % 2 != 1:
+                raise RuntimeError(f"Unexpected BTS merge barrier count: {len(durations)}")
+            print(
+                MERGE_MARKER
+                + json.dumps(
+                    {
+                        "redistribute": durations[0],
+                        "balance": durations[1:-1:2],
+                        "exchange": durations[2:-1:2],
+                        "squeeze": durations[-1],
+                    }
+                ),
+                flush=True,
+            )
+
+        def merge_op_batch(self, object_refs):
+            started = perf_counter()
+            result = super().merge_op_batch(object_refs)
+            self.merge_barriers.append(perf_counter() - started)
+            return result
+
+    base_class = MergeProfileRayMinhash if args.profile_session else RayBTSMinhashDeduplicatorWithUid
+
+    class TimedRayMinhash(base_class):
         def calc_minhash(self, text_list, uid_list):
             wall_started = perf_counter()
             cpu_started = process_time()
@@ -53,6 +83,7 @@ def worker(args):
             report_cpu_batch("filter", len(samples), wall_started, cpu_started)
             return result
 
+    session_started = perf_counter()
     context = ray.init(
         address="local",
         num_cpus=4,
@@ -60,9 +91,10 @@ def worker(args):
         object_store_memory=args.object_store_mib << 20,
         logging_level="ERROR",
     )
+    cluster_ready = perf_counter()
     try:
         ray.data.DataContext.get_current().execution_options.preserve_order = True
-        operator_class = TimedRayMinhash if args.profile_cpu_batches else RayBTSMinhashDeduplicatorWithUid
+        operator_class = TimedRayMinhash if args.profile_cpu_batches else base_class
         operator = operator_class(
             tokenization="character",
             window_size=10,
@@ -93,13 +125,16 @@ def worker(args):
                 return result
 
             source = source.map_batches(clean_html, batch_format="pyarrow")
+        input_ready = perf_counter()
         result = operator.run(source)
-        started = perf_counter()
+        result_ready = perf_counter()
         rows = result.take_all()
-        print(f"Filter consumption seconds = {perf_counter() - started}", flush=True)
+        filtered = perf_counter()
+        print(f"Filter consumption seconds = {filtered - result_ready}", flush=True)
         with args.output.open("w", encoding="utf-8", newline="\n") as out:
             for row in rows:
                 print(json.dumps(row, ensure_ascii=False, sort_keys=True), file=out)
+        exported = perf_counter()
         if args.spill_stats:
             from ray._private.internal_api import get_memory_info_reply, get_state_from_address
 
@@ -114,13 +149,27 @@ def worker(args):
                 "sample_seconds": perf_counter() - started,
             }
             print(f"{SPILL_STATS_MARKER}{json.dumps(counters)}", flush=True)
+        teardown_started = perf_counter()
     finally:
         ray.shutdown()
+    if args.profile_session:
+        closed = perf_counter()
+        phases = {
+            "cluster_startup": cluster_ready - session_started,
+            "operator_and_input_setup": input_ready - cluster_ready,
+            "operator_run": result_ready - input_ready,
+            "consume_filtered": filtered - result_ready,
+            "export_jsonl": exported - filtered,
+            "post_export": teardown_started - exported,
+            "cluster_shutdown": closed - teardown_started,
+        }
+        print(f"{SESSION_MARKER}{json.dumps(phases)}", flush=True)
 
 
 def run(args, checkout, source, output):
     spill_stats = getattr(args, "spill_stats", False)
     profile_cpu_batches = getattr(args, "profile_cpu_batches", False)
+    profile_session = getattr(args, "profile_session", False)
     read_blocks = getattr(args, "read_blocks", None)
     env = os.environ | {
         "PYTHONPATH": os.pathsep.join(str(path) for path in [checkout, *args.extra_pythonpath]),
@@ -146,6 +195,8 @@ def run(args, checkout, source, output):
         argv.append("--spill-stats")
     if profile_cpu_batches:
         argv.append("--profile-cpu-batches")
+    if profile_session:
+        argv.append("--profile-session")
     if read_blocks is not None:
         argv.extend(("--read-blocks", str(read_blocks)))
     log_path = output.with_suffix(".log")
@@ -187,6 +238,12 @@ def run(args, checkout, source, output):
     }
     if spill_stats:
         measurement["object_store"] = json.loads(read_measurement(SPILL_STATS_MARKER))
+    if profile_session:
+        barriers = json.loads(read_measurement(MERGE_MARKER))
+        phases = json.loads(read_measurement(SESSION_MARKER))
+        phases["outside_worker_phases"] = elapsed - sum(phases.values())
+        measurement["merge_barriers"] = barriers
+        measurement["session_phases"] = phases
     if profile_cpu_batches:
         batch_samples = [
             json.loads(line.split(CPU_BATCH_MARKER, 1)[1]) for line in log.splitlines() if CPU_BATCH_MARKER in line
@@ -230,6 +287,8 @@ def main(args):
     }
     if getattr(args, "read_blocks", None) is not None:
         report["read_blocks"] = args.read_blocks
+    if getattr(args, "profile_session", False):
+        report["profile_session"] = True
     expected = digest(args.expected_export) if args.expected_export else None
     if expected is not None:
         report["expected_export"] = expected
@@ -272,6 +331,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--profile-cpu-batches", action="store_true", help="time HTML cleaning, CPU hashing and duplicate filtering"
     )
+    parser.add_argument("--profile-session", action="store_true", help="time Ray session phases and merge barriers")
     parser.add_argument("--extra-pythonpath", type=Path, action="append", default=[])
     parser.add_argument("--variant", nargs=2, action="append", default=[], metavar=("NAME", "CHECKOUT"))
     parser.add_argument("--expected-export", type=Path)

@@ -568,3 +568,27 @@ The adaptive implementation saves less memory on the 25%-local graph than the fi
 | 105,567 rows, prior changes combined, one pair | 19.292 and 20.206 s | 1.304 and 1.197 s | 5,472 and 5,225 rows/s | 3,969.6 and 3,958.2 MiB |
 
 The three high-duplicate pairs each ran faster end to end. Across the six lower-duplicate pairs, overall throughput fell 2.7%. The one-pair integration test compares `f45afdd` with `ef0e386` and checks compatibility with #1291 through #1294. All 20 sessions reproduced the expected 33,305-row export in order. The standalone and integration checkouts passed 31 and 41 selected tests respectively, with three deselected in each run. [All adaptive measurements, revisions and checksums](results-ray-minhash-bts-merge-adaptive.json)
+
+### Attribute the lower-duplicate session timings
+
+Use the same 35,189 original rows and the same four-actor cluster limits. The optional profiler times Ray startup, setup, the operator call, filtered result consumption, JSONL export and shutdown. Inside the production merge loop, it measures driver wait time at the redistribution, balancing, exchange and final squeeze barriers. These barrier durations include Ray scheduling and inter-process waits. They measure time after actor calls are submitted. The operator's existing total merge timer also covers submission and profiler logging.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_permutation.py \
+  --before ../main-0bb1066 --after ../bts-merge-fbb99c3 \
+  --input ./contamination-run/input.parquet --expected-export ./short-text-retained.jsonl \
+  --output ./bts-phase-ab --object-store-mib 256 --read-blocks 16 \
+  --union-find-actors 4 --profile-session --pairs 6
+```
+
+Run the same command with both revisions set to `../main-0bb1066`, `--output ./bts-phase-aa` and `--pairs 4` for the same-revision control. The two comparisons alternate which arm runs first and start a fresh cluster for each arm. The A/A range estimates local variation over four pairs.
+
+| Stage | A/B medians, main and patch | A/B paired difference range | A/A paired difference range |
+| --- | ---: | ---: | ---: |
+| Full session | 12.300 and 12.247 s | −458 to +336 ms | −453 to +55 ms |
+| MinHash stage | 4,792 and 4,715 ms | −244 to +182 ms | −314 to +163 ms |
+| Ray shutdown | 632 and 578 ms | −325 to +202 ms | −213 to −13 ms |
+| Entire merge | 219 and 221 ms | −50 to +87 ms | −2 to +46 ms |
+| Exchange barriers, summed per session | 9.6 and 10.2 ms | −37 to +53 ms | −0.5 to +21 ms |
+
+The paired differences are after minus before within each pair. The profiled A/B timing was near flat, following a 2.7% throughput drop in the earlier unprofiled A/B run. The same-revision comparison showed hundreds of milliseconds of full-session variation, including in MinHash and shutdown. This study leaves the cause of the earlier drop unresolved. All sessions used four exchange rounds and wrote exactly the same 33,305 expected rows. [Individual session timings, paired differences and digests](results-ray-minhash-bts-attribution.json)
