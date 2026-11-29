@@ -32,6 +32,7 @@ logger = logging.getLogger(__name__)
 
 OP_NAME = "benchmark_contamination_filter"
 INDEX_CACHE_VERSION = 1
+SUITE_CACHE_VERSION = 1
 INDEX_CACHE_LOCK_TIMEOUT = 300
 INDEX_DTYPE = np.dtype("<u8")
 # Bound exact-text reuse when several suites share reference records.
@@ -132,8 +133,8 @@ class BenchmarkContaminationFilter(Filter):
         :param contamination_ngram_count_key: the stats field that
             stores the number of matching n-grams.
         :param index_cache_dir: optional local directory for reusing reference
-            indexes across runs. Entries are keyed by reference content and
-            indexing settings. Concurrent jobs share an index build per
+            indexes and merged suite blocks across runs. Cache keys include
+            the reference contents and indexing settings. Concurrent jobs share an index build per
             cache key. Set to None to disable the cache. Entries can be
             removed between runs to reclaim disk space.
         :param trace_order: order of rejected rows in the standalone trace.
@@ -236,7 +237,7 @@ class BenchmarkContaminationFilter(Filter):
             if record_score_provenance:
                 self._score_provenance = self._suite_signature
             self._suite_blocks = [
-                self._merge_suite_indexes(suites[start : start + SUITE_MASK_BITS])
+                self._load_suite_block(suites[start : start + SUITE_MASK_BITS], start)
                 for start in range(0, len(suites), SUITE_MASK_BITS)
             ]
 
@@ -278,7 +279,34 @@ class BenchmarkContaminationFilter(Filter):
         for bit, index in enumerate(indexes):
             positions = np.searchsorted(combined, index)
             membership[positions] |= mask_dtype.type(1 << bit)
+        logger.info("%s merged %d suites into %d distinct n-grams", OP_NAME, len(names), combined.size)
         return names, combined, membership
+
+    def _load_suite_block(self, suites, start):
+        if self.index_cache_dir is None or len(suites) == 1:
+            return self._merge_suite_indexes(suites)
+        path = self.index_cache_dir / f"benchmark-suite-v{SUITE_CACHE_VERSION}-{self._suite_signature}-{start}.bin"
+        mask_dtype = np.min_scalar_type((1 << len(suites)) - 1).newbyteorder("<")
+        itemsize = INDEX_DTYPE.itemsize + mask_dtype.itemsize
+        payload = self._read_cached_payload(path, itemsize)
+        if payload is None:
+            lease = self._acquire_index_lock(path)
+            if lease is None:
+                return self._merge_suite_indexes(suites)
+            with lease:
+                payload = self._read_cached_payload(path, itemsize)
+                if payload is None:
+                    names, hashes, masks = self._merge_suite_indexes(suites)
+                    self._write_cached_payload(
+                        path, hashes.astype(INDEX_DTYPE, copy=False), masks.astype(mask_dtype, copy=False)
+                    )
+                    return names, hashes, masks
+        # Both arrays are stored contiguously so binary search can use the hash buffer directly.
+        count = len(payload) // itemsize
+        names = tuple(name for name, _ in suites)
+        hashes = np.frombuffer(payload, dtype=INDEX_DTYPE, count=count)
+        masks = np.frombuffer(payload, dtype=mask_dtype, offset=count * INDEX_DTYPE.itemsize)
+        return names, hashes, masks
 
     # ---------------------------------------------------------------- #
     # index construction
@@ -321,11 +349,7 @@ class BenchmarkContaminationFilter(Filter):
                 if cached is not None:
                     self._check_reference_version(source, original, benchmark_path)
                     return cached
-                try:
-                    cache_path.parent.mkdir(parents=True, exist_ok=True)
-                    lease = FileLock(str(cache_path.with_suffix(".lock"))).acquire(timeout=INDEX_CACHE_LOCK_TIMEOUT)
-                except (OSError, Timeout) as exc:
-                    logger.warning("could not lock benchmark index cache %s: %s", cache_path, exc)
+                lease = self._acquire_index_lock(cache_path)
 
             with lease if lease is not None else nullcontext():
                 # A different process may have published the index while this one waited.
@@ -343,7 +367,7 @@ class BenchmarkContaminationFilter(Filter):
                     if cache_path is not None:
                         self._check_reference_version(source, original, benchmark_path)
                     if lease is not None:
-                        self._write_cached_index(cache_path, index)
+                        self._write_cached_payload(cache_path, index.astype(INDEX_DTYPE, copy=False))
                 return index
 
     def _index_cache_path(self, source, suffix, compressed):
@@ -373,7 +397,21 @@ class BenchmarkContaminationFilter(Filter):
             raise ValueError(f"benchmark file {benchmark_path!r} changed while being read")
 
     @staticmethod
+    def _acquire_index_lock(path):
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            return FileLock(str(path.with_suffix(".lock"))).acquire(timeout=INDEX_CACHE_LOCK_TIMEOUT)
+        except (OSError, Timeout) as exc:
+            logger.warning("could not lock benchmark index cache %s: %s", path, exc)
+            return None
+
+    @staticmethod
     def _read_cached_index(path):
+        payload = BenchmarkContaminationFilter._read_cached_payload(path, INDEX_DTYPE.itemsize)
+        return np.frombuffer(payload, dtype=INDEX_DTYPE) if payload is not None else None
+
+    @staticmethod
+    def _read_cached_payload(path, itemsize):
         try:
             entry = path.read_bytes()
         except FileNotFoundError:
@@ -386,23 +424,24 @@ class BenchmarkContaminationFilter(Filter):
         payload = memoryview(entry)[checksum_length:]
         checksum = hashlib.sha256(path.name.encode("ascii"))
         checksum.update(payload)
-        if len(payload) % INDEX_DTYPE.itemsize or entry[:checksum_length] != checksum.digest():
+        if len(payload) % itemsize or entry[:checksum_length] != checksum.digest():
             logger.warning("rebuilding invalid benchmark index cache %s", path)
             return None
-        return np.frombuffer(payload, dtype=INDEX_DTYPE)
+        return payload
 
     @staticmethod
-    def _write_cached_index(path, index):
-        payload = index.astype(INDEX_DTYPE, copy=False)
+    def _write_cached_payload(path, *arrays):
         checksum = hashlib.sha256(path.name.encode("ascii"))
-        checksum.update(payload)
+        for array in arrays:
+            checksum.update(array)
         temp_path = None
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
             with tempfile.NamedTemporaryFile(dir=path.parent, suffix=".tmp", delete=False) as stream:
                 temp_path = Path(stream.name)
                 stream.write(checksum.digest())
-                stream.write(payload)
+                for array in arrays:
+                    stream.write(array)
             os.replace(temp_path, path)
         except OSError as exc:
             logger.warning("could not write benchmark index cache %s: %s", path, exc)

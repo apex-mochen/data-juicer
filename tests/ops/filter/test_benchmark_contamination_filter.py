@@ -521,6 +521,50 @@ class BenchmarkContaminationFilterTest(DataJuicerTestCaseBase):
         revised.compute_stats_single(row)
         self.assertEqual(row[Fields.stats]["contamination_ratio"], 0.0)
 
+    def test_cached_suite_block_reuses_membership_and_coordinates_rebuild(self):
+        op_class = BenchmarkContaminationFilter
+        other_path = Path(self.tmp_dir) / "other.txt"
+        other_path.write_text(LONG_TAIL, encoding="utf-8")
+        cache = Path(self.tmp_dir) / "indexes"
+        suites = {"a": self.bench_path, "b": str(other_path)}
+        options = dict(benchmark_suites=suites, index_cache_dir=str(cache), record_score_provenance=True)
+
+        def score(op):
+            return [
+                op.compute_stats_single({"text": text, Fields.stats: {}})[Fields.stats]
+                for text in (BENCH_EN, LONG_TAIL, UNRELATED_ZH)
+            ]
+
+        cold = op_class(**options)
+        expected = score(cold)
+        (block,) = cache.glob("benchmark-suite-*.bin")
+        valid_payload = block.read_bytes()
+        with patch.object(op_class, "_merge_suite_indexes", side_effect=AssertionError("unexpected merge")):
+            self.assertEqual(score(op_class(**options)), expected)
+
+        block.write_bytes(b"invalid")
+        synchronizer = Barrier(2, timeout=10)
+        thread_state = local()
+        read_payload = op_class._read_cached_payload
+
+        def first_read(path, itemsize):
+            value = read_payload(path, itemsize)
+            if path == block and not getattr(thread_state, "read_block", False):
+                thread_state.read_block = True
+                synchronizer.wait()
+            return value
+
+        with (
+            patch.object(op_class, "_read_cached_payload", staticmethod(first_read)),
+            patch.object(op_class, "_merge_suite_indexes", wraps=op_class._merge_suite_indexes) as merge,
+            ThreadPoolExecutor(max_workers=2) as pool,
+        ):
+            jobs = [pool.submit(op_class, **options) for _ in range(2)]
+            for job in jobs:
+                self.assertEqual(score(job.result()), expected)
+            self.assertEqual(merge.call_count, 1)
+        self.assertEqual(block.read_bytes(), valid_payload)
+
     def test_suite_membership_crosses_uint64_block_boundary(self):
         empty_path = os.path.join(self.tmp_dir, "empty.txt")
         with open(empty_path, "w", encoding="utf-8"):
@@ -673,7 +717,9 @@ class ContaminationParquetExportTest(unittest.TestCase):
             build_review_queue([scored], queue, budget=2, threshold=0.5, require_score_provenance=True)
             self.assertEqual(pq.read_table(queue)["id"].to_pylist(), [2, 1])
             before = queue.read_bytes()
+            previous_stat = alpha.stat()
             alpha.write_text("uvw", encoding="utf-8")
+            os.utime(alpha, ns=(previous_stat.st_atime_ns, previous_stat.st_mtime_ns))
             updated, _ = score("updated.parquet", True)
             with self.assertRaisesRegex(ValueError, "score provenance differs"):
                 build_review_queue([scored, updated], queue, budget=2, threshold=0.5, require_score_provenance=True)
