@@ -475,3 +475,22 @@ Run the two commands above using the integration checkout for `--after` and `--r
 python -m pytest -q tests/ops/filter/test_benchmark_contamination_filter.py \
   tests/tools/test_contamination_review.py tests/utils/test_model_cleanup.py
 ```
+
+## Build suite membership while merging reference indexes
+
+The scorer now carries each suite's membership bit through a stable indirect sort and combines the bits for equal hashes with a grouped bitwise OR. This removes the binary search that previously assigned membership after deduplication. The isolated median for assembling 4,584,584 reference hashes fell from 0.402 s to 0.081 s over five runs on each revision. The merged hash and membership arrays had the same checksum.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_suite_index_membership.py \
+  --before ../contamination-landing --after ../suite-index-membership \
+  --prepared-run ./suite-reservation-review --output ./suite-index-membership-run
+```
+
+Use the [baseline integration revision](https://github.com/apex-mochen/data-juicer/commit/ce85a9cfe9a0eedc8fda5d877aaf8eb66d27945c) and the [candidate integration revision](https://github.com/apex-mochen/data-juicer/commit/f16eb292fa1039a0201424ce8dd348e7d36d99d8). All arms use the same 35,189 rows, four concurrent native Data-Juicer jobs with two workers each, and one strict 319-record review queue with 64 GSM8K places reserved. Independent scoring jobs each build their own suite index. The shared-cold arms start with an empty shared cache, publish one merged block, and verify equal on-disk checksums.
+
+| Workload | Paired runs | Median baseline | Median candidate | Baseline to candidate throughput | Peak scoring RSS baseline to candidate |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Independent scoring jobs | 3 | 18.355 s | 18.020 s | 1,917 to 1,953 rows/s | 3,846 to 3,869 MiB |
+| Shared cold cache | 2 | 17.817 s | 17.437 s | 1,975 to 2,018 rows/s | 3,838 to 3,762 MiB |
+
+The native replay reproduced every scored row, all 8,701 retained IDs in order, and the exact 319 selected review records. One of the three independent pairs was slightly slower. The integration checkout passed 58 focused tests. The separate #1277 checkout also fixes scalar suite scores being inferred as JSON when inputs lack a stats column. All 19 operator tests passed there with GPU model cleanup stubbed in the local CPU-only harness. The [raw report](suite-index-membership-results.json) records per-run timings, preparation times, and cache checksums.
