@@ -35,10 +35,8 @@ _OBJECT_EDGE_DTYPE = np.dtype([("u", object), ("v", object)])
 HASH_PAIR_BLOCK_BYTES = 8 << 20
 HASH_BOUNDARY_CHUNK_ROWS = 1 << 20
 
-# Bound the permutation workspace alongside the per-document digest table.
+# Bound the permutation workspace across single- and multi-group documents.
 _MINHASH_PERMUTATION_BLOCK_BYTES = 4 * 1024 * 1024
-# A document with one bounded set of shingles uses no digest table.
-_MINHASH_SINGLE_GROUP_PERMUTATION_BYTES = 8 * 1024 * 1024
 # Deduplicate across several permutation blocks before processing their hashes.
 _MINHASH_SHINGLE_BLOCK_ROWS = 1 << 17
 _MINHASH_DIGEST_CACHE_SIZE = 1 << 20
@@ -967,17 +965,12 @@ class RayBTSMinhashDeduplicator(Deduplicator):
                 text = self.ignore_pattern.sub("", text)
 
             tokens = self.tokenization_func(text)
-            if isinstance(tokens, set):
-                block_bytes = _MINHASH_SINGLE_GROUP_PERMUTATION_BYTES
-            else:
-                block_bytes = _MINHASH_PERMUTATION_BLOCK_BYTES
+            if not isinstance(tokens, set):
                 iterator = iter(tokens)
                 first = next(iterator, None)
                 tokens = () if first is None else chain((first,), iterator)
             if tokens:
-                hash_values = _minhash_values_from_tokens(
-                    tokens, self.perm_a, self.perm_b, self.num_permutation, block_bytes=block_bytes
-                )
+                hash_values = _minhash_values_from_tokens(tokens, self.perm_a, self.perm_b, self.num_permutation)
                 for i, (start, end) in enumerate(self.hash_ranges):
                     hash_value = i.to_bytes(4, "big") + hash_values[start:end].tobytes()
                     hash_table_id = hash_values[start] % self.union_find_parallel_num
