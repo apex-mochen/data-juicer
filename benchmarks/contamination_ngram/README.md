@@ -1322,3 +1322,16 @@ python benchmarks/contamination_ngram/benchmark_cold_reference_screen.py \
 | 1,137,308 | 3.656 and 2.714 s | 457 and 465 MiB |
 
 The exact upstream PR comparison reduced cold wall time by 27.9% and 25.8%, respectively. All 12 output queues, including certified row order and schema metadata, matched their controls. [Exact PR timing and input digests](cold-reference-screen-pr-results.json)
+
+### Reuse evidence for identical normalized candidate text
+
+Candidate rows with equal text after the configured normalization share one exact reference result. Each original input row keeps its own position and ID. The postings index represents single-candidate matches directly and computes pooled coverage from observed grams, so the verifier can release each candidate's temporary n-gram set during construction.
+
+Repeat the exact PR command with `--before ../review-with-screen --after ../review-with-query-reuse --repeats 5` and a fresh output directory. Both revisions use the batched reference screen and validate the same inputs through the complete CLI. The native shortlist contains 4,015 normalized texts across 4,097 candidate rows. The expanded retry shortlist contains 129 normalized texts across the same number of candidate rows.
+
+| Scored rows | Median time before and after | Peak RSS before and after |
+| ---: | ---: | ---: |
+| 35,189 | 2.652 and 2.644 s | 285 and 231 MiB |
+| 1,137,308 | 2.715 and 2.162 s | 465 and 339 MiB |
+
+Across five alternating pairs per workload, the expanded retry case cut median wall time by 20.4% and peak sampled process-tree RSS by 27.1%. The native case kept approximately the same wall time and cut peak sampled RSS by 19.0%. All 20 independently published 319-row queues matched their controls in order, scores, exact reference evidence and certificate metadata. [Exact PR timing and input digests](dedup-exact-evidence-pr-results.json)
