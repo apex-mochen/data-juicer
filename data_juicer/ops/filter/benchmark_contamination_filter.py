@@ -729,6 +729,15 @@ class BenchmarkContaminationFilter(Filter):
     def _count_hits(self, hashes):
         return self._matched_positions(self._index, hashes).size
 
+    def _set_single_stats(self, stats, size, hits):
+        if self._score_provenance is not None:
+            stats[self._provenance_key] = self._score_provenance
+        else:
+            stats.pop(self._provenance_key, None)
+        hits = int(hits)
+        stats[self.contamination_ngram_count_key] = hits
+        stats[self.contamination_ratio_key] = hits / size if size else 0.0
+
     def _count_suite_hits(self, hashes):
         for names, index, membership in self._suite_blocks:
             matched = self._matched_positions(index, hashes)
@@ -784,6 +793,16 @@ class BenchmarkContaminationFilter(Filter):
         lengths = [hashes.size for _, _, hashes in rows]
         starts = np.cumsum([0, *lengths[:-1]], dtype=np.intp)
         unique, inverse = np.unique(np.concatenate([row[2] for row in rows]), return_inverse=True)
+        if self._suite_blocks is None:
+            if self._index.size:
+                _, found = self._lookup_hashes(self._index, unique, sorted_hashes=True)
+                hits = np.add.reduceat(found[inverse], starts, dtype=np.intp)
+            else:
+                hits = np.zeros(len(rows), dtype=np.intp)
+            for (stats, _, hashes), count in zip(rows, hits, strict=True):
+                self._set_single_stats(stats, hashes.size, count)
+            return
+
         suite_counts = {}
         for names, index, membership in self._suite_blocks:
             if not index.size:
@@ -836,6 +855,9 @@ class BenchmarkContaminationFilter(Filter):
 
     @contextmanager
     def _suite_worker(self, scorer, workers):
+        if self._suite_blocks is None:
+            yield partial(scorer)
+            return
         size = sum(hashes.nbytes + (0 if masks is None else masks.nbytes) for _, hashes, masks in self._suite_blocks)
         if workers < MIN_SHARED_INDEX_WORKERS or size < MIN_SHARED_INDEX_BYTES:
             yield partial(scorer)
@@ -870,11 +892,11 @@ class BenchmarkContaminationFilter(Filter):
 
     def _map_stats(self, dataset):
         if (
-            self._suite_blocks is None
-            or self.batch_mode is not None
+            self.batch_mode is not None
             or not self.skip_op_error
             or self.turbo
             or self.text_key == Fields.stats
+            or self.text_key not in dataset.column_names
             or is_ray_mode()
             or type(self) is not BenchmarkContaminationFilter
             or getattr(self.compute_stats, "__wrapped__", None) != self.compute_stats_single
@@ -985,7 +1007,8 @@ class BenchmarkContaminationFilter(Filter):
         return kept
 
     def compute_stats_batched(self, samples, context=False, *, failed_rows=None):
-        if self._suite_blocks is None:
+        single = self._suite_blocks is None
+        if single and context:
             return super().compute_stats_batched(samples, context=context)
         if Fields.stats not in samples:
             # Create empty stats in this batch. A separate map starts another
@@ -999,13 +1022,20 @@ class BenchmarkContaminationFilter(Filter):
         size = 0
         for offset, (text, stats) in enumerate(zip(texts, stats_column, strict=True)):
             try:
-                text = self._normalize(text)
-                signature = hashlib.sha256(text.encode("utf-8")).hexdigest()
-                if self._suite_stats_current(stats, signature):
+                if single and stats.get(self.contamination_ratio_key) is not None and self._score_provenance is None:
                     continue
+                text = self._normalize(text)
+                signature = None
+                if not single:
+                    signature = hashlib.sha256(text.encode("utf-8")).hexdigest()
+                    if self._suite_stats_current(stats, signature):
+                        continue
                 hashes = np.unique(self._ngram_hashes(text))
                 if not hashes.size or hashes.size > MAX_BATCH_HASHES:
-                    self._set_suite_stats(stats, signature, hashes.size, self._count_suite_hits(hashes))
+                    if single:
+                        self._set_single_stats(stats, hashes.size, self._count_hits(hashes))
+                    else:
+                        self._set_suite_stats(stats, signature, hashes.size, self._count_suite_hits(hashes))
                     continue
             except Exception:
                 if failed_rows is None:
@@ -1031,13 +1061,7 @@ class BenchmarkContaminationFilter(Filter):
 
         text = self._normalize(sample.get(self.text_key))
         hashes = np.unique(self._ngram_hashes(text))
-        hits = self._count_hits(hashes)
-        if self._score_provenance is not None:
-            stats[self._provenance_key] = self._score_provenance
-        else:
-            stats.pop(self._provenance_key, None)
-        stats[self.contamination_ngram_count_key] = hits
-        stats[self.contamination_ratio_key] = hits / hashes.size if hashes.size else 0.0
+        self._set_single_stats(stats, hashes.size, self._count_hits(hashes))
         return sample
 
     def process_single(self, sample):

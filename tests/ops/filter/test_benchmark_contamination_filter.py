@@ -691,6 +691,48 @@ class BenchmarkContaminationFilterTest(DataJuicerTestCaseBase):
             )
         )
 
+    def test_single_reference_batches_match_row_scoring_and_reuse(self):
+        rows = [
+            {"id": 0, "text": BENCH_EN, Fields.stats: {"original": 0}},
+            {"id": 1, "text": UNRELATED_EN, Fields.stats: None},
+            {"id": 2, "text": BENCH_ZH, Fields.stats: {"original": 2}},
+            {"id": 3, "text": "", Fields.stats: {"original": 3}},
+            {
+                "id": 4,
+                "text": UNRELATED_ZH,
+                Fields.stats: {"original": 4, "contamination_ratio": 0.75, "contamination_ngram_count": 9},
+            },
+            {"id": 5, "text": BENCH_EN + BENCH_ZH + LONG_TAIL, Fields.stats: {"original": 5}},
+        ]
+        for signed in (False, True):
+            with self.subTest(signed=signed):
+                options = dict(
+                    benchmark_path=self.bench_path,
+                    skip_op_error=True,
+                    auto_op_parallelism=False,
+                    batch_size=6,
+                    record_score_provenance=signed,
+                )
+                scalar = BenchmarkContaminationFilter(**options, batch_mode=False)
+                expected = scalar.run(Dataset.from_list(rows), reduce=False).to_list()
+                op = BenchmarkContaminationFilter(**options)
+                with (
+                    patch("data_juicer.ops.filter.benchmark_contamination_filter.MAX_BATCH_HASHES", 160),
+                    patch.object(op, "_score_hash_batch", wraps=op._score_hash_batch) as score_batch,
+                ):
+                    scored = op.run(Dataset.from_list(rows), reduce=False).to_list()
+                self.assertGreater(score_batch.call_count, 0)
+                self.assertEqual([row["id"] for row in scored], [0, 2, 3, 4, 5])
+                self.assertEqual(scored, expected)
+
+    def test_single_reference_preserves_literal_dotted_text_column(self):
+        rows = [{"id": 0, "record.body": BENCH_EN}, {"id": 1, "record.body": UNRELATED_EN}]
+        op = BenchmarkContaminationFilter(
+            benchmark_path=self.bench_path, text_key="record.body", skip_op_error=True, auto_op_parallelism=False
+        )
+        rows = op.run(Dataset.from_list(rows), reduce=False).to_list()
+        self.assertEqual([row[Fields.stats]["contamination_ratio"] for row in rows], [1.0, 0.0])
+
     def test_multi_suite_run_batches_in_order_with_cached_and_oversized_rows(self):
         options = {
             "benchmark_suites": {"a": self.bench_path, "b": self.bench_path},
