@@ -1,0 +1,143 @@
+{
+  "checkouts": {
+    "before": "8ad129ab51772f91fd8f6835d56826edd0f6a8ba",
+    "after": "6907c5ff660b3ecb583dbc3049c6f276c88a97f1"
+  },
+  "source_manifest_sha256": "c2657a8293e02946e852dd1ecf8b6c40ff041abf706e87edf35b0efef38fcb67",
+  "shared_manifest_sha256": "ce89f1183a55696b7dff14bced6bedbc308bbedb611fa71bee53a64b983c0bd0",
+  "reference_sha256": "a49e2a021856994c712d2bd577401548289bd3946f55f28edc89355b7b26e1f5",
+  "python": "3.12.14",
+  "pyarrow": "26.0.1",
+  "review_budget_per_cohort": 319,
+  "cases": {
+    "native-rolling": {
+      "cohort_rows": 105567,
+      "shard_appearances": 12,
+      "distinct_shards": 4,
+      "bytes_hashed_per_arm": 5142226,
+      "cohorts": 4,
+      "runs": [
+        {
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": {
+            "seconds": 4.320318800047971,
+            "peak_process_tree_rss_mib": 253.04296875,
+            "missed_rss_samples": 0
+          },
+          "after": {
+            "seconds": 3.068957700044848,
+            "peak_process_tree_rss_mib": 257.85546875,
+            "missed_rss_samples": 0
+          }
+        },
+        {
+          "order": [
+            "after",
+            "before"
+          ],
+          "after": {
+            "seconds": 3.1002854000544176,
+            "peak_process_tree_rss_mib": 255.43359375,
+            "missed_rss_samples": 0
+          },
+          "before": {
+            "seconds": 4.470824000076391,
+            "peak_process_tree_rss_mib": 257.73046875,
+            "missed_rss_samples": 0
+          }
+        },
+        {
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": {
+            "seconds": 4.431349099962972,
+            "peak_process_tree_rss_mib": 248.9921875,
+            "missed_rss_samples": 0
+          },
+          "after": {
+            "seconds": 3.1816044999286532,
+            "peak_process_tree_rss_mib": 259.80859375,
+            "missed_rss_samples": 0
+          }
+        }
+      ],
+      "median_seconds": {
+        "before": 4.431349099962972,
+        "after": 3.1002854000544176
+      },
+      "all_certified_queues_equal": true
+    },
+    "scaled-with-common-pool": {
+      "cohort_rows": 4584421,
+      "shard_appearances": 8,
+      "distinct_shards": 5,
+      "bytes_hashed_per_arm": 150078694,
+      "cohorts": 4,
+      "runs": [
+        {
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": {
+            "seconds": 3.2188838999718428,
+            "peak_process_tree_rss_mib": 338.421875,
+            "missed_rss_samples": 0
+          },
+          "after": {
+            "seconds": 2.3419239000650123,
+            "peak_process_tree_rss_mib": 346.08203125,
+            "missed_rss_samples": 0
+          }
+        },
+        {
+          "order": [
+            "after",
+            "before"
+          ],
+          "after": {
+            "seconds": 2.3752472000196576,
+            "peak_process_tree_rss_mib": 349.59375,
+            "missed_rss_samples": 0
+          },
+          "before": {
+            "seconds": 3.344095299951732,
+            "peak_process_tree_rss_mib": 338.1015625,
+            "missed_rss_samples": 0
+          }
+        },
+        {
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": {
+            "seconds": 3.371395800029859,
+            "peak_process_tree_rss_mib": 348.65625,
+            "missed_rss_samples": 0
+          },
+          "after": {
+            "seconds": 2.3706958999391645,
+            "peak_process_tree_rss_mib": 346.37109375,
+            "missed_rss_samples": 0
+          }
+        }
+      ],
+      "median_seconds": {
+        "before": 3.344095299951732,
+        "after": 2.3706958999391645
+      },
+      "all_certified_queues_equal": true
+    }
+  },
+  "conflicting_receipt": {
+    "reason": "scored shard does not match manifest row count or SHA-256",
+    "returncode": 2,
+    "output_created": false
+  }
+}

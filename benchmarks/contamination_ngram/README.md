@@ -1291,3 +1291,34 @@ Each repetition invokes three fresh CLI processes. The control scans the referen
 | Expanded shared pool | 129 | 3.370 s | 3.293 s | 1.741 s |
 
 Warm runs reduced median wall time by 68.5% and 48.3% respectively. Both cache modes reproduced every score, ordered record, exact reference match and certificate in all 48 comparisons. SQLite row counts stayed stable across cold and warm runs. Supplying a changed reference to a warm run caused strict score provenance validation to reject the batch before any queue was published. [Raw timings and changed-reference check](reference-evidence-cache-results.json)
+
+### Screen cold reference scans in bounded batches
+
+The scanner uses a bitmap of query-window fingerprints to skip reference positions that cannot match. It checks every surviving window against the full Unicode n-gram. Each window is contained in one reference record, and packed batches retain original line order. Short files, wide n-grams, dense indexes and reference records larger than the character batch use the direct character scan. Whitespace normalization splits on the same Unicode whitespace recognized by the earlier regular expression. [Python string splitting](https://docs.python.org/3/library/stdtypes.html#str.split) · [Python whitespace matching](https://docs.python.org/3/library/re.html)
+
+Repeat the overlapping cohort command with `--before ../exact-reference-evidence-cache --after ../batched-exact-ngrams --reuse-receipts-in-control` and a fresh output directory. Neither arm enables the persistent evidence cache. The measurement includes startup, receipt validation, candidate selection and materialization, scanning the reference, and publication of four independent 319-row certified queues.
+
+| Integration workload | Cold median before and after | Peak RSS before and after |
+| --- | ---: | ---: |
+| Native rolling cohorts | 4.431 and 3.100 s | 258 and 260 MiB |
+| Expanded shared pool | 3.344 and 2.371 s | 349 and 350 MiB |
+
+Both workloads reproduced all 24 paired queues, exact reference matches, score provenance and certificate metadata. The expanded and native cold medians fell by 29.1% and 30.0% respectively. A conflicting receipt prevented all output, and an existing evidence cache from the previous revision reproduced its four certificates with identical database bytes. [Integration replay](batched-exact-ngrams-results.json)
+
+The upstream PR replay isolates the same screening change on the review branch itself. It validates each input manifest and its score provenance, then times one certified 319-record queue per command.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_cold_reference_screen.py \
+  --before ../review-before-screen --after ../review-with-screen \
+  --manifests ./cross-executor-run/round-0/ray/scored.parquet/manifest.json \
+              ./sparse-id-replay/sparse-32k-batch/scores.json \
+  --reference ./contamination-run/reference.jsonl \
+  --output ./cold-screen-pr-replay --repeats 3
+```
+
+| Scored rows | Cold median before and after | Peak RSS before and after |
+| ---: | ---: | ---: |
+| 35,189 | 3.634 and 2.620 s | 279 and 284 MiB |
+| 1,137,308 | 3.656 and 2.714 s | 457 and 465 MiB |
+
+The exact upstream PR comparison reduced cold wall time by 27.9% and 25.8%, respectively. All 12 output queues, including certified row order and schema metadata, matched their controls. [Exact PR timing and input digests](cold-reference-screen-pr-results.json)
