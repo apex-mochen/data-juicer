@@ -78,7 +78,7 @@ def run(args, checkout, job, source, expected):
     destination = job / "retained.parquet"
     recipe = job / "recipe.yaml"
     operator = {
-        "tokenization": "character",
+        "tokenization": args.tokenization,
         "window_size": 10,
         "num_permutations": 128,
         "jaccard_threshold": 0.7,
@@ -139,7 +139,8 @@ def run(args, checkout, job, source, expected):
         if child.returncode:
             raise RuntimeError(f"{job.name} failed with {child.returncode}. See {log}.")
     raw_rows = document_lines(pq.read_table(destination).to_pylist())
-    if sorted(raw_rows) != expected:
+    sorted_rows = sorted(raw_rows)
+    if expected is not None and sorted_rows != expected:
         raise RuntimeError(f"Output differs from the exact-copy oracle. See {log}.")
     messages = log.read_text(encoding="utf-8", errors="replace")
     timing = re.search(r"MinHash time = ([\d.]+)", messages)
@@ -151,7 +152,7 @@ def run(args, checkout, job, source, expected):
         "peak_rss_mib": peak / 2**20,
         "missed_samples": failed_samples,
         "retained_rows": len(raw_rows),
-        "retained_multiset_sha256": checksum(sorted(raw_rows)),
+        "retained_multiset_sha256": checksum(sorted_rows),
         "retained_in_read_order_sha256": checksum(raw_rows),
     }
     if args.spill_stats:
@@ -164,30 +165,48 @@ def run(args, checkout, job, source, expected):
 
 def main(args):
     args.output.mkdir(parents=True)
-    source = args.output / "input.parquet"
-    row_count, expected = write_input(args.reference, source, args.copies, args.empty_rows, args.attachment_bytes)
+    if args.input is None:
+        source = args.output / "input.parquet"
+        row_count, expected = write_input(args.reference, source, args.copies, args.empty_rows, args.attachment_bytes)
+    else:
+        source = args.input
+        row_count = pq.ParquetFile(source).metadata.num_rows
+        expected = None
     arms = {"before": args.before, "after": args.after}
     report = {
-        "reference_sha256": digest(args.reference)["sha256"],
         "input_sha256": digest(source)["sha256"],
         "input_rows": row_count,
-        "copies_per_document": args.copies,
-        "empty_rows": args.empty_rows,
-        "expected_rows": len(expected),
-        "expected_multiset_sha256": checksum(expected),
         "read_blocks": args.read_blocks,
+        "tokenization": args.tokenization,
         "object_store_mib": args.object_store_mib,
         "band_layout": args.band_layout,
-        "attachment_bytes": args.attachment_bytes,
         "revisions": {
             name: subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=path, text=True).strip()
             for name, path in arms.items()
         },
         "runs": {name: [] for name in arms},
     }
+    if expected is not None:
+        report.update(
+            reference_sha256=digest(args.reference)["sha256"],
+            copies_per_document=args.copies,
+            empty_rows=args.empty_rows,
+            expected_rows=len(expected),
+            expected_multiset_sha256=checksum(expected),
+            attachment_bytes=args.attachment_bytes,
+        )
+    baseline = None
     for pair in range(args.pairs):
         for name in arms if pair % 2 == 0 else reversed(arms):
             result = run(args, arms[name], args.output / f"{pair}-{name}", source, expected)
+            if args.input is not None:
+                identity = (result["retained_rows"], result["retained_multiset_sha256"])
+                if baseline is None:
+                    baseline = identity
+                if identity != baseline:
+                    raise RuntimeError(
+                        f"Complete exported record multiset differs from the first baseline: {pair}-{name}"
+                    )
             report["runs"][name].append(result)
             print(pair, name, json.dumps(result), flush=True)
     report["medians"] = {
@@ -199,12 +218,24 @@ def main(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("before", "after", "reference", "output", "worker"):
+    for name in ("before", "after", "output", "worker"):
         parser.add_argument(f"--{name}", type=lambda path: Path(path).resolve())
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument(
+        "--reference",
+        type=lambda path: Path(path).resolve(),
+        help="JSONL of unique originals for the exact-copy workload",
+    )
+    source.add_argument(
+        "--input",
+        type=lambda path: Path(path).resolve(),
+        help="existing Parquet for a full-record comparison against baseline",
+    )
     parser.add_argument("--copies", type=int, default=3)
     parser.add_argument("--empty-rows", type=int, default=999)
     parser.add_argument("--pairs", type=int, default=3)
     parser.add_argument("--read-blocks", type=int, default=16)
+    parser.add_argument("--tokenization", choices=("character", "space", "punctuation"), default="character")
     parser.add_argument("--object-store-mib", type=int, default=256)
     parser.add_argument("--band-layout", type=int, nargs=2, metavar=("BANDS", "ROWS_PER_BAND"))
     parser.add_argument("--attachment-bytes", type=int, default=0, help="attach a fixed-width ASCII field")
@@ -214,8 +245,10 @@ if __name__ == "__main__":
     if args.worker:
         worker(args.worker, args.object_store_mib, args.spill_stats)
     else:
-        if any(getattr(args, name) is None for name in ("before", "after", "reference", "output")):
-            parser.error("provide --before, --after, --reference and --output")
+        if any(getattr(args, name) is None for name in ("before", "after", "output")) or not (
+            args.reference or args.input
+        ):
+            parser.error("provide --before, --after, --output and one of --reference or --input")
         if min(args.copies, args.empty_rows, args.pairs, args.read_blocks, args.object_store_mib) < 1:
             parser.error("numeric arguments must be positive")
         if args.band_layout is not None and min(args.band_layout) < 1:

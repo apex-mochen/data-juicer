@@ -36,9 +36,29 @@ def make_fixture(source, output):
                 print(json.dumps(row, ensure_ascii=False, sort_keys=True), file=stream)
 
 
+def mix_with_background(source, long_input, output):
+    long_rows = pq.read_table(long_input)
+    background = pq.read_table(source, columns=long_rows.column_names)
+    ids = set(background["id"].to_pylist())
+    if ids.intersection(long_rows["id"].to_pylist()):
+        raise ValueError("Long document IDs overlap with the background input")
+    parts = []
+    start = 0
+    for index in range(len(long_rows)):
+        stop = index * len(background) // len(long_rows)
+        parts.extend((background.slice(start, stop - start), long_rows.slice(index, 1)))
+        start = stop
+    parts.append(background.slice(start))
+    pq.write_table(pa.concat_tables(parts), output, row_group_size=256)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--with-background", action="store_true", help="also interleave the long rows in the source")
     args = parser.parse_args()
     make_fixture(args.source, args.output)
+    if args.with_background:
+        for mode in ("space", "punctuation"):
+            mix_with_background(args.source, args.output / f"{mode}.parquet", args.output / f"{mode}-mixed.parquet")

@@ -1086,3 +1086,30 @@ For the larger-store control, rerun both commands with `--object-store-mib 512 -
 Values are medians across three alternating pairs at 256 MiB and two pairs at 512 MiB for each tokenizer. Each run reached four overlapping MinHash calls. Ray recorded object spilling in 12 of 12 runs at 256 MiB and 0 of 8 runs at 512 MiB. All twenty runs retained the same four complete originals byte for byte, including their order.
 
 [Paired session records](results-ray-minhash-word-concurrency.json)
+
+### Replay mixed short and long documents through the public recipe
+
+Use the two checkouts from the Ray word-token comparison. Prepare the original 35,189-row Parquet and include the long records in six evenly spaced positions.
+
+```bash
+python benchmarks/document_minhash/make_ray_word_concurrent_fixture.py \
+  --source ./contamination-run/input.parquet --output ./ray-word-mixed-fixture --with-background
+
+python benchmarks/document_minhash/benchmark_ray_bts_recipe.py \
+  --before ../ray-word-base-361a675 --after ../ray-word-b4c4e5b \
+  --input ./ray-word-mixed-fixture/space-mixed.parquet --output ./ray-word-mixed-512 \
+  --tokenization space --object-store-mib 512 --read-blocks 16 --spill-stats --pairs 3
+```
+
+Repeat with `--object-store-mib 256` and a fresh output directory. Use the same runtime dependencies in both arms. These Windows runs used Python 3.12.14, Ray 2.52.0, NumPy 2.2.6, PyArrow 26.0.1, SciPy 1.14.1, and grpcio 1.78.0 for the Ray spill probe. The first pilot installed SciPy and its spill probe failed because grpcio was absent. That pilot's timings are excluded. The measured runs used the pinned dependencies and the same input file.
+
+The public `tools/process_data.py` Ray recipe uses automatic UIDs and writes a Parquet export. The input interleaves six 4,194,304-character records, including two exact-text copies, among the original 35,189 query records. Both arms use four local Ray CPUs, four union-find actors, and 16 configured input blocks. The session timer includes Ray startup and shutdown. The operator’s MinHash stage includes the intermediate Parquet write. Each table row reports the median of three alternating before/after pairs. Time is in seconds and memory and spilled volume are in MiB.
+
+| Object store | Complete session (s) | Rows/s | MinHash stage (s) | Sampled process-tree peak (MiB) | Spill volume (MiB) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 512 MiB | 18.863 → 18.413 | 1866 → 1911 | 7.146 → 6.810 | 4266.6 → 4257.7 | 0.0 → 0.0 |
+| 256 MiB | 19.412 → 18.004 | 1813 → 1955 | 7.142 → 6.649 | 4209.1 → 4255.9 | 0.0 → 0.0 |
+
+All 12 measured exports matched the same 17,503 complete records after sorting. The four expected long originals matched their independent fixture character for character in every export. The observed Parquet read order also matched in all sessions. The process-tree RSS sampler missed 2 samples across both campaigns.
+
+[Per-run measurements and digests](results-ray-minhash-word-mixed-recipe.json)
