@@ -468,3 +468,44 @@ The full-pipeline fixture keeps the original 35,189 query rows at the beginning 
 Each session used a fresh local Ray instance. The isolated test alternates UID layouts within each process. All three consecutive pairs got faster. The shuffled comparisons were within 0.5% in two pairs and about 26% slower in one pair. The full-session results show a 16.5% reduction in filter consumption time and a 1.6% increase in total median wall time. The six complete exports matched the same 33,305-row oracle byte for byte.
 
 The patch also reproduced that export on an integration checkout containing #1291, #1292 and #1293. The standalone and integrated checkouts passed 31 and 39 selected tests, respectively, with three deselected in each run. [Per-run timings, paired differences, and retained-row checksums](results-ray-minhash-contiguous-uid-ranges.json)
+
+## Reduce BTS union-find merge overhead
+
+The standalone patch `b18c81a` uses the roots compressed during the first rebalancing pass to select each partition's representative. During edge exchange it retains the original parent dictionary for convergence and builds the next dictionary with locally owned keys. A single actor copies the dictionary directly and skips partition routing.
+
+Use the same 105,567-row repeated Parquet and 33,305-row expected export from the contiguous UID benchmark above. Each session includes local Ray startup, Parquet reading, MinHash, union-find merge, filtering, JSONL export, and shutdown. The four-CPU Ray cluster and the four union-find actors are held constant. The runs alternate which revision starts each pair.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_permutation.py \
+  --before ../main-0bb1066 --after ../bts-merge-b18c81a \
+  --input ./uid-repeated.parquet --expected-export ./short-text-retained.jsonl \
+  --output ./bts-merge-complete --object-store-mib 256 --read-blocks 16 \
+  --union-find-actors 4 --pairs 3
+```
+
+| Full Ray session, three runs per revision | Main | Merge patch |
+| --- | ---: | ---: |
+| Median union-find merge | 1.352 s | 1.194 s |
+| Median wall time | 19.944 s | 19.690 s |
+| Input throughput from median wall time | 5,293 rows/s | 5,361 rows/s |
+| Maximum sampled process-tree RSS | 3,993.0 MiB | 4,025.4 MiB |
+
+Merge time fell 11.6% and session throughput rose 1.3% on this fixture. The candidate was faster in every pair. Peak memory for the full process tree was 32.3 MiB higher at the maximum across runs. The six complete exports matched the 33,305-row oracle byte for byte.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_bts_merge.py \
+  --before ../main-0bb1066 --after ../bts-merge-b18c81a \
+  --output ./bts-merge-phases --rows 400000 --pairs 3
+```
+
+The isolated benchmark times production merge methods on deterministic graphs. It captures edge-buffer writes locally and measures a fresh process for each run. The maximum working set is read after the timed phase and before checking the ordered parent maps and outgoing edges. Their checksums match across every pair.
+
+| Isolated case | Median time, before and after | Median peak working set, before and after |
+| --- | ---: | ---: |
+| Edge exchange, four partitions | 92.2 and 61.6 ms | 224.45 and 209.46 MiB |
+| Edge exchange, one partition | 42.2 and 31.0 ms | 219.41 and 219.44 MiB |
+| Rebalance chained parents | 302.3 and 257.0 ms | 228.59 and 228.20 MiB |
+
+The four-partition edge fixture has 400,000 parent entries, of which 100,000 belong to the actor. Actual retention varies with the distribution of document UIDs and duplicates. The full-session results cover one local CPU cluster on Windows.
+
+The same full command with `--pairs 1` compared the integration revisions `f45afdd` and `0579f6d` containing #1291 through #1294. Both exported the exact oracle and merge time fell from 1.582 to 1.199 seconds. The standalone and combined checkouts passed 31 and 41 selected tests respectively. Each run deselected the two C++ deduplication tests and the tag selection. [Per-run timings, working sets and checksums](results-ray-minhash-bts-merge.json)

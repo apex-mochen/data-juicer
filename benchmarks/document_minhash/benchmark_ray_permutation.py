@@ -68,7 +68,7 @@ def worker(args):
             window_size=10,
             num_permutations=128,
             jaccard_threshold=0.7,
-            union_find_parallel_num=2,
+            union_find_parallel_num=args.union_find_actors,
             minhash_batch_size=256,
             work_dir=str(args.output.parent),
         )
@@ -137,6 +137,8 @@ def run(args, checkout, source, output):
         str(output),
         "--object-store-mib",
         str(args.object_store_mib),
+        "--union-find-actors",
+        str(getattr(args, "union_find_actors", 2)),
     ]
     if args.clean_html:
         argv.append("--clean-html")
@@ -177,6 +179,7 @@ def run(args, checkout, source, output):
     measurement = {
         "seconds": elapsed,
         "minhash_seconds": float(read_measurement("MinHash time = ")),
+        "merge_seconds": float(read_measurement("merge time = ")),
         "filter_consumption_seconds": float(read_measurement("Filter consumption seconds = ")),
         "peak_rss_mib": peak / 2**20,
         "missed_samples": misses,
@@ -215,6 +218,7 @@ def main(args):
         "prepared_sha256": digest(input_path)["sha256"],
         "clean_html": args.clean_html,
         "object_store_mib": args.object_store_mib,
+        "union_find_actors": getattr(args, "union_find_actors", 2),
         "revisions": {
             arm: subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=checkout, text=True).strip()
             for arm, checkout in checkouts.items()
@@ -244,7 +248,7 @@ def main(args):
     report["medians"] = {
         arm: {
             key: median(run[key] for run in runs)
-            for key in ("seconds", "minhash_seconds", "filter_consumption_seconds", "peak_rss_mib")
+            for key in ("seconds", "minhash_seconds", "merge_seconds", "filter_consumption_seconds", "peak_rss_mib")
         }
         for arm, runs in report["runs"].items()
     }
@@ -257,6 +261,7 @@ if __name__ == "__main__":
         parser.add_argument(f"--{name}", type=lambda path: Path(path).resolve())
     parser.add_argument("--pairs", type=int, default=3)
     parser.add_argument("--object-store-mib", type=int, default=256)
+    parser.add_argument("--union-find-actors", type=int, default=2)
     parser.add_argument("--read-blocks", type=int, help="override the number of output blocks from the Parquet reader")
     parser.add_argument("--clean-html", action="store_true")
     parser.add_argument(
@@ -273,8 +278,8 @@ if __name__ == "__main__":
     required = ("input", "output") if options.worker else ("input", "output", "before", "after")
     if any(getattr(options, name) is None for name in required):
         parser.error("provide " + ", ".join(f"--{name}" for name in required))
-    if options.pairs < 1:
-        parser.error("--pairs must be positive")
+    if options.pairs < 1 or options.union_find_actors < 1:
+        parser.error("--pairs and --union-find-actors must be positive")
     if options.read_blocks is not None and options.read_blocks < 1:
         parser.error("--read-blocks must be positive")
     variant_names = [name for name, _ in options.variant]
