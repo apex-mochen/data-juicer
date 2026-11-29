@@ -149,3 +149,43 @@ python benchmarks/document_minhash/benchmark_ray_permutation.py \
 | Both | 16.708 s | 9.688 s | 0.407 s | 4,607 MiB |
 
 The combined revision finished ahead of main in all four rounds and lifted median end-to-end throughput by 28.8%. All sixteen exports matched the independent expected file byte for byte, including record order and attachment data. The combined checkout passed 31 focused Python tests covering signature parity, Ray union-find, and stable-UID snapshot reuse. [Per-run timings and expected export digest](results-ray-combined-minhash.json)
+
+## Bound the Ray CPU shingle workspace
+
+The CPU path yields encoded shingles and deduplicates them in bounded groups. Each group's hashes feed the existing 8 MiB permutation tiles. The character tokenizer streams its windows directly. The word-based tokenizers still use their existing token sequences. The buffer trades repeated hashing across groups for a smaller peak working set on documents with many distinct shingles.
+
+Use baseline `0bb1066`, candidate `e54cf27`, and the 35,189-row query Parquet from the [contamination input preparation](https://github.com/apex-mochen/data-juicer/blob/6fefd8554be52fd6968a34f97c35448657701bab/benchmarks/contamination_ngram/README.md#reproduce-the-input). The local worker benchmark concatenates the text column, takes prefixes of several sizes, and adds one document formed from a repeated 512-character prefix. It calls the production `calc_minhash` method in fresh processes and captures the exact band messages at the actor boundary. The timer covers the hash call, and the peak working set covers the entire process, including startup.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_shingles.py \
+  --before ../main-0bb1066 --after ../streamed-ray-e54cf27 \
+  --input ./contamination-run/input.parquet --output ./shingle-workspace --pairs 3
+```
+
+The distributed control runs use the same Ray benchmark entry point as the earlier comparisons. The short case uses the 35,189 query rows directly. For the 262,144-character workload, join the same text column with two newlines, take the first twelve consecutive slices, and append copies of documents 0, 3, 6, and 9. Each original row has a `text` field and an `id` such as `document-0`. A copy appends `:copy` to the ID. Write one Parquet row group per row. The expected output is the original twelve documents in input order, serialized as sorted-key UTF-8 JSONL with newline line endings.
+
+For the 2,097,152-character workload, use the first two slices of that size and append a copy of document 0. The expected output contains the two original rows. Use the corresponding input and expected output paths in this command.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_permutation.py \
+  --before ../main-0bb1066 --after ../streamed-ray-e54cf27 \
+  --input ./long.parquet --expected-export ./expected.jsonl \
+  --output ./streamed-ray-long --object-store-mib 256 --pairs 3
+```
+
+| Worker workload | Median peak working set before and after | Median hash call before and after |
+| --- | ---: | ---: |
+| 65,536 mixed characters | 233.3 to 233.0 MiB | 0.102 to 0.104 s |
+| 524,288 mixed characters | 270.6 to 264.5 MiB | 0.785 to 0.817 s |
+| 2,097,152 mixed characters | 385.6 to 279.9 MiB | 2.937 to 3.500 s |
+| 2,097,152 repetitive characters | 238.2 to 238.5 MiB | 0.241 to 0.261 s |
+
+| Ray workload | Median full session before and after | Maximum sampled process-tree RSS before and after |
+| --- | ---: | ---: |
+| 35,189 original query rows | 11.566 to 11.547 s | 2,998 to 2,948 MiB |
+| 16 rows of 262,144 characters | 11.354 to 10.991 s | 3,037 to 3,120 MiB |
+| 3 rows of 2,097,152 characters | 14.585 to 16.262 s | 2,832 to 2,694 MiB |
+
+Every worker profile produced identical actor band messages across all runs. Each Ray export matched its control byte for byte. The long-document runs also matched the independent expected exports of twelve and two original rows, respectively. The first very-long Ray replay stopped on a Windows Raylet startup assertion. The table uses the subsequent complete replay with the same configuration. [Per-run measurements and output digests](results-ray-streamed-shingles.json)
+
+The integration branch resolves the overlapping reduction hunk with #1291 and includes the snapshot fix from #1292. It passed 34 focused Python tests. One additional very-long pair compared the previous two-patch checkout with the three-patch checkout. Peak sampled process-tree RSS was 2,891 to 2,602 MiB, and runtime was 13.768 to 15.202 s. Both exports matched the independently generated two-row result. [Integration checkout](https://github.com/apex-mochen/data-juicer/commit/c8a89e079b98d95c8f2f1fc683757c1f0008de47)
