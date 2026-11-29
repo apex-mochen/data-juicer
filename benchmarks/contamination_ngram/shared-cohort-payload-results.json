@@ -1,0 +1,143 @@
+{
+  "checkouts": {
+    "before": "b5e8548bcabff2269193b41a6214a16f3d29f7f9",
+    "after": "ac07fef484426d2d7437e1e4a23ffe5d85c19640"
+  },
+  "source_manifest_sha256": "c2657a8293e02946e852dd1ecf8b6c40ff041abf706e87edf35b0efef38fcb67",
+  "shared_manifest_sha256": "ce89f1183a55696b7dff14bced6bedbc308bbedb611fa71bee53a64b983c0bd0",
+  "reference_sha256": "a49e2a021856994c712d2bd577401548289bd3946f55f28edc89355b7b26e1f5",
+  "python": "3.12.14",
+  "pyarrow": "26.0.1",
+  "review_budget_per_cohort": 319,
+  "cases": {
+    "native-rolling": {
+      "cohort_rows": 105567,
+      "shard_appearances": 12,
+      "distinct_shards": 4,
+      "bytes_hashed_per_arm": 5142226,
+      "cohorts": 4,
+      "runs": [
+        {
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": {
+            "seconds": 4.363767799921334,
+            "peak_process_tree_rss_mib": 251.17578125,
+            "missed_rss_samples": 0
+          },
+          "after": {
+            "seconds": 4.317635799990967,
+            "peak_process_tree_rss_mib": 244.66796875,
+            "missed_rss_samples": 0
+          }
+        },
+        {
+          "order": [
+            "after",
+            "before"
+          ],
+          "after": {
+            "seconds": 4.306741500040516,
+            "peak_process_tree_rss_mib": 254.44921875,
+            "missed_rss_samples": 0
+          },
+          "before": {
+            "seconds": 4.3446965999901295,
+            "peak_process_tree_rss_mib": 248.36328125,
+            "missed_rss_samples": 0
+          }
+        },
+        {
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": {
+            "seconds": 4.353780400007963,
+            "peak_process_tree_rss_mib": 253.6484375,
+            "missed_rss_samples": 0
+          },
+          "after": {
+            "seconds": 4.178251799894497,
+            "peak_process_tree_rss_mib": 249.47265625,
+            "missed_rss_samples": 0
+          }
+        }
+      ],
+      "median_seconds": {
+        "before": 4.353780400007963,
+        "after": 4.306741500040516
+      },
+      "all_certified_queues_equal": true
+    },
+    "scaled-with-common-pool": {
+      "cohort_rows": 4584421,
+      "shard_appearances": 8,
+      "distinct_shards": 5,
+      "bytes_hashed_per_arm": 150078694,
+      "cohorts": 4,
+      "runs": [
+        {
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": {
+            "seconds": 4.12947369995527,
+            "peak_process_tree_rss_mib": 363.29296875,
+            "missed_rss_samples": 0
+          },
+          "after": {
+            "seconds": 3.2472306001000106,
+            "peak_process_tree_rss_mib": 337.94140625,
+            "missed_rss_samples": 0
+          }
+        },
+        {
+          "order": [
+            "after",
+            "before"
+          ],
+          "after": {
+            "seconds": 3.326433799928054,
+            "peak_process_tree_rss_mib": 338.8046875,
+            "missed_rss_samples": 0
+          },
+          "before": {
+            "seconds": 3.972673499956727,
+            "peak_process_tree_rss_mib": 364.8515625,
+            "missed_rss_samples": 0
+          }
+        },
+        {
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": {
+            "seconds": 4.139887999976054,
+            "peak_process_tree_rss_mib": 516.328125,
+            "missed_rss_samples": 0
+          },
+          "after": {
+            "seconds": 3.1961215999908745,
+            "peak_process_tree_rss_mib": 337.875,
+            "missed_rss_samples": 0
+          }
+        }
+      ],
+      "median_seconds": {
+        "before": 4.12947369995527,
+        "after": 3.2472306001000106
+      },
+      "all_certified_queues_equal": true
+    }
+  },
+  "conflicting_receipt": {
+    "reason": "scored shard does not match manifest row count or SHA-256",
+    "returncode": 2,
+    "output_created": false
+  }
+}

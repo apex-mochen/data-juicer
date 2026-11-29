@@ -1256,3 +1256,16 @@ Repeat the preceding command with `--before ../overlapping-cohort-receipts --aft
 | Expanded shared pool | 4,584,421 | 5.268 and 4.201 s | 476 and 516 MiB |
 
 The expanded workflow spent 20.2% less wall time across three alternating pairs. All 24 paired 319-row queues matched in order, scores, reference matches and certificate metadata. Each output carried a verified reference binding and a certificate against the withheld tail. A shared shard with a conflicting receipt still caused the CLI to reject the whole batch. The regression test counts the shared scan, checks ties when a shard changes position across cohorts and verifies provenance across cached and fresh scores. [Raw paired timings and rejection result](shared-cohort-ranking-results.json)
+
+### Read the union of selected payload positions once
+
+For compatible payload layouts, the cohort runner gathers the selected physical offsets for each shared shard and reads that union in one pass. It stages the projected rows in a private Arrow IPC stream, then reconstructs each shortlist in rank order. Each cohort's candidate-window boundary and exact reference certificate still come from its own shortlist. The final publication checks the captured source versions, including shards whose selected rows were staged.
+
+Repeat the same command with `--before ../shared-cohort-ranking --after ../shared-cohort-payload --reuse-receipts-in-control` and a fresh output directory. Both revisions use the same verified receipts and rank the shared shards once. This comparison measures payload materialization while keeping the input scores, reference and 319-row budgets fixed.
+
+| Four-cohort workload | Rows summed across cohorts | Median time before and after | Peak RSS before and after |
+| --- | ---: | ---: | ---: |
+| Native rolling cohorts | 105,567 | 4.354 and 4.307 s | 254 and 254 MiB |
+| Expanded shared pool | 4,584,421 | 4.129 and 3.247 s | 516 and 339 MiB |
+
+The expanded run cut wall time by 21.4% across three alternating pairs. Maximum sampled process-tree RSS fell by 34.4%. The 24 paired 319-row queues matched in row and score order, exact reference evidence and certificate metadata. A conflicting receipt still prevented the entire batch from publishing. The regression suite also checks that rewriting a shared shard after its rows were staged prevents publication. [Raw paired timings and rejection result](shared-cohort-payload-results.json)
