@@ -22,6 +22,33 @@ def digest(rows):
     return hashlib.sha256(json.dumps(rows, sort_keys=True, ensure_ascii=False).encode("utf-8")).hexdigest()
 
 
+def evidence_command(args, manifests, output):
+    return [
+        "-m",
+        "tools.postprocess.contamination_reference_evidence",
+        "--shard-manifest",
+        *map(str, manifests),
+        "--reference",
+        str(args.reference),
+        "--output",
+        str(output),
+        "--budget",
+        str(args.budget),
+        "--candidate-window",
+        str(args.budget * 8),
+        "--threshold",
+        "0.3",
+        "--unique-id-key",
+        "id",
+        "--payload-column",
+        "id",
+        "--payload-column",
+        "text",
+        "--require-score-provenance",
+        *(["--require-reference-provenance"] if args.require_reference_provenance else []),
+    ]
+
+
 def run_job(args, name, checkout, run, inputs, env):
     job = run / name
     job.mkdir()
@@ -43,6 +70,8 @@ def run_job(args, name, checkout, run, inputs, env):
     }
     if ray:
         scorer.update(stats_export_manifest=True, stats_export_reuse_scored=True)
+    if args.require_reference_provenance:
+        scorer["record_reference_provenance"] = True
     recipe = job / "recipe.yaml"
     recipe.write_text(
         json.dumps(
@@ -83,35 +112,17 @@ def run_job(args, name, checkout, run, inputs, env):
             "--write-shard-manifest",
             str(manifest),
         )
-    cli(
-        "review",
-        "-m",
-        "tools.postprocess.contamination_reference_evidence",
-        "--shard-manifest",
-        str(manifest),
-        "--reference",
-        str(args.reference),
-        "--output",
-        str(evidence),
-        "--budget",
-        str(args.budget),
-        "--candidate-window",
-        str(args.budget * 8),
-        "--threshold",
-        "0.3",
-        "--unique-id-key",
-        "id",
-        "--payload-column",
-        "id",
-        "--payload-column",
-        "text",
-        "--require-score-provenance",
-    )
+    cli("review", *evidence_command(args, [manifest], evidence))
     shard_paths = [manifest.parent / entry["path"] for entry in json.loads(manifest.read_text("utf-8"))["shards"]]
+    evidence_table = pq.read_table(evidence)
+    if args.require_reference_provenance:
+        verified = json.loads(evidence_table.schema.metadata[b"reference_evidence"])
+        if len(verified.get("score_reference_provenance", "")) != 64:
+            raise RuntimeError(f"missing verified reference digest in {evidence}")
     outputs = {
         "scores": pq.read_table(shard_paths).to_pylist(),
         "retained": parquet_rows(retained),
-        "review": parquet_rows(evidence),
+        "review": evidence_table.to_pylist(),
     }
     seconds = sum(stage["seconds"] for stage in stages.values())
     metrics = {
@@ -130,6 +141,26 @@ def run_job(args, name, checkout, run, inputs, env):
     return metrics, outputs
 
 
+def verify_mixed_executor_review(args, run, env):
+    default = pq.read_table(run / "default" / "evidence.parquet")
+    ray = pq.read_table(run / "ray" / "evidence.parquet")
+    if not default.equals(ray, check_metadata=True):
+        raise RuntimeError("bound evidence physical schema or metadata differs across executors")
+    mixed = run / "mixed.parquet"
+    manifests = [run / "default" / "manifest.json", run / "ray" / "scored.parquet" / "manifest.json"]
+    command = [sys.executable, *evidence_command(args, manifests, mixed)]
+    env = env | {"PYTHONPATH": os.pathsep.join(filter(None, (str(args.checkout), os.environ.get("PYTHONPATH"))))}
+    metrics = measure_cli(command, args.checkout, env, run / "mixed.log")
+    if not pq.read_table(mixed).equals(default, check_metadata=True):
+        raise RuntimeError("combined manifests changed the deduplicated review queue")
+    proof = json.loads(default.schema.metadata[b"reference_evidence"])
+    return metrics | {
+        "ordered_queue_and_schema_equal": True,
+        "certified_candidate_window": proof["certified_candidate_window"],
+        "verified_reference_provenance": proof["score_reference_provenance"],
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkout", type=Path, required=True)
@@ -141,6 +172,7 @@ def main():
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--object-store-mib", type=int, default=1024)
     parser.add_argument("--budget", type=int, default=319)
+    parser.add_argument("--require-reference-provenance", action="store_true")
     args = parser.parse_args()
     args.checkout = args.checkout.resolve()
     args.reference = args.reference.resolve()
@@ -177,6 +209,7 @@ def main():
         "reference": sha256(args.reference),
         "workers": args.workers,
         "budget": args.budget,
+        "require_reference_provenance": args.require_reference_provenance,
         "object_store_mib": args.object_store_mib,
         "rounds": [],
     }
@@ -201,7 +234,10 @@ def main():
             [tuple(row[column] for column in input_columns) for row in outputs[name]["retained"]] for name in checkouts
         ]
         parity["retained"]["ordered_input_payload_equal"] = retained_payloads[0] == retained_payloads[1]
-        report["rounds"].append({"order": order, "metrics": metrics, "parity": parity})
+        record = {"order": order, "metrics": metrics, "parity": parity}
+        if args.require_reference_provenance and not args.compare_ray_checkout:
+            record["mixed_executor_review"] = verify_mixed_executor_review(args, run, env)
+        report["rounds"].append(record)
         (args.output / "results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(parity), flush=True)
 

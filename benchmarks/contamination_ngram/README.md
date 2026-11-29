@@ -1126,3 +1126,24 @@ python benchmarks/contamination_ngram/benchmark_reference_binding.py \
 The [runtime checkout](https://github.com/apex-mochen/data-juicer/commit/44fa69fe980de5b6b1a691e7a38a41e6b5ce690e) includes the CPU model-cleanup fix so the ordinary scoring CLI runs without installing GPU dependencies. The CLI scored all 35,189 input records in 31.334 s with two workers and retained 8,396. The harness preserves source order when splitting the scored output into four cohorts and writes row-count and SHA-256 receipts for each.
 
 The three paired review measurements use those same receipts and share a reference scan in both arms. Median score-manifest-to-review wall time was **6.144 s** with score provenance checking and **6.279 s** with the additional reference check. All 12 queues matched in content, order, and evidence. The bound outputs additionally record the verified digest. Changing only the reference file bytes caused the strict CLI to exit before publishing any queue. [Timings, input digests, and failure result](reference-binding-results.json)
+
+## Rehearse the current scoring and review stack
+
+The [combined checkout](https://github.com/apex-mochen/data-juicer/commit/e153109befac313521bb24a0c8b3a297d7bbe0af) contains the exact heads of #1277, #1279, #1286, #1289, and #1290 and the reference-binding follow-on. Five of the ten pairwise merges of the upstream PR heads report conflicts. The combined checkout incorporates the previous integration work. Its additional resolution writes the reference digest in both scalar and batched single-reference scoring, clears an old single-reference digest when a suite scorer recomputes a row, and uses the same Arrow struct field order in standalone and Ray exports.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_current_contamination_stack.py \
+  --checkout ../current-contamination-integration --prepared-run ./suite-reservation-review \
+  --output ./current-multisuite-integration --upstream-base 0bb106602bd621e4f84f280580a5a494ca407bc6 \
+  --head 1277 7c220c43a22f70d67aee86142264d7edcd589851 \
+  --head 1279 b3e3d9d11278ab8f5997ecb64907c78305e91c44 \
+  --head 1286 0106807025e47459dd128100cb5e4e7721d9e6ce \
+  --head 1289 34dc1f9b9cdb53ea4e42e05acbc49d4ef71498b4 \
+  --head 1290 9e20dcb6a81d20e1c06335b9f2b34a64d9e8f705
+```
+
+Four standalone jobs scored 35,189 records against three suites. Cold and warm runs produced identical per-suite scores, 8,701 ordered retained records, and a 319-record queue. End-to-end time was 8.181 s cold and 6.199 s warm. Retrying one shard yielded the same queue with stable-ID deduplication, while physical-row selection returned 251 distinct IDs. Updating one reference added one index and one merged block. Combining new and earlier scores raised a provenance error and preserved the published queue byte for byte.
+
+Rerun the strict single-reference command above with `--checkout ../current-contamination-integration --batch-scoring --index-cache ./bound-index-cache`. The batched checkout scored 35,189 records in 12.057 s. All ordered score values, all 8,396 retained rows, and the four 319-record queues matched the independent scalar checkout. A mismatched reference still prevented every cohort from publishing. [Suite replay and merge conflicts](current-integrated-suite-results.json) · [Single-reference replay](current-integrated-binding-results.json)
+
+Run the earlier public CLI comparison with `--checkout ../current-contamination-integration --require-reference-provenance --repeats 1`. The two executors produced identical scores, retained rows, and a 319-record queue including its physical Arrow schema and certificate metadata. The standalone run took 15.935 s and the local Ray run took 19.375 s. Passing both manifests to one review supplied 70,378 scored rows with repeated IDs. Deduplication recovered the same ordered queue and certificate in 3.343 s. [Executor and mixed-manifest replay](current-integrated-executor-results.json)

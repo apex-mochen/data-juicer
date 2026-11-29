@@ -1,0 +1,130 @@
+{
+  "checkouts": {
+    "ray": "cc444b2ebb20b17a57efdfc393b98afa95acc502",
+    "default": "cc444b2ebb20b17a57efdfc393b98afa95acc502"
+  },
+  "inputs": [
+    "31368753f71e04434d5f5007daf38f33f6f6f43f4048090cf8b59a1d14de5f6b",
+    "1adde1bbfca5e3c533124bf4db8d06bae1b2b04127475e90901d3b89ae8d4789",
+    "37a7b8115b101758f3373d52f8e1f38c7517c3fbb605d73fbe3a61851020ef60",
+    "ea1aec90226435d997c2349eaf08088485025337444cde71f1d886013deef283"
+  ],
+  "reference": "a49e2a021856994c712d2bd577401548289bd3946f55f28edc89355b7b26e1f5",
+  "workers": 2,
+  "budget": 319,
+  "require_reference_provenance": true,
+  "object_store_mib": 1024,
+  "rounds": [
+    {
+      "order": [
+        "ray",
+        "default"
+      ],
+      "metrics": {
+        "ray": {
+          "stages": {
+            "score": {
+              "seconds": 15.901123399962671,
+              "peak_process_tree_rss_mib": 2051.74609375,
+              "missed_rss_samples": 0
+            },
+            "review": {
+              "seconds": 3.4736515999538824,
+              "peak_process_tree_rss_mib": 205.66796875,
+              "missed_rss_samples": 0
+            }
+          },
+          "seconds": 19.374774999916553,
+          "rows_per_second": 1816.2275432954218,
+          "retained_bytes": 1262824,
+          "retained_columns": [
+            "id",
+            "domain",
+            "text"
+          ],
+          "outputs": {
+            "scores": {
+              "rows": 35189,
+              "ordered_sha256": "dbf2299210260eed54afd0834b3d41e1f8e5534c2e7cb68ff1c45128d633e78a"
+            },
+            "retained": {
+              "rows": 8396,
+              "ordered_sha256": "5decd51425ae0509396b4301d25add671c1a23bd2e13bddfaad62246aa8dd80a"
+            },
+            "review": {
+              "rows": 319,
+              "ordered_sha256": "f69897bd38ee7e1772b8220407d749c6231fed394000aa85c4dbc999eedf0322"
+            }
+          }
+        },
+        "default": {
+          "stages": {
+            "score": {
+              "seconds": 11.847512500011362,
+              "peak_process_tree_rss_mib": 858.47265625,
+              "missed_rss_samples": 1
+            },
+            "manifest": {
+              "seconds": 0.8567004000069574,
+              "peak_process_tree_rss_mib": 138.18359375,
+              "missed_rss_samples": 0
+            },
+            "review": {
+              "seconds": 3.231028200010769,
+              "peak_process_tree_rss_mib": 228.91015625,
+              "missed_rss_samples": 0
+            }
+          },
+          "seconds": 15.935241100029089,
+          "rows_per_second": 2208.2502410293478,
+          "retained_bytes": 1207838,
+          "retained_columns": [
+            "id",
+            "domain",
+            "text"
+          ],
+          "outputs": {
+            "scores": {
+              "rows": 35189,
+              "ordered_sha256": "dbf2299210260eed54afd0834b3d41e1f8e5534c2e7cb68ff1c45128d633e78a"
+            },
+            "retained": {
+              "rows": 8396,
+              "ordered_sha256": "5decd51425ae0509396b4301d25add671c1a23bd2e13bddfaad62246aa8dd80a"
+            },
+            "review": {
+              "rows": 319,
+              "ordered_sha256": "f69897bd38ee7e1772b8220407d749c6231fed394000aa85c4dbc999eedf0322"
+            }
+          }
+        }
+      },
+      "parity": {
+        "scores": {
+          "ordered_rows_equal": true,
+          "id_sorted_rows_equal": true,
+          "same_id_count": 35189
+        },
+        "retained": {
+          "ordered_rows_equal": true,
+          "id_sorted_rows_equal": true,
+          "same_id_count": 8396,
+          "ordered_input_payload_equal": true
+        },
+        "review": {
+          "ordered_rows_equal": true,
+          "id_sorted_rows_equal": true,
+          "same_id_count": 319
+        }
+      },
+      "mixed_executor_review": {
+        "seconds": 3.342787200002931,
+        "peak_process_tree_rss_mib": 229.63671875,
+        "missed_rss_samples": 1,
+        "ordered_queue_and_schema_equal": true,
+        "certified_candidate_window": 1642,
+        "verified_reference_provenance": "d17296988c9ac89cd90db7d8e0543c3c6ce65ade14a1ea66ca30d72c4bb1d6dc"
+      }
+    }
+  ]
+}

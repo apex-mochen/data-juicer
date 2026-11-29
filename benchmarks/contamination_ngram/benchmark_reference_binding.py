@@ -14,17 +14,20 @@ from benchmark_ngram_cli import measure_cli, run, sha256
 def benchmark(args):
     args.output.mkdir(parents=True)
     os.environ.update(PYTHONUTF8="1", OPENBLAS_NUM_THREADS="1", HF_DATASETS_OFFLINE="1")
+    scoring_options = {"record_reference_provenance": True, "stats_export_columns": ["id", "text"]}
+    if args.batch_scoring:
+        scoring_options["batch_mode"] = True
     scoring, kept = run(
         args.checkout,
         args.output,
         "bound-scoring",
         args.inputs,
         args.reference,
-        None,
+        args.index_cache,
         [],
         args.workers,
         scored_parquet=True,
-        scoring_options={"record_reference_provenance": True, "stats_export_columns": ["id", "text"]},
+        scoring_options=scoring_options,
     )
     environment = os.environ | {"PYTHONPATH": str(args.checkout)}
     scores = pq.read_table(args.output / "bound-scoring" / "scored.parquet")
@@ -78,6 +81,8 @@ def benchmark(args):
         "retained_rows": len(kept),
         "input_sha256": [sha256(path) for path in args.inputs],
         "reference_sha256": sha256(args.reference),
+        "batch_scoring": args.batch_scoring,
+        "index_cache_enabled": args.index_cache is not None,
         "scoring": scoring,
         "manifest_cli_runs": creation,
         "runs": [],
@@ -131,6 +136,8 @@ def main():
     parser.add_argument("--inputs", type=lambda path: Path(path).resolve(), nargs="+", required=True)
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--batch-scoring", action="store_true")
+    parser.add_argument("--index-cache", type=lambda path: Path(path).resolve())
     benchmark(parser.parse_args())
 
 

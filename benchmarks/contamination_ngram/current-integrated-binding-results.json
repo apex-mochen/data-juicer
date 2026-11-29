@@ -1,0 +1,90 @@
+{
+  "checkout": "f6c128d863d2cde615d54c8824192b49de3a2f56",
+  "scored_rows": 35189,
+  "retained_rows": 8396,
+  "input_sha256": [
+    "31368753f71e04434d5f5007daf38f33f6f6f43f4048090cf8b59a1d14de5f6b",
+    "1adde1bbfca5e3c533124bf4db8d06bae1b2b04127475e90901d3b89ae8d4789",
+    "37a7b8115b101758f3373d52f8e1f38c7517c3fbb605d73fbe3a61851020ef60",
+    "ea1aec90226435d997c2349eaf08088485025337444cde71f1d886013deef283"
+  ],
+  "reference_sha256": "a49e2a021856994c712d2bd577401548289bd3946f55f28edc89355b7b26e1f5",
+  "batch_scoring": true,
+  "index_cache_enabled": true,
+  "scoring": {
+    "seconds": 12.057010899996385,
+    "peak_process_tree_rss_mib": 868.0234375,
+    "missed_rss_samples": 0,
+    "tag": "bound-scoring",
+    "export_sha256": "3f4d0628e35f324e0def7b350f12053bca88b634b04fc9401d679b2f896c90a7",
+    "stats_sha256": "d5040811d860a0f1779a9546d63f76f86189a6cd20e304d61ac63d202528a331",
+    "operator_preparation_seconds": 4.527,
+    "dataset_processing_seconds": 5.307,
+    "scored_sha256": "6fdbfc59fc3f89131c53128c3763febe7a32c146268fe69e8d0c6ea9f86112b1",
+    "scored_rows": 35189
+  },
+  "manifest_cli_runs": [
+    {
+      "seconds": 0.8593807999277487,
+      "peak_process_tree_rss_mib": 138.72265625,
+      "missed_rss_samples": 0
+    },
+    {
+      "seconds": 0.8489963000174612,
+      "peak_process_tree_rss_mib": 138.46875,
+      "missed_rss_samples": 0
+    },
+    {
+      "seconds": 0.8554874999681488,
+      "peak_process_tree_rss_mib": 138.4296875,
+      "missed_rss_samples": 0
+    },
+    {
+      "seconds": 0.8808010999346152,
+      "peak_process_tree_rss_mib": 138.34375,
+      "missed_rss_samples": 0
+    }
+  ],
+  "runs": [
+    {
+      "order": [
+        "baseline",
+        "bound"
+      ],
+      "baseline": {
+        "seconds": 6.02538500004448,
+        "peak_process_tree_rss_mib": 387.45703125,
+        "missed_rss_samples": 1
+      },
+      "bound": {
+        "seconds": 6.043437600019388,
+        "peak_process_tree_rss_mib": 395.40625,
+        "missed_rss_samples": 0
+      },
+      "queues": 4
+    },
+    {
+      "order": [
+        "bound",
+        "baseline"
+      ],
+      "bound": {
+        "seconds": 6.050902600050904,
+        "peak_process_tree_rss_mib": 390.5390625,
+        "missed_rss_samples": 0
+      },
+      "baseline": {
+        "seconds": 5.974988400004804,
+        "peak_process_tree_rss_mib": 389.83984375,
+        "missed_rss_samples": 0
+      },
+      "queues": 4
+    }
+  ],
+  "wrong_reference": {
+    "error": "reference provenance differs",
+    "returncode": 2,
+    "output_created": false
+  },
+  "standalone_scalar_replay_equals": true
+}
