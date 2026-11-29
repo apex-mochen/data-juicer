@@ -1113,3 +1113,20 @@ The public `tools/process_data.py` Ray recipe uses automatic UIDs and writes a P
 All 12 measured exports matched the same 17,503 complete records after sorting. The four expected long originals matched their independent fixture character for character in every export. The observed Parquet read order also matched in all sessions. The process-tree RSS sampler missed 2 samples across both campaigns.
 
 [Per-run measurements and digests](results-ray-minhash-word-mixed-recipe.json)
+
+### Verify checkpoint isolation for chained Ray MinHash stages
+
+Use upstream main `0bb1066` and the isolation patch `89147a1` in separate checkouts. The runner starts each recipe with a fresh four-CPU Ray session. These runs used Windows, Python 3.12.14, and Ray 2.52.0.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_minhash_checkpoints.py \
+  --before ../checkpoint-main --after ../checkpoint-isolation --output ./checkpoint-replay
+```
+
+The public Ray recipe runs text MinHash, whitespace normalization, and text MinHash again. Its 16,384 input rows contain four exact copies of each of 4,096 documents. The oracle checks all normalized text and IDs. On main, all three runs exported 20,480 records, including 16,384 stale records with their original tabs. All three patched runs exported the 4,096 expected normalized records. The Ray executor removed its job-scoped temporary directory after export in all six runs.
+
+On 35,195 mixed-length rows, all eight single-stage control sessions exported the same 17,503 complete records. The observed Parquet read order also matched. Three alternating pairs measured median full-session times of 18.165 s on main and 18.448 s with the patch. Use the earlier mixed short and long recipe command with these two checkouts and omit `--spill-stats`. The exploratory pair at the same settings appears separately in the JSON.
+
+One candidate launch from the initial chained campaign failed during local Windows Raylet startup. We used a fresh campaign for the published comparison. One launch of the single-stage control timed out during Ray initialization. We preserved the five completed measurements and retried the failed launch with the same input and settings. Wall time covers separate full sessions. The baseline exports different data in the chained recipe, so those wall times describe different output workloads.
+
+[Per-run output counts, checksums, and timings](results-ray-minhash-checkpoint-isolation.json)
