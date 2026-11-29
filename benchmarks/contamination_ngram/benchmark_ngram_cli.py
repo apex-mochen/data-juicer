@@ -86,18 +86,32 @@ def prepare(corpus, directory, input_rows, injected_rows):
     return query_path, reference_path, injected, identities
 
 
-def run(checkout, recipe_root, tag, source, reference, cache, overlay, workers, *, threshold=THRESHOLD, trace_num=None):
+def run(
+    checkout,
+    recipe_root,
+    tag,
+    source,
+    reference,
+    cache,
+    overlay,
+    workers,
+    *,
+    threshold=THRESHOLD,
+    trace_num=None,
+    trace_order=None,
+):
     job = recipe_root / tag
     job.mkdir()
     output = job / "retained.jsonl"
     stats = job / "retained_stats.jsonl"
     log_path = job / "cli.log"
     recipe = job / "recipe.yaml"
+    sources = [source] if isinstance(source, Path) else source
     recipe.write_text(
         json.dumps(
             {
                 "project_name": "contamination-multilingual",
-                "dataset": {"configs": [{"type": "local", "path": source.as_posix()}]},
+                "dataset": {"configs": [{"type": "local", "path": path.as_posix()} for path in sources]},
                 "load_dataset_kwargs": {"num_proc": 1},
                 "export_path": output.as_posix(),
                 "work_dir": job.as_posix(),
@@ -118,6 +132,7 @@ def run(checkout, recipe_root, tag, source, reference, cache, overlay, workers, 
                             "ngram_size": 13,
                             "threshold": threshold,
                             "index_cache_dir": cache.as_posix(),
+                            **({"trace_order": trace_order} if trace_order is not None else {}),
                         }
                     }
                 ],

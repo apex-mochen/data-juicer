@@ -77,3 +77,22 @@ The Windows reproduction used a separate 1,024-query, 3,072-reference smoke fixt
 | Trace on, 319 rejection records | 21.687 s | 1,623 | 1,238 |
 
 Each median uses three full CLI sessions with 35,189 queries and 61,843 references. The one-worker traced run took 32.996 s and wrote the same 319 trace records byte for byte. All completed sessions kept the same 8,396 rows and exported identical retained statistics. The prior head failed the Windows trace probes at both worker counts while unpickling the tracer's manager proxy. The completed timing sessions used Python 3.12.14 and Datasets 4.7.0.
+
+## Score-ranked review across Parquet shards
+
+The ranked trace uses a bounded heap to pick the highest overlap ratios, breaking ties by matching n-gram count and then by input position. One standalone recipe lists four ordered Parquet files and assigns all four shards a single 319-row trace budget. The benchmark reshuffles the earlier prepared corpus with seed 239 so the 319 known reference copies are distributed throughout the inputs. The other rows are unlabelled for contamination.
+
+Use the completed columnar filtering run as `--dataset-run` and the two revisions in the [ranked trace results](ranked-trace-results.json).
+
+```bash
+python benchmarks/contamination_ngram/benchmark_ranked_trace_cli.py \
+  --dataset-run ./contamination-run --before ../input-order --after ../ranked-trace \
+  --output ./ranked-trace-run --trace-num 319 --shards 4 --repeats 3
+```
+
+| Trace order | Known copies among 319 records | Known-copy recall | Median CLI wall time | Rows/s |
+| --- | ---: | ---: | ---: | ---: |
+| Input order | 4 | 1.25% | 21.280 s | 1,654 |
+| Highest overlap | 65 | 20.38% | 21.726 s | 1,620 |
+
+The six timed sessions used 35,189 queries, two scoring workers, and one warm reference index built from 61,843 reference records. A single-file run produced the same ranked trace bytes as the four-shard recipe. The retained rows and statistics matched across all runs, and a separate audit confirmed score parity for all 35,189 inputs. The warm index checksum and modification time matched across runs.

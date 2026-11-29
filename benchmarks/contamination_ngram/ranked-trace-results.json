@@ -1,0 +1,156 @@
+{
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.14",
+  "dependencies": {
+    "datasets": "4.7.0",
+    "numpy": "2.2.6",
+    "psutil": "7.2.2",
+    "pyarrow": "26.0.1"
+  },
+  "revisions": {
+    "input_order": "206950c1b5795360c306aa60462c8fdf039dbe1a",
+    "highest_overlap": "f9cfb7328eb47c5da17d27482475714a991ca72b"
+  },
+  "shuffle_seed": 239,
+  "query_rows": 35189,
+  "reference_rows": 61843,
+  "trace_budget": 319,
+  "injected_copies": 319,
+  "retained_rows": 8396,
+  "index_sha256": "d3d6512b1efdb90e662a918a87352ea871f93cac79f1d59418fd3396355185ce",
+  "shards": [
+    {
+      "rows": 8797,
+      "sha256": "31368753f71e04434d5f5007daf38f33f6f6f43f4048090cf8b59a1d14de5f6b"
+    },
+    {
+      "rows": 8797,
+      "sha256": "1adde1bbfca5e3c533124bf4db8d06bae1b2b04127475e90901d3b89ae8d4789"
+    },
+    {
+      "rows": 8797,
+      "sha256": "37a7b8115b101758f3373d52f8e1f38c7517c3fbb605d73fbe3a61851020ef60"
+    },
+    {
+      "rows": 8798,
+      "sha256": "ea1aec90226435d997c2349eaf08088485025337444cde71f1d886013deef283"
+    }
+  ],
+  "scoring_workers": 2,
+  "sharded_sessions": {
+    "input_order": [
+      {
+        "tag": "input_order-0",
+        "seconds": 21.259682700037956,
+        "peak_process_tree_rss_mib": 1234.8359375,
+        "missed_rss_samples": 1,
+        "export_sha256": "73e1be2ca3c7a415ff22d65d39e181fc398e0de51a311a48bd075051b6ab3918",
+        "stats_sha256": "4e0faa842a79b67951204853be2f912bd6606ebca58a21cdcd3500172f46116d",
+        "operator_preparation_seconds": 0.037,
+        "dataset_processing_seconds": 17.067,
+        "trace_sha256": "71cb5940440718a98733f8eeef25c098fbcae11684574de024b1a5e8d3fe1c86",
+        "injected_copies_traced": 4
+      },
+      {
+        "tag": "input_order-1",
+        "seconds": 21.608753000036813,
+        "peak_process_tree_rss_mib": 1168.84765625,
+        "missed_rss_samples": 0,
+        "export_sha256": "73e1be2ca3c7a415ff22d65d39e181fc398e0de51a311a48bd075051b6ab3918",
+        "stats_sha256": "4e0faa842a79b67951204853be2f912bd6606ebca58a21cdcd3500172f46116d",
+        "operator_preparation_seconds": 0.037,
+        "dataset_processing_seconds": 17.347,
+        "trace_sha256": "71cb5940440718a98733f8eeef25c098fbcae11684574de024b1a5e8d3fe1c86",
+        "injected_copies_traced": 4
+      },
+      {
+        "tag": "input_order-2",
+        "seconds": 21.279935900005512,
+        "peak_process_tree_rss_mib": 1238.23828125,
+        "missed_rss_samples": 0,
+        "export_sha256": "73e1be2ca3c7a415ff22d65d39e181fc398e0de51a311a48bd075051b6ab3918",
+        "stats_sha256": "4e0faa842a79b67951204853be2f912bd6606ebca58a21cdcd3500172f46116d",
+        "operator_preparation_seconds": 0.037,
+        "dataset_processing_seconds": 17.148,
+        "trace_sha256": "71cb5940440718a98733f8eeef25c098fbcae11684574de024b1a5e8d3fe1c86",
+        "injected_copies_traced": 4
+      }
+    ],
+    "highest_overlap": [
+      {
+        "tag": "highest_overlap-0",
+        "seconds": 21.51742769998964,
+        "peak_process_tree_rss_mib": 1233.77734375,
+        "missed_rss_samples": 0,
+        "export_sha256": "73e1be2ca3c7a415ff22d65d39e181fc398e0de51a311a48bd075051b6ab3918",
+        "stats_sha256": "4e0faa842a79b67951204853be2f912bd6606ebca58a21cdcd3500172f46116d",
+        "operator_preparation_seconds": 0.038,
+        "dataset_processing_seconds": 17.444,
+        "trace_sha256": "c0147cd8c191af6ea368153a9a77c62d8fc075085ec90e04713cc52260a1f1b6",
+        "injected_copies_traced": 65
+      },
+      {
+        "tag": "highest_overlap-1",
+        "seconds": 21.725845800014213,
+        "peak_process_tree_rss_mib": 1210.33203125,
+        "missed_rss_samples": 0,
+        "export_sha256": "73e1be2ca3c7a415ff22d65d39e181fc398e0de51a311a48bd075051b6ab3918",
+        "stats_sha256": "4e0faa842a79b67951204853be2f912bd6606ebca58a21cdcd3500172f46116d",
+        "operator_preparation_seconds": 0.035,
+        "dataset_processing_seconds": 17.593,
+        "trace_sha256": "c0147cd8c191af6ea368153a9a77c62d8fc075085ec90e04713cc52260a1f1b6",
+        "injected_copies_traced": 65
+      },
+      {
+        "tag": "highest_overlap-2",
+        "seconds": 22.10208079998847,
+        "peak_process_tree_rss_mib": 1202.34375,
+        "missed_rss_samples": 1,
+        "export_sha256": "73e1be2ca3c7a415ff22d65d39e181fc398e0de51a311a48bd075051b6ab3918",
+        "stats_sha256": "4e0faa842a79b67951204853be2f912bd6606ebca58a21cdcd3500172f46116d",
+        "operator_preparation_seconds": 0.037,
+        "dataset_processing_seconds": 17.585,
+        "trace_sha256": "c0147cd8c191af6ea368153a9a77c62d8fc075085ec90e04713cc52260a1f1b6",
+        "injected_copies_traced": 65
+      }
+    ]
+  },
+  "ranked_single_file": {
+    "tag": "highest-overlap-single-file",
+    "seconds": 21.524607199942693,
+    "peak_process_tree_rss_mib": 1188.62890625,
+    "missed_rss_samples": 0,
+    "export_sha256": "73e1be2ca3c7a415ff22d65d39e181fc398e0de51a311a48bd075051b6ab3918",
+    "stats_sha256": "4e0faa842a79b67951204853be2f912bd6606ebca58a21cdcd3500172f46116d",
+    "operator_preparation_seconds": 0.036,
+    "dataset_processing_seconds": 17.446,
+    "trace_sha256": "c0147cd8c191af6ea368153a9a77c62d8fc075085ec90e04713cc52260a1f1b6",
+    "injected_copies_traced": 65
+  },
+  "summary": {
+    "input_order": {
+      "median_seconds": 21.279935900005512,
+      "rows_per_second": 1653.623402126455,
+      "peak_rss_mib": 1238.23828125,
+      "known_copies_in_trace": 4,
+      "known_copy_recall": 0.012539184952978056
+    },
+    "highest_overlap": {
+      "median_seconds": 21.725845800014213,
+      "rows_per_second": 1619.6837777416692,
+      "peak_rss_mib": 1233.77734375,
+      "known_copies_in_trace": 65,
+      "known_copy_recall": 0.20376175548589343
+    }
+  },
+  "all_rows_audit": {
+    "tag": "ranked-all-scores",
+    "seconds": 22.900642700027674,
+    "peak_process_tree_rss_mib": 1225.6796875,
+    "missed_rss_samples": 1,
+    "export_sha256": "98ec2f56b77b5257cd795352e6226043e0214b6a8a49b369ab2406ebee0fb7a8",
+    "stats_sha256": "d4dec9ad79987e22fb025ab3657ee38faaa52cd76fb3b82837ed45c7625762f6",
+    "operator_preparation_seconds": 0.037,
+    "dataset_processing_seconds": 17.244
+  }
+}
