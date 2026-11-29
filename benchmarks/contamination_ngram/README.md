@@ -927,6 +927,19 @@ python benchmarks/contamination_ngram/benchmark_ray_score_retry.py \
 
 The replay runs four Ray scoring jobs on a local two-CPU cluster. It injects a failure in the second job after writing 512 real scored records. The legacy flat export gains 512 duplicate IDs. The manifest still points to the original completed export and produces the same ordered queue from all four jobs. A successful retry publishes a different generation with the same complete scores. The new manifest and the saved previous manifest both reproduce the original queue. The direct and manifest review times were 1.018 s and 1.016 s in this replay. [Failure and retry results](ray-score-retry-results.json)
 
+### Discard generations after a failed manifest replacement
+
+Start with the Ray score manifest from the [mixed-executor replay](current-integrated-executor-results.json). Use integration revision `6cc3eb0ed703a70c9562948d6cdc60ce9372dc49` for the control. For the candidate, apply the rollback fix from [Data-Juicer #1289](https://github.com/datajuicer/data-juicer/pull/1289) to the same revision and repeat in a fresh output directory.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_ray_manifest_failure.py \
+  --checkout ../ray-manifest-publication \
+  --source-manifest ./cross-executor-run/round-0/ray/scored.parquet/manifest.json \
+  --output ./ray-manifest-failure-run --failures 3
+```
+
+The replay starts a local two-CPU Ray cluster, verifies the source receipts, and republishes the same 35,189 native scored rows. Each failure is injected at `os.replace` after all Parquet rows and manifest receipts have been written. The control left 15,426,678 bytes across three unpublished generations. The rollback left zero unpublished generations and zero residual bytes. Before the failures, after the failures, after a successful retry, and using a saved earlier manifest, each checkout returned the same 319 ordered review records. The saved and new manifests also resolved all original scores in order. This replay measures disk retention at the publication boundary and reuses precomputed scores. [Raw measurements](ray-manifest-failure-results.json)
+
 ## Calibrate on labeled English and Chinese pairs
 
 The replay uses the English and Chinese validation and test splits of [PAWS-X](https://aclanthology.org/D19-1382/), downloaded from the [pinned Google XTREME release](https://huggingface.co/datasets/google/xtreme/tree/9bbaa7cc9806b860402a3dded4e62235006f6f63). PAWS-X labels describe the designated sentence pair. Pair-level precision, recall and false-positive rate use that pairing directly. A pooled contamination index can match other references, so its positive and negative hit rates use the pair labels as proxies.

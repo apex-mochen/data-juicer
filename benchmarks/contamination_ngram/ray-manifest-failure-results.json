@@ -1,0 +1,88 @@
+{
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.14",
+  "ray": "2.52.0",
+  "pyarrow": "26.0.1",
+  "ray_cpu_count": 2,
+  "ray_object_store_mib": 1024,
+  "review_budget": 319,
+  "all_queues_equal_including_schema_metadata": true,
+  "before": {
+    "checkout": "6cc3eb0ed703a70c9562948d6cdc60ce9372dc49",
+    "source_sha256": [
+      "9ecb91633a968e37191e7679a2c8f13c79872757b8e80e736578501176c66a20",
+      "4ffba8e1264682dc6829714ddab7736e89d8ff4ab8cb284e1a1b988ef3aefef6",
+      "af4b62b677a44be5519d9e2364d5ba15c46e63bfb4a0cf9a7d2e1b5d8c8dc7ac",
+      "8178a3d3eb333bc8d5db6834762da73fc9c1c50dfe5b1460313042eb03ac2114"
+    ],
+    "input_rows": 35189,
+    "review_rows": 319,
+    "scores_and_ordered_queues_equal": true,
+    "failed_replacements": [
+      {
+        "seconds": 0.12918050005100667,
+        "written_bytes": 5142226,
+        "unpublished_generations": 1,
+        "unpublished_bytes": 5142226
+      },
+      {
+        "seconds": 0.11807259998749942,
+        "written_bytes": 5142226,
+        "unpublished_generations": 2,
+        "unpublished_bytes": 10284452
+      },
+      {
+        "seconds": 0.12419470003806055,
+        "written_bytes": 5142226,
+        "unpublished_generations": 3,
+        "unpublished_bytes": 15426678
+      }
+    ],
+    "successful_retry_seconds": 0.1268491999944672,
+    "review_seconds": {
+      "initial": 0.9757159000728279,
+      "failed": 0.979776700027287,
+      "retry": 0.9894395000301301,
+      "saved": 0.9828528000507504
+    }
+  },
+  "after": {
+    "checkout": "d2b44dae0fa1ed71d179f23148e72d695bf4c24f",
+    "source_sha256": [
+      "9ecb91633a968e37191e7679a2c8f13c79872757b8e80e736578501176c66a20",
+      "4ffba8e1264682dc6829714ddab7736e89d8ff4ab8cb284e1a1b988ef3aefef6",
+      "af4b62b677a44be5519d9e2364d5ba15c46e63bfb4a0cf9a7d2e1b5d8c8dc7ac",
+      "8178a3d3eb333bc8d5db6834762da73fc9c1c50dfe5b1460313042eb03ac2114"
+    ],
+    "input_rows": 35189,
+    "review_rows": 319,
+    "scores_and_ordered_queues_equal": true,
+    "failed_replacements": [
+      {
+        "seconds": 0.1286906999303028,
+        "written_bytes": 5142226,
+        "unpublished_generations": 0,
+        "unpublished_bytes": 0
+      },
+      {
+        "seconds": 0.10344550001900643,
+        "written_bytes": 5142226,
+        "unpublished_generations": 0,
+        "unpublished_bytes": 0
+      },
+      {
+        "seconds": 0.1144697000272572,
+        "written_bytes": 5142226,
+        "unpublished_generations": 0,
+        "unpublished_bytes": 0
+      }
+    ],
+    "successful_retry_seconds": 0.11340169992763549,
+    "review_seconds": {
+      "initial": 0.9847330000484362,
+      "failed": 0.9707489999709651,
+      "retry": 0.9841836000559852,
+      "saved": 0.970322799985297
+    }
+  }
+}
