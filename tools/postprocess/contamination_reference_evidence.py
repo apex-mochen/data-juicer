@@ -16,6 +16,9 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from data_juicer.utils.constant import Fields, StatsKeys
+from data_juicer.utils.contamination_provenance import (
+    contamination_reference_provenance,
+)
 from tools.postprocess.contamination_review import (
     _atomic_output,
     _file_version,
@@ -132,6 +135,7 @@ def _annotate_table(
     budget=None,
     certify_tail=False,
     _reference_result=None,
+    _verified_reference_provenance=None,
 ):
     if ngram_size <= 0 or (budget is not None and budget <= 0):
         raise ValueError("n-gram size and optional budget must be positive")
@@ -203,6 +207,11 @@ def _annotate_table(
             "reference_text_key": reference_text_key,
             "certified_against_tail": certify_tail,
             "certified_candidate_window": certified_window,
+            **(
+                {"score_reference_provenance": _verified_reference_provenance}
+                if _verified_reference_provenance is not None
+                else {}
+            ),
         },
         sort_keys=True,
     ).encode("utf-8")
@@ -307,6 +316,17 @@ def _validate_manifest_review(budget, candidate_window, threshold):
         )
 
 
+def _expected_reference_provenance(reference, options):
+    return contamination_reference_provenance(
+        reference,
+        text_key=options.get("text_key", "text"),
+        reference_text_key=options.get("reference_text_key", "text"),
+        ngram_size=options.get("ngram_size", 13),
+        lowercase=options.get("lowercase", True),
+        normalize_whitespace=options.get("normalize_whitespace", True),
+    )
+
+
 def rerank_cohort_manifests(
     cohorts,
     reference,
@@ -318,6 +338,7 @@ def rerank_cohort_manifests(
     unique_id_key=None,
     payload_columns=None,
     require_score_provenance=False,
+    require_reference_provenance=False,
     ratio_key=StatsKeys.contamination_ratio,
     count_key=StatsKeys.contamination_ngram_count,
     **options,
@@ -332,6 +353,7 @@ def rerank_cohort_manifests(
         raise ValueError("provide at least one scored manifest for each review cohort")
 
     versions = {reference: _file_version(reference)}
+    provenance = _expected_reference_provenance(reference, options) if require_reference_provenance else None
     for manifest in dict.fromkeys(path for manifests in cohorts for path in manifests):
         versions[manifest] = _file_version(manifest)
         shards, _ = _read_shard_manifest(manifest)
@@ -353,8 +375,9 @@ def rerank_cohort_manifests(
                 count_key=count_key,
                 unique_id_key=unique_id_key,
                 payload_columns=payload_columns,
-                require_score_provenance=require_score_provenance,
+                require_score_provenance=require_score_provenance or require_reference_provenance,
                 shard_manifest=manifests,
+                _expected_reference_provenance=provenance,
             )
             candidates.append(shortlist)
         staged = root / "queues"
@@ -366,6 +389,7 @@ def rerank_cohort_manifests(
             ratio_key=ratio_key,
             count_key=count_key,
             _candidate_window=candidate_window,
+            _verified_reference_provenance=provenance,
             **options,
         )
         if any(_file_version(path) != version for path, version in versions.items()):
@@ -387,6 +411,7 @@ def rerank_review_manifests(
     unique_id_key=None,
     payload_columns=None,
     require_score_provenance=False,
+    require_reference_provenance=False,
     ratio_key=StatsKeys.contamination_ratio,
     count_key=StatsKeys.contamination_ngram_count,
     **options,
@@ -397,6 +422,7 @@ def rerank_review_manifests(
         raise ValueError("output must be distinct from the reference file")
     _validate_manifest_review(budget, candidate_window, threshold)
     reference_version = _file_version(reference)
+    provenance = _expected_reference_provenance(reference, options) if require_reference_provenance else None
 
     def annotate(table):
         result = _annotate_table(
@@ -406,6 +432,7 @@ def rerank_review_manifests(
             ratio_key=ratio_key,
             count_key=count_key,
             certify_tail=len(table) > candidate_window,
+            _verified_reference_provenance=provenance,
             **options,
         )
         if _file_version(reference) != reference_version:
@@ -421,9 +448,10 @@ def rerank_review_manifests(
         count_key=count_key,
         unique_id_key=unique_id_key,
         payload_columns=payload_columns,
-        require_score_provenance=require_score_provenance,
+        require_score_provenance=require_score_provenance or require_reference_provenance,
         shard_manifest=shard_manifest,
         _transform_queue=annotate,
+        _expected_reference_provenance=provenance,
     )
 
 
@@ -461,6 +489,11 @@ def main():
     parser.add_argument("--unique-id-key", help="Use at most one shortlist slot per stable record ID")
     parser.add_argument("--payload-column", dest="payload_columns", action="append", help="Include a source column")
     parser.add_argument("--require-score-provenance", action="store_true")
+    parser.add_argument(
+        "--require-reference-provenance",
+        action="store_true",
+        help="Verify every scored row against the supplied reference file and evidence settings.",
+    )
     args = parser.parse_args()
     try:
         options = vars(args)
@@ -483,6 +516,7 @@ def main():
                 "unique_id_key",
                 "payload_columns",
                 "require_score_provenance",
+                "require_reference_provenance",
             ):
                 value = options.pop(key)
                 if value is not None and value is not False:

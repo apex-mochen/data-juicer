@@ -729,6 +729,76 @@ class ContaminationReviewTest(unittest.TestCase):
         self.assertIn("does not match manifest row count or SHA-256", completed.stderr)
         self.assertFalse(self.output.exists())
 
+    def test_reference_binding_rejects_changed_reference_before_publishing_a_certificate(self):
+        reference = self.root / "reference.jsonl"
+        reference.write_text('{"text":"ab"}\n{"text":"ay"}\n', encoding="utf-8")
+        changed_reference = self.root / "changed.jsonl"
+        changed_reference.write_text(reference.read_text(encoding="utf-8") + '{"text":"wxyz"}\n', encoding="utf-8")
+        scored = self.root / "scored.parquet"
+        score_fixture = """
+import sys
+import pyarrow as pa
+import pyarrow.parquet as pq
+from data_juicer.ops.filter.benchmark_contamination_filter import BenchmarkContaminationFilter
+from data_juicer.utils.constant import Fields
+
+op = BenchmarkContaminationFilter(benchmark_path=sys.argv[1], ngram_size=2, record_reference_provenance=True)
+rows = [op.compute_stats_single({"id": i, "text": text, Fields.stats: {}})
+        for i, text in enumerate(("ab", "ay", "wxyz"), 1)]
+pq.write_table(pa.Table.from_pylist(rows), sys.argv[2])
+"""
+        completed = subprocess.run(
+            [sys.executable, "-c", score_fixture, str(reference), str(scored)],
+            cwd=Path(__file__).resolve().parents[2],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        manifest = self.root / "scored.json"
+        self.review.write_shard_manifest([scored], manifest)
+        options = ["--shard-manifest", manifest, "--candidate-window", 1, "--budget", 1, "--threshold", 0.3]
+        completed = self.run_evidence(changed_reference, *options, "--require-score-provenance")
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        legacy = pq.read_table(self.output)
+        self.assertEqual(legacy["id"].to_pylist(), [1])
+        self.assertTrue(json.loads(legacy.schema.metadata[b"reference_evidence"])["certified_against_tail"])
+
+        completed = self.run_evidence(reference, *options, "--require-reference-provenance")
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        verified = pq.read_table(self.output)
+        self.assertEqual(verified.to_pylist(), legacy.to_pylist())
+        self.assertIn("score_reference_provenance", json.loads(verified.schema.metadata[b"reference_evidence"]))
+        previous = self.output.read_bytes()
+        for supplied_reference, extra in ((changed_reference, []), (reference, ["--no-lowercase"])):
+            completed = self.run_evidence(supplied_reference, *options, "--require-reference-provenance", *extra)
+            self.assertEqual(completed.returncode, 2, completed.stderr)
+            self.assertIn("reference provenance differs", completed.stderr)
+            self.assertEqual(self.output.read_bytes(), previous)
+
+        # A fresh manifest can bind a modified score file. The below-threshold
+        # row's provenance still has to match the reference used for this review.
+        table = pq.read_table(scored)
+        rows = table.to_pylist()
+        rows[-1][Fields.stats]["contamination_ratio_reference_provenance"] = "0" * 64
+        pq.write_table(pa.Table.from_pylist(rows, schema=table.schema), scored)
+        self.review.write_shard_manifest([scored], manifest)
+        self.output = self.root / "rejected-cohorts"
+        completed = self.run_evidence(
+            reference,
+            "--cohort-manifests",
+            manifest,
+            "--candidate-window",
+            1,
+            "--budget",
+            1,
+            "--threshold",
+            0.3,
+            "--require-reference-provenance",
+        )
+        self.assertEqual(completed.returncode, 2, completed.stderr)
+        self.assertIn("reference provenance differs", completed.stderr)
+        self.assertFalse(self.output.exists())
+
     def test_reference_postings_match_exact_sets_with_repeated_grams(self):
         texts = ["aaaa", "abca", "baba", "a", "zz", "abca", "cab", ""]
         references = ["abab", "", "abc", "aaaa", "zz", "abca", "abc", "aaaa"]

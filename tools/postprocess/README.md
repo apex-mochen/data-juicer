@@ -150,6 +150,8 @@ python -m tools.postprocess.contamination_reference_evidence \
 
 Each cohort has its own shortlist, review limit, and certification boundary. All cohorts share one reference scan. The command creates a new output directory with `cohort-001.parquet`, `cohort-002.parquet`, and subsequent queues in argument order. It publishes the directory after every cohort has passed verification. Memory for the evidence index grows with the distinct candidate n-grams and their links to candidate texts.
 
+To verify the reference used for the entire ranking, enable `record_reference_provenance: true` in the contamination scoring recipe. Use `--require-reference-provenance` when reviewing with `--shard-manifest` or `--cohort-manifests`. The review checks the reference bytes and evidence settings against every scored row, including rows below the rejection threshold. Use the original reference file and the same text keys, character n-gram size, and normalization options. The output evidence metadata records the verified digest. Older scores require rescoring before this check can pass.
+
 Parquet writers may use different physical encodings for the same digest field. [Datasets 5.1.0](https://github.com/huggingface/datasets/releases/tag/5.1.0) added compression and dictionary encoding for nested scalar columns, reducing the cost of storing a repeated digest. The queue can read plain and dictionary-encoded shards together when their logical schemas and digests match.
 
 For multi-suite scores, heterogeneous payloads, or overlapping retries, combine the review options as needed.

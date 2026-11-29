@@ -12,6 +12,8 @@ import pyarrow as pa
 from data_juicer.utils.constant import Fields, StatsKeys
 from data_juicer.utils.contamination_provenance import (
     contamination_provenance_key,
+    contamination_reference_key,
+    contamination_reference_provenance,
     contamination_score_provenance,
 )
 
@@ -56,6 +58,7 @@ class BenchmarkContaminationFilter(Filter):
         contamination_ngram_count_key: str = StatsKeys.contamination_ngram_count,
         *args,
         record_score_provenance: bool = False,
+        record_reference_provenance: bool = False,
         **kwargs,
     ):
         """
@@ -109,6 +112,8 @@ class BenchmarkContaminationFilter(Filter):
             and record a digest of the effective reference index and scoring
             settings alongside them. Useful when merging independently scored
             shards into a shared review queue.
+        :param record_reference_provenance: record a digest of the reference file
+            and evidence settings. Implies record_score_provenance.
         :param args: extra args
         :param kwargs: extra args
         """
@@ -130,12 +135,40 @@ class BenchmarkContaminationFilter(Filter):
         self.contamination_ratio_key = contamination_ratio_key
         self.contamination_ngram_count_key = contamination_ngram_count_key
         self._provenance_key = contamination_provenance_key(contamination_ratio_key)
-        if record_score_provenance and self._provenance_key == contamination_ngram_count_key:
+        self._reference_key = contamination_reference_key(contamination_ratio_key)
+        if (record_score_provenance or record_reference_provenance) and (
+            self._provenance_key == contamination_ngram_count_key
+        ):
             raise ValueError("contamination_ngram_count_key conflicts with the score provenance field")
 
+        self._reference_provenance = None
+        if record_reference_provenance:
+            if not benchmark_path:
+                raise ValueError("record_reference_provenance requires a benchmark path")
+            if self._reference_key == contamination_ngram_count_key:
+                raise ValueError("contamination_ngram_count_key conflicts with the reference provenance field")
+            reference_stat = os.stat(benchmark_path)
+            self._reference_provenance = contamination_reference_provenance(
+                benchmark_path,
+                text_key=self.text_key,
+                reference_text_key=benchmark_text_key,
+                ngram_size=ngram_size,
+                tokenization=tokenization,
+                lowercase=lowercase,
+                normalize_whitespace=normalize_whitespace,
+            )
         self._index = self._build_index(benchmark_path)
+        if record_reference_provenance:
+            current = os.stat(benchmark_path)
+            if (current.st_dev, current.st_ino, current.st_size, current.st_mtime_ns) != (
+                reference_stat.st_dev,
+                reference_stat.st_ino,
+                reference_stat.st_size,
+                reference_stat.st_mtime_ns,
+            ):
+                raise ValueError("benchmark file changed while building the reference index")
         self._score_provenance = None
-        if record_score_provenance:
+        if record_score_provenance or record_reference_provenance:
             self._score_provenance = contamination_score_provenance(
                 self._index,
                 {
@@ -327,6 +360,8 @@ class BenchmarkContaminationFilter(Filter):
         ]
         if self._score_provenance is not None:
             fields.insert(0, pa.field(self._provenance_key, pa.string()))
+        if self._reference_provenance is not None:
+            fields.insert(0, pa.field(self._reference_key, pa.string()))
         # An empty Python dict can be inferred as JSON by Datasets.
         column = pa.StructArray.from_arrays(
             [pa.nulls(len(dataset), type=field.type) for field in fields], fields=fields
@@ -345,6 +380,10 @@ class BenchmarkContaminationFilter(Filter):
             stats[self._provenance_key] = self._score_provenance
         else:
             stats.pop(self._provenance_key, None)
+        if self._reference_provenance is not None:
+            stats[self._reference_key] = self._reference_provenance
+        elif self._reference_key != self.contamination_ngram_count_key:
+            stats.pop(self._reference_key, None)
         stats[self.contamination_ngram_count_key] = hits
         stats[self.contamination_ratio_key] = hits / hashes.size if hashes.size else 0.0
         return sample
