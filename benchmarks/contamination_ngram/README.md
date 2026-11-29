@@ -692,3 +692,31 @@ python benchmarks/contamination_ngram/probe_suite_score_cache.py \
 | Original input with 36 injected null stats rows | 3 | 6.634 s | 6.556 s |
 
 Both revisions produced identical per-suite scores and the same ordered 319-record review queues in all paired runs. The clean and wide replays yielded byte-identical retained Parquet. The fault replay skipped the same 36 rows and retained the same 8,695 IDs. On the wide fixture, peak aggregate scoring RSS fell from 5,816 MiB to 5,169 MiB. In the separate disk-cache check on 8,797 wide rows, the two worker files totaled 141.6 MiB before the change and 2.3 MiB afterward. Both revisions reused the worker files on replay and produced the same score digest. [Raw trials and cache evidence](narrow-suite-score-map-results.json)
+
+## Rehearse landing the latest scoring and review revisions
+
+The [combined checkout](https://github.com/apex-mochen/data-juicer/commit/385cc648140abf4c708379756bf0fd19410cebed) contains the exact PR heads pinned below. Six of the ten pairwise merges report conflicts. The pair #1277 and #1279 conflicts in the default recipe, the base filter, the scorer, and its tests. #1287 merges cleanly with all four other heads. The combined branch retains bounded n-gram hashing, the projected score map, index caching, score provenance, and payload projection.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_current_contamination_stack.py \
+  --checkout ../current-contamination-stack --prepared-run ./suite-reservation-review \
+  --output ./current-contamination-stack-replay \
+  --upstream-base 0bb106602bd621e4f84f280580a5a494ca407bc6 \
+  --head 1226 9b9a6f5052a0a59712e62ae498143725cf091c19 \
+  --head 1277 343da2948e4540825e473e5f083acfbfde2f5f35 \
+  --head 1279 b3e3d9d11278ab8f5997ecb64907c78305e91c44 \
+  --head 1286 3947d1721b742a105abb35e6d2c6c0c42380cdbc \
+  --head 1287 4f747ae54d4bee38824d697dde46077e6fd909ad
+```
+
+The replay uses 35,189 original rows, four scoring jobs with two workers per job, projected scored Parquet, and a 319-record review budget with 64 GSM8K places reserved.
+
+| Cache state | Score-to-review time | Retained records | Index work |
+| --- | ---: | ---: | --- |
+| Empty shared cache | 10.680 s | 8,701 | Three reference indexes and one merged suite block |
+| Warm cache | 6.579 s | 8,701 | Reused all four files |
+| One reference changed at the same path | 7.632 s | 8,699 | One new reference index and one new merged block |
+
+The cold and warm runs reproduce the same 35,189 ordered scores and 319 ordered review records. After appending the retry of one scored shard, stable-ID review recovered the same 319 records in order. Physical-row ranking allocated those slots to 251 distinct IDs. Updating the reference changed the selected row's overlap ratio from 0 to 1. Mixing one revised scored shard with three earlier shards triggered a provenance error and preserved the existing review Parquet byte for byte.
+
+The combined checkout passed 65 focused tests, covering the scorer, the review CLI, CPU cleanup, and preserving projected score exports during filter fusion. The replay times cover one run per cache state. [Exact heads, merge conflicts, and raw measurements](current-contamination-stack-results.json)
