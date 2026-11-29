@@ -20,6 +20,9 @@ from ..common.helper_func import split_on_whitespace
 from .document_minhash_deduplicator import (
     MAX_HASH,
     MERSENNE_PRIME,
+    _WORD_SPLIT_BLOCK_CHARS,
+    _iter_literal_space_tokens,
+    _iter_word_shingles,
     _minhash_block_minima,
     check_band_params,
     optimal_param,
@@ -939,6 +942,8 @@ class RayBTSMinhashDeduplicator(Deduplicator):
         elif self.tokenization == "punctuation":
 
             def tokenization_func(text):
+                if len(text) >= _WORD_SPLIT_BLOCK_CHARS:
+                    return _iter_word_shingles(self.punctuation_pattern.splititer(text), self.window_size)
                 tokens = self.punctuation_pattern.split(text)
                 return (
                     str.encode(" ".join(tokens[i : i + self.window_size]))
@@ -948,6 +953,8 @@ class RayBTSMinhashDeduplicator(Deduplicator):
         elif self.tokenization == "space":
 
             def tokenization_func(text):
+                if len(text) >= _WORD_SPLIT_BLOCK_CHARS:
+                    return _iter_word_shingles(_iter_literal_space_tokens(text), self.window_size)
                 tokens = split_on_whitespace(text)
                 return (
                     str.encode(" ".join(tokens[i : i + self.window_size]))

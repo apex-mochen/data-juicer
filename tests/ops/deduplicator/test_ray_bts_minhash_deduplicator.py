@@ -9,6 +9,7 @@ import numpy as np
 import pyarrow as pa
 
 from data_juicer.core.data import NestedDataset as Dataset
+from data_juicer.ops.common.helper_func import split_on_whitespace
 
 from data_juicer.ops.deduplicator.ray_bts_minhash_deduplicator import (
     EDGE_DTYPE,
@@ -32,6 +33,25 @@ from data_juicer.utils.unittest_utils import DataJuicerTestCaseBase, TEST_TAG
 
 
 class RayBTSMinhashStorageTest(unittest.TestCase):
+    def test_long_word_tokenization_matches_short_path(self):
+        module = RayBTSMinhashDeduplicator.__module__
+        text = ("  A\tB   c\u00a0D，！！ E\nF " * 7000) + "长" * 66000 + " tail,。"
+        for mode in ("space", "punctuation"):
+            with self.subTest(mode=mode):
+                op = RayBTSMinhashDeduplicator(
+                    tokenization=mode,
+                    window_size=3,
+                    num_permutations=16,
+                    num_bands=4,
+                    num_rows_per_band=4,
+                )
+                with patch(f"{module}._WORD_SPLIT_BLOCK_CHARS", len(text) + 1):
+                    previous = list(op.tokenization_func(text))
+                parts = op.punctuation_pattern.split(text) if mode == "punctuation" else split_on_whitespace(text)
+                expected = [" ".join(parts[i : i + 3]).encode() for i in range(len(parts) - 2)]
+                self.assertEqual(previous, expected)
+                self.assertEqual(list(op.tokenization_func(text)), expected)
+
     def test_cpu_band_columns_match_tuple_messages_and_duplicate_roots(self):
         operator = RayBTSMinhashDeduplicator(
             tokenization="character", window_size=2, num_bands=3, num_rows_per_band=2, num_permutations=8
