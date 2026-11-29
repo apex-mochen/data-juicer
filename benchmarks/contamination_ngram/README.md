@@ -1109,3 +1109,20 @@ The timer starts from the scored manifests and includes CLI startup, receipt che
 | 4 | 35,189 | 14.192 s | 6.154 s | 215.0 to 386.6 MiB |
 
 All 21 timed queues had the same 319 records, ordering, evidence and certification metadata as the controls. Every ordered queue also matched the independent exact evidence pass over the eligible rows. With a deliberately incorrect checksum in the fourth cohort, the shared CLI exited with an error and published zero queues. [Raw timings and failure result](cohort-manifest-results.json)
+
+## Verify the reference behind an evidence certificate
+
+The [reference binding patch](https://github.com/apex-mochen/data-juicer/commit/4546f8f461af22bd0b2d7cb5c710c0d6b660e6c8) records a digest of the exact reference bytes and evidence settings in each opted-in score row. The strict manifest review checks that digest before admitting or excluding any row. A three-row regression shows why this matters. Adding an exact match for a below-threshold row can change the correct winner even when the previous candidate and its boundary keep the same pooled scores. The strict path rejects that reference, settings changes, and a mismatched digest on an excluded row.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_reference_binding.py \
+  --checkout ../verified-evidence-runtime \
+  --inputs ./suite-reservation-review/input-00.parquet ./suite-reservation-review/input-01.parquet \
+           ./suite-reservation-review/input-02.parquet ./suite-reservation-review/input-03.parquet \
+  --reference ./contamination-run/reference.jsonl \
+  --output ./reference-binding-replay --workers 2 --repeats 3
+```
+
+The [runtime checkout](https://github.com/apex-mochen/data-juicer/commit/44fa69fe980de5b6b1a691e7a38a41e6b5ce690e) includes the CPU model-cleanup fix so the ordinary scoring CLI runs without installing GPU dependencies. The CLI scored all 35,189 input records in 31.334 s with two workers and retained 8,396. The harness preserves source order when splitting the scored output into four cohorts and writes row-count and SHA-256 receipts for each.
+
+The three paired review measurements use those same receipts and share a reference scan in both arms. Median score-manifest-to-review wall time was **6.144 s** with score provenance checking and **6.279 s** with the additional reference check. All 12 queues matched in content, order, and evidence. The bound outputs additionally record the verified digest. Changing only the reference file bytes caused the strict CLI to exit before publishing any queue. [Timings, input digests, and failure result](reference-binding-results.json)
