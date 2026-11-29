@@ -555,6 +555,41 @@ class BenchmarkContaminationFilterTest(DataJuicerTestCaseBase):
         revised.compute_stats_single(row)
         self.assertEqual(row[Fields.stats]["contamination_ratio"], 0.0)
 
+    def test_cold_suite_jobs_build_different_references_before_waiting(self):
+        other_path = Path(self.tmp_dir) / "other.txt"
+        other_path.write_text(LONG_TAIL, encoding="utf-8")
+        cache = Path(self.tmp_dir) / "indexes"
+        suites = {"b": str(other_path), "a": self.bench_path}
+        options = dict(benchmark_suites=suites, record_score_provenance=True)
+        serial = BenchmarkContaminationFilter(**options)
+        both_building = Barrier(2, timeout=10)
+        build = BenchmarkContaminationFilter._index_texts
+
+        def build_reference(op, source, suffix, path):
+            # Each reference must start before the other one can finish.
+            both_building.wait()
+            return build(op, source, suffix, path)
+
+        with (
+            patch.object(
+                BenchmarkContaminationFilter, "_index_texts", autospec=True, side_effect=build_reference
+            ) as calls,
+            ThreadPoolExecutor(max_workers=2) as pool,
+        ):
+            jobs = [pool.submit(BenchmarkContaminationFilter, **options, index_cache_dir=str(cache)) for _ in range(2)]
+            operators = [job.result(timeout=20) for job in jobs]
+
+        self.assertCountEqual([call.args[3] for call in calls.call_args_list], list(suites.values()))
+        self.assertEqual(len(list(cache.glob("benchmark-ngram-*.bin"))), 2)
+        self.assertEqual(len(list(cache.glob("benchmark-suite-*.bin"))), 1)
+        for op in operators:
+            self.assertEqual(op._suite_signature, serial._suite_signature)
+            self.assertEqual(op._suite_blocks[0][0], ("a", "b"))
+            for text in (BENCH_EN, LONG_TAIL, UNRELATED_ZH):
+                row = {"text": text, Fields.stats: {}}
+                expected = serial.compute_stats_single({"text": text, Fields.stats: {}})
+                self.assertEqual(op.compute_stats_single(row), expected)
+
     def test_cached_suite_block_reuses_membership_and_coordinates_rebuild(self):
         op_class = BenchmarkContaminationFilter
         other_path = Path(self.tmp_dir) / "other.txt"

@@ -286,7 +286,7 @@ class BenchmarkContaminationFilter(Filter):
                 raise ValueError("benchmark_suites must map nonempty suite names to nonempty file paths")
             if len({contamination_ratio_key, contamination_ngram_count_key, contamination_breakdown_key}) != 3:
                 raise ValueError("multi-suite contamination stats keys must be distinct")
-            suites = [(name, self._build_index(benchmark_suites[name])) for name in sorted(benchmark_suites)]
+            suites = self._build_suite_indexes(benchmark_suites)
             self._suite_signature = self._scoring_signature(suites)
             if record_score_provenance:
                 self._score_provenance = self._suite_signature
@@ -383,7 +383,26 @@ class BenchmarkContaminationFilter(Filter):
     # ---------------------------------------------------------------- #
     # index construction
     # ---------------------------------------------------------------- #
-    def _build_index(self, benchmark_path):
+    def _build_suite_indexes(self, paths):
+        names = sorted(paths)
+        if self.index_cache_dir is None or len(names) == 1:
+            return [(name, self._build_index(paths[name])) for name in names]
+
+        # Scoring jobs that share a cold cache can build different references
+        # at the same time. No job holds a lock while waiting for another one.
+        indexes = {}
+        pending = []
+        for name in names:
+            index = self._build_index(paths[name], wait_for_cache=False)
+            if index is None:
+                pending.append(name)
+            else:
+                indexes[name] = index
+        for name in pending:
+            indexes[name] = self._build_index(paths[name])
+        return [(name, indexes[name]) for name in names]
+
+    def _build_index(self, benchmark_path, *, wait_for_cache=True):
         """Read the benchmark file and build the sorted n-gram hash index."""
         empty = np.empty(0, dtype=np.uint64)
         if not benchmark_path:
@@ -421,7 +440,10 @@ class BenchmarkContaminationFilter(Filter):
                 if cached is not None:
                     self._check_reference_version(source, original, benchmark_path)
                     return cached
-                lease = self._acquire_index_lock(cache_path)
+                try:
+                    lease = self._acquire_index_lock(cache_path, wait=wait_for_cache)
+                except Timeout:
+                    return None
 
             with lease if lease is not None else nullcontext():
                 # A different process may have published the index while this one waited.
@@ -469,11 +491,14 @@ class BenchmarkContaminationFilter(Filter):
             raise ValueError(f"benchmark file {benchmark_path!r} changed while being read")
 
     @staticmethod
-    def _acquire_index_lock(path):
+    def _acquire_index_lock(path, *, wait=True):
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
-            return FileLock(str(path.with_suffix(".lock"))).acquire(timeout=INDEX_CACHE_LOCK_TIMEOUT)
+            timeout = INDEX_CACHE_LOCK_TIMEOUT if wait else 0
+            return FileLock(str(path.with_suffix(".lock"))).acquire(timeout=timeout)
         except (OSError, Timeout) as exc:
+            if not wait and isinstance(exc, Timeout):
+                raise
             logger.warning("could not lock benchmark index cache %s: %s", path, exc)
             return None
 
