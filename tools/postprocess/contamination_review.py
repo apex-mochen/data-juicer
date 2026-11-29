@@ -534,6 +534,24 @@ def _read_shard_manifest(path):
     return shards, receipts
 
 
+def _verify_shard_receipts(shards, receipts, versions, verified=None):
+    for shard, expected in zip(shards, receipts, strict=True):
+        version = versions[shard]
+        cached = verified.get(shard) if verified is not None else None
+        if cached is None:
+            actual = _shard_receipt(shard)
+        else:
+            verified_version, actual = cached
+            if verified_version != version:
+                raise ValueError(f"scored shard changed after verifying its receipt: {shard}")
+        if actual != expected:
+            raise ValueError(f"scored shard does not match manifest row count or SHA-256: {shard}")
+        if verified is not None and cached is None:
+            if _file_version(shard) != version:
+                raise ValueError(f"scored shard changed while verifying its receipt: {shard}")
+            verified[shard] = version, actual
+
+
 def build_review_queue(
     shards,
     output,
@@ -554,6 +572,7 @@ def build_review_queue(
     shard_manifest=None,
     _transform_queue=None,
     _expected_reference_provenance=None,
+    _verified_shard_receipts=None,
 ):
     """Write a ranked queue, retaining all stats and optionally projecting top-level payload columns."""
     suite_reservations = {} if suite_reservations is None else suite_reservations
@@ -598,11 +617,10 @@ def build_review_queue(
 
     versions = {shard: _file_version(shard) for shard in shards}
     if receipts is not None:
+        _verify_shard_receipts(shards, receipts, versions, _verified_shard_receipts)
         unique_shards = {}
-        for shard, receipt in zip(shards, receipts, strict=True):
-            if _shard_receipt(shard) != receipt:
-                raise ValueError(f"scored shard does not match manifest row count or SHA-256: {shard}")
-            if unique_id_key is not None:
+        if unique_id_key is not None:
+            for shard, receipt in zip(shards, receipts, strict=True):
                 unique_shards.setdefault(receipt, shard)
         # In an ID-aware queue, the first identical shard wins every tie.
         # Retain the versions of skipped copies so they are checked at publication.

@@ -23,6 +23,7 @@ from tools.postprocess.contamination_review import (
     _atomic_output,
     _file_version,
     _read_shard_manifest,
+    _verify_shard_receipts,
     build_review_queue,
 )
 
@@ -354,12 +355,15 @@ def rerank_cohort_manifests(
         raise ValueError("provide at least one scored manifest for each review cohort")
 
     versions = {reference: _file_version(reference)}
+    verified = {}
     provenance = _expected_reference_provenance(reference, options) if require_reference_provenance else None
     for manifest in dict.fromkeys(path for manifests in cohorts for path in manifests):
         versions[manifest] = _file_version(manifest)
-        shards, _ = _read_shard_manifest(manifest)
+        shards, receipts = _read_shard_manifest(manifest)
         for shard in shards:
-            versions.setdefault(shard, _file_version(shard))
+            if shard not in versions:
+                versions[shard] = _file_version(shard)
+        _verify_shard_receipts(shards, receipts, versions, verified)
 
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".cohort-review-", dir=output.parent) as temporary:
@@ -380,6 +384,7 @@ def rerank_cohort_manifests(
                 require_score_provenance=require_score_provenance or require_reference_provenance,
                 shard_manifest=manifests,
                 _expected_reference_provenance=provenance,
+                _verified_shard_receipts=verified,
             )
             candidates.append(shortlist)
         staged = root / "queues"
