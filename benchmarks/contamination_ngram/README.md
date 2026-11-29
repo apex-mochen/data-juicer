@@ -323,3 +323,27 @@ python benchmarks/contamination_ngram/benchmark_review_cold_index.py \
 On 123,686 reference records, the previous in-place revision took 34.004 seconds through queue export. The final revision took 33.229 seconds with the default configuration and 29.283 seconds with exact-text reuse enabled. The enabled arm increased throughput from 1,059 to 1,202 queries/s versus the default. Operator preparation fell from 12.373 to 6.684 seconds, and peak sampled process-tree RSS was 1,173 versus 1,157 MiB. The [opt-in report](review-cold-index-opt-in-results.json) contains the three measurements.
 
 All 19 sessions across the compaction, reference repetition, and opt-in runs produced identical complete scored rows, retained ID order, and review queue contents. The opt-in revision passed 38 focused integration tests. The standalone PR branch passed 12 focused tests with model cleanup mocked in the CPU-only test environment.
+
+## Review signed multi-suite scores from independent jobs
+
+Use the [combined validation revision](https://github.com/apex-mochen/data-juicer/commit/c80a55b6f2cb23d83909953d52f4674da9d5c215). It integrates Data-Juicer #1277's named suites with #1279's persistent indexes and #1286's strict Parquet review. In a scoring recipe, set `benchmark_suites` to a mapping from suite names to reference paths and enable `record_score_provenance`. Give all jobs the same `index_cache_dir` and export each job's scores with `stats_export_path`. The Parquet stats store a typed per-suite breakdown and a common digest over the suite names, effective indexes, and scoring settings. The review CLI ranks by the maximum individual suite overlap and keeps the complete score breakdown on selected rows.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_multisuite_review.py \
+  --checkout ../multi-suite-contamination-review \
+  --query ./ranked-run/combined.parquet --reference ./columnar-mask-run/reference.jsonl \
+  --prepared-query ./columnar-mask-run/input.parquet --output ./multisuite-review
+```
+
+The runner stripes the original 61,843 mixed-language reference records across four named suites and keeps the same 35,189 queries in input order. Each arm starts four independent scoring CLI jobs with two workers per job and an empty shared cache. Operator startup, cold index creation, filtering, Parquet export, and strict review output all contribute to the wall time. Only the scoring batch mode changes. The arm order alternates over three pairs on Windows with Python 3.12.14 and Datasets 4.8.4.
+
+| Scoring mode | Median full pipeline | Input rows/s | Peak sampled scoring RSS |
+| --- | ---: | ---: | ---: |
+| Scalar | 20.950 s | 1,680 | 3,853 MiB |
+| Batched | 16.052 s | 2,192 | 3,409 MiB |
+
+Each complete run built four indexes, one per suite. All six runs produced the same 35,189 complete scored rows, 10,850 retained IDs in order, and the same 319 ordered review records. Each suite's overlap ratios and matching counts also matched its independent single-reference CLI run on all rows. The queue matched a full-sort oracle in every run. The four reference suites are separate for scoring, so the retained count can differ from a single index pooling all references.
+
+The optional prepared-query check verifies the 319 injected exact copies against their original reference texts. All 319 were removed by filtering, and 85 appeared in the finite review queue. Other rows are unlabelled for contamination, so the report gives controlled-copy coverage and score parity.
+
+The replacement probe updates one suite's bytes while preserving its path, length, and modification time. The other suite's index is reused. The updated suite changes the expected scores and the effective provenance. Strict review rejects mixed versions and preserves the existing queue. All 46 focused scoring and review tests passed. The [raw report](multisuite-review-results.json) includes all per-run timings and digests.
