@@ -40,6 +40,7 @@ INDEX_SEEN_TEXTS = 65536
 INDEX_SEEN_TEXT_BYTES = 32 * 1024 * 1024
 SUITE_MASK_BITS = 64
 MAX_BATCH_HASHES = 65536
+NGRAM_HASH_BLOCK_SIZE = 4096
 
 
 @OPERATORS.register_module(OP_NAME)
@@ -601,26 +602,29 @@ class BenchmarkContaminationFilter(Filter):
     def _ngram_hashes(self, text):
         """Return the hashes of all n-grams of a normalized text."""
         size = self.ngram_size
+        blake2b = hashlib.blake2b
         if self.tokenization == "char":
             count = max(0, len(text) - size + 1)
-            hashes = (self._hash(text[i : i + size]) for i in range(count))
+            digests = (blake2b(text[i : i + size].encode("utf-8"), digest_size=8).digest() for i in range(count))
         else:
             tokens = text.split()
             count = max(0, len(tokens) - size + 1)
             # Keep word boundaries in the hash input.
-            hashes = (self._hash(" ".join(tokens[i : i + size])) for i in range(count))
-        return np.fromiter(hashes, dtype=np.uint64, count=count)
+            digests = (
+                blake2b(" ".join(tokens[i : i + size]).encode("utf-8"), digest_size=8).digest() for i in range(count)
+            )
+        if not count:
+            return np.empty(0, dtype=np.uint64)
 
-    @staticmethod
-    def _hash(text):
-        """Hash a string into a 64-bit integer.
-
-        ``hashlib`` is used instead of the built-in ``hash`` because the
-        latter is randomized per process, which would make the index
-        unusable across the worker processes spawned by Data-Juicer.
-        """
-        digest = hashlib.blake2b(text.encode("utf-8"), digest_size=8).digest()
-        return int.from_bytes(digest, byteorder="big", signed=False)
+        # Existing indexes interpret BLAKE2b digests as big-endian integers.
+        # Decode in blocks to bound the temporary byte strings for long texts.
+        if count <= NGRAM_HASH_BLOCK_SIZE:
+            return np.frombuffer(b"".join(digests), dtype=">u8").astype(np.uint64)
+        hashes = np.empty(count, dtype=np.uint64)
+        for start in range(0, count, NGRAM_HASH_BLOCK_SIZE):
+            chunk = b"".join(islice(digests, NGRAM_HASH_BLOCK_SIZE))
+            hashes[start : start + NGRAM_HASH_BLOCK_SIZE] = np.frombuffer(chunk, dtype=">u8")
+        return hashes
 
     @staticmethod
     def _lookup_hashes(index, hashes):
