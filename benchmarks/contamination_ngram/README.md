@@ -347,3 +347,38 @@ Each complete run built four indexes, one per suite. All six runs produced the s
 The optional prepared-query check verifies the 319 injected exact copies against their original reference texts. All 319 were removed by filtering, and 85 appeared in the finite review queue. Other rows are unlabelled for contamination, so the report gives controlled-copy coverage and score parity.
 
 The replacement probe updates one suite's bytes while preserving its path, length, and modification time. The other suite's index is reused. The updated suite changes the expected scores and the effective provenance. Strict review rejects mixed versions and preserves the existing queue. All 46 focused scoring and review tests passed. The [raw report](multisuite-review-results.json) includes all per-run timings and digests.
+
+## Allocate review slots to a named suite
+
+The review CLI accepts `--reserve-suite NAME COUNT` for a named score in the multi-suite breakdown. Each reservation selects eligible rejections by that suite's ratio, matching count, and input order. A row selected by several reservations occupies one place in the queue. The global priority fills the remaining places and sorts the final queue. The score files, rejection threshold, and total review budget stay the same.
+
+```bash
+python tools/postprocess/contamination_review.py \
+  --shards scored-00.parquet scored-01.parquet scored-02.parquet scored-03.parquet \
+  --threshold 0.3 --budget 319 --require-score-provenance \
+  --reserve-suite gsm8k 64 --output review.parquet
+```
+
+Use the [reservation integration revision](https://github.com/apex-mochen/data-juicer/commit/7b9d3b4b64fafd5cc8f44a7fcf4fbdc02d18aea2) and the [previous global review revision](https://github.com/apex-mochen/data-juicer/commit/c80a55b6f2cb23d83909953d52f4674da9d5c215). Prepare the pinned [mixed corpus](../document_minhash/README.md) and the ranked-trace query and reference files above. The reference partitioner checks the exact reference texts against the original JSONL before grouping its 61,843 rows into the QQP, GSM8K, and Chinese PAWS-X suites.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_review_suite_reservations.py \
+  --checkout ../suite-reserved-review --before ../multi-suite-contamination-review \
+  --corpus ./mixed-corpus/input.parquet --query ./ranked-run/combined.parquet \
+  --reference ./columnar-mask-run/reference.jsonl --prepared-query ./columnar-mask-run/input.parquet \
+  --workers 1 --concurrent-jobs 1 --output ./suite-reservation-review
+```
+
+Three rounds each run four sequential scoring CLI jobs against a cold shared index cache on the same 35,189 inputs. Each round reuses its scored output for both review policies. The published full-pipeline times use that round's common scoring time and each policy's measured review CLI wall time, including startup and Parquet output. Every queue matched a full-sort oracle. The new default global queue also matched the previous CLI exactly.
+
+| Metric | Global ranking | Reserve 64 GSM8K places |
+| --- | ---: | ---: |
+| GSM8K matches above threshold in the queue | 26 | 64 |
+| QQP matches above threshold in the queue | 104 | 98 |
+| Chinese PAWS-X matches above threshold in the queue | 189 | 159 |
+| Perfect-overlap rows in the queue | 319 | 282 |
+| Known injected copies reviewed | 65 | 66 |
+| Median review CLI time | 0.909 s | 0.907 s |
+| Median score-through-review time | 63.744 s | 63.748 s |
+
+All 319 injected exact copies were removed by the unchanged filter. The reservation trades overall overlap priority for GSM8K coverage. Other rows are unlabelled, and suite match counts can overlap. The [raw report](suite-reservation-results.json) records peak memory, verified inputs, and the queue results for every round.

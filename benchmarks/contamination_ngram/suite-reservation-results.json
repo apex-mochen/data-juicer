@@ -1,0 +1,219 @@
+{
+  "revision": "7b9d3b4b64fafd5cc8f44a7fcf4fbdc02d18aea2",
+  "previous_revision": "c80a55b6f2cb23d83909953d52f4674da9d5c215",
+  "dependencies": {
+    "datasets": "4.8.4",
+    "numpy": "2.2.6",
+    "psutil": "7.2.2",
+    "pyarrow": "26.0.1"
+  },
+  "query_rows": 35189,
+  "query_sha256": "53793848691fbfb288b7bbe09447b8e5506582b0fd3a154bbdb9e0ef6dded9c3",
+  "reference_sha256": "a49e2a021856994c712d2bd577401548289bd3946f55f28edc89355b7b26e1f5",
+  "corpus_sha256": "5e48b32f3e70f21c021340d06ce8fdb40079026bb0786ca19ae125f298b56acb",
+  "reference_counts_by_suite": {
+    "qqp": 25690,
+    "paws-x-zh": 31375,
+    "gsm8k": 4778
+  },
+  "review_budget": 319,
+  "reservation": {
+    "gsm8k": 64
+  },
+  "workers_per_scoring_job": 1,
+  "concurrent_jobs": 1,
+  "retained_rows": 8701,
+  "trials": [
+    {
+      "scoring_seconds": 63.25937870005146,
+      "peak_scoring_rss_mib": 782.85546875,
+      "previous_global_review_seconds": 0.9177035000175238,
+      "global": {
+        "review_seconds": 0.9087720999959856,
+        "pipeline_seconds": 64.16815080004744,
+        "peak_review_rss_mib": 164.99609375,
+        "queue_sha256": "6bd05a89779288c54e25a749fba98ef91073eb696b3deca5f5aebb5f6eab9b97",
+        "threshold_matches_by_suite": {
+          "gsm8k": 26,
+          "paws-x-zh": 189,
+          "qqp": 104
+        },
+        "perfect_overlap_records": 319,
+        "reviewed_domains": {
+          "gsm8k": 26,
+          "qqp": 104,
+          "paws-x-zh": 189
+        },
+        "known_copies": {
+          "prepared_query_sha256": "5141806c9c9a425ca09652d1ff99a8ef95229bb14bf6c73fea6b36d542a1106b",
+          "known_exact_copies": 319,
+          "removed_by_filter": 319,
+          "selected_for_review": 65
+        }
+      },
+      "reserved": {
+        "review_seconds": 0.8999785999767482,
+        "pipeline_seconds": 64.1593573000282,
+        "peak_review_rss_mib": 164.3046875,
+        "queue_sha256": "50244c886b03b98d2a05d1ea76971287b26985d1b24dc9e6ca911d9649ed77f3",
+        "threshold_matches_by_suite": {
+          "gsm8k": 64,
+          "paws-x-zh": 159,
+          "qqp": 98
+        },
+        "perfect_overlap_records": 282,
+        "reviewed_domains": {
+          "gsm8k": 62,
+          "qqp": 98,
+          "paws-x-zh": 159
+        },
+        "known_copies": {
+          "prepared_query_sha256": "5141806c9c9a425ca09652d1ff99a8ef95229bb14bf6c73fea6b36d542a1106b",
+          "known_exact_copies": 319,
+          "removed_by_filter": 319,
+          "selected_for_review": 66
+        }
+      }
+    },
+    {
+      "scoring_seconds": 62.155822600005195,
+      "peak_scoring_rss_mib": 786.3828125,
+      "previous_global_review_seconds": 0.9212707999395207,
+      "reserved": {
+        "review_seconds": 0.9072101999772713,
+        "pipeline_seconds": 63.063032799982466,
+        "peak_review_rss_mib": 165.63671875,
+        "queue_sha256": "50244c886b03b98d2a05d1ea76971287b26985d1b24dc9e6ca911d9649ed77f3",
+        "threshold_matches_by_suite": {
+          "gsm8k": 64,
+          "paws-x-zh": 159,
+          "qqp": 98
+        },
+        "perfect_overlap_records": 282,
+        "reviewed_domains": {
+          "gsm8k": 62,
+          "qqp": 98,
+          "paws-x-zh": 159
+        },
+        "known_copies": {
+          "prepared_query_sha256": "5141806c9c9a425ca09652d1ff99a8ef95229bb14bf6c73fea6b36d542a1106b",
+          "known_exact_copies": 319,
+          "removed_by_filter": 319,
+          "selected_for_review": 66
+        }
+      },
+      "global": {
+        "review_seconds": 0.9062375000212342,
+        "pipeline_seconds": 63.06206010002643,
+        "peak_review_rss_mib": 165.78125,
+        "queue_sha256": "6bd05a89779288c54e25a749fba98ef91073eb696b3deca5f5aebb5f6eab9b97",
+        "threshold_matches_by_suite": {
+          "gsm8k": 26,
+          "paws-x-zh": 189,
+          "qqp": 104
+        },
+        "perfect_overlap_records": 319,
+        "reviewed_domains": {
+          "gsm8k": 26,
+          "qqp": 104,
+          "paws-x-zh": 189
+        },
+        "known_copies": {
+          "prepared_query_sha256": "5141806c9c9a425ca09652d1ff99a8ef95229bb14bf6c73fea6b36d542a1106b",
+          "known_exact_copies": 319,
+          "removed_by_filter": 319,
+          "selected_for_review": 65
+        }
+      }
+    },
+    {
+      "scoring_seconds": 62.82657759997528,
+      "peak_scoring_rss_mib": 780.91015625,
+      "previous_global_review_seconds": 0.916053699911572,
+      "global": {
+        "review_seconds": 0.9176519999746233,
+        "pipeline_seconds": 63.744229599949904,
+        "peak_review_rss_mib": 172.40625,
+        "queue_sha256": "6bd05a89779288c54e25a749fba98ef91073eb696b3deca5f5aebb5f6eab9b97",
+        "threshold_matches_by_suite": {
+          "gsm8k": 26,
+          "paws-x-zh": 189,
+          "qqp": 104
+        },
+        "perfect_overlap_records": 319,
+        "reviewed_domains": {
+          "gsm8k": 26,
+          "qqp": 104,
+          "paws-x-zh": 189
+        },
+        "known_copies": {
+          "prepared_query_sha256": "5141806c9c9a425ca09652d1ff99a8ef95229bb14bf6c73fea6b36d542a1106b",
+          "known_exact_copies": 319,
+          "removed_by_filter": 319,
+          "selected_for_review": 65
+        }
+      },
+      "reserved": {
+        "review_seconds": 0.9214978000381961,
+        "pipeline_seconds": 63.74807540001348,
+        "peak_review_rss_mib": 167.41796875,
+        "queue_sha256": "50244c886b03b98d2a05d1ea76971287b26985d1b24dc9e6ca911d9649ed77f3",
+        "threshold_matches_by_suite": {
+          "gsm8k": 64,
+          "paws-x-zh": 159,
+          "qqp": 98
+        },
+        "perfect_overlap_records": 282,
+        "reviewed_domains": {
+          "gsm8k": 62,
+          "qqp": 98,
+          "paws-x-zh": 159
+        },
+        "known_copies": {
+          "prepared_query_sha256": "5141806c9c9a425ca09652d1ff99a8ef95229bb14bf6c73fea6b36d542a1106b",
+          "known_exact_copies": 319,
+          "removed_by_filter": 319,
+          "selected_for_review": 66
+        }
+      }
+    }
+  ],
+  "summary": {
+    "global": {
+      "median_pipeline_seconds": 63.744229599949904,
+      "median_review_seconds": 0.9087720999959856,
+      "max_peak_review_rss_mib": 172.40625,
+      "outcomes": {
+        "threshold_matches_by_suite": {
+          "gsm8k": 26,
+          "paws-x-zh": 189,
+          "qqp": 104
+        },
+        "perfect_overlap_records": 319,
+        "reviewed_domains": {
+          "gsm8k": 26,
+          "qqp": 104,
+          "paws-x-zh": 189
+        }
+      }
+    },
+    "reserved": {
+      "median_pipeline_seconds": 63.74807540001348,
+      "median_review_seconds": 0.9072101999772713,
+      "max_peak_review_rss_mib": 167.41796875,
+      "outcomes": {
+        "threshold_matches_by_suite": {
+          "gsm8k": 64,
+          "paws-x-zh": 159,
+          "qqp": 98
+        },
+        "perfect_overlap_records": 282,
+        "reviewed_domains": {
+          "gsm8k": 62,
+          "qqp": 98,
+          "paws-x-zh": 159
+        }
+      }
+    }
+  }
+}

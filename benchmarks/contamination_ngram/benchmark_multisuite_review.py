@@ -32,12 +32,12 @@ def split_references(reference, output, suites):
     return paths
 
 
-def score_jobs(checkout, session, jobs, workers, cache, options):
+def score_jobs(checkout, session, jobs, workers, cache, options, *, concurrency=None):
     session.mkdir()
     parent = psutil.Process()
     peak = 0
     start = perf_counter()
-    with ThreadPoolExecutor(max_workers=len(jobs)) as pool:
+    with ThreadPoolExecutor(max_workers=concurrency or len(jobs)) as pool:
         futures = [
             pool.submit(
                 run,
