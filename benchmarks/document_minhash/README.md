@@ -820,3 +820,52 @@ Across three alternating pairs, median throughput changed by +7.8%. The patch fi
 All six exports matched the expected 33,306 records after sorting complete records. The six unsorted Parquet reads had 4 distinct order checksums. The 1,635-row smoke test also matched its independent 513-record export in both arms. Its one pair took 11.595 seconds on main and 11.768 seconds with band columns.
 
 [Per-run results](results-ray-minhash-bts-public-recipe.json)
+
+### Replay 64 bands under a small object store
+
+Use explicit bands of four rows each and 256 permutations. First replay the original 35,189 query rows on main with stable input UIDs. The two main sessions use the same configuration and must return the same 24,488 records in the same order. Use one of those retained exports as the reference for the exact-copy workload.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_permutation.py \
+  --before ../main-0bb1066 --after ../main-0bb1066 \
+  --input ./contamination-run/input.parquet --output ./bts-wide-band-reference \
+  --read-blocks 16 --union-find-actors 4 --band-layout 64 4 --pairs 1
+
+python benchmarks/document_minhash/benchmark_ray_bts_recipe.py \
+  --before ../main-0bb1066 --after ../band-columns-b3de762 \
+  --reference ./bts-wide-band-reference/arm-0-before/retained.jsonl \
+  --output ./bts-wide-band-recipe --read-blocks 16 --band-layout 64 4 \
+  --attachment-bytes 4096 --object-store-mib 96 --spill-stats --pairs 3
+```
+
+The full recipe runs on 74,463 input rows with automatic UIDs. The three copies of each reference document share the same payload. The workload adds 999 empty rows and a deterministic 4 KiB ASCII field to every record, including the empty record. Ray's cumulative spill and restore counters cover the whole recipe. Sort the complete exported records, including attachments, to check them against the 24,489-record oracle.
+
+The producer-only probe uses 64 bands, prepared signatures and an empty document every 127 rows. It captures the keys and UIDs each actor would receive, including their order within each partition, and compares every partition digest against main. Run it on Windows to capture the OS-reported peak working set before checksum verification, with no Ray transport or actor-side union work in the measured section.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_bts_band_memory.py \
+  --before ../main-0bb1066 --after ../band-columns-b3de762 \
+  --output ./bts-wide-band-producer --rows 4096 65536 --partitions 4 --pairs 3
+```
+
+#### Constrained recipe and producer results
+
+| Full recipe measurement | Main | Band columns |
+| --- | ---: | ---: |
+| Median wall time | 50.751 s | 41.602 s |
+| Input rows per second at the median | 1,467 | 1,790 |
+| Median logged MinHash phase | 37.142 s | 28.085 s |
+| Maximum sampled process-tree RSS | 5,993 MiB | 5,635 MiB |
+| Median spilled volume | 838 MiB | 782 MiB |
+| Median restored volume | 628 MiB | 641 MiB |
+
+At 74,463 input rows, median throughput changed by +22.0% and wall time was lower in 3 of 3 pairs. Paired differences were -10.069 to -8.049 seconds. The process-tree RSS sample miss count was 0. All six exports matched the same 24,489 complete records after sorting, including every attachment. The spill and restore counters cover the whole recipe.
+
+| Producer input rows | Peak above starting RSS, main → band columns | Packing and routing elapsed |
+| ---: | ---: | ---: |
+| 4,096 | 35.5 MiB → 19.1 MiB | 0.112 s → 0.028 s |
+| 65,536 | 544.0 MiB → 297.1 MiB | 1.780 s → 0.512 s |
+
+Both producer workloads matched key and UID digests in every partition in all three pairs. Windows reports the peak working set from process start, so the values include any earlier setup peak. Peak measurements precede checksum verification.
+
+[Per-run results and partition digests](results-ray-minhash-bts-wide-bands.json)

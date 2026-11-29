@@ -118,10 +118,13 @@ def worker(args):
         cluster_ready = perf_counter()
         ray.data.DataContext.get_current().execution_options.preserve_order = True
         operator_class = TimedRayMinhash if args.profile_cpu_batches else base_class
+        bands, rows_per_band = args.band_layout or (None, None)
         operator = operator_class(
             tokenization="character",
             window_size=10,
-            num_permutations=128,
+            num_permutations=128 if bands is None else bands * rows_per_band,
+            num_bands=bands,
+            num_rows_per_band=rows_per_band,
             jaccard_threshold=0.7,
             union_find_parallel_num=args.union_find_actors,
             minhash_batch_size=256,
@@ -208,6 +211,7 @@ def run(args, checkout, source, output):
     profile_session = getattr(args, "profile_session", False)
     local_nodes = getattr(args, "local_nodes", 1)
     read_blocks = getattr(args, "read_blocks", None)
+    band_layout = getattr(args, "band_layout", None)
     env = os.environ | {
         "PYTHONPATH": os.pathsep.join(str(path) for path in [checkout, *args.extra_pythonpath]),
         "RAY_DEDUP_LOGS": "0",
@@ -238,6 +242,8 @@ def run(args, checkout, source, output):
         argv.append("--profile-session")
     if read_blocks is not None:
         argv.extend(("--read-blocks", str(read_blocks)))
+    if band_layout is not None:
+        argv.extend(("--band-layout", *map(str, band_layout)))
     log_path = output.with_suffix(".log")
     peak = 0
     misses = 0
@@ -337,6 +343,8 @@ def main(args):
     }
     if getattr(args, "read_blocks", None) is not None:
         report["read_blocks"] = args.read_blocks
+    if args.band_layout is not None:
+        report["band_layout"] = args.band_layout
     if getattr(args, "profile_session", False):
         report["profile_session"] = True
     if args.local_nodes == 2:
@@ -380,6 +388,7 @@ if __name__ == "__main__":
     parser.add_argument("--local-nodes", type=int, choices=(1, 2), default=1)
     parser.add_argument("--prepared-uids", action="store_true", help="use the input Parquet integer UID column")
     parser.add_argument("--read-blocks", type=int, help="override the number of output blocks from the Parquet reader")
+    parser.add_argument("--band-layout", type=int, nargs=2, metavar=("BANDS", "ROWS_PER_BAND"))
     parser.add_argument("--clean-html", action="store_true")
     parser.add_argument(
         "--spill-stats", action="store_true", help="sample Ray's cumulative object-store counters before shutdown"
@@ -393,6 +402,8 @@ if __name__ == "__main__":
     parser.add_argument("--expected-export", type=Path)
     parser.add_argument("--worker", action="store_true")
     options = parser.parse_args()
+    if options.band_layout is not None and min(options.band_layout) < 1:
+        parser.error("band layout entries must be positive")
     required = ("input", "output") if options.worker else ("input", "output", "before", "after")
     if any(getattr(options, name) is None for name in required):
         parser.error("provide " + ", ".join(f"--{name}" for name in required))
