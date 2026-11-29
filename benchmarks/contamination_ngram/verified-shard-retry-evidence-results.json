@@ -1,0 +1,79 @@
+{
+  "checkouts": {
+    "before": "e153109befac313521bb24a0c8b3a297d7bbe0af",
+    "after": "4077a6fd3857b5c322ecde00dfb75db8274e17a2"
+  },
+  "source_manifest_sha256": "c2657a8293e02946e852dd1ecf8b6c40ff041abf706e87edf35b0efef38fcb67",
+  "budget": 319,
+  "reference_sha256": "a49e2a021856994c712d2bd577401548289bd3946f55f28edc89355b7b26e1f5",
+  "runs": [
+    {
+      "copies": 64,
+      "rows": 2252096,
+      "files": 256,
+      "order": [
+        "before",
+        "after"
+      ],
+      "before": {
+        "seconds": 8.342922799987718,
+        "peak_process_tree_rss_mib": 206.41015625,
+        "missed_rss_samples": 0,
+        "queue_sha256": "0d17851c370f3143a625d1b57c07517e6b7b845ffbeef74d8434407dcd0c3a8a"
+      },
+      "after": {
+        "seconds": 3.7371119000017643,
+        "peak_process_tree_rss_mib": 206.99609375,
+        "missed_rss_samples": 0,
+        "queue_sha256": "0d17851c370f3143a625d1b57c07517e6b7b845ffbeef74d8434407dcd0c3a8a"
+      }
+    },
+    {
+      "copies": 64,
+      "rows": 2252096,
+      "files": 256,
+      "order": [
+        "after",
+        "before"
+      ],
+      "after": {
+        "seconds": 3.696500499965623,
+        "peak_process_tree_rss_mib": 206.50390625,
+        "missed_rss_samples": 0,
+        "queue_sha256": "0d17851c370f3143a625d1b57c07517e6b7b845ffbeef74d8434407dcd0c3a8a"
+      },
+      "before": {
+        "seconds": 8.20795630000066,
+        "peak_process_tree_rss_mib": 206.27734375,
+        "missed_rss_samples": 0,
+        "queue_sha256": "0d17851c370f3143a625d1b57c07517e6b7b845ffbeef74d8434407dcd0c3a8a"
+      }
+    },
+    {
+      "copies": 64,
+      "rows": 2252096,
+      "files": 256,
+      "order": [
+        "before",
+        "after"
+      ],
+      "before": {
+        "seconds": 8.03663369989954,
+        "peak_process_tree_rss_mib": 206.62109375,
+        "missed_rss_samples": 0,
+        "queue_sha256": "0d17851c370f3143a625d1b57c07517e6b7b845ffbeef74d8434407dcd0c3a8a"
+      },
+      "after": {
+        "seconds": 3.7878030000720173,
+        "peak_process_tree_rss_mib": 205.5703125,
+        "missed_rss_samples": 1,
+        "queue_sha256": "0d17851c370f3143a625d1b57c07517e6b7b845ffbeef74d8434407dcd0c3a8a"
+      }
+    }
+  ],
+  "invalid_retry": {
+    "rejected": true,
+    "preserved_queue_sha256": "0d17851c370f3143a625d1b57c07517e6b7b845ffbeef74d8434407dcd0c3a8a"
+  },
+  "matches_unrepeated_bound_queue_and_certificate": true
+}

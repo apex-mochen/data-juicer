@@ -1147,3 +1147,25 @@ Four standalone jobs scored 35,189 records against three suites. Cold and warm r
 Rerun the strict single-reference command above with `--checkout ../current-contamination-integration --batch-scoring --index-cache ./bound-index-cache`. The batched checkout scored 35,189 records in 12.057 s. All ordered score values, all 8,396 retained rows, and the four 319-record queues matched the independent scalar checkout. A mismatched reference still prevented every cohort from publishing. [Suite replay and merge conflicts](current-integrated-suite-results.json) · [Single-reference replay](current-integrated-binding-results.json)
 
 Run the earlier public CLI comparison with `--checkout ../current-contamination-integration --require-reference-provenance --repeats 1`. The two executors produced identical scores, retained rows, and a 319-record queue including its physical Arrow schema and certificate metadata. The standalone run took 15.935 s and the local Ray run took 19.375 s. Passing both manifests to one review supplied 70,378 scored rows with repeated IDs. Deduplication recovered the same ordered queue and certificate in 3.343 s. [Executor and mixed-manifest replay](current-integrated-executor-results.json)
+
+## Skip ranking byte-identical verified retries
+
+The [retry patch](https://github.com/apex-mochen/data-juicer/commit/7aaabef5c8f35a6fa97b4e554e6408947ff53da6) keeps the earliest byte-identical shard for ID-aware manifest ranking. All files still undergo row-count and SHA-256 verification and a final version check. Physically distinct files with different contents still compete for review places.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_verified_shard_retries.py \
+  --before ../review-0106807 --after ../dedup-verified-score-shards \
+  --manifest ./current-ray-reference-binding/round-0/ray/scored.parquet/manifest.json \
+  --output ./verified-retry-replay --copies 1 2 16 64 --repeats 3
+```
+
+The replay copies four native scored Parquet shards to simulate repeated job output. It times fresh CLI sessions from process startup through verification, ranking, and queue publication. Run order alternates. Every run preserves all 319 ordered queue records.
+
+| Copies of the four source shards | Physical input rows | Before median | After median |
+| ---: | ---: | ---: | ---: |
+| 1 | 35,189 | 0.956 s | 0.950 s |
+| 2 | 70,378 | 1.039 s | 0.961 s |
+| 16 | 563,024 | 1.794 s | 1.065 s |
+| 64 | 2,252,096 | 4.831 s | 1.371 s |
+
+For the verified reference evidence path, use the same command with `--before ../current-contamination-integration --after ../verified-retry-review --reference ./contamination-run/reference.jsonl --copies 64` and a fresh output directory. The [integration checkout](https://github.com/apex-mochen/data-juicer/commit/4077a6fd3857b5c322ecde00dfb75db8274e17a2) reduced median wall time from 8.208 s to 3.737 s. The full ordered queue and certificate matched the unrepeated bound review. Replacing a retry while leaving its old receipt caused both commands to reject publication and preserve the previous output. [Queue timings](verified-shard-retry-results.json) · [Verified evidence timings](verified-shard-retry-evidence-results.json)
