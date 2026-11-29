@@ -460,3 +460,18 @@ All cases use the same 319-slot budget, strict score provenance, optional payloa
 | 64-shard replay, 563,024 rows | 20 | 319 | 20 to 66 | 1.361 to 1.305 s |
 
 Every ID-aware queue matched the native, disjoint-input baseline record for record and in order. The default ranking on the native inputs also matched the previous CLI. All 53 integrated tests passed, including per-batch duplicates, later higher-scoring occurrences, overlapping suite reservations, and failed validation preserving an existing queue. The [raw report](unique-review-ids-results.json) lists each trial and input checksum.
+
+## Rehearse merging the current pull requests
+
+The [integration revision](https://github.com/apex-mochen/data-juicer/commit/ce85a9cfe9a0eedc8fda5d877aaf8eb66d27945c) includes the exact heads of Data-Juicer #1226, #1277, #1279, #1286, and #1287. A pairwise `git merge-tree` check found six conflicting pairs. Each combination of #1226, #1277, #1279, and #1286 conflicts in the scorer and its test module. #1277 and #1279 also conflict in the default config. #1287 merges cleanly with each of the other heads.
+
+The resolved scorer preserves batched suite scores, persisted indexes, bounded reference text reuse, and typed score provenance. The combined checkout passed 57 focused tests. Four concurrent scoring jobs with two CPU workers each reproduced all 35,189 scored rows, including every suite score, and the 8,701 retained IDs in order. The 319 selected records matched the earlier reservation run in order after projecting out the newly added payload columns.
+
+One complete score-to-review run took 18.200 s, or 1,933 input rows/s. After adding one retried scored shard, ID-aware review restored all 319 baseline records in order and raised distinct IDs from 251 to 319. Its review CLI took 0.956 s versus 0.953 s with physical-row ranking. In the 64-shard overlap replay, ID-aware review restored the same queue from a physical-row queue with 20 distinct IDs. These timings describe one integration replay. The [raw report](landing-rehearsal-results.json) records the exact revisions, conflicts, checksums, and separate scoring and review measurements.
+
+Run the two commands above using the integration checkout for `--after` and `--repeats 1` in each. Use the first command's output directory as `--prepared-run` for the second command, and set `--scale 16` on the first command for the 64-shard replay. Run the focused tests from the integration checkout:
+
+```bash
+python -m pytest -q tests/ops/filter/test_benchmark_contamination_filter.py \
+  tests/tools/test_contamination_review.py tests/utils/test_model_cleanup.py
+```
