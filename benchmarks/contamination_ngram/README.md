@@ -1221,3 +1221,25 @@ The source is the same 35,189-row native Ray score export from the mixed-executo
 | 1,632,769 | 506,721 | 1,632,769 | 1.919 s | 1.899 s | 1,600.1 and 1,590.2 MiB |
 
 The sparse single-batch case increased throughput from 718,322 to 785,241 rows/s. On that same workload, the 32,768-row batches still had lower wall time and memory use. The default, 32,768-row and dense cases stayed within 1.5% of their control medians. All 40 queues matched their controls in IDs, order, score values, payload and Arrow schema metadata. [Paired timings and checksums](sparse-id-shortlist-results.json)
+
+## Verify shared scored shards once across cohorts
+
+Several training data cohorts may reuse the same scored partitions. Validate each distinct shard's receipt once per invocation, bind it to the snapshot's file version, and compare every manifest declaration with that verified receipt. Each cohort still builds its own shortlist and proof. The final publication checks the captured versions of the reference, manifests and scored shards.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_overlapping_cohort_receipts.py \
+  --before ../legacy-score-evidence-review --after ../overlapping-cohort-receipts \
+  --manifest ./cross-executor-run/round-0/ray/scored.parquet/manifest.json \
+  --shared-manifest ./sparse-id-replay/sparse-32k-batch/scores.json \
+  --reference ./contamination-run/reference.jsonl \
+  --output ./overlap-receipt-replay --repeats 3
+```
+
+The native case constructs four cohorts, each omitting one of the four source partitions. The scaled case shares the 1,137,308-row retry fixture from the previous benchmark among four cohorts and adds a different native partition to each. Timing starts with the strict evidence CLI and includes receipt validation, candidate selection, reference proof and publication of all four queues. Scoring was completed before both timing runs.
+
+| Four-cohort workload | Rows summed across cohorts | Input bytes hashed before and after | Median time before and after | Peak RSS before and after |
+| --- | ---: | ---: | ---: | ---: |
+| Native rolling cohorts | 105,567 | 14.71 and 4.90 MiB | 4.573 and 4.459 s | 255 and 258 MiB |
+| Expanded shared pool | 4,584,421 | 557.79 and 143.13 MiB | 5.687 and 5.257 s | 461 and 484 MiB |
+
+The row counts include the shared data once per cohort. The checksum column sums the sizes of the files hashed by each verification strategy. The 24 paired 319-row queues matched in order, scores, source evidence and certificate metadata. A conflicting checksum declared for a previously verified path caused the strict CLI to return an error with zero queues published. A regression test also rewrites a shared shard between cohort selections and checks that version validation aborts the whole batch. [Raw paired timings and rejection result](overlapping-cohort-receipt-results.json)
