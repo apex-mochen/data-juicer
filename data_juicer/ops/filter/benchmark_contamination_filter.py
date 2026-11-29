@@ -40,6 +40,9 @@ INDEX_SEEN_TEXTS = 65536
 INDEX_SEEN_TEXT_BYTES = 32 * 1024 * 1024
 SUITE_MASK_BITS = 64
 MAX_BATCH_HASHES = 65536
+HASH_LOOKUP_PREFIX_EDGES = np.arange(1, 64, dtype=np.uint64) << np.uint64(58)
+MIN_PARTITIONED_INDEX_HASHES = 1 << 18
+MIN_PARTITIONED_QUERY_HASHES = 1 << 14
 NGRAM_HASH_BLOCK_SIZE = 4096
 
 
@@ -627,9 +630,18 @@ class BenchmarkContaminationFilter(Filter):
         return hashes
 
     @staticmethod
-    def _lookup_hashes(index, hashes):
-        # binary search over the sorted index, O(k log N)
-        positions = np.searchsorted(index, hashes)
+    def _lookup_hashes(index, hashes, *, sorted_hashes=False):
+        if sorted_hashes and index.size >= MIN_PARTITIONED_INDEX_HASHES and hashes.size >= MIN_PARTITIONED_QUERY_HASHES:
+            # Search each sorted query slice within its matching 6-bit prefix.
+            # The smaller reference ranges improve locality during lookup.
+            index_cuts = np.concatenate(([0], index.searchsorted(HASH_LOOKUP_PREFIX_EDGES), [index.size]))
+            query_cuts = np.concatenate(([0], hashes.searchsorted(HASH_LOOKUP_PREFIX_EDGES), [hashes.size]))
+            positions = np.empty(hashes.size, dtype=np.intp)
+            for left, right, start, end in zip(index_cuts[:-1], index_cuts[1:], query_cuts[:-1], query_cuts[1:]):
+                if start != end:
+                    positions[start:end] = left + index[left:right].searchsorted(hashes[start:end])
+        else:
+            positions = np.searchsorted(index, hashes)
         positions = np.clip(positions, 0, index.size - 1)
         return positions, index[positions] == hashes
 
@@ -702,7 +714,7 @@ class BenchmarkContaminationFilter(Filter):
             if not index.size:
                 suite_counts.update({name: np.zeros(len(rows), dtype=np.intp) for name in names})
                 continue
-            positions, found = self._lookup_hashes(index, unique)
+            positions, found = self._lookup_hashes(index, unique, sorted_hashes=True)
             if membership is None:
                 suite_counts[names[0]] = np.add.reduceat(found[inverse], starts, dtype=np.intp)
                 continue
