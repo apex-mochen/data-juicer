@@ -88,6 +88,8 @@ For jobs with large media or embedding fields, set `stats_export_columns: [id, t
 
 For Ray jobs that both export scores and consume filtered rows, set `stats_export_reuse_scored: true` to share one scored dataset. Ray materializes the full scored blocks before writing the selected columns. Size the object store and spill directory for the input shard and its intermediate data. The option defaults to `false`.
 
+For retryable local Ray score exports, set `stats_export_manifest: true` with a distinct `stats_export_path` ending in `.parquet` for each scoring job. Read each job's `manifest.json` with `--shard-manifest` in job order. Every successful attempt publishes a separate generation of Parquet files, and the manifest points to the current completed generation. Keep any old generation still used by saved manifests. The `ray` executor writes these shards on the driver node.
+
 ```shell
 python tools/postprocess/contamination_review.py \
     --shards scored-000.parquet scored-001.parquet scored-002.parquet \
@@ -109,7 +111,7 @@ python tools/postprocess/contamination_review.py \
     --threshold 0.3 --budget 319 --require-score-provenance --output review.parquet
 ```
 
-Paths on the same drive are relative to the manifest directory. Keep the same directory layout to move the run. Manifest review reads each file to verify its checksum before ranking, and preserves any existing queue if a file is missing, changed, or has a different row count. The manifest pins the exported files, while score provenance checks which reference and settings produced their scores.
+Paths on the same drive are relative to the manifest directory. Keep the same directory layout to move the run. If each scoring job has its own manifest, pass their paths to `--shard-manifest` in job order to share one budget. Manifest review reads each file to verify its checksum before ranking, and preserves any existing queue if a file is missing, changed, or has a different row count. The manifest pins the exported files, while score provenance checks which reference and settings produced their scores.
 
 Parquet writers may use different physical encodings for the same digest field. [Datasets 5.1.0](https://github.com/huggingface/datasets/releases/tag/5.1.0) added compression and dictionary encoding for nested scalar columns, reducing the cost of storing a repeated digest. The queue can read plain and dictionary-encoded shards together when their logical schemas and digests match.
 

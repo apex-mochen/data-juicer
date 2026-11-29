@@ -8,6 +8,8 @@
 
 Ray 作业同时导出分数并继续处理保留样本时，可以设置 `stats_export_reuse_scored: true`，让两条路径共用同一份评分结果。Ray 会先物化完整的评分数据块，再导出指定列。对象存储和溢写目录的容量应覆盖输入分片及中间数据。此选项默认关闭。
 
+需要重试本地 Ray 评分导出时，可以设置 `stats_export_manifest: true`，并为每个独立评分作业指定不同的 `.parquet` 输出目录。按作业顺序把各目录中的 `manifest.json` 传给 `--shard-manifest`，即可共用一份复核预算。每次成功导出会发布一组独立的分片，清单只指向当前完成的那一组。仍有清单引用的旧分片需要保留。此功能使用 `ray` 执行器，并将分片写到驱动节点。
+
 ```shell
 python tools/postprocess/contamination_review.py \
     --shards scored-000.parquet scored-001.parquet scored-002.parquet \
