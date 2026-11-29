@@ -1,0 +1,86 @@
+{
+  "revisions": {
+    "before": "8c6ffbe8010764555e941b2048ed5631b8d1af0a",
+    "after": "bccec58e6ed827b9fff28d30f86980c0644da46e"
+  },
+  "dependencies": {
+    "datasets": "4.8.4",
+    "numpy": "2.2.6",
+    "psutil": "7.2.2",
+    "pyarrow": "26.0.1"
+  },
+  "input_sha256": [
+    "31368753f71e04434d5f5007daf38f33f6f6f43f4048090cf8b59a1d14de5f6b",
+    "1adde1bbfca5e3c533124bf4db8d06bae1b2b04127475e90901d3b89ae8d4789",
+    "37a7b8115b101758f3373d52f8e1f38c7517c3fbb605d73fbe3a61851020ef60",
+    "ea1aec90226435d997c2349eaf08088485025337444cde71f1d886013deef283"
+  ],
+  "reference_sha256": {
+    "gsm8k": "2a4b3ccd80428853583c4dc305a2b5e5b0e0002e8821806ac5e58882893f708c",
+    "paws-x-zh": "a4e7594011e4ec508cf5a4594b6ffc9c80295202f1780a48827844432890f69a",
+    "qqp": "1771aa5780cfe529eb28883eea03f213b363ba72f339a1fb613a1338669db730"
+  },
+  "scoring": {
+    "seconds": 6.30363789992407,
+    "peak_process_tree_rss_mib": 3398.453125,
+    "rows": 35189,
+    "retained_rows": 8701
+  },
+  "retry_input_rows": 8797,
+  "budget": 319,
+  "reservations": {
+    "gsm8k": 64
+  },
+  "baseline": {
+    "write_failure": {
+      "exit_code": 1,
+      "seconds": 4.307644200045615
+    },
+    "old_shard_preserved_byte_for_byte": false,
+    "shard_rows_after_write_failure": 1,
+    "review_after_write_failure": {
+      "exit_code": 2,
+      "seconds": 0.8810086000012234
+    },
+    "previous_queue_preserved_byte_for_byte": true,
+    "successful_retry": {
+      "seconds": 4.496518800035119,
+      "peak_process_tree_rss_mib": 839.3046875,
+      "missed_rss_samples": 0
+    },
+    "original_manifest_matches_retry": true,
+    "review_after_retry": {
+      "seconds": 0.9553436000132933,
+      "peak_process_tree_rss_mib": 163.9140625,
+      "missed_rss_samples": 0
+    },
+    "retry_scores_and_review_match": true,
+    "review_sha256": "dc74873f3b55f6fa881715a1694445d33d837607ab28a524c018c3026e5c49ed"
+  },
+  "atomic": {
+    "write_failure": {
+      "exit_code": 1,
+      "seconds": 4.676437799935229
+    },
+    "old_shard_preserved_byte_for_byte": true,
+    "shard_rows_after_write_failure": 8797,
+    "review_after_write_failure": {
+      "exit_code": 0,
+      "seconds": 0.9597270999802276
+    },
+    "previous_queue_preserved_byte_for_byte": true,
+    "successful_retry": {
+      "seconds": 4.568730099941604,
+      "peak_process_tree_rss_mib": 838.12890625,
+      "missed_rss_samples": 1
+    },
+    "original_manifest_matches_retry": true,
+    "review_after_retry": {
+      "seconds": 1.03400560002774,
+      "peak_process_tree_rss_mib": 164.359375,
+      "missed_rss_samples": 1
+    },
+    "retry_scores_and_review_match": true,
+    "review_sha256": "dc74873f3b55f6fa881715a1694445d33d837607ab28a524c018c3026e5c49ed"
+  }
+}

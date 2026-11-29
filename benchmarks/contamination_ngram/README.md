@@ -807,3 +807,25 @@ Repeat with `--scoring-jobs 1 --concurrency 1 --shared-repeats 2 --warm-repeats 
 | One job, cold | 2 | 12.454 to 12.457 s | 4.598 to 4.615 s |
 
 In every four-job cold replay, the baseline built all three reference indexes in a single process. The candidate used three different scoring processes and built each index once. Median end-to-end throughput increased by 32.3% (3,007 to 3,980 rows/s). Peak scoring process-tree RSS was 3,404 MiB before and 3,410 MiB after. All pairs matched every suite score, the 8,701 retained IDs in order, and the 319 selected review records in order. The combined suite block checksums matched. The controls show the measured effect is concentrated in concurrent cold preparation. [Paired timings and builds by job](concurrent-suite-index-results.json)
+
+## Keep the previous scored shard when a retry fails
+
+The standalone exporter stages local single-file filter statistics next to the final path. It publishes the completed file after writing and any configured encryption succeed. The export keeps filter statistics without changing how the exporter handles retained rows.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_atomic_stats_export.py \
+  --before ../concurrent-suite-index --after ../atomic-stats-export \
+  --prepared-run ./suite-reservation-review \
+  --warm-cache ./contamination-tolerant-batches-run/shared_cold-0-baseline/index-cache \
+  --output ./atomic-stats-export-replay
+```
+
+The replay scored 35,189 rows in four native Data-Juicer jobs, retained 8,701 IDs, and produced an ordered 319-record review. It then reran the 8,797-row first scoring job in both checkouts. The fault driver wrote one valid Parquet row and raised an `OSError` before the score export completed. Both commands reported failure.
+
+| After the injected write failure | Direct export | Atomic export |
+| --- | ---: | ---: |
+| Rows visible in the published scored shard | 1 | 8,797 |
+| Review rerun with the original manifest | Rejected the changed shard | Reproduced the original 319 records |
+| Original scored shard bytes preserved | No | Yes |
+
+A successful retry on each checkout reproduced every score and the ordered review. Both successful replays also matched the original shard checksum. The [standalone change](https://github.com/apex-mochen/data-juicer/commit/1cde3e189b16a25524efa9085a1681c4c0fafe05) and the [verified integration](https://github.com/apex-mochen/data-juicer/commit/bccec58e6ed827b9fff28d30f86980c0644da46e) are pinned separately. [Failure and recovery measurements](atomic-stats-export-results.json)
