@@ -1015,3 +1015,27 @@ python benchmarks/contamination_ngram/benchmark_manifest_evidence.py \
 | Mixed 35,189 rows | 2,552 | 1,642 | 4.152 s | 3.233 s |
 
 The combined command reduced median wall time by 48.00% and 22.13% respectively, measured from the existing signed manifests through writing the 319-row queue. Both paths used the same limits, produced the same ordered queue and evidence, and matched their prior full evidence pass. A separate mixed-data run with a 638-row limit failed certification and preserved the previous queue byte for byte. Peak process-tree RSS on the mixed run was 243 MiB with two commands and 246 MiB with one. [Raw paired timings and input digests](manifest-evidence-results.json)
+## Verify retained Ray Parquet through the public CLI
+
+Run the four query shards from the suite-reservation replay against the pooled reference from the original contamination run. The two integration checkouts contain the same score and review PRs. The [baseline](https://github.com/apex-mochen/data-juicer/commit/d657d20ceb0dd76e72b33cbe301e0f12f356f264) passes the input column list to the Ray exporter. The [candidate](https://github.com/apex-mochen/data-juicer/commit/e8e7993cb5a96551bf3c39c8d7579e19fa1590b9) checks the processed schema when removing generated stats, metadata, and hashes.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_contamination_cli_replay.py \
+  --checkout ../contamination-cli-replay \
+  --compare-ray-checkout ../ray-export-final-schema \
+  --inputs ./suite-reservation-review/input-00.parquet ./suite-reservation-review/input-01.parquet \
+           ./suite-reservation-review/input-02.parquet ./suite-reservation-review/input-03.parquet \
+  --reference ./contamination-run/reference.jsonl \
+  --output ./ray-retained-schema-replay --workers 2 --object-store-mib 1024 --budget 319 --repeats 3
+```
+
+The harness starts a fresh local Ray session in each scoring CLI, writes the signed score manifest and retained Parquet, and runs the evidence review CLI through exit. The input has 35,189 records. The first standalone-versus-Ray replay reproduced the same 35,189 signed scores and 319 ordered review records in all three pairs. Ray's retained files also contained the internally generated `__dj__stats__` field.
+
+| Paired Ray measure | Baseline | Candidate |
+| --- | ---: | ---: |
+| Median score-to-review wall time | 20.971 s | 21.061 s |
+| Median throughput | 1,678.0 rows/s | 1,670.8 rows/s |
+| Largest sampled scoring process-tree RSS | 2,115.4 MiB | 2,109.7 MiB |
+| Retained Parquet bytes per run | 1,379,765 | 1,262,824 |
+
+All three Ray pairs matched every signed score, all 8,396 retained records projected to their source columns, and every field of the 319-record ordered review queue. The retained Parquet shrank by 8.48%. Runtime varied by pair, with a 0.090 s median difference. The [raw report](ray-retained-schema-results.json) includes alternated timing order, output digests, and the standalone diagnostic runs.
