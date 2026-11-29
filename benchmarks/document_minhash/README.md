@@ -716,3 +716,48 @@ Adding all three groups to input reuse changed full-session time by −0.589 to 
 The stack's MinHash stage wall time increased in all four pairs relative to input reuse. The median paired increase was 0.553 seconds, with a paired decrease of 0.195 seconds in summed hashing-worker CPU time. Cluster-wide restored volume increased by 28.3 MiB at the paired median. Those counters cover the whole session, so the experiment leaves the source of the time outside hashing-worker CPU unresolved. Comparing the last two revisions, adding the merge changes reduced redistribution by 17.4 ms at the paired median and changed total wall time by −0.492 to +1.281 seconds.
 
 All 16 sessions exported the same 4,096 expected rows with full attachments and original order. Each hashing and filtering CPU summary accounts for all 12,288 input rows. [Individual results, phase medians and paired differences](results-ray-minhash-bts-two-node-ablation.json)
+
+## Send shuffled and gapped UID queries as columns
+
+Ray BTS MinHash sends non-null integer UIDs and their original row offsets in two arrays per union-find partition. The actor still checks exact membership in its duplicate set. Consecutive UIDs continue to use the range path, and other input types keep the existing tuple path. The baseline is the earlier range-only revision `ff836c6` of #1294. The published column-query revision is `fa5c530`. The results preserve the locally measured commit IDs and identify the matching published Git trees.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_uid_filter.py \
+  --before ../ray-uid-ranges-ff836c6 --after ../ray-uid-columns-fa5c530 \
+  --output ./uid-column-actors-16k --rows 262144 --batch-size 16384 --pairs 3 --repeats 5
+```
+
+Repeat with `--batch-size 1024 --output ./uid-column-actors-1k`. Each process prepares four Ray actors and checks retained row positions and values on every measured iteration. The medians summarize three alternating pairs with five warm iterations per layout and revision.
+
+| UID layout | Rows per filter batch | Range-only filter | Filter with column queries |
+| --- | ---: | ---: | ---: |
+| Shuffled | 16,384 | 586 ms | 55 ms |
+| Shuffled | 1,024 | 832 ms | 452 ms |
+| Consecutive | 16,384 | 38 ms | 32 ms |
+| Consecutive | 1,024 | 260 ms | 293 ms |
+
+For the full deduplication sessions, take the same 35,189 multilingual text rows from the contamination input, append two exact text copies with distinct external IDs, and assign integer UIDs with a stride of 13. The independent expected export is the earlier 33,305-row retained JSONL from the original input. The UID spacing preserves representative selection and exercises the new route. Run with four CPUs and four union-find actors on local Ray 2.52.0. Each fresh process includes input reading, MinHash, merge, filtering, JSONL export and shutdown.
+
+```bash
+python benchmarks/document_minhash/make_repeated_uid_fixture.py \
+  --input ./contamination-run/input.parquet --output ./uid-gapped-repeated.parquet \
+  --copies 2 --uid-stride 13
+
+python benchmarks/document_minhash/benchmark_ray_permutation.py \
+  --before ../ray-uid-ranges-ff836c6 --after ../ray-uid-columns-fa5c530 \
+  --input ./uid-gapped-repeated.parquet --expected-export ./short-text-retained.jsonl \
+  --output ./uid-columns-complete --object-store-mib 256 --read-blocks 16 \
+  --union-find-actors 4 --prepared-uids --profile-session --profile-cpu-batches --pairs 4
+```
+
+| Measurement across 105,567 input rows | Range-only revision | Column-query revision |
+| --- | ---: | ---: |
+| Median summed filter worker CPU time | 305 ms | 78 ms |
+| Median time to consume the filtered result | 452 ms | 404 ms |
+| Median full-session wall time | 20.022 s | 19.960 s |
+| Input rows per second at median full-session time | 5,273 | 5,289 |
+| Maximum sampled process-tree RSS | 4,038 MiB | 4,000 MiB |
+
+Summed filter worker CPU time fell in all four pairs. In one session all column-query batches were below the Windows process CPU timer's resolution. Filter consumption took less time in three pairs. The full sessions were faster in two pairs and slower in two, with paired changes ranging from −0.94 to +0.57 seconds. The measured 0.3% difference in median throughput is within that run-to-run variation. All eight exports matched the independent 33,305-row file byte for byte, including row order.
+
+The combined #1291–#1296 checkout also matched both independent signed and unsigned UID oracles on two Ray nodes on the same Windows host. Use the earlier two-node fixture command with `--before ../bts-stack-6132aee --after ../bts-stack-71eab38 --pairs 1` and a fresh output directory for each layout. Each of the four full sessions placed union-find and edge-buffer actors on both nodes and exported the expected 4,096 rows from its 12,288 input rows. The focused suites passed 32 tests on the standalone branch and 43 on the combined checkout, with three deselected in each run. The shared image operator's UID regression passed on the combined checkout. [Per-run measurements, output checksums and actor placement](results-ray-minhash-sparse-uid-columns.json)
