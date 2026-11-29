@@ -9,8 +9,11 @@ import sys
 from pathlib import Path
 from statistics import median
 from time import perf_counter
+from types import SimpleNamespace
 
+import numpy as np
 import psutil
+import pyarrow as pa
 import pyarrow.parquet as pq
 from benchmark_multilingual import digest
 
@@ -37,13 +40,38 @@ def worker(args):
     with args.text.open(encoding="utf-8", newline="") as file:
         text = file.read(args.characters)
     assert len(text) == args.characters
-    op = DocumentMinhashDeduplicator(
-        tokenization=args.mode, window_size=5, num_permutations=128, num_bands=16, num_rows_per_band=8
-    )
+    settings = dict(tokenization=args.mode, window_size=5, num_permutations=128, num_bands=16, num_rows_per_band=8)
+    if args.operator == "ray":
+        from data_juicer.ops.deduplicator import ray_bts_minhash_deduplicator as ray_module
+
+        bands = []
+
+        def receive(keys, uids):
+            assert uids.tolist() == [0] * len(keys)
+            bands.extend(keys.view(f"V{keys.itemsize}").tolist())
+
+        op = ray_module.RayBTSMinhashDeduplicator(**settings)
+        op.union_find_parallel_num = 1
+        op.empty_hash_table_id = 0
+        op.empty_hash_value = bytes(4) + np.full(8, ray_module.MAX_HASH, dtype=np.uint32).tobytes()
+        op.union_find_list = [SimpleNamespace(add_hash_pair_columns=SimpleNamespace(remote=receive))]
+        ray_module.ray = SimpleNamespace(get=lambda refs: refs)
+        text_array = pa.array([text])
+
+        def compute():
+            op.calc_minhash(text_array, [0])
+            return bands
+
+    else:
+        op = DocumentMinhashDeduplicator(**settings)
+
+        def compute():
+            return op.compute_hash({"text": text})[HashKeys.minhash]
+
     proc = psutil.Process()
     before = proc.memory_info()
     start = perf_counter()
-    bands = op.compute_hash({"text": text})[HashKeys.minhash]
+    bands = compute()
     seconds = perf_counter() - start
     after = proc.memory_info()
     report = {
@@ -72,6 +100,7 @@ def main(args):
         "fixture_sha256": {mode: digest(path)["sha256"] for mode, path in fixtures.items()},
         "window_size": 5,
         "num_permutations": 128,
+        "operator": args.operator,
         "revisions": {
             name: subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=path, text=True).strip()
             for name, path in revisions.items()
@@ -100,6 +129,8 @@ def main(args):
                         str(fixture),
                         "--characters",
                         str(chars),
+                        "--operator",
+                        args.operator,
                     ]
                     log = args.output / f"{mode}-{chars}-{pair}-{arm}.log"
                     with log.open("wb") as out:
@@ -134,6 +165,7 @@ if __name__ == "__main__":
     parser.add_argument("--pairs", type=int, default=3)
     parser.add_argument("--worker", action="store_true")
     parser.add_argument("--mode", choices=("space", "punctuation"))
+    parser.add_argument("--operator", choices=("standalone", "ray"), default="standalone")
     parser.add_argument("--characters", type=int)
     options = parser.parse_args()
     if options.worker:

@@ -157,7 +157,7 @@ def worker(args):
         operator_class = TimedRayMinhash if args.profile_cpu_batches else base_class
         bands, rows_per_band = args.band_layout or (None, None)
         operator = operator_class(
-            tokenization="character",
+            tokenization=args.tokenization,
             window_size=10,
             num_permutations=128 if bands is None else bands * rows_per_band,
             num_bands=bands,
@@ -256,6 +256,7 @@ def run(args, checkout, source, output):
     local_nodes = getattr(args, "local_nodes", 1)
     read_blocks = getattr(args, "read_blocks", None)
     band_layout = getattr(args, "band_layout", None)
+    tokenization = getattr(args, "tokenization", "character")
     env = os.environ | {
         "PYTHONPATH": os.pathsep.join(str(path) for path in [checkout, *args.extra_pythonpath]),
         "RAY_DEDUP_LOGS": "0",
@@ -290,6 +291,8 @@ def run(args, checkout, source, output):
         argv.extend(("--read-blocks", str(read_blocks)))
     if band_layout is not None:
         argv.extend(("--band-layout", *map(str, band_layout)))
+    if tokenization != "character":
+        argv.extend(("--tokenization", tokenization))
     log_path = output.with_suffix(".log")
     peak = 0
     misses = 0
@@ -380,6 +383,7 @@ def main(args):
         "source_sha256": digest(args.input)["sha256"],
         "prepared_sha256": digest(input_path)["sha256"],
         "clean_html": args.clean_html,
+        "tokenization": args.tokenization,
         "object_store_mib": args.object_store_mib,
         "union_find_actors": getattr(args, "union_find_actors", 2),
         "revisions": {
@@ -439,6 +443,7 @@ if __name__ == "__main__":
     parser.add_argument("--prepared-uids", action="store_true", help="use the input Parquet integer UID column")
     parser.add_argument("--read-blocks", type=int, help="override the number of output blocks from the Parquet reader")
     parser.add_argument("--band-layout", type=int, nargs=2, metavar=("BANDS", "ROWS_PER_BAND"))
+    parser.add_argument("--tokenization", choices=("character", "punctuation", "space"), default="character")
     parser.add_argument("--clean-html", action="store_true")
     parser.add_argument(
         "--spill-stats", action="store_true", help="sample Ray's cumulative object-store counters before shutdown"

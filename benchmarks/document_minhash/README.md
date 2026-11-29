@@ -1011,3 +1011,44 @@ The isolated table shows medians of three alternating pairs. Each fresh process 
 Each CLI input has eight 524,288-character originals and two exact copies. Both modes used two workers. All 12 complete sessions retained the expected eight original records in order. The two duplicate pairs and their full trace files matched byte for byte within each mode.
 
 [Per-run measurements and output digests](results-minhash-word-token-streaming.json)
+
+### Reuse the word-token iterator in Ray BTS MinHash
+
+The integration base `361a675` contains the combined Ray changes from #1291–#1297 and the standalone iterator from #1298. Revision `b4c4e5b` connects that iterator to the CPU Ray BTS space and punctuation paths for long documents. Both revisions use the same Ray MinHash folding and band transport. The isolated run invokes the production `calc_minhash()` on one Arrow document. It captures the full band messages in process, including the band prefix, before transport.
+
+```bash
+python benchmarks/document_minhash/benchmark_word_token_streaming.py \
+  --operator ray --before ../ray-word-base-361a675 --after ../ray-word-b4c4e5b \
+  --source ./contamination-run/input.parquet --output ./ray-word-memory \
+  --sizes 1048576 4194304 --pairs 3
+```
+
+Reuse the same two ten-record Parquet files from the standalone recipe. For each file, write the first eight full records to an expected JSONL file in their original order. Serialize each record using sorted keys and UTF-8 with LF newlines. The following session includes four local Ray CPUs, two union-find actors, four reader blocks, input reading, hashing, the merge, filtering and export.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_permutation.py \
+  --before ../ray-word-base-361a675 --after ../ray-word-b4c4e5b \
+  --input ./word-shingle-memory/space-e2e.parquet --expected-export ./space-ray-expected.jsonl \
+  --output ./ray-word-space --tokenization space --read-blocks 4 --union-find-actors 2 \
+  --object-store-mib 256 --profile-session --profile-cpu-batches --pairs 3
+```
+
+Repeat with `--tokenization punctuation --input ./word-shingle-memory/punctuation-e2e.parquet --expected-export ./punctuation-ray-expected.jsonl --output ./ray-word-punctuation`.
+
+#### Ray word-token results
+
+| Tokenization | Characters | Peak working set, before → after | Ray hashing call, before → after |
+| --- | ---: | ---: | ---: |
+| space | 1,048,576 | 216.8 MiB → 212.9 MiB | 0.272 s → 0.255 s |
+| space | 4,194,304 | 316.5 MiB → 288.1 MiB | 1.102 s → 1.012 s |
+| punctuation | 1,048,576 | 225.1 MiB → 222.1 MiB | 0.364 s → 0.368 s |
+| punctuation | 4,194,304 | 318.0 MiB → 286.6 MiB | 1.429 s → 1.440 s |
+
+| Tokenization | End-to-end session, before → after | Median sampled process-tree peak, before → after |
+| --- | ---: | ---: |
+| space | 9.219 s → 9.163 s | 2791.5 MiB → 2787.0 MiB |
+| punctuation | 9.702 s → 9.675 s | 2811.3 MiB → 2822.2 MiB |
+
+Each table uses medians of three paired runs. All 24 isolated measurements matched the complete band messages. The isolated process peak includes text and Arrow input setup. All 12 Ray sessions returned the expected eight records byte for byte, including their order. The measured session includes Ray startup and shutdown. The combined checkout passed 45 focused tests, with three larger operator tests deselected.
+
+[All paired measurements and digests](results-ray-minhash-word-token-streaming.json)
