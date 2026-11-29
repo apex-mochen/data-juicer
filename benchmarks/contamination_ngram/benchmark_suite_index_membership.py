@@ -1,4 +1,4 @@
-"""Replay a change to suite-index construction through native scoring and review."""
+"""Replay contamination scoring changes through native exports and signed review."""
 
 import argparse
 import json
@@ -51,7 +51,8 @@ def benchmark(args):
     assert len(shards) == 4 and scores.num_rows == 35189 and queue.num_rows == 319
     checkouts = {"baseline": args.before.resolve(), "candidate": args.after.resolve()}
     trials = {}
-    for mode, repeats in (("independent", args.repeats), ("shared_cold", args.shared_repeats)):
+    modes = (("independent", args.repeats), ("shared_cold", args.shared_repeats), ("shared_warm", args.warm_repeats))
+    for mode, repeats in modes:
         trials[mode] = {name: [] for name in checkouts}
         for repeat in range(repeats):
             order = tuple(checkouts) if repeat % 2 == 0 else tuple(reversed(checkouts))
@@ -62,14 +63,17 @@ def benchmark(args):
                     result = independent_jobs(*common)
                     assert result["merged_block_builds_logged"] == len(shards), session
                 else:
-                    result = run_arm(*common, prime=None)
-                    assert result["merged_block_builds_logged"] == 1, session
+                    warm = mode == "shared_warm"
+                    prime = output / "shared_cold-0-baseline" / "index-cache" if warm else None
+                    result = run_arm(*common, prime=prime)
+                    assert result["merged_block_builds_logged"] == (0 if warm else 1), session
+                    assert result["reference_builds"] == (0 if warm else len(refs)), session
                 trials[mode][name].append(result)
                 print(
                     f"{session.name}: {result['pipeline_seconds']:.3f}s / {result['peak_scoring_rss_mib']:.0f} MiB",
                     flush=True,
                 )
-            if mode == "shared_cold":
+            if mode != "independent":
                 assert (
                     trials[mode]["baseline"][-1]["merged_block_cache_sha256"]
                     == trials[mode]["candidate"][-1]["merged_block_cache_sha256"]
@@ -118,9 +122,12 @@ if __name__ == "__main__":
         parser.add_argument(f"--{option}", type=Path, required=True)
     parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--shared-repeats", type=int, default=2)
+    parser.add_argument("--warm-repeats", type=int, default=0)
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--concurrency", type=int, default=4)
     args = parser.parse_args()
-    if min(args.repeats, args.workers, args.concurrency) < 1 or args.shared_repeats < 0:
-        parser.error("use positive repeats, workers, and concurrency, and nonnegative shared repeats")
+    if min(args.repeats, args.workers, args.concurrency) < 1 or min(args.shared_repeats, args.warm_repeats) < 0:
+        parser.error("use positive repeats, workers, and concurrency, and nonnegative cache repeats")
+    if args.warm_repeats and not args.shared_repeats:
+        parser.error("warm runs need at least one shared cold run to build the baseline cache")
     benchmark(args)

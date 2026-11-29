@@ -494,3 +494,28 @@ Use the [baseline integration revision](https://github.com/apex-mochen/data-juic
 | Shared cold cache | 2 | 17.817 s | 17.437 s | 1,975 to 2,018 rows/s | 3,838 to 3,762 MiB |
 
 The native replay reproduced every scored row, all 8,701 retained IDs in order, and the exact 319 selected review records. One of the three independent pairs was slightly slower. The integration checkout passed 58 focused tests. The separate #1277 checkout also fixes scalar suite scores being inferred as JSON when inputs lack a stats column. All 19 operator tests passed there with GPU model cleanup stubbed in the local CPU-only harness. The [raw report](suite-index-membership-results.json) records per-run timings, preparation times, and cache checksums.
+
+## Decode n-gram digests in bounded blocks
+
+The contamination scorer packs BLAKE2b digests into blocks of up to 4,096 n-grams and decodes each block as big-endian unsigned integers. The result uses the same native `uint64` representation as before. Character windows still follow Unicode code points, and word windows keep their spaces.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_suite_index_membership.py \
+  --before ../suite-index-membership --after ../contamination-digest-blocks \
+  --prepared-run ./suite-reservation-review --output ./contamination-digest-blocks-run \
+  --repeats 3 --shared-repeats 2 --warm-repeats 3
+```
+
+Use the [baseline integration revision](https://github.com/apex-mochen/data-juicer/commit/f16eb292fa1039a0201424ce8dd348e7d36d99d8) and the [candidate integration revision](https://github.com/apex-mochen/data-juicer/commit/8f45a823c3afb55c35fec0ea86014af039eb8bea). The four-job replay scores the same 35,189 queries with two workers per job and exports a 319-record review queue. Both warm arms start from the complete cache built by the cold baseline. Neither warm arm builds an index, and the cold merged cache checksums match in every pair.
+
+| Workload | Paired runs | Median baseline | Median candidate | Baseline to candidate throughput |
+| --- | ---: | ---: | ---: | ---: |
+| Independent scoring jobs | 3 | 18.058 s | 16.553 s | 1,949 to 2,126 rows/s |
+| Shared cold cache | 2 | 17.393 s | 16.087 s | 2,023 to 2,187 rows/s |
+| Shared warm cache | 3 | 12.004 s | 11.969 s | 2,932 to 2,940 rows/s |
+
+The independent jobs' median slowest preparation time fell from 6.242 s to 4.755 s. Every trial matched all suite scores, 8,701 retained IDs in order, and the full ordered review queue. The integration checkout passed 58 focused tests. The separate #1226 checkout passed 13 operator tests with GPU model cleanup stubbed in the local CPU-only harness. The [raw report](ngram-digest-blocks-results.json) records time, memory, and cache checksums by run.
+
+`benchmark_ngram_digests.py` times the real operator's digest generation, including consumption of the result, after normalizing the inputs. The integrated checkouts took a median 2.586 s and 1.881 s to hash 4,367,224 query n-grams. Run it once per checkout with the same `--prepared-run` and `--repeats 3`.
+
+Add `--join-documents` on both #1226 checkouts to make a synthetic long document from the same public texts. The [previous #1226 head](https://github.com/apex-mochen/data-juicer/commit/471b0e0b7ccd67f3226b3c88a78184433029e9fb) and the [updated head](https://github.com/apex-mochen/data-juicer/commit/9b9a6f5052a0a59712e62ae498143725cf091c19) produced identical hashes for its 4,824,668 n-grams. Median digest time fell from 3.511 s to 2.022 s, and peak process working set fell from 729 MiB to 266 MiB.
