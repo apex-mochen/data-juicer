@@ -35,6 +35,26 @@ def split_input(query, root, shard_count):
     return table.num_rows, paths
 
 
+def merge_review(checkout, session, inputs, overlay, budget, *, signed):
+    destination = session / "review.parquet"
+    environment = {**os.environ, "PYTHONPATH": os.pathsep.join(str(item) for item in [*overlay, checkout])}
+    command = [
+        sys.executable,
+        "tools/postprocess/contamination_review.py",
+        "--budget",
+        str(budget),
+        "--threshold",
+        str(THRESHOLD),
+        "--output",
+        str(destination),
+        *(["--require-score-provenance"] if signed else []),
+        "--shards",
+        *map(str, inputs),
+    ]
+    merge = measure_cli(command, checkout, environment, session / "merge.log")
+    return merge, destination
+
+
 def execute(checkout, root, tag, signed, shards, reference, overlay, workers, budget, *, cache=None):
     session = root / tag
     session.mkdir()
@@ -59,22 +79,7 @@ def execute(checkout, root, tag, signed, shards, reference, overlay, workers, bu
         scoring.append(metrics)
         inputs.append(session / job / "scored.parquet")
 
-    destination = session / "review.parquet"
-    environment = {**os.environ, "PYTHONPATH": os.pathsep.join(str(item) for item in [*overlay, checkout])}
-    command = [
-        sys.executable,
-        "tools/postprocess/contamination_review.py",
-        "--budget",
-        str(budget),
-        "--threshold",
-        str(THRESHOLD),
-        "--output",
-        str(destination),
-        *(["--require-score-provenance"] if signed else []),
-        "--shards",
-        *map(str, inputs),
-    ]
-    merge = measure_cli(command, checkout, environment, session / "merge.log")
+    merge, destination = merge_review(checkout, session, inputs, overlay, budget, signed=signed)
     score_seconds = sum(metrics["seconds"] for metrics in scoring)
     elapsed = score_seconds + merge["seconds"]
     measured = {

@@ -261,3 +261,23 @@ Each trial launches four fresh scoring processes with two workers per job and fi
 The [raw report](review-shared-index-results.json) records three paired trials with dataset transformation caching disabled. Each shared-cache trial wrote the same 36,414,416-byte index and reduced the number of index builds from four to one. All trials reproduced the 35,189 complete scored rows, 8,396 ordered retained IDs, and 319 ordered review records.
 
 The invalidation probe replaces the reference at the same path using the same byte length and modification time. The two overlap scores change from `[1.0, 0.0]` to `[0.0, 1.0]`. The cache gets a new entry and the score provenance changes. The strict merge rejects the mixed inputs and preserves the previous queue byte for byte. All 37 focused scoring and review tests passed on the combined revision.
+
+## Coordinate concurrent cold cache builds
+
+Use the same standard virtual environment, inputs, and baseline queue as in the preceding experiment. Check out [the uncoordinated revision](https://github.com/apex-mochen/data-juicer/commit/24e122f10c5ce94f53f4aec9ce66dca0bacfe104) and [the coordinated revision](https://github.com/apex-mochen/data-juicer/commit/3148006a00e4035fcf2b39999d41e9b51e6364fd). Both arms start four Data-Juicer CLI jobs concurrently with two workers per job, an empty shared index directory, and dataset transformation caching disabled. The wall time runs from scoring-job launch through writing the strict review queue.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_review_concurrent_cache.py \
+  --before ../shared-index-before --after ../shared-index-coordinated \
+  --query ./ranked-run/combined.parquet --reference ./columnar-mask-run/reference.jsonl \
+  --baseline ./full-cpu-review/locked_writer --output ./concurrent-cache-review
+```
+
+| Mode | Median full pipeline | Input rows/s | Index builds per trial | Peak sampled scoring RSS |
+| --- | ---: | ---: | ---: | ---: |
+| Uncoordinated shared cache | 17.415 s | 2,020.6 | 4 | 3,549 MiB |
+| Coordinated shared cache | 16.531 s | 2,128.7 | 1 | 3,501 MiB |
+
+The [raw report](review-concurrent-cache-results.json) includes three paired Windows trials with alternating arm order. All six runs matched all 35,189 complete scored rows, 8,396 ordered retained IDs, and 319 ordered review records. Both revisions wrote checksum-identical indexes. Scoring RSS is the maximum sampled sum for the concurrent scoring processes and their descendants.
+
+The coordinated revision locks by cache key and rereads the cache after acquiring the lock. If the lock is unavailable or the wait times out, the job builds an in-memory index without publishing it to the shared cache. The reference replacement probe reused the same path, size, and modification time. The new contents produced a distinct index and digest, and the strict merge rejected mixed inputs while preserving the existing queue. All 38 focused tests passed on the coordinated revision.
