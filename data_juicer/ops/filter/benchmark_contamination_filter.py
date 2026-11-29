@@ -7,6 +7,7 @@ import logging
 import math
 import os
 import re
+import sys
 import tempfile
 import unicodedata
 from contextlib import nullcontext
@@ -33,6 +34,9 @@ OP_NAME = "benchmark_contamination_filter"
 INDEX_CACHE_VERSION = 1
 INDEX_CACHE_LOCK_TIMEOUT = 300
 INDEX_DTYPE = np.dtype("<u8")
+# Bound exact-text reuse when several suites share reference records.
+INDEX_SEEN_TEXTS = 65536
+INDEX_SEEN_TEXT_BYTES = 32 * 1024 * 1024
 
 
 @OPERATORS.register_module(OP_NAME)
@@ -310,7 +314,20 @@ class BenchmarkContaminationFilter(Filter):
                     logger.warning("could not remove temporary benchmark index %s: %s", temp_path, cleanup_error)
 
     def _index_texts(self, source, suffix, benchmark_path):
-        hashes = [self._ngram_hashes(self._normalize(text)) for text in self._iter_benchmark_texts(source, suffix)]
+        hashes = []
+        seen_texts = set()
+        remaining_text_bytes = INDEX_SEEN_TEXT_BYTES
+        for text in self._iter_benchmark_texts(source, suffix):
+            normalized = self._normalize(text)
+            if normalized in seen_texts:
+                continue
+            if len(seen_texts) < INDEX_SEEN_TEXTS:
+                text_bytes = sys.getsizeof(normalized)
+                if text_bytes <= remaining_text_bytes:
+                    seen_texts.add(normalized)
+                    remaining_text_bytes -= text_bytes
+            hashes.append(self._ngram_hashes(normalized))
+        del seen_texts
 
         if not hashes:
             logger.warning(
