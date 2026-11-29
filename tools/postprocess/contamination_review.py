@@ -56,6 +56,37 @@ class _ShardShortlist(NamedTuple):
     candidates: list[Candidate]
 
 
+class _RowLocation(NamedTuple):
+    shard: int
+    row_group: int
+    row: int
+
+
+class _PayloadPlan(NamedTuple):
+    shards: list[Path]
+    rows: list[_RowLocation]
+    schema: pa.Schema
+    batch_size: int
+    align: bool
+    project: bool
+
+    def load(self, staged_payloads=None):
+        return _load_candidates(
+            self.shards,
+            self.schema,
+            self.rows,
+            self.batch_size,
+            self.align,
+            self.project,
+            staged_payloads=staged_payloads,
+        )
+
+
+class _StagedPayload(NamedTuple):
+    path: Path
+    offsets: dict[tuple[int, int], int]
+
+
 def _shortlist_batch(rejected, scores, counts, budget, identities=None, *, cutoff=None):
     if cutoff is not None:
         worst_score, worst_count = cutoff
@@ -485,7 +516,7 @@ def _align_selected_rows(batch, schema):
     return pa.RecordBatch.from_arrays(arrays, schema=schema)
 
 
-def _load_candidates(shards, schema, candidates, batch_size, align_payload, project_payload):
+def _load_candidates(shards, schema, candidates, batch_size, align_payload, project_payload, *, staged_payloads=None):
     by_file = defaultdict(lambda: defaultdict(list))
     for rank, item in enumerate(candidates):
         by_file[item.shard][item.row_group].append((item.row, rank))
@@ -493,6 +524,17 @@ def _load_candidates(shards, schema, candidates, batch_size, align_payload, proj
     batches = []
     ranks = []
     for shard, groups in by_file.items():
+        staged = staged_payloads.get(shards[shard]) if staged_payloads is not None else None
+        if staged is not None:
+            offsets, row_ranks = zip(
+                *((staged.offsets[group, row], rank) for group, rows in groups.items() for row, rank in rows),
+                strict=True,
+            )
+            with pa.OSFile(str(staged.path), "rb") as file:
+                table = pa.ipc.open_stream(file).read_all()
+                batches.extend(table.take(pa.array(offsets, type=pa.int64())).to_batches())
+            ranks.extend(row_ranks)
+            continue
         with pq.ParquetFile(shards[shard]) as source:
             columns = None
             if project_payload:
@@ -523,6 +565,37 @@ def _load_candidates(shards, schema, candidates, batch_size, align_payload, proj
 
     selected = pa.Table.from_batches(batches, schema=schema)
     return selected.take(pc.sort_indices(pa.array(ranks, type=pa.int64())))
+
+
+def _stage_shared_payloads(plans, shared_shards, directory):
+    selections = defaultdict(list)
+    for plan in plans:
+        offsets = defaultdict(set)
+        for row in plan.rows:
+            shard = plan.shards[row.shard]
+            if shard in shared_shards:
+                offsets[shard].add((row.row_group, row.row))
+        for shard, rows in offsets.items():
+            selections[shard].append((plan, rows))
+
+    staged = {}
+    for shard, uses in selections.items():
+        plan = uses[0][0]
+        if len(uses) < 2 or any(
+            (other.batch_size, other.align, other.project) != (plan.batch_size, plan.align, plan.project)
+            or not other.schema.equals(plan.schema, check_metadata=False)
+            for other, _ in uses[1:]
+        ):
+            continue
+        offsets = sorted(set().union(*(rows for _, rows in uses)))
+        rows = [_RowLocation(0, group, row) for group, row in offsets]
+        table = _load_candidates([shard], plan.schema, rows, plan.batch_size, plan.align, plan.project)
+        directory.mkdir(exist_ok=True)
+        path = directory / f"{len(staged):06d}.arrow"
+        with pa.OSFile(str(path), "wb") as file, pa.ipc.new_stream(file, table.schema) as writer:
+            writer.write_table(table)
+        staged[shard] = _StagedPayload(path, {offset: index for index, offset in enumerate(offsets)})
+    return staged
 
 
 def _read_shard_manifest(path):
@@ -621,6 +694,7 @@ def build_review_queue(
     _expected_reference_provenance=None,
     _verified_shard_receipts=None,
     _shared_shortlists=None,
+    _plan_payload=False,
 ):
     """Write a ranked queue, retaining all stats and optionally projecting top-level payload columns."""
     suite_reservations = {} if suite_reservations is None else suite_reservations
@@ -717,6 +791,15 @@ def build_review_queue(
         rejected = scan(shards, shard_schemas, cutoffs=cutoffs)
     candidates = select(rejected, budget, reservations, cutoffs)
     project_payload = queue_schema is not schema
+    if _plan_payload:
+        return _PayloadPlan(
+            shards,
+            [_RowLocation(item.shard, item.row_group, item.row) for item in candidates],
+            queue_schema,
+            batch_size,
+            union_payload_columns or project_payload,
+            project_payload,
+        )
     queue = _load_candidates(
         shards, queue_schema, candidates, batch_size, union_payload_columns or project_payload, project_payload
     )

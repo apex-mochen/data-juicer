@@ -23,6 +23,7 @@ from tools.postprocess.contamination_review import (
     _atomic_output,
     _file_version,
     _read_shard_manifest,
+    _stage_shared_payloads,
     _verify_shard_receipts,
     build_review_queue,
 )
@@ -369,14 +370,16 @@ def rerank_cohort_manifests(
     cohort_shards = [{shard for manifest in cohort for shard in manifest_shards[manifest]} for cohort in cohorts]
     uses = Counter(shard for shards in cohort_shards for shard in shards)
     shared_shortlists = dict.fromkeys(shard for shard, count in uses.items() if count > 1)
+    shared_shards = set(shared_shortlists)
 
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".cohort-review-", dir=output.parent) as temporary:
         root = Path(temporary)
         candidates = []
+        plans = []
         for number, manifests in enumerate(cohorts, 1):
             shortlist = root / f"cohort-{number:03d}.parquet"
-            build_review_queue(
+            plan = build_review_queue(
                 None,
                 shortlist,
                 budget=candidate_window + 1,
@@ -391,12 +394,21 @@ def rerank_cohort_manifests(
                 _expected_reference_provenance=provenance,
                 _verified_shard_receipts=verified,
                 _shared_shortlists=shared_shortlists,
+                _plan_payload=bool(shared_shards),
             )
             candidates.append(shortlist)
+            if shared_shards:
+                plans.append(plan)
             for shard in cohort_shards[number - 1]:
                 uses[shard] -= 1
                 if uses[shard] == 0:
                     shared_shortlists.pop(shard, None)
+        if plans:
+            payloads = _stage_shared_payloads(plans, shared_shards, root / "payloads")
+            for plan, shortlist in zip(plans, candidates, strict=True):
+                pq.write_table(plan.load(payloads), shortlist)
+            plans.clear()
+            payloads.clear()
         staged = root / "queues"
         count = enrich_reference_evidence_batch(
             candidates,

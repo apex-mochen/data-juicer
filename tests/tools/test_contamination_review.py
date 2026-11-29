@@ -823,6 +823,24 @@ with patch.object(evidence, "build_review_queue", wraps=review.build_review_queu
 rank.assert_not_called()
 checks.assertFalse(output.exists())
 
+output = root / "changed-after-staging"
+source = shared.with_suffix(".parquet")
+original_bytes = source.read_bytes()
+stage = review._stage_shared_payloads
+
+def change_shared_shard_after_staging(*args):
+    payloads = stage(*args)
+    checks.assertIn(source, payloads)
+    with source.open("ab") as stream:
+        stream.write(b"changed after staging")
+    return payloads
+
+with patch.object(evidence, "_stage_shared_payloads", side_effect=change_shared_shard_after_staging):
+    with checks.assertRaisesRegex(ValueError, "scored shard, manifest or reference changed"):
+        evidence.rerank_cohort_manifests(cohorts, reference, output, **options)
+checks.assertFalse(output.exists())
+source.write_bytes(original_bytes)
+
 output = root / "changed-cohorts"
 
 def change_shared_shard_after_ranking(*args, **kwargs):
@@ -906,6 +924,30 @@ checks.assertFalse(output.exists())
                         **options,
                     )
                 self.assertEqual(self.output.read_bytes(), previous)
+
+    def test_cohort_payload_stages_only_the_union_of_selected_positions(self):
+        review = self.review
+        shared = self.write_shard("shared.parquet", [(i, 1.0, i) for i in range(1, 8)], row_group_size=2)
+        other = self.write_shard("other.parquet", [(10, 1.0, 10)], row_group_size=2)
+        full_schema = pq.read_schema(shared)
+        schema = pa.schema([full_schema.field("text"), full_schema.field(Fields.stats)])
+        row = review._RowLocation
+        plans = [
+            review._PayloadPlan([shared, other], [row(0, 2, 1), row(1, 0, 0), row(0, 0, 0)], schema, 1, True, True),
+            review._PayloadPlan([other, shared], [row(1, 1, 0), row(1, 2, 1), row(0, 0, 0)], schema, 1, True, True),
+        ]
+        expected = [plan.load() for plan in plans]
+        with patch.object(pq, "ParquetFile", wraps=pq.ParquetFile) as reads:
+            staged = review._stage_shared_payloads(plans, {shared}, self.root / "staging")
+            result = [plan.load(staged) for plan in plans]
+
+        self.assertEqual(set(staged[shared].offsets), {(0, 0), (1, 0), (2, 1)})
+        self.assertEqual(sum(call.args[0] == shared for call in reads.call_args_list), 1)
+        for actual, baseline in zip(result, expected, strict=True):
+            self.assertTrue(actual.equals(baseline, check_metadata=True))
+
+        incompatible = plans[1]._replace(schema=full_schema, align=False, project=False)
+        self.assertEqual(review._stage_shared_payloads([plans[0], incompatible], {shared}, self.root / "unused"), {})
 
     def test_reference_binding_rejects_changed_reference_before_publishing_a_certificate(self):
         reference = self.root / "reference.jsonl"
