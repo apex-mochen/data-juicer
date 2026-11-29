@@ -1,0 +1,167 @@
+{
+  "query_rows": 35189,
+  "query_sha256": "53793848691fbfb288b7bbe09447b8e5506582b0fd3a154bbdb9e0ef6dded9c3",
+  "references": {
+    "original": {
+      "bytes": 12807403,
+      "sha256": "a49e2a021856994c712d2bd577401548289bd3946f55f28edc89355b7b26e1f5",
+      "index_sha256": "d3d6512b1efdb90e662a918a87352ea871f93cac79f1d59418fd3396355185ce"
+    },
+    "repeated": {
+      "bytes": 25614806,
+      "sha256": "e39af43c532bbeaead0df58828f7f365ed7fb835d26e093068db0cfdcaac504c",
+      "index_sha256": "c835688f53d90a665381f3ce51bf60435a9cc941632593981bdfe7fc462c63f8"
+    }
+  },
+  "copies": 2,
+  "retained_rows": 8396,
+  "review_rows": 319,
+  "all_scored_and_ordered_review_rows_equal": true,
+  "workers": 2,
+  "revisions": {
+    "baseline": "c66d235a44f32e177403e50cb8f6d9dc664a6a0a",
+    "reuse_text": "4dc185251e0615c935027bd4c18cf18ebe9c185e"
+  },
+  "dependencies": {
+    "datasets": "4.8.4",
+    "numpy": "2.2.6",
+    "psutil": "7.2.2",
+    "pyarrow": "26.0.1"
+  },
+  "summary": {
+    "original": {
+      "baseline": {
+        "median_pipeline_seconds": 27.232636000146158,
+        "rows_per_second": 1292.1628299152217,
+        "median_preparation_seconds": 6.016,
+        "max_sampled_pipeline_rss_mib": 1164.78515625
+      },
+      "reuse_text": {
+        "median_pipeline_seconds": 28.299324499908835,
+        "rows_per_second": 1243.457242243127,
+        "median_preparation_seconds": 6.31,
+        "max_sampled_pipeline_rss_mib": 1087.28515625
+      }
+    },
+    "repeated": {
+      "baseline": {
+        "median_pipeline_seconds": 34.46072170010302,
+        "rows_per_second": 1021.1335765465063,
+        "median_preparation_seconds": 12.754,
+        "max_sampled_pipeline_rss_mib": 1177.33984375
+      },
+      "reuse_text": {
+        "median_pipeline_seconds": 30.282753000035882,
+        "rows_per_second": 1162.0145632056076,
+        "median_preparation_seconds": 8.193,
+        "max_sampled_pipeline_rss_mib": 1084.109375
+      }
+    }
+  },
+  "trials": {
+    "original": {
+      "baseline": [
+        {
+          "pipeline_seconds": 27.232636000146158,
+          "peak_pipeline_process_tree_rss_mib": 1164.78515625,
+          "index_sha256": "d3d6512b1efdb90e662a918a87352ea871f93cac79f1d59418fd3396355185ce",
+          "index_bytes": 36414416,
+          "score": {
+            "seconds": 26.284101200057194,
+            "peak_process_tree_rss_mib": 1164.78515625,
+            "missed_rss_samples": 0,
+            "tag": "score",
+            "export_sha256": "3f4d0628e35f324e0def7b350f12053bca88b634b04fc9401d679b2f896c90a7",
+            "stats_sha256": "f24d4d58473edc44e079446de7afbc7e50723764ef10b777ee90064eba466707",
+            "operator_preparation_seconds": 6.016,
+            "dataset_processing_seconds": 17.187,
+            "scored_sha256": "9a7bbe788f8d77d9567e159051dbf94139e49349f0913785ec43d1c4b2ffcfb7",
+            "scored_rows": 35189
+          },
+          "merge": {
+            "seconds": 0.9485348000889644,
+            "peak_process_tree_rss_mib": 166.96484375,
+            "missed_rss_samples": 0
+          }
+        }
+      ],
+      "reuse_text": [
+        {
+          "pipeline_seconds": 28.299324499908835,
+          "peak_pipeline_process_tree_rss_mib": 1087.28515625,
+          "index_sha256": "d3d6512b1efdb90e662a918a87352ea871f93cac79f1d59418fd3396355185ce",
+          "index_bytes": 36414416,
+          "score": {
+            "seconds": 27.30055339995306,
+            "peak_process_tree_rss_mib": 1087.28515625,
+            "missed_rss_samples": 0,
+            "tag": "score",
+            "export_sha256": "3f4d0628e35f324e0def7b350f12053bca88b634b04fc9401d679b2f896c90a7",
+            "stats_sha256": "f24d4d58473edc44e079446de7afbc7e50723764ef10b777ee90064eba466707",
+            "operator_preparation_seconds": 6.31,
+            "dataset_processing_seconds": 17.433,
+            "scored_sha256": "9a7bbe788f8d77d9567e159051dbf94139e49349f0913785ec43d1c4b2ffcfb7",
+            "scored_rows": 35189
+          },
+          "merge": {
+            "seconds": 0.9987710999557748,
+            "peak_process_tree_rss_mib": 169.10546875,
+            "missed_rss_samples": 1
+          }
+        }
+      ]
+    },
+    "repeated": {
+      "baseline": [
+        {
+          "pipeline_seconds": 34.46072170010302,
+          "peak_pipeline_process_tree_rss_mib": 1177.33984375,
+          "index_sha256": "c835688f53d90a665381f3ce51bf60435a9cc941632593981bdfe7fc462c63f8",
+          "index_bytes": 36414416,
+          "score": {
+            "seconds": 33.51962280005682,
+            "peak_process_tree_rss_mib": 1177.33984375,
+            "missed_rss_samples": 0,
+            "tag": "score",
+            "export_sha256": "3f4d0628e35f324e0def7b350f12053bca88b634b04fc9401d679b2f896c90a7",
+            "stats_sha256": "f24d4d58473edc44e079446de7afbc7e50723764ef10b777ee90064eba466707",
+            "operator_preparation_seconds": 12.754,
+            "dataset_processing_seconds": 17.359,
+            "scored_sha256": "9a7bbe788f8d77d9567e159051dbf94139e49349f0913785ec43d1c4b2ffcfb7",
+            "scored_rows": 35189
+          },
+          "merge": {
+            "seconds": 0.9410989000461996,
+            "peak_process_tree_rss_mib": 170.609375,
+            "missed_rss_samples": 0
+          }
+        }
+      ],
+      "reuse_text": [
+        {
+          "pipeline_seconds": 30.282753000035882,
+          "peak_pipeline_process_tree_rss_mib": 1084.109375,
+          "index_sha256": "c835688f53d90a665381f3ce51bf60435a9cc941632593981bdfe7fc462c63f8",
+          "index_bytes": 36414416,
+          "score": {
+            "seconds": 29.345107199973427,
+            "peak_process_tree_rss_mib": 1084.109375,
+            "missed_rss_samples": 0,
+            "tag": "score",
+            "export_sha256": "3f4d0628e35f324e0def7b350f12053bca88b634b04fc9401d679b2f896c90a7",
+            "stats_sha256": "f24d4d58473edc44e079446de7afbc7e50723764ef10b777ee90064eba466707",
+            "operator_preparation_seconds": 8.193,
+            "dataset_processing_seconds": 17.756,
+            "scored_sha256": "9a7bbe788f8d77d9567e159051dbf94139e49349f0913785ec43d1c4b2ffcfb7",
+            "scored_rows": 35189
+          },
+          "merge": {
+            "seconds": 0.9376458000624552,
+            "peak_process_tree_rss_mib": 169.29296875,
+            "missed_rss_samples": 0
+          }
+        }
+      ]
+    }
+  }
+}

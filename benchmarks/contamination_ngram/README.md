@@ -281,3 +281,45 @@ python benchmarks/contamination_ngram/benchmark_review_concurrent_cache.py \
 The [raw report](review-concurrent-cache-results.json) includes three paired Windows trials with alternating arm order. All six runs matched all 35,189 complete scored rows, 8,396 ordered retained IDs, and 319 ordered review records. Both revisions wrote checksum-identical indexes. Scoring RSS is the maximum sampled sum for the concurrent scoring processes and their descendants.
 
 The coordinated revision locks by cache key and rereads the cache after acquiring the lock. If the lock is unavailable or the wait times out, the job builds an in-memory index without publishing it to the shared cache. The reference replacement probe reused the same path, size, and modification time. The new contents produced a distinct index and digest, and the strict merge rejected mixed inputs while preserving the existing queue. All 38 focused tests passed on the coordinated revision.
+
+## Reuse exact normalized reference texts during cold builds
+
+Setting `deduplicate_reference_texts: true` in the contamination filter reuses normalized reference text before generating n-grams for a cold index build. The default keeps the original reference hashing path. It keeps up to 65,536 exact strings and 32 MiB of string objects while building the index. Every uncached reference is still hashed. The resulting sorted n-gram index and scores are invariant to repeated reference documents.
+
+Check out [the existing in-place implementation](https://github.com/apex-mochen/data-juicer/commit/c66d235a44f32e177403e50cb8f6d9dc664a6a0a) and [the exact-text prototype](https://github.com/apex-mochen/data-juicer/commit/4dc185251e0615c935027bd4c18cf18ebe9c185e). The prototype enables reuse for every run to measure the trade-off on the original and repeated references. These are integration revisions with the typed scorer, persistent index, and strict review CLI enabled on both sides. On Windows with Python 3.12.14, Datasets 4.8.4, and NumPy 2.2.6, use the same 35,189 queries and 61,843 reference records as above.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_review_cold_index.py \
+  --before ../inplace-index --reuse-text ../repeated-references \
+  --query ./ranked-run/combined.parquet --reference ./columnar-mask-run/reference.jsonl \
+  --copies 2 --repeats 1 --output ./repeat-reference-replay
+```
+
+For two pairs on the six-copy stress fixture, use `--copies 6 --repeats 2 --repeated-only --start-order 1` and a new output directory. For a second original-reference pair in reverse order, use `--copies 1 --repeats 1 --repeated-only --start-order 1`. The expanded datasets deliberately repeat real reference records to control repetition. Every trial uses a cold cache, two scoring workers, and a 319-record review budget. The timer covers scoring and writing the strict review queue. Peak sampled RSS is the largest process-tree sample across scoring and merge.
+
+| Reference JSONL | Pairs | In-place pipeline time | Exact-text reuse pipeline time | In-place RSS | Exact-text reuse RSS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 61,843 lines (original) | 2 | 27.606 s | 28.634 s | 1,165 MiB | 1,154 MiB |
+| 123,686 lines (two copies) | 1 | 34.461 s | 30.283 s | 1,177 MiB | 1,084 MiB |
+| 371,058 lines (six copies) | 2 | 61.149 s | 30.673 s | 1,167 MiB | 1,172 MiB |
+
+The table reports the median wall time and the highest sampled RSS of the repetitions. The original corpus has only 1,092 extra instances across 61,843 normalized reference records. The prototype was about one second slower on both original-reference pairs, so the production change exposes reuse as an opt-in for references with substantial duplication. For the six-copy workload, operator preparation fell from 39.462 to 9.274 seconds. The scored rows, 8,396 retained IDs in order, and all 319 review records matched exactly across all workloads. Each pair also wrote checksum-identical cache files for the same reference bytes.
+
+The [two-copy run and original pair](review-cold-index-repeated-text-pilot.json), [original-reference repeat](review-cold-index-repeated-text-original-repeat.json), and [six-copy stress runs](review-cold-index-repeated-text-stress.json) include timings, dependency versions, revisions, and input digests.
+
+A separate [compaction pilot](review-cold-index-compaction-pilot.json) compared the original `np.unique` build, the in-place sort in #1226, and blockwise in-place compaction with a growing hash buffer. The original-reference end-to-end times were 26.694, 26.541, and 27.481 seconds respectively. On the six-copy fixture the sampled peak RSS values were 1,402, 1,186, and 1,149 MiB, with end-to-end times of 62.468, 62.245, and 61.515 seconds. The blockwise prototype remains on its [validation revision](https://github.com/apex-mochen/data-juicer/commit/f5249db7cdd4f2f535c8c138e8a2ce5942074f1b).
+
+### Verify the opt-in CLI
+
+Use [the opt-in integration revision](https://github.com/apex-mochen/data-juicer/commit/b53cd002fc8f1945c84df919166734620eb885c9) with the same environment and input files. The `--inplace` and `--reuse-text` paths point to that same revision. Only the latter arm enables `deduplicate_reference_texts` in the Data-Juicer recipe.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_review_cold_index.py \
+  --before ../inplace-index --inplace ../opt-in-reference-reuse --reuse-text ../opt-in-reference-reuse \
+  --query ./ranked-run/combined.parquet --reference ./columnar-mask-run/reference.jsonl \
+  --copies 2 --repeated-only --repeats 1 --enable-reuse-option --output ./opt-in-reference-replay
+```
+
+On 123,686 reference records, the previous in-place revision took 34.004 seconds through queue export. The final revision took 33.229 seconds with the default configuration and 29.283 seconds with exact-text reuse enabled. The enabled arm increased throughput from 1,059 to 1,202 queries/s versus the default. Operator preparation fell from 12.373 to 6.684 seconds, and peak sampled process-tree RSS was 1,173 versus 1,157 MiB. The [opt-in report](review-cold-index-opt-in-results.json) contains the three measurements.
+
+All 19 sessions across the compaction, reference repetition, and opt-in runs produced identical complete scored rows, retained ID order, and review queue contents. The opt-in revision passed 38 focused integration tests. The standalone PR branch passed 12 focused tests with model cleanup mocked in the CPU-only test environment.
