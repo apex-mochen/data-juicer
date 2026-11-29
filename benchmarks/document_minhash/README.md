@@ -686,3 +686,33 @@ All 12 timed runs matched the 4,096-row fixture oracle byte for byte. One initia
 | Combined stack, `6132aee` | 17.204 s | 1.674 s | 371.7 MiB | 234.3 MiB | 5,405.6 MiB |
 
 The isolated input-reuse patch reduced median spilled bytes by 28.1% and increased median end-to-end throughput by 2.6% in this replay. The combined stack also reduced spill volume and used 3.3% more wall time than main. The restore counter was higher on both patched revisions. All nine wide runs matched the oracle, including the full attachment and row order. [Per-run measurements, live actor placement and output checksums](results-ray-minhash-bts-two-node-uids.json)
+
+#### Attribute runtime across the wide-row stack
+
+Run the wide signed replay with the same Parquet and expected export, four CPU slots, four union-find actors and a total 192 MiB object store shared between two local Ray nodes. All four revisions reuse the materialized input. The next revision adds CPU MinHash workspace and shingle changes, the third adds consecutive UID range queries, and the last adds the union-find and band-sort improvements.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_permutation.py \
+  --before ../reuse-a650518 --variant cpu ../bts-cpu-8d2061d \
+  --variant ranges ../bts-ranges-f45afdd --after ../bts-stack-6132aee \
+  --input ./ray-wide-uid-fixture/signed.parquet \
+  --expected-export ./ray-wide-uid-fixture/signed.expected.jsonl \
+  --output ./bts-wide-ablation --object-store-mib 192 --read-blocks 16 \
+  --union-find-actors 4 --local-nodes 2 --prepared-uids --profile-session \
+  --profile-cpu-batches --spill-stats --pairs 4
+```
+
+Each revision occupies each position once in the rotating order. The worker timings sum process CPU time across MinHash and filter batches. Wall times also include Ray waits, spill and restore work, process launch and shutdown. CPU batch sums and cumulative cluster spill counters measure different parts of the workload.
+
+| Revision | Full wall time | MinHash wall time | MinHash worker CPU | Filter wall time | Merge wall time | Restored |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Input reuse | 16.964 s | 7.202 s | 3.438 s | 1.717 s | 184 ms | 185.9 MiB |
+| Add CPU hashing changes | 16.938 s | 7.644 s | 3.320 s | 1.509 s | 161 ms | 210.1 MiB |
+| Add UID ranges | 16.756 s | 7.383 s | 3.352 s | 1.581 s | 170 ms | 222.2 MiB |
+| Add merge changes | 16.810 s | 7.744 s | 3.242 s | 1.470 s | 144 ms | 230.3 MiB |
+
+Adding all three groups to input reuse changed full-session time by −0.589 to +0.453 seconds across the four rotations. The median paired difference was −0.185 seconds. The earlier series without batch CPU logging gave medians of 16.232 seconds for input reuse and 17.204 seconds for the stack. Together these runs show variable total time for the same fixture.
+
+The stack's MinHash stage wall time increased in all four pairs relative to input reuse. The median paired increase was 0.553 seconds, with a paired decrease of 0.195 seconds in summed hashing-worker CPU time. Cluster-wide restored volume increased by 28.3 MiB at the paired median. Those counters cover the whole session, so the experiment leaves the source of the time outside hashing-worker CPU unresolved. Comparing the last two revisions, adding the merge changes reduced redistribution by 17.4 ms at the paired median and changed total wall time by −0.492 to +1.281 seconds.
+
+All 16 sessions exported the same 4,096 expected rows with full attachments and original order. Each hashing and filtering CPU summary accounts for all 12,288 input rows. [Individual results, phase medians and paired differences](results-ray-minhash-bts-two-node-ablation.json)
