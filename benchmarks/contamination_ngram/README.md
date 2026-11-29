@@ -1062,3 +1062,27 @@ The [benchmark checkout](https://github.com/apex-mochen/data-juicer/commit/cc7e4
 | 4 | 13.770 s | 5.729 s | 257.0 to 525.9 MiB |
 
 The four-queue median fell 58.39%. All 21 timed queue pairs matched in content, order and certification metadata. Full ranking of the 26,793 eligible records from the prior exact evidence pass reproduced the selected rows and reference evidence for all 21 queues. The [focused patch](https://github.com/apex-mochen/data-juicer/commit/5938d1dc39b367534dac7fde5775687e9e909f74) is based directly on #1286. [Raw timings, input digests, and certified prefixes](batched-reference-evidence-results.json)
+
+## Reduce memory for shared exact evidence
+
+The [compact postings patch](https://github.com/apex-mochen/data-juicer/commit/07236c7bcaa5a152f512c4252100575d11959de1) retains each exact n-gram once in the postings index and stores a query ID directly when only one query uses the gram. Pooled counts come from the distinct reference grams that hit the index. Per-reference counts still identify the best source line, preserving earliest-line resolution for ties.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_compact_evidence.py \
+  --before ../batched-reference-evidence-review --after ../compact-reference-evidence \
+  --prepared-run ./batched-evidence-replay \
+  --manifest ./ray-retained-schema-replay/round-0/ray_fixed/scored.parquet/manifest.json \
+  --reference ./contamination-run/reference.jsonl \
+  --full-evidence ./reference-evidence-run/mixed/all-evidence.parquet \
+  --output ./compact-evidence-run --budget 319 --repeats 3 --windows-commit-cap-mib 640
+```
+
+Use the previously published `5938d1d` patch as the baseline. The four-queue case uses the same signed shortlists and certifies each withheld boundary. The eight-queue case partitions the four original score shards into eight cohorts and processes all 26,793 eligible rows before keeping 319 per cohort. Runs are paired with alternating order. The timer includes CLI startup, reference parsing and verification, and the complete Parquet publication.
+
+| Workload | Candidate rows | Median before | Median compact | Peak process-tree RSS before and compact |
+| --- | ---: | ---: | ---: | ---: |
+| One certified queue | 4,097 | 3.448 s | 3.493 s | 255.3 and 211.1 MiB |
+| Four certified queues | 16,388 | 5.660 s | 5.767 s | 527.5 and 366.6 MiB |
+| Eight full cohorts | 26,793 | 9.293 s | 8.109 s | 836.3 and 508.1 MiB |
+
+All 39 timed queue pairs matched every field, order and Parquet schema metadata, and agreed with the independent full evidence. An additional [Windows Job Object](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_extended_limit_information) test set a 640 MiB per-process commit limit. In this test, both arms used one native math-library thread to keep interpreter startup within the limit. The baseline raised `MemoryError` on both repeats and published zero queues. The compact arm wrote all eight correct queues on both repeats. Without the native-thread settings, both arms hit the limit during imports. [Paired measurements and capped run results](compact-reference-evidence-results.json)

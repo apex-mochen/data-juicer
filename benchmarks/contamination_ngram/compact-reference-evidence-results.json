@@ -1,0 +1,271 @@
+{
+  "checkouts": {
+    "before": "5938d1dc39b367534dac7fde5775687e9e909f74",
+    "compact": "07236c7bcaa5a152f512c4252100575d11959de1"
+  },
+  "input_manifest_sha256": "2df2144678b8713177a476dc8f20d1ee33a52be0cd79947331162d663bc16ffd",
+  "full_evidence_sha256": "273f5d06936541f539615760a03034381f9c3cb15208724bae3a64d9610cddff",
+  "reference_sha256": "a49e2a021856994c712d2bd577401548289bd3946f55f28edc89355b7b26e1f5",
+  "budget": 319,
+  "runs": [
+    {
+      "workload": "one",
+      "candidate_rows": 4097,
+      "order": [
+        "before",
+        "compact"
+      ],
+      "before": {
+        "seconds": 3.393126599956304,
+        "peak_process_tree_rss_mib": 255.30859375,
+        "missed_rss_samples": 0
+      },
+      "compact": {
+        "seconds": 3.4933751999633387,
+        "peak_process_tree_rss_mib": 208.96875,
+        "missed_rss_samples": 0
+      },
+      "verified_queues": 1
+    },
+    {
+      "workload": "one",
+      "candidate_rows": 4097,
+      "order": [
+        "compact",
+        "before"
+      ],
+      "compact": {
+        "seconds": 3.465037200017832,
+        "peak_process_tree_rss_mib": 211.078125,
+        "missed_rss_samples": 0
+      },
+      "before": {
+        "seconds": 3.4476982000051066,
+        "peak_process_tree_rss_mib": 254.7265625,
+        "missed_rss_samples": 0
+      },
+      "verified_queues": 1
+    },
+    {
+      "workload": "one",
+      "candidate_rows": 4097,
+      "order": [
+        "before",
+        "compact"
+      ],
+      "before": {
+        "seconds": 3.467597100068815,
+        "peak_process_tree_rss_mib": 254.5703125,
+        "missed_rss_samples": 1
+      },
+      "compact": {
+        "seconds": 3.501211900031194,
+        "peak_process_tree_rss_mib": 210.8359375,
+        "missed_rss_samples": 0
+      },
+      "verified_queues": 1
+    },
+    {
+      "workload": "four",
+      "candidate_rows": 16388,
+      "order": [
+        "before",
+        "compact"
+      ],
+      "before": {
+        "seconds": 5.65994809998665,
+        "peak_process_tree_rss_mib": 524.24609375,
+        "missed_rss_samples": 0
+      },
+      "compact": {
+        "seconds": 5.62352650007233,
+        "peak_process_tree_rss_mib": 365.33203125,
+        "missed_rss_samples": 0
+      },
+      "verified_queues": 4
+    },
+    {
+      "workload": "four",
+      "candidate_rows": 16388,
+      "order": [
+        "compact",
+        "before"
+      ],
+      "compact": {
+        "seconds": 5.767383800004609,
+        "peak_process_tree_rss_mib": 362.2890625,
+        "missed_rss_samples": 1
+      },
+      "before": {
+        "seconds": 5.659549099975266,
+        "peak_process_tree_rss_mib": 525.453125,
+        "missed_rss_samples": 0
+      },
+      "verified_queues": 4
+    },
+    {
+      "workload": "four",
+      "candidate_rows": 16388,
+      "order": [
+        "before",
+        "compact"
+      ],
+      "before": {
+        "seconds": 5.706509300041944,
+        "peak_process_tree_rss_mib": 527.46875,
+        "missed_rss_samples": 0
+      },
+      "compact": {
+        "seconds": 5.804460800020024,
+        "peak_process_tree_rss_mib": 366.5546875,
+        "missed_rss_samples": 0
+      },
+      "verified_queues": 4
+    },
+    {
+      "workload": "eight_full",
+      "candidate_rows": 26793,
+      "order": [
+        "before",
+        "compact"
+      ],
+      "before": {
+        "seconds": 9.54043510009069,
+        "peak_process_tree_rss_mib": 835.3046875,
+        "missed_rss_samples": 1
+      },
+      "compact": {
+        "seconds": 8.347372699994594,
+        "peak_process_tree_rss_mib": 508.0703125,
+        "missed_rss_samples": 0
+      },
+      "verified_queues": 8
+    },
+    {
+      "workload": "eight_full",
+      "candidate_rows": 26793,
+      "order": [
+        "compact",
+        "before"
+      ],
+      "compact": {
+        "seconds": 8.071989200077951,
+        "peak_process_tree_rss_mib": 500.62890625,
+        "missed_rss_samples": 0
+      },
+      "before": {
+        "seconds": 9.292934900033288,
+        "peak_process_tree_rss_mib": 836.296875,
+        "missed_rss_samples": 0
+      },
+      "verified_queues": 8
+    },
+    {
+      "workload": "eight_full",
+      "candidate_rows": 26793,
+      "order": [
+        "before",
+        "compact"
+      ],
+      "before": {
+        "seconds": 9.216331400093623,
+        "peak_process_tree_rss_mib": 834.87890625,
+        "missed_rss_samples": 0
+      },
+      "compact": {
+        "seconds": 8.108504200004973,
+        "peak_process_tree_rss_mib": 502.1796875,
+        "missed_rss_samples": 0
+      },
+      "verified_queues": 8
+    }
+  ],
+  "eight_full_commit_limit": {
+    "limit_mib": 640,
+    "native_threads": 1,
+    "runs": [
+      {
+        "repeat": 0,
+        "variant": "before",
+        "exit_code": 1,
+        "seconds": 3.147784800035879,
+        "peak_process_commit_mib": 639.1,
+        "published_queues": 0,
+        "memory_error": true
+      },
+      {
+        "repeat": 0,
+        "variant": "compact",
+        "exit_code": 0,
+        "seconds": 8.111846099956892,
+        "peak_process_commit_mib": 473.1,
+        "published_queues": 8,
+        "memory_error": false
+      },
+      {
+        "repeat": 1,
+        "variant": "compact",
+        "exit_code": 0,
+        "seconds": 7.869585199980065,
+        "peak_process_commit_mib": 473.1,
+        "published_queues": 8,
+        "memory_error": false
+      },
+      {
+        "repeat": 1,
+        "variant": "before",
+        "exit_code": 1,
+        "seconds": 3.070677399984561,
+        "peak_process_commit_mib": 639.1,
+        "published_queues": 0,
+        "memory_error": true
+      }
+    ]
+  },
+  "startup_limit_diagnostic": {
+    "runs": [
+      {
+        "limit_applied": true,
+        "repeat": 0,
+        "peak_process_commit_mib": "640.0",
+        "seconds": 0.1778957,
+        "variant": "before",
+        "exit_code": 1,
+        "published": 0,
+        "memory_error": true
+      },
+      {
+        "limit_applied": true,
+        "repeat": 0,
+        "peak_process_commit_mib": "640.0",
+        "seconds": 0.2352875,
+        "variant": "compact",
+        "exit_code": 1,
+        "published": 0,
+        "memory_error": true
+      },
+      {
+        "limit_applied": true,
+        "repeat": 1,
+        "peak_process_commit_mib": "640.0",
+        "seconds": 0.238291,
+        "variant": "compact",
+        "exit_code": 1,
+        "published": 0,
+        "memory_error": true
+      },
+      {
+        "limit_applied": true,
+        "repeat": 1,
+        "peak_process_commit_mib": "640.0",
+        "seconds": 0.2269354,
+        "variant": "before",
+        "exit_code": 1,
+        "published": 0,
+        "memory_error": false
+      }
+    ],
+    "limit_mib": 640,
+    "memory_kind": "Windows per-process commit"
+  }
+}
