@@ -1269,3 +1269,25 @@ Repeat the same command with `--before ../shared-cohort-ranking --after ../share
 | Expanded shared pool | 4,584,421 | 4.129 and 3.247 s | 516 and 339 MiB |
 
 The expanded run cut wall time by 21.4% across three alternating pairs. Maximum sampled process-tree RSS fell by 34.4%. The 24 paired 319-row queues matched in row and score order, exact reference evidence and certificate metadata. A conflicting receipt still prevented the entire batch from publishing. The regression suite also checks that rewriting a shared shard after its rows were staged prevents publication. [Raw paired timings and rejection result](shared-cohort-payload-results.json)
+
+### Reuse exact reference evidence across independent runs
+
+Pass `--reference-evidence-cache ./evidence.sqlite3` to reuse exact match records across review commands. The cache keys include the reference bytes, matching settings, Unicode version and candidate text fingerprint. A run with partial coverage scans the reference once for its missing candidates. Cached records include checksums and store integer evidence rather than the candidate text. Each review still validates the scored shards, candidate overlap values, reference binding and its own certificate.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_reference_evidence_cache.py \
+  --before ../shared-cohort-payload --after ../exact-evidence-cache \
+  --manifest ./cross-executor-run/round-0/ray/scored.parquet/manifest.json \
+  --shared-manifest ./sparse-id-replay/sparse-32k-batch/scores.json \
+  --reference ./contamination-run/reference.jsonl \
+  --output ./exact-evidence-cache-replay --repeats 3
+```
+
+Each repetition invokes three fresh CLI processes. The control scans the reference, the cold run fills an empty SQLite file, and the warm run starts a new process using the populated file. Timing includes startup, scored-shard checks, candidate selection, evidence verification and Parquet publication. Both workload sizes keep four independent 319-record queues and use the same precomputed scores.
+
+| Four-cohort workload | Distinct cached candidates | No cache | Empty cache | Warm cache |
+| --- | ---: | ---: | ---: | ---: |
+| Native rolling cohorts | 5,354 | 4.343 s | 4.359 s | 1.369 s |
+| Expanded shared pool | 129 | 3.370 s | 3.293 s | 1.741 s |
+
+Warm runs reduced median wall time by 68.5% and 48.3% respectively. Both cache modes reproduced every score, ordered record, exact reference match and certificate in all 48 comparisons. SQLite row counts stayed stable across cold and warm runs. Supplying a changed reference to a warm run caused strict score provenance validation to reject the batch before any queue was published. [Raw timings and changed-reference check](reference-evidence-cache-results.json)
