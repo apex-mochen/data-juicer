@@ -22,6 +22,8 @@ python tools/postprocess/contamination_review.py \
 
 也可以直接向证据工具按顺序传入 `--shard-manifest`，同时指定 `--threshold`、`--budget` 和 `--candidate-window`。工具一次读取候选、扫描参考库并校验上界，输出元数据记录首次通过校验的前缀长度。使用 `--payload-column` 时需要包含待核验的文本字段。
 
+多个数据批次使用同一参考库且各有复核预算时，可重复传入 `--cohort-manifests`。每组参数按作业顺序接收一个或多个清单。各组独立筛选、重排和校验上界，共享一次参考库扫描。全部校验通过后，工具在新输出目录中按传参顺序写出 `cohort-001.parquet`、`cohort-002.parquet` 等文件。证据索引的内存占用随候选 n-gram 及其与候选文本的关联数量增长。
+
 在污染筛选算子中设置 `record_score_provenance: true`，可按当前文本重新打分，并随分数记录实际参考索引和打分配置的摘要。同一流程中的多个污染筛选算子应分别设置重叠率和匹配数的字段名。包含来源字段的分片会逐行校验摘要。设置 `--require-score-provenance` 可要求所有输入分片提供来源。复核阈值单独应用于已导出的分数。
 
 按计划中的评分作业列表，在各分片导出完成后生成复跑清单。清单固定分片顺序，记录每个 Parquet 文件的行数和 SHA-256。

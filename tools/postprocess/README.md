@@ -136,6 +136,20 @@ python -m tools.postprocess.contamination_reference_evidence \
 
 This path selects the pooled window, verifies scores during one reference scan, then finds the first prefix whose next pooled row certifies the final queue. The output metadata records the certified prefix length. If the supplied window contains every eligible row, the tool can rerank the complete set directly. Increase `--candidate-window` if no prefix can be certified.
 
+For separate review budgets on the same reference, repeat `--cohort-manifests` once per cohort. Each occurrence accepts one or more score manifests in job order.
+
+```bash
+python -m tools.postprocess.contamination_reference_evidence \
+  --cohort-manifests english/job-0.json english/job-1.json \
+  --cohort-manifests chinese/job-0.json \
+  --reference benchmark.jsonl --ngram-size 13 --threshold 0.3 \
+  --budget 319 --candidate-window 4096 --unique-id-key id \
+  --require-score-provenance --payload-column id --payload-column text \
+  --output review-cohorts
+```
+
+Each cohort has its own shortlist, review limit, and certification boundary. All cohorts share one reference scan. The command creates a new output directory with `cohort-001.parquet`, `cohort-002.parquet`, and subsequent queues in argument order. It publishes the directory after every cohort has passed verification. Memory for the evidence index grows with the distinct candidate n-grams and their links to candidate texts.
+
 Parquet writers may use different physical encodings for the same digest field. [Datasets 5.1.0](https://github.com/huggingface/datasets/releases/tag/5.1.0) added compression and dictionary encoding for nested scalar columns, reducing the cost of storing a repeated digest. The queue can read plain and dictionary-encoded shards together when their logical schemas and digests match.
 
 For multi-suite scores, heterogeneous payloads, or overlapping retries, combine the review options as needed.
