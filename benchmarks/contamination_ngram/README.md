@@ -1199,3 +1199,25 @@ python benchmarks/contamination_ngram/benchmark_score_schema_compatibility.py \
 The input manifests came from the two-executor replay on [the integration checkpoint before export order was unified](https://github.com/apex-mochen/data-juicer/commit/f6c128d863d2cde615d54c8824192b49de3a2f56). Each covers 35,189 native rows with the same source reference binding, and the two provenance fields appear in opposite struct order. The original union reader rejected the combination. The timed control verifies the original receipts, rewrites only the mismatched shards using Arrow, then runs strict evidence review. The candidate consumes the original manifests directly.
 
 The three paired runs produced the same 319 records as the original standalone queue, including its Arrow schema, order and certificate metadata. Median manifest-to-evidence wall time was **3.816 s** with the rewrite and **3.343 s** with direct input. A separate cohort run checked that both the mixed-manifest and standalone-only cohorts produce that same exact queue. [Source digests and paired measurements](legacy-score-schema-results.json)
+
+## Bound distinct-ID ranking when retries are sparse
+
+A batch with repeated IDs can lose at most `physical rows - distinct IDs` rows to deduplication. Selecting the first `budget + duplicate rows` in the existing score, count and position order therefore preserves the correct distinct-ID queue. The implementation uses [Arrow partial selection](https://arrow.apache.org/docs/python/generated/pyarrow.compute.select_k_unstable.html) when that prefix fits within one eighth of the batch and uses full sorting for the other batches. Physical row position resolves ties before selection.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_review_sparse_ids.py \
+  --before ../review-original --after ../review-sparse-ids \
+  --source-manifest ./cross-executor-run/round-0/ray/scored.parquet/manifest.json \
+  --output ./sparse-id-replay --tiles 32 --repeats 5
+```
+
+The source is the same 35,189-row native Ray score export from the mixed-executor replay. The scaled cases tile the real scored rows with distinct ID prefixes, inject exact retries within one Parquet row group and shuffle deterministically. Each pair starts a fresh CLI and includes startup, receipt verification, ranking, payload reads and publication. Queues use a 319-ID budget. The benchmark reuses the same source scores and measures the review stage.
+
+| Input rows | Added retry rows | Batch size | Original median | Updated median | Peak RSS before and after |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 35,540 | 351 | 2,048 | 0.908 s | 0.911 s | 165.1 and 165.2 MiB |
+| 1,137,308 | 11,260 | 32,768 | 1.241 s | 1.259 s | 414.7 and 421.6 MiB |
+| 1,137,308 | 11,260 | 1,137,308 | 1.583 s | 1.448 s | 1,413.4 and 1,422.2 MiB |
+| 1,632,769 | 506,721 | 1,632,769 | 1.919 s | 1.899 s | 1,600.1 and 1,590.2 MiB |
+
+The sparse single-batch case increased throughput from 718,322 to 785,241 rows/s. On that same workload, the 32,768-row batches still had lower wall time and memory use. The default, 32,768-row and dense cases stayed within 1.5% of their control medians. All 40 queues matched their controls in IDs, order, score values, payload and Arrow schema metadata. [Paired timings and checksums](sparse-id-shortlist-results.json)
