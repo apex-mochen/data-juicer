@@ -519,3 +519,51 @@ The independent jobs' median slowest preparation time fell from 6.242 s to 4.755
 `benchmark_ngram_digests.py` times the real operator's digest generation, including consumption of the result, after normalizing the inputs. The integrated checkouts took a median 2.586 s and 1.881 s to hash 4,367,224 query n-grams. Run it once per checkout with the same `--prepared-run` and `--repeats 3`.
 
 Add `--join-documents` on both #1226 checkouts to make a synthetic long document from the same public texts. The [previous #1226 head](https://github.com/apex-mochen/data-juicer/commit/471b0e0b7ccd67f3226b3c88a78184433029e9fb) and the [updated head](https://github.com/apex-mochen/data-juicer/commit/9b9a6f5052a0a59712e62ae498143725cf091c19) produced identical hashes for its 4,824,668 n-grams. Median digest time fell from 3.511 s to 2.022 s, and peak process working set fell from 729 MiB to 266 MiB.
+
+## Partition large suite hash lookups by prefix
+
+Large batches already contain sorted, unique hashes. The candidate restricts exact binary searches to reference slices that share the first six bits of each query hash. The partitioned path applies to indexes with at least 262,144 hashes and batches with at least 16,384 query hashes. Smaller and scalar searches use the original NumPy call. Tests check exact positions and hits at prefix boundaries, in empty prefixes, and at the unsigned integer limits.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_suite_index_membership.py \
+  --before ../contamination-digest-blocks --after ../contamination-prefix-lookups \
+  --prepared-run ./suite-reservation-review --output ./contamination-prefix-lookups-run \
+  --repeats 2 --shared-repeats 2 --warm-repeats 4
+```
+
+All runs scored the same 35,189 rows with a 319-record review budget. Both arms reproduced every suite score, all 8,701 retained IDs in order, and the 319 full review records. The warm runs reused the baseline cache. [Baseline checkout](https://github.com/apex-mochen/data-juicer/commit/8f45a823c3afb55c35fec0ea86014af039eb8bea) · [Candidate checkout](https://github.com/apex-mochen/data-juicer/commit/23b80538aa7ac30798b537b15fe948ce84e7fe35)
+
+| Workload | Paired runs | Median baseline | Median candidate |
+| --- | ---: | ---: | ---: |
+| Four jobs with independent indexes | 2 | 18.294 s | 18.260 s |
+| Four jobs with a shared cold cache | 2 | 17.439 s | 17.380 s |
+| Four jobs with the same warm cache | 4 | 13.316 s | 13.311 s |
+
+These runs leave the CLI default `skip_op_error: true` in place, which selects scalar scoring for this operator. They serve as a control for the path that keeps row-level fault tolerance. The four-job medians were within 0.4%, with individual warm pairs moving in both directions.
+
+To exercise the candidate lookup in the entire pipeline, pass `--strict-batch` to both arms through the benchmark runner. The runner sets `batch_mode: true` and `skip_op_error: false` on the scorer. Share the default baseline's warm cache across all strict runs. Add `--scoring-jobs 1 --concurrency 1` to collect all four input shards in one job with two workers.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_suite_index_membership.py \
+  --before ../contamination-digest-blocks --after ../contamination-prefix-lookups \
+  --prepared-run ./suite-reservation-review --output ./prefix-lookup-strict-run \
+  --repeats 0 --shared-repeats 0 --warm-repeats 4 --strict-batch \
+  --warm-cache ./contamination-prefix-lookups-run/shared_cold-0-baseline/index-cache
+```
+
+| Warm strict workload | Paired runs | Median baseline | Median candidate | Baseline to candidate throughput |
+| --- | ---: | ---: | ---: | ---: |
+| Four jobs with two workers each | 4 | 9.284 s | 9.267 s | 3,790 to 3,797 rows/s |
+| One job with two workers | 4 | 9.767 s | 9.365 s | 3,603 to 3,757 rows/s |
+
+All four single-job pairs improved, with a median throughput increase of 4.3%. The four-job timings were close. Exact score, retained-ID, review-queue, and shared-cache checks passed in all arms. The integrated checkout passed 59 focused tests, and the #1277 checkout passed 20 operator tests with GPU model cleanup stubbed in the local CPU-only harness. [Per-run data](suite-prefix-lookup-results.json)
+
+To capture the actual query batches from the suite scorer and time exact lookup separately, run this command using the candidate checkout. Both algorithms are evaluated in the same process, with the order alternating by pair.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_suite_hash_lookup.py \
+  --checkout ../contamination-prefix-lookups --prepared-run ./suite-reservation-review \
+  --index-cache ./contamination-prefix-lookups-run/shared_cold-0-baseline/index-cache
+```
+
+All 72 captured batches used the partitioned path on the 4,551,798-hash suite index. Across five pairs, median lookup time for 3,866,884 query hashes dropped from 1.335 s to 0.653 s. Both methods returned identical positions and hit masks for every hash.

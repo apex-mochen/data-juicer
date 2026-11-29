@@ -47,7 +47,7 @@ def prime_cache(checkout, root, source, refs):
     return cache
 
 
-def run_arm(checkout, session, shards, refs, expected, workers, concurrency, prime):
+def run_arm(checkout, session, shards, refs, expected, workers, concurrency, prime, *, scoring_options=None):
     session.mkdir()
     cache = session / "index-cache"
     if prime is not None:
@@ -55,8 +55,9 @@ def run_arm(checkout, session, shards, refs, expected, workers, concurrency, pri
     scores_directory = session / "jobs"
     first_ref = next(iter(refs.values()))
     jobs = [(f"score-{i:02}", path, first_ref) for i, path in enumerate(shards)]
+    options = {**suite_options(refs), **(scoring_options or {})}
     scoring, rss, metrics = score_jobs(
-        checkout, scores_directory, jobs, workers, cache, suite_options(refs), concurrency=concurrency
+        checkout, scores_directory, jobs, workers, cache, options, concurrency=concurrency
     )
     paths, scored, retained = load_output(scores_directory)
     merge, queue = review(checkout, session, "reserved", paths, 319, RESERVATION)
