@@ -26,3 +26,36 @@ python benchmarks/document_minhash/benchmark_warm_cache.py \
 ```
 
 Both runners write detailed `benchmark.json` reports. Keep the run directories local because the generated Parquet and trace files contain source text.
+
+## CPU MinHash permutation workspace
+
+The CPU MinHash implementations reuse their unsigned 64-bit multiplication buffer for addition and remainder, then narrow to 32 bits before taking each permutation's minimum. The stored standalone band representation and the Ray band keys retain their original types.
+
+Use the 35,189-row query Parquet from the [contamination input preparation](https://github.com/apex-mochen/data-juicer/blob/6fefd8554be52fd6968a34f97c35448657701bab/benchmarks/contamination_ngram/README.md#reproduce-the-input). The group size of one uses it directly. The other cases join consecutive records of the same source in groups of up to 32 or 128 and add an exact copy of every nineteenth grouped record, each with a distinct ID. These cases model longer inputs and provide known duplicates for comparing trace output.
+
+```bash
+python benchmarks/document_minhash/benchmark_permutation.py \
+  --before ../main-0bb1066 --after ../minhash-workspace-cc01fff \
+  --input ./contamination-run/input.parquet --output ./minhash-workspace-run \
+  --workers 2 --pairs 3 --groups 1 32 128
+```
+
+Each run includes default CLI startup, input loading, CPU hashing, clustering, duplicate tracing, JSONL export, and worker shutdown. The table shows medians for wall time and the maximum sampled process-tree RSS. Each pair used fresh processes and alternated the order of the two revisions. The test system ran Windows with Python 3.12.14, NumPy 2.2.6, Datasets 4.8.4, and PyArrow 26.0.1.
+
+| Input rows | Median characters | Wall time before and after | Throughput before and after | Peak RSS before and after |
+| ---: | ---: | ---: | ---: | ---: |
+| 35,189 | 99 | 17.166 and 16.991 s | 2,050 and 2,071 rows/s | 1,262 and 1,242 MiB |
+| 1,159 | 3,396 | 14.318 and 12.034 s | 80.9 and 96.3 rows/s | 951 and 917 MiB |
+| 292 | 12,647 | 12.398 and 11.873 s | 23.6 and 24.6 rows/s | 957 and 914 MiB |
+
+The time from processing start to clustering fell from 7.621 to 6.490 s for 3,396-character inputs and from 7.255 to 6.351 s for 12,647-character inputs. All retained output and trace files were byte identical within each workload. The short-input wall time was effectively flat. [Session measurements and file digests](results-permutation-workspace.json)
+
+The Ray replay uses the same group-of-32 Parquet input. It assigns a stable integer UID to each input position and starts a local four-CPU Ray cluster with two union-find actors. The measurement includes Ray startup, the CPU MinHash operator, the merge, retained JSONL output, and cluster shutdown.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_permutation.py \
+  --before ../main-0bb1066 --after ../minhash-workspace-cc01fff \
+  --input ./minhash-workspace-run/group-32/input.parquet --output ./ray-workspace-run --pairs 3
+```
+
+In three alternating pairs on Ray 2.52.0, median wall time fell from 13.120 to 12.539 s and the operator's measured MinHash phase fell from 6.803 to 6.171 s. Peak sampled process-tree RSS was about 2,974 MiB on both revisions. All six retained exports contained 1,101 records in the same order with identical file digests. [Ray session measurements](results-ray-permutation-workspace.json)

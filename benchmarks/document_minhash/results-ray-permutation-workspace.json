@@ -1,0 +1,101 @@
+{
+  "input_rows": 1159,
+  "source_sha256": "795e7e4d158c97a56a9cd3b196b3c68b018e5d636b9ab78e90647a00b938f482",
+  "revisions": {
+    "before": "0bb106602bd621e4f84f280580a5a494ca407bc6",
+    "after": "cc01fff3bab3b42634b622e3ff2496bbdcb6ce39"
+  },
+  "runs": {
+    "before": [
+      {
+        "seconds": 13.598345800070092,
+        "minhash_seconds": 7.301034212112427,
+        "peak_rss_mib": 2896.9453125,
+        "missed_samples": 0,
+        "output": {
+          "sha256": "722a9f64d7ff657a0a276f0e5a148fac390051aca543fcfc220e81b63df4b9a7",
+          "lines": 1101,
+          "bytes": 7001865
+        }
+      },
+      {
+        "seconds": 13.119668299914338,
+        "minhash_seconds": 6.802762746810913,
+        "peak_rss_mib": 2974.48828125,
+        "missed_samples": 1,
+        "output": {
+          "sha256": "722a9f64d7ff657a0a276f0e5a148fac390051aca543fcfc220e81b63df4b9a7",
+          "lines": 1101,
+          "bytes": 7001865
+        }
+      },
+      {
+        "seconds": 13.069446899928153,
+        "minhash_seconds": 6.732784032821655,
+        "peak_rss_mib": 2902.875,
+        "missed_samples": 1,
+        "output": {
+          "sha256": "722a9f64d7ff657a0a276f0e5a148fac390051aca543fcfc220e81b63df4b9a7",
+          "lines": 1101,
+          "bytes": 7001865
+        }
+      }
+    ],
+    "after": [
+      {
+        "seconds": 12.604109500069171,
+        "minhash_seconds": 6.170936822891235,
+        "peak_rss_mib": 2898.83203125,
+        "missed_samples": 0,
+        "output": {
+          "sha256": "722a9f64d7ff657a0a276f0e5a148fac390051aca543fcfc220e81b63df4b9a7",
+          "lines": 1101,
+          "bytes": 7001865
+        }
+      },
+      {
+        "seconds": 12.539170899894089,
+        "minhash_seconds": 6.158149003982544,
+        "peak_rss_mib": 2972.65625,
+        "missed_samples": 0,
+        "output": {
+          "sha256": "722a9f64d7ff657a0a276f0e5a148fac390051aca543fcfc220e81b63df4b9a7",
+          "lines": 1101,
+          "bytes": 7001865
+        }
+      },
+      {
+        "seconds": 12.53671629994642,
+        "minhash_seconds": 6.254672050476074,
+        "peak_rss_mib": 2898.203125,
+        "missed_samples": 0,
+        "output": {
+          "sha256": "722a9f64d7ff657a0a276f0e5a148fac390051aca543fcfc220e81b63df4b9a7",
+          "lines": 1101,
+          "bytes": 7001865
+        }
+      }
+    ]
+  },
+  "medians": {
+    "before": {
+      "seconds": 13.119668299914338,
+      "minhash_seconds": 6.802762746810913,
+      "peak_rss_mib": 2902.875
+    },
+    "after": {
+      "seconds": 12.539170899894089,
+      "minhash_seconds": 6.170936822891235,
+      "peak_rss_mib": 2898.83203125
+    }
+  },
+  "environment": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.14",
+    "numpy": "2.2.6",
+    "scipy": "1.14.1",
+    "ray": "2.52.0",
+    "pyarrow": "26.0.1",
+    "psutil": "7.2.2"
+  }
+}
