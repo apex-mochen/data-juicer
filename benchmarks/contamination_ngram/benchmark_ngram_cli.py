@@ -125,6 +125,7 @@ def run(
     trace_order=None,
     scored_parquet=False,
     scoring_options=None,
+    hash_outputs=True,
 ):
     job = recipe_root / tag
     job.mkdir()
@@ -184,11 +185,14 @@ def run(
     }
     command = [sys.executable, "tools/process_data.py", "--config", str(recipe)]
     metrics = measure_cli(command, checkout, environment, log_path)
-    metrics.update(tag=tag, export_sha256=sha256(output), stats_sha256=sha256(stats))
+    metrics["tag"] = tag
+    if hash_outputs:
+        metrics.update(export_sha256=sha256(output), stats_sha256=sha256(stats))
     metrics.update(stage_times(log_path))
     if scored_parquet:
         kept = pq.read_table(output, columns=["id"])["id"].to_pylist()
-        metrics["scored_sha256"] = sha256(scored_path)
+        if hash_outputs:
+            metrics["scored_sha256"] = sha256(scored_path)
         metrics["scored_rows"] = pq.read_metadata(scored_path).num_rows
     else:
         kept = [row["id"] for row in read_jsonl(output)]

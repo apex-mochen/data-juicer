@@ -32,7 +32,7 @@ def split_references(reference, output, suites):
     return paths
 
 
-def score_jobs(checkout, session, jobs, workers, cache, options, *, concurrency=None):
+def score_jobs(checkout, session, jobs, workers, cache, options, *, concurrency=None, hash_outputs=True):
     session.mkdir()
     parent = psutil.Process()
     peak = 0
@@ -51,6 +51,7 @@ def score_jobs(checkout, session, jobs, workers, cache, options, *, concurrency=
                 workers,
                 scored_parquet=True,
                 scoring_options=options,
+                hash_outputs=hash_outputs,
             )
             for tag, inputs, ref in jobs
         ]

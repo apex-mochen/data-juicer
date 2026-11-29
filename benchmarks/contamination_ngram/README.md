@@ -639,3 +639,25 @@ python benchmarks/contamination_ngram/benchmark_review_payload_projection.py \
 | Four shards with attachments, 556.9 MiB | 1.159 s | 0.962 s | 554 to 171 MiB |
 
 Each pair times the full review command from process start through the Parquet write and exit. The wide input's median throughput increased from 30,365 to 36,578 scored rows/s, and the queue shrank from 5,314,172 to 84,319 bytes. The ranking policy, 64-seat GSM8K reservation, and 319-record budget are fixed. All ten pairs produced identical ordered IDs, text, and complete scores after selecting the same output fields. [Raw trials and input digests](review-payload-projection-results.json)
+
+## Project scored shards before the review job
+
+Set `stats_export_columns: [id, text]` on the standalone filter to write the ID, text, and complete score struct to the audit Parquet. The retained training export still carries the original payload. This removes large unneeded columns from the data that scoring jobs pass to review.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_projected_score_export.py \
+  --before ../contamination-row-local-retry --after ../projected-score-export \
+  --review-checkout ../review-project-payload --prepared-run ./suite-reservation-review \
+  --warm-cache ./contamination-tolerant-batches-run/shared_cold-0-baseline/index-cache \
+  --output ./score-export-projection --bytes-per-row 16384 --repeats 3
+```
+
+The replay starts with 35,189 original mixed-language inputs. It adds the same seeded 16 KiB binary attachment per row before every mode runs. Each trial starts fresh scoring processes for four concurrent jobs, with two workers per job and the same warm reference index. The total includes reading the raw shards, scoring, writing the scored and retained datasets, and running the review CLI through exit. Fixture generation and content checksums are outside the measurement. The three modes rotate across three rounds.
+
+| Output mode | Scored shards | Median review | Median full run | Input rows/s |
+| --- | ---: | ---: | ---: | ---: |
+| Full scored shards and review | 563.3 MiB | 1.294 s | 8.010 s | 4,393 |
+| Projected review | 563.3 MiB | 1.045 s | 7.441 s | 4,729 |
+| Projected scored shards and review | 13.2 MiB | 0.988 s | 7.822 s | 4,499 |
+
+Writing projected scored shards removed 97.7% of intermediate bytes on this fixture. The full-run timings do not establish an incremental speedup over projecting only the review. All modes produced identical ordered IDs, text, and per-suite scores, byte-identical retained Parquet files containing all 8,701 retained rows, and identical projected content for all 319 ordered review records. [Raw trials and input digests](projected-score-export-results.json)

@@ -19,22 +19,24 @@ PAYLOAD_COLUMNS = ("id", "text")
 SYNTHETIC_COLUMN = "benchmark_attachment"
 
 
-def add_attachments(inputs, directory, size):
+def add_attachments(inputs, directory, size, *, fixed_width=True):
     """Add reproducible opaque payload bytes while preserving the source row groups."""
     directory.mkdir()
     random = np.random.default_rng(SEED)
     outputs = []
     for index, path in enumerate(inputs):
         target = directory / f"scored-{index:02d}.parquet"
-        attachment_type = pa.binary(size)
+        attachment_type = pa.binary(size) if fixed_width else pa.binary()
         with pq.ParquetFile(path) as source:
             schema = source.schema_arrow.append(pa.field(SYNTHETIC_COLUMN, attachment_type))
             with pq.ParquetWriter(target, schema) as writer:
                 for row_group in range(source.num_row_groups):
                     table = source.read_row_group(row_group)
-                    payload = pa.Array.from_buffers(
-                        attachment_type, len(table), [None, pa.py_buffer(random.bytes(len(table) * size))]
-                    )
+                    buffers = [None]
+                    if not fixed_width:
+                        buffers.append(pa.py_buffer(np.arange(len(table) + 1, dtype=np.int32) * size))
+                    buffers.append(pa.py_buffer(random.bytes(len(table) * size)))
+                    payload = pa.Array.from_buffers(attachment_type, len(table), buffers)
                     writer.write_table(table.append_column(SYNTHETIC_COLUMN, payload), row_group_size=len(table))
         outputs.append(target)
     return outputs
