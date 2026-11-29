@@ -792,3 +792,31 @@ With 35,189 input rows, median throughput changed by +2.3%. The patch finished f
 All 12 full-session exports matched the expected 33,305 records byte for byte, including input order. The signed and unsigned integration fixtures each passed one before-and-after pair on two Ray nodes running on the same Windows host. Every 12,288-row session matched its independent 4,096-row oracle and placed both union-find actors and edge buffers across the two nodes. The focused suite passed 30 tests on the standalone change and 44 on the combined branch, with three deselected in each.
 
 Repeat the signed and unsigned two-node runs from the earlier UID replay section with `--before ../bts-stack-71eab38 --after ../bts-stack-3754874 --pairs 1`. Use a fresh output directory for each layout. [Per-run measurements, actor placement and output checksums](results-ray-minhash-bts-band-columns.json)
+
+### Replay the public recipe with automatically assigned UIDs
+
+Use the 33,305 distinct retained records from the preceding original input replay as the reference. The benchmark repeats each record three times with the same complete payload, adds 999 copies of one empty document, and shuffles the resulting 100,914 rows with a fixed seed. The independent expected export contains each reference record and one empty record. Every exported column participates in the comparison.
+
+The runner starts a fresh four-CPU Ray instance per arm and invokes the normal `tools/process_data.py` entry point with a `ray_bts_minhash_deduplicator` recipe. The timer includes recipe loading, assignment of UIDs, intermediate Parquet writing and reading, merge, filtering, final Parquet export and Ray shutdown. The exported record multiset and the observed Parquet read order are hashed separately. Exact input copies can be represented by any one copy when Ray assigns UIDs.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_bts_recipe.py \
+  --before ../main-0bb1066 --after ../band-columns-b3de762 \
+  --reference ./bts-band-columns-original/arm-0-before/retained.jsonl \
+  --output ./bts-band-columns-public-recipe --read-blocks 16 --pairs 3
+```
+
+### Public recipe results
+
+| Measurement | Main | Band columns |
+| --- | ---: | ---: |
+| Median full recipe wall time | 21.413 s | 19.871 s |
+| Input rows per second at the median | 4,713 rows/s | 5,078 rows/s |
+| Median logged MinHash phase | 11.115 s | 9.964 s |
+| Maximum sampled process-tree RSS | 4,104 MiB | 4,045 MiB |
+
+Across three alternating pairs, median throughput changed by +7.8%. The patch finished faster in 3 pairs. The paired wall-time differences ranged from -1.542 to -0.430 seconds. The process-tree RSS sample miss count was 1.
+
+All six exports matched the expected 33,306 records after sorting complete records. The six unsorted Parquet reads had 4 distinct order checksums. The 1,635-row smoke test also matched its independent 513-record export in both arms. Its one pair took 11.595 seconds on main and 11.768 seconds with band columns.
+
+[Per-run results](results-ray-minhash-bts-public-recipe.json)
