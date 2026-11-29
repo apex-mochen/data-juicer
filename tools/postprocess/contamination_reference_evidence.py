@@ -19,6 +19,7 @@ from data_juicer.utils.constant import Fields, StatsKeys
 from tools.postprocess.contamination_review import (
     _atomic_output,
     _file_version,
+    _read_shard_manifest,
     build_review_queue,
 )
 
@@ -232,6 +233,8 @@ def enrich_reference_evidence_batch(
     reference_text_key="text",
     lowercase=True,
     normalize_whitespace=True,
+    certify_tail=False,
+    _candidate_window=None,
     **options,
 ):
     """Share one reference scan while keeping each shortlist's independent order and budget."""
@@ -278,6 +281,7 @@ def enrich_reference_evidence_batch(
                 reference_text_key=reference_text_key,
                 lowercase=lowercase,
                 normalize_whitespace=normalize_whitespace,
+                certify_tail=certify_tail if _candidate_window is None else len(indices) > _candidate_window,
                 _reference_result=(
                     [evidence[i] for i in indices],
                     [pooled[i] for i in indices],
@@ -290,6 +294,82 @@ def enrich_reference_evidence_batch(
             count += result.num_rows
         if any(_file_version(path) != version for path, version in versions.items()):
             raise ValueError("candidate or reference file changed during batch evidence generation")
+        if output.exists():
+            raise FileExistsError(f"batch output directory already exists: {output}")
+        staged.rename(output)
+    return count
+
+
+def _validate_manifest_review(budget, candidate_window, threshold):
+    if budget is None or budget <= 0 or candidate_window is None or candidate_window < budget or threshold is None:
+        raise ValueError(
+            "manifest reranking requires a threshold and a candidate window at least as large as the budget"
+        )
+
+
+def rerank_cohort_manifests(
+    cohorts,
+    reference,
+    output,
+    *,
+    budget,
+    candidate_window,
+    threshold,
+    unique_id_key=None,
+    payload_columns=None,
+    require_score_provenance=False,
+    ratio_key=StatsKeys.contamination_ratio,
+    count_key=StatsKeys.contamination_ngram_count,
+    **options,
+):
+    """Verify independent score cohorts and publish all evidence queues together."""
+    _validate_manifest_review(budget, candidate_window, threshold)
+    reference, output = (Path(path).resolve() for path in (reference, output))
+    if output.exists():
+        raise FileExistsError(f"batch output directory already exists: {output}")
+    cohorts = [[Path(path).resolve() for path in manifests] for manifests in cohorts]
+    if not cohorts or not all(cohorts):
+        raise ValueError("provide at least one scored manifest for each review cohort")
+
+    versions = {reference: _file_version(reference)}
+    for manifest in dict.fromkeys(path for manifests in cohorts for path in manifests):
+        versions[manifest] = _file_version(manifest)
+        shards, _ = _read_shard_manifest(manifest)
+        for shard in shards:
+            versions.setdefault(shard, _file_version(shard))
+
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".cohort-review-", dir=output.parent) as temporary:
+        root = Path(temporary)
+        candidates = []
+        for number, manifests in enumerate(cohorts, 1):
+            shortlist = root / f"cohort-{number:03d}.parquet"
+            build_review_queue(
+                None,
+                shortlist,
+                budget=candidate_window + 1,
+                threshold=threshold,
+                ratio_key=ratio_key,
+                count_key=count_key,
+                unique_id_key=unique_id_key,
+                payload_columns=payload_columns,
+                require_score_provenance=require_score_provenance,
+                shard_manifest=manifests,
+            )
+            candidates.append(shortlist)
+        staged = root / "queues"
+        count = enrich_reference_evidence_batch(
+            candidates,
+            reference,
+            staged,
+            budget=budget,
+            ratio_key=ratio_key,
+            count_key=count_key,
+            _candidate_window=candidate_window,
+            **options,
+        )
+        if any(_file_version(path) != version for path, version in versions.items()):
+            raise ValueError("scored shard, manifest or reference changed during cohort review")
         if output.exists():
             raise FileExistsError(f"batch output directory already exists: {output}")
         staged.rename(output)
@@ -315,10 +395,7 @@ def rerank_review_manifests(
     reference, output = (Path(path).resolve() for path in (reference, output))
     if reference == output:
         raise ValueError("output must be distinct from the reference file")
-    if budget is None or budget <= 0 or candidate_window is None or candidate_window < budget or threshold is None:
-        raise ValueError(
-            "manifest reranking requires a threshold and a candidate window at least as large as the budget"
-        )
+    _validate_manifest_review(budget, candidate_window, threshold)
     reference_version = _file_version(reference)
 
     def annotate(table):
@@ -356,6 +433,14 @@ def main():
     inputs.add_argument("--candidates", type=Path)
     inputs.add_argument("--batch-candidates", nargs="+", type=Path, help="Shortlists sharing one reference scan")
     inputs.add_argument("--shard-manifest", nargs="+", type=Path, help="Ordered score manifests for a certified review")
+    inputs.add_argument(
+        "--cohort-manifests",
+        action="append",
+        nargs="+",
+        type=Path,
+        metavar="MANIFEST",
+        help="Score manifests for one cohort. Repeat for separate review queues and one reference scan.",
+    )
     for name in ("reference", "output"):
         parser.add_argument(f"--{name}", required=True, type=Path)
     parser.add_argument("--ngram-size", default=13, type=int)
@@ -380,13 +465,17 @@ def main():
     try:
         options = vars(args)
         manifests = options.pop("shard_manifest")
+        cohorts = options.pop("cohort_manifests")
         candidates = options.pop("candidates")
         batch = options.pop("batch_candidates")
         certify_tail = options.pop("certify_tail")
-        if manifests is not None:
+        if manifests is not None or cohorts is not None:
             if certify_tail:
                 raise ValueError("manifest reranking certifies the boundary automatically")
-            count = rerank_review_manifests(manifests, **options)
+            if cohorts is not None:
+                count = rerank_cohort_manifests(cohorts, **options)
+            else:
+                count = rerank_review_manifests(manifests, **options)
         else:
             for key in (
                 "candidate_window",
@@ -397,7 +486,7 @@ def main():
             ):
                 value = options.pop(key)
                 if value is not None and value is not False:
-                    raise ValueError(f"{key.replace('_', '-')} requires --shard-manifest")
+                    raise ValueError(f"{key.replace('_', '-')} requires --shard-manifest or --cohort-manifests")
             if batch is not None:
                 count = enrich_reference_evidence_batch(batch, certify_tail=certify_tail, **options)
             else:

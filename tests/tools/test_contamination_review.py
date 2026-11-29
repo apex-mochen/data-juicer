@@ -693,6 +693,42 @@ class ContaminationReviewTest(unittest.TestCase):
         self.assertIn("extra pooled-score boundary", completed.stderr)
         self.assertFalse(self.output.exists())
 
+    def test_cohort_manifests_share_evidence_and_publish_only_complete_batches(self):
+        reference = self.root / "reference.jsonl"
+        reference.write_text('{"text":"abc"}\n{"text":"cdef"}\n{"text":"wxyz"}\n', encoding="utf-8")
+        first = self.write_shard("first.parquet", [(1, 1.0, 5), (2, 1.0, 3)])
+        boundary = self.write_shard("boundary.parquet", [(3, 1.0, 1)])
+        second = self.write_shard("second.parquet", [(4, 1.0, 3), (5, 1.0, 1)])
+        for path, texts in ((first, ["abcdef", "wxyz"]), (boundary, ["ab"]), (second, ["wxyz", "ab"])):
+            pq.write_table(pq.read_table(path).set_column(1, "text", pa.array(texts)), path)
+        manifests = [path.with_suffix(".json") for path in (first, boundary, second)]
+        for path, manifest in zip((first, boundary, second), manifests, strict=True):
+            self.review.write_shard_manifest([path], manifest)
+        opts = ["--candidate-window", 2, "--budget", 1, "--threshold", 0.3]
+        cohorts = (manifests[:2], manifests[2:])
+        expected = []
+        for cohort in cohorts:
+            completed = self.run_evidence(reference, "--shard-manifest", *cohort, *opts)
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+            expected.append(pq.read_table(self.output))
+        self.output = self.root / "cohorts"
+        cohort_args = ["--cohort-manifests", *cohorts[0], "--cohort-manifests", *cohorts[1]]
+        completed = self.run_evidence(reference, *cohort_args, *opts)
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        for index, table in enumerate(expected, 1):
+            self.assertTrue(
+                table.equals(pq.read_table(self.output / f"cohort-{index:03d}.parquet"), check_metadata=True)
+            )
+        self.assertTrue(json.loads(expected[0].schema.metadata[b"reference_evidence"])["certified_against_tail"])
+        self.assertFalse(json.loads(expected[1].schema.metadata[b"reference_evidence"])["certified_against_tail"])
+
+        self.output = self.root / "rejected-cohorts"
+        pq.write_table(pq.read_table(second).slice(1, 1), second)
+        completed = self.run_evidence(reference, *cohort_args, *opts)
+        self.assertEqual(completed.returncode, 2, completed.stderr)
+        self.assertIn("does not match manifest row count or SHA-256", completed.stderr)
+        self.assertFalse(self.output.exists())
+
     def test_reference_postings_match_exact_sets_with_repeated_grams(self):
         texts = ["aaaa", "abca", "baba", "a", "zz", "abca", "cab", ""]
         references = ["abab", "", "abc", "aaaa", "zz", "abca", "abc", "aaaa"]
