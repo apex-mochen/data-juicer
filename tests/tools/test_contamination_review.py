@@ -772,12 +772,8 @@ class ContaminationReviewTest(unittest.TestCase):
         self.assertFalse(self.output.exists())
 
     def test_cohorts_verify_shared_shards_once_and_reject_inconsistent_receipts(self):
-        from tools.postprocess import contamination_reference_evidence as evidence
-        from tools.postprocess import contamination_review as review
-
         reference = self.root / "reference.jsonl"
         reference.write_text('{"text":"abcde"}\n{"text":"wxyz"}\n', encoding="utf-8")
-        manifests = []
         for name, item, text in (
             ("shared", (1, 1.0, 1), "ab"),
             ("first", (2, 1.0, 3), "wxyz"),
@@ -785,48 +781,68 @@ class ContaminationReviewTest(unittest.TestCase):
         ):
             shard = self.write_shard(f"{name}.parquet", [item])
             pq.write_table(pq.read_table(shard).set_column(1, "text", pa.array([text])), shard)
-            manifest = shard.with_suffix(".json")
-            review.write_shard_manifest([shard], manifest)
-            manifests.append(manifest)
+            self.review.write_shard_manifest([shard], shard.with_suffix(".json"))
 
-        shared, first, second = manifests
-        cohorts = [[first, shared], [second, shared]]
-        options = {"budget": 1, "candidate_window": 2, "threshold": 0.3, "ngram_size": 2}
-        output = self.root / "valid-cohorts"
-        with patch.object(review, "_shard_receipt", wraps=review._shard_receipt) as receipts:
-            self.assertEqual(evidence.rerank_cohort_manifests(cohorts, reference, output, **options), 2)
+        # Use the CLI's import root, since unittest discovery imports tests/tools as tools.
+        fixture = """
+import json
+import sys
+from pathlib import Path
+from unittest import TestCase
+from unittest.mock import patch
 
-        self.assertEqual(
-            [call.args[0] for call in receipts.call_args_list],
-            [path.with_suffix(".parquet") for path in (first, shared, second)],
+import pyarrow.parquet as pq
+
+from tools.postprocess import contamination_reference_evidence as evidence
+from tools.postprocess import contamination_review as review
+
+root = Path(sys.argv[1])
+reference = root / "reference.jsonl"
+first, second, shared = (root / f"{name}.json" for name in ("first", "second", "shared"))
+cohorts = [[first, shared], [second, shared]]
+options = {"budget": 1, "candidate_window": 2, "threshold": 0.3, "ngram_size": 2}
+checks = TestCase()
+output = root / "valid-cohorts"
+with patch.object(review, "_shard_receipt", wraps=review._shard_receipt) as receipts:
+    checks.assertEqual(evidence.rerank_cohort_manifests(cohorts, reference, output, **options), 2)
+checks.assertEqual(
+    [call.args[0] for call in receipts.call_args_list],
+    [path.with_suffix(".parquet") for path in (first, shared, second)],
+)
+for number, expected_id in enumerate((2, 3), 1):
+    checks.assertEqual(pq.read_table(output / f"cohort-{number:03d}.parquet")["id"].to_pylist(), [expected_id])
+
+conflicting = json.loads(shared.read_bytes())
+conflicting["shards"][0]["sha256"] = "0" * 64
+wrong = root / "wrong.json"
+wrong.write_text(json.dumps(conflicting), encoding="utf-8")
+output = root / "wrong-cohorts"
+with patch.object(evidence, "build_review_queue", wraps=review.build_review_queue) as rank:
+    with checks.assertRaisesRegex(ValueError, "does not match manifest row count or SHA-256"):
+        evidence.rerank_cohort_manifests([[first, shared], [second, wrong]], reference, output, **options)
+rank.assert_not_called()
+checks.assertFalse(output.exists())
+
+output = root / "changed-cohorts"
+
+def change_shared_shard_after_ranking(*args, **kwargs):
+    count = review.build_review_queue(*args, **kwargs)
+    with shared.with_suffix(".parquet").open("ab") as stream:
+        stream.write(b"changed")
+    return count
+
+with patch.object(evidence, "build_review_queue", side_effect=change_shared_shard_after_ranking):
+    with checks.assertRaisesRegex(ValueError, "scored shard changed after verifying its receipt"):
+        evidence.rerank_cohort_manifests(cohorts, reference, output, **options)
+checks.assertFalse(output.exists())
+"""
+        completed = subprocess.run(
+            [sys.executable, "-c", fixture, str(self.root.resolve())],
+            cwd=Path(__file__).resolve().parents[2],
+            capture_output=True,
+            encoding="utf-8",
         )
-        for number, expected_id in enumerate((2, 3), 1):
-            self.assertEqual(pq.read_table(output / f"cohort-{number:03d}.parquet")["id"].to_pylist(), [expected_id])
-
-        conflicting = json.loads(shared.read_bytes())
-        conflicting["shards"][0]["sha256"] = "0" * 64
-        wrong = self.root / "wrong.json"
-        wrong.write_text(json.dumps(conflicting), encoding="utf-8")
-        output = self.root / "wrong-cohorts"
-        with patch.object(evidence, "build_review_queue", wraps=review.build_review_queue) as rank:
-            with self.assertRaisesRegex(ValueError, "does not match manifest row count or SHA-256"):
-                evidence.rerank_cohort_manifests([[first, shared], [second, wrong]], reference, output, **options)
-        rank.assert_not_called()
-        self.assertFalse(output.exists())
-
-        output = self.root / "changed-cohorts"
-        shared_shard = shared.with_suffix(".parquet")
-
-        def change_shared_shard_after_ranking(*args, **kwargs):
-            count = review.build_review_queue(*args, **kwargs)
-            with shared_shard.open("ab") as stream:
-                stream.write(b"changed")
-            return count
-
-        with patch.object(evidence, "build_review_queue", side_effect=change_shared_shard_after_ranking):
-            with self.assertRaisesRegex(ValueError, "scored shard changed after verifying its receipt"):
-                evidence.rerank_cohort_manifests(cohorts, reference, output, **options)
-        self.assertFalse(output.exists())
+        self.assertEqual(completed.returncode, 0, completed.stderr)
 
     def test_reference_binding_rejects_changed_reference_before_publishing_a_certificate(self):
         reference = self.root / "reference.jsonl"
