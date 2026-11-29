@@ -1,0 +1,143 @@
+{
+  "checkouts": {
+    "before": "a12339425f7ec6563bc9a34aabbc20494b81bf4a",
+    "after": "b5e8548bcabff2269193b41a6214a16f3d29f7f9"
+  },
+  "source_manifest_sha256": "c2657a8293e02946e852dd1ecf8b6c40ff041abf706e87edf35b0efef38fcb67",
+  "shared_manifest_sha256": "ce89f1183a55696b7dff14bced6bedbc308bbedb611fa71bee53a64b983c0bd0",
+  "reference_sha256": "a49e2a021856994c712d2bd577401548289bd3946f55f28edc89355b7b26e1f5",
+  "python": "3.12.14",
+  "pyarrow": "26.0.1",
+  "review_budget_per_cohort": 319,
+  "cases": {
+    "native-rolling": {
+      "cohort_rows": 105567,
+      "shard_appearances": 12,
+      "distinct_shards": 4,
+      "bytes_hashed_per_arm": 5142226,
+      "cohorts": 4,
+      "runs": [
+        {
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": {
+            "seconds": 4.4262287999736145,
+            "peak_process_tree_rss_mib": 257.7890625,
+            "missed_rss_samples": 0
+          },
+          "after": {
+            "seconds": 4.399433000013232,
+            "peak_process_tree_rss_mib": 246.6484375,
+            "missed_rss_samples": 0
+          }
+        },
+        {
+          "order": [
+            "after",
+            "before"
+          ],
+          "after": {
+            "seconds": 4.329140999936499,
+            "peak_process_tree_rss_mib": 248.7578125,
+            "missed_rss_samples": 0
+          },
+          "before": {
+            "seconds": 4.514066000003368,
+            "peak_process_tree_rss_mib": 256.51953125,
+            "missed_rss_samples": 0
+          }
+        },
+        {
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": {
+            "seconds": 4.526887099957094,
+            "peak_process_tree_rss_mib": 254.390625,
+            "missed_rss_samples": 0
+          },
+          "after": {
+            "seconds": 4.385465499944985,
+            "peak_process_tree_rss_mib": 259.67578125,
+            "missed_rss_samples": 0
+          }
+        }
+      ],
+      "median_seconds": {
+        "before": 4.514066000003368,
+        "after": 4.385465499944985
+      },
+      "all_certified_queues_equal": true
+    },
+    "scaled-with-common-pool": {
+      "cohort_rows": 4584421,
+      "shard_appearances": 8,
+      "distinct_shards": 5,
+      "bytes_hashed_per_arm": 150078694,
+      "cohorts": 4,
+      "runs": [
+        {
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": {
+            "seconds": 5.224689699942246,
+            "peak_process_tree_rss_mib": 476.42578125,
+            "missed_rss_samples": 0
+          },
+          "after": {
+            "seconds": 4.201293700025417,
+            "peak_process_tree_rss_mib": 516.3515625,
+            "missed_rss_samples": 0
+          }
+        },
+        {
+          "order": [
+            "after",
+            "before"
+          ],
+          "after": {
+            "seconds": 4.233070399961434,
+            "peak_process_tree_rss_mib": 497.0,
+            "missed_rss_samples": 0
+          },
+          "before": {
+            "seconds": 5.2675865000346676,
+            "peak_process_tree_rss_mib": 380.1875,
+            "missed_rss_samples": 1
+          }
+        },
+        {
+          "order": [
+            "before",
+            "after"
+          ],
+          "before": {
+            "seconds": 5.352412500069477,
+            "peak_process_tree_rss_mib": 392.58203125,
+            "missed_rss_samples": 0
+          },
+          "after": {
+            "seconds": 4.196220200043172,
+            "peak_process_tree_rss_mib": 363.17578125,
+            "missed_rss_samples": 0
+          }
+        }
+      ],
+      "median_seconds": {
+        "before": 5.2675865000346676,
+        "after": 4.201293700025417
+      },
+      "all_certified_queues_equal": true
+    }
+  },
+  "conflicting_receipt": {
+    "reason": "scored shard does not match manifest row count or SHA-256",
+    "returncode": 2,
+    "output_created": false
+  }
+}

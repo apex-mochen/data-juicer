@@ -101,8 +101,13 @@ def replay(args):
                 expected = pq.read_table(outputs["before"] / filename)
                 actual = pq.read_table(outputs["after"] / filename)
                 assert len(actual) == 319 and actual.equals(expected, check_metadata=True)
+                certificate = json.loads(actual.schema.metadata[b"reference_evidence"])
+                assert certificate["certified_against_tail"] and "score_reference_provenance" in certificate
             runs.append(run)
         counts = count_inputs(cohorts)
+        if args.reuse_receipts_in_control:
+            counts.pop("bytes_to_hash_without_reuse")
+            counts["bytes_hashed_per_arm"] = counts.pop("bytes_to_hash_with_reuse")
         medians = {arm: median(run[arm]["seconds"] for run in runs) for arm in checkouts}
         result["cases"][name] = counts | {
             "cohorts": len(cohorts),
@@ -138,4 +143,5 @@ if __name__ == "__main__":
     for name in ("before", "after", "manifest", "shared-manifest", "reference", "output"):
         parser.add_argument(f"--{name}", required=True, type=lambda value: Path(value).resolve())
     parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--reuse-receipts-in-control", action="store_true")
     replay(parser.parse_args())

@@ -1243,3 +1243,16 @@ The native case constructs four cohorts, each omitting one of the four source pa
 | Expanded shared pool | 4,584,421 | 557.79 and 143.13 MiB | 5.687 and 5.257 s | 461 and 484 MiB |
 
 The row counts include the shared data once per cohort. The checksum column sums the sizes of the files hashed by each verification strategy. The 24 paired 319-row queues matched in order, scores, source evidence and certificate metadata. A conflicting checksum declared for a previously verified path caused the strict CLI to return an error with zero queues published. A regression test also rewrites a shared shard between cohort selections and checks that version validation aborts the whole batch. [Raw paired timings and rejection result](overlapping-cohort-receipt-results.json)
+
+### Reuse exact shortlists for shared score shards
+
+Both revisions in this replay verify each shared shard's receipt once. The candidate also retains the exact top `candidate_window + 1` rows or distinct IDs for a shared shard. A row outside that prefix has at least that many rows or distinct IDs ahead of it in any cohort containing the shard. Each cohort merges the shard shortlists in its own manifest order, checks the scoring provenance across all its inputs, and keeps its own budget and tail certificate. The cached shortlist is released after the last cohort that uses the shard.
+
+Repeat the preceding command with `--before ../overlapping-cohort-receipts --after ../shared-cohort-ranking --reuse-receipts-in-control` and a fresh output directory. The workloads, receipts, reference file, candidate window and review budget are identical to the receipt replay.
+
+| Four-cohort workload | Rows summed across cohorts | Median time before and after | Peak RSS before and after |
+| --- | ---: | ---: | ---: |
+| Native rolling cohorts | 105,567 | 4.514 and 4.385 s | 258 and 260 MiB |
+| Expanded shared pool | 4,584,421 | 5.268 and 4.201 s | 476 and 516 MiB |
+
+The expanded workflow spent 20.2% less wall time across three alternating pairs. All 24 paired 319-row queues matched in order, scores, reference matches and certificate metadata. Each output carried a verified reference binding and a certificate against the withheld tail. A shared shard with a conflicting receipt still caused the CLI to reject the whole batch. The regression test counts the shared scan, checks ties when a shard changes position across cohorts and verifies provenance across cached and fresh scores. [Raw paired timings and rejection result](shared-cohort-ranking-results.json)
