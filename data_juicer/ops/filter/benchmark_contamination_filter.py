@@ -1,25 +1,35 @@
 import gzip
 import hashlib
+import heapq
+import io
 import json
 import logging
+import math
 import os
 import re
+import tempfile
 import unicodedata
+from itertools import islice
+from pathlib import Path
 
 import numpy as np
 import pyarrow as pa
+import pyarrow.compute as pc
 
 from data_juicer.utils.constant import Fields, StatsKeys
 from data_juicer.utils.contamination_provenance import (
     contamination_provenance_key,
     contamination_score_provenance,
 )
+from data_juicer.utils.ray_utils import is_ray_mode
 
-from ..base_op import OPERATORS, Filter
+from ..base_op import DEFAULT_BATCH_SIZE, OPERATORS, Filter
 
 logger = logging.getLogger(__name__)
 
 OP_NAME = "benchmark_contamination_filter"
+INDEX_CACHE_VERSION = 1
+INDEX_DTYPE = np.dtype("<u8")
 
 
 @OPERATORS.register_module(OP_NAME)
@@ -43,6 +53,8 @@ class BenchmarkContaminationFilter(Filter):
     memory footprint small enough to be shared by many worker processes.
     """
 
+    _NON_FINGERPRINT_ATTRS = Filter._NON_FINGERPRINT_ATTRS | {"trace_order"}
+
     def __init__(
         self,
         benchmark_path: str = None,
@@ -55,6 +67,8 @@ class BenchmarkContaminationFilter(Filter):
         contamination_ratio_key: str = StatsKeys.contamination_ratio,
         contamination_ngram_count_key: str = StatsKeys.contamination_ngram_count,
         *args,
+        index_cache_dir: str = None,
+        trace_order: str = "input",
         record_score_provenance: bool = False,
         **kwargs,
     ):
@@ -105,6 +119,14 @@ class BenchmarkContaminationFilter(Filter):
             sample contaminated against its benchmark.
         :param contamination_ngram_count_key: the stats field that
             stores the number of matching n-grams.
+        :param index_cache_dir: optional local directory for reusing reference
+            indexes across runs. Entries are keyed by reference content and
+            indexing settings. Set to None to disable the cache. Entries can
+            be removed between runs to reclaim disk space.
+        :param trace_order: order of rejected rows in the standalone trace.
+            ``input`` records rows in input order. ``highest_overlap`` ranks
+            rows by descending contamination ratio, then by matching n-gram
+            count and input order. Both respect the configured trace limit.
         :param record_score_provenance: recompute scores from the current text
             and record a digest of the effective reference index and scoring
             settings alongside them. Useful when merging independently scored
@@ -119,6 +141,10 @@ class BenchmarkContaminationFilter(Filter):
             raise ValueError(f"ngram_size must be a positive integer, got {ngram_size}")
         if threshold < 0:
             raise ValueError(f"threshold must be non-negative, got {threshold}")
+        if trace_order not in ("input", "highest_overlap"):
+            raise ValueError(f"trace_order must be 'input' or 'highest_overlap', got {trace_order!r}")
+        if trace_order == "highest_overlap" and is_ray_mode():
+            raise ValueError("trace_order='highest_overlap' is supported by the standalone executor")
 
         self.benchmark_path = benchmark_path
         self.benchmark_text_key = benchmark_text_key
@@ -129,6 +155,8 @@ class BenchmarkContaminationFilter(Filter):
         self.threshold = threshold
         self.contamination_ratio_key = contamination_ratio_key
         self.contamination_ngram_count_key = contamination_ngram_count_key
+        self.index_cache_dir = Path(index_cache_dir) if index_cache_dir else None
+        self.trace_order = trace_order
         self._provenance_key = contamination_provenance_key(contamination_ratio_key)
         if record_score_provenance and self._provenance_key == contamination_ngram_count_key:
             raise ValueError("contamination_ngram_count_key conflicts with the score provenance field")
@@ -168,16 +196,107 @@ class BenchmarkContaminationFilter(Filter):
         if not os.path.exists(benchmark_path):
             raise ValueError(f"benchmark file {benchmark_path!r} does not exist")
 
-        hashes = []
-        for raw_text in self._iter_benchmark_texts(benchmark_path):
-            text = self._normalize(raw_text)
-            hashes.append(self._ngram_hashes(text))
+        lower_path = str(benchmark_path).lower()
+        compressed = lower_path.endswith(".gz")
+        plain_path = lower_path.removesuffix(".gz")
+        suffix = next((ext for ext in (".jsonl", ".json", ".txt") if plain_path.endswith(ext)), None)
+        if suffix is None:
+            raise ValueError(
+                f"unsupported benchmark file format: {benchmark_path!r}. Supported "
+                "formats are .jsonl, .json and .txt, optionally gzipped."
+            )
+
+        # Hash then parse the same open file even if its path is replaced.
+        with open(benchmark_path, "rb") as source:
+            cache_path = None
+            if self.index_cache_dir is not None:
+                original = os.fstat(source.fileno())
+                cache_path = self._index_cache_path(source, suffix, compressed)
+                cached = self._read_cached_index(cache_path)
+                if cached is not None:
+                    self._check_reference_version(source, original, benchmark_path)
+                    return cached
+                source.seek(0)
+
+            reader = gzip.GzipFile(fileobj=source) if compressed else source
+            with io.TextIOWrapper(reader, encoding="utf-8") as text_stream:
+                index = self._index_texts(text_stream, suffix, benchmark_path)
+                if cache_path is not None:
+                    self._check_reference_version(source, original, benchmark_path)
+                    self._write_cached_index(cache_path, index)
+            return index
+
+    def _index_cache_path(self, source, suffix, compressed):
+        settings = [
+            INDEX_CACHE_VERSION,
+            unicodedata.unidata_version,
+            suffix,
+            compressed,
+            self.benchmark_text_key,
+            self.ngram_size,
+            self.tokenization,
+            self.lowercase,
+            self.normalize_whitespace,
+        ]
+        digest = hashlib.sha256(json.dumps(settings).encode("utf-8"))
+        for block in iter(lambda: source.read(1024 * 1024), b""):
+            digest.update(block)
+        return self.index_cache_dir / f"benchmark-ngram-{digest.hexdigest()}.bin"
+
+    @staticmethod
+    def _check_reference_version(source, original, benchmark_path):
+        current = os.fstat(source.fileno())
+        if (current.st_size, current.st_mtime_ns) != (original.st_size, original.st_mtime_ns):
+            raise ValueError(f"benchmark file {benchmark_path!r} changed while being read")
+
+    @staticmethod
+    def _read_cached_index(path):
+        try:
+            entry = path.read_bytes()
+        except FileNotFoundError:
+            return None
+        except OSError as exc:
+            logger.warning("could not read benchmark index cache %s: %s", path, exc)
+            return None
+
+        checksum_length = hashlib.sha256().digest_size
+        payload = memoryview(entry)[checksum_length:]
+        checksum = hashlib.sha256(path.name.encode("ascii"))
+        checksum.update(payload)
+        if len(payload) % INDEX_DTYPE.itemsize or entry[:checksum_length] != checksum.digest():
+            logger.warning("rebuilding invalid benchmark index cache %s", path)
+            return None
+        return np.frombuffer(payload, dtype=INDEX_DTYPE)
+
+    @staticmethod
+    def _write_cached_index(path, index):
+        payload = index.astype(INDEX_DTYPE, copy=False)
+        checksum = hashlib.sha256(path.name.encode("ascii"))
+        checksum.update(payload)
+        temp_path = None
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(dir=path.parent, suffix=".tmp", delete=False) as stream:
+                temp_path = Path(stream.name)
+                stream.write(checksum.digest())
+                stream.write(payload)
+            os.replace(temp_path, path)
+        except OSError as exc:
+            logger.warning("could not write benchmark index cache %s: %s", path, exc)
+            if temp_path is not None:
+                try:
+                    temp_path.unlink(missing_ok=True)
+                except OSError as cleanup_error:
+                    logger.warning("could not remove temporary benchmark index %s: %s", temp_path, cleanup_error)
+
+    def _index_texts(self, source, suffix, benchmark_path):
+        hashes = [self._ngram_hashes(self._normalize(text)) for text in self._iter_benchmark_texts(source, suffix)]
 
         if not hashes:
             logger.warning(
                 "benchmark file %r contains no usable text, %s " "will keep every sample.", benchmark_path, OP_NAME
             )
-            return empty
+            return np.empty(0, dtype=np.uint64)
 
         merged = np.concatenate(hashes)
         if merged.size == 0:
@@ -189,63 +308,48 @@ class BenchmarkContaminationFilter(Filter):
                 benchmark_path,
                 OP_NAME,
             )
-            return empty
+            return np.empty(0, dtype=np.uint64)
 
         index = np.unique(merged)
         logger.info("%s indexed %d distinct %d-grams from %r", OP_NAME, index.size, self.ngram_size, benchmark_path)
         return index
 
-    def _iter_benchmark_texts(self, path):
+    def _iter_benchmark_texts(self, source, suffix):
         """Yield the raw text of every benchmark record."""
-        lower = path.lower()
-        opener = gzip.open if lower.endswith(".gz") else open
-
-        if lower.endswith(".txt") or lower.endswith(".txt.gz"):
-            with opener(path, "rt", encoding="utf-8") as fin:
-                for line in fin:
-                    line = line.strip()
-                    if line:
-                        yield line
+        if suffix == ".txt":
+            for line in source:
+                line = line.strip()
+                if line:
+                    yield line
             return
 
-        if lower.endswith(".jsonl") or lower.endswith(".jsonl.gz"):
-            with opener(path, "rt", encoding="utf-8") as fin:
-                for line in fin:
-                    line = line.strip()
-                    if not line:
-                        continue
-                    record = json.loads(line)
-                    text = self._pick_text(record)
-                    if text:
-                        yield text
-            return
-
-        if lower.endswith(".json") or lower.endswith(".json.gz"):
-            with opener(path, "rt", encoding="utf-8") as fin:
-                payload = json.load(fin)
-            if isinstance(payload, dict):
-                if self.benchmark_text_key in payload:
-                    # a single record, e.g. {"text": "..."}
-                    payload = [payload]
-                else:
-                    # a wrapper object, e.g. {"data": [{...}, {...}]}
-                    records = []
-                    for value in payload.values():
-                        if isinstance(value, list):
-                            records.extend(value)
-                        else:
-                            records.append(value)
-                    payload = records
-            for record in payload:
-                text = self._pick_text(record)
+        if suffix == ".jsonl":
+            for line in source:
+                if not line.strip():
+                    continue
+                text = self._pick_text(json.loads(line))
                 if text:
                     yield text
             return
 
-        raise ValueError(
-            f"unsupported benchmark file format: {path!r}. Supported "
-            "formats are .jsonl, .json and .txt, optionally gzipped."
-        )
+        payload = json.load(source)
+        if isinstance(payload, dict):
+            if self.benchmark_text_key in payload:
+                # A single record, e.g. {"text": "..."}.
+                payload = [payload]
+            else:
+                # A wrapper object, e.g. {"data": [{...}, {...}]}.
+                records = []
+                for value in payload.values():
+                    if isinstance(value, list):
+                        records.extend(value)
+                    else:
+                        records.append(value)
+                payload = records
+        for record in payload:
+            text = self._pick_text(record)
+            if text:
+                yield text
 
     def _pick_text(self, record):
         """Extract the text to match from one benchmark record."""
@@ -278,24 +382,18 @@ class BenchmarkContaminationFilter(Filter):
             text = re.sub(r"\s+", " ", text).strip()
         return text
 
-    def _tokenize(self, text):
-        """Split a text into the units that n-grams are built from."""
-        if self.tokenization == "word":
-            return text.split()
-        return list(text)
-
     def _ngram_hashes(self, text):
         """Return the hashes of all n-grams of a normalized text."""
-        tokens = self._tokenize(text)
         size = self.ngram_size
-        if len(tokens) < size:
-            return np.empty(0, dtype=np.uint64)
-
-        # joining with a space keeps word n-grams unambiguous, while char
-        # n-grams must stay contiguous
-        separator = " " if self.tokenization == "word" else ""
-        ngrams = [separator.join(tokens[i : i + size]) for i in range(len(tokens) - size + 1)]
-        return np.fromiter((self._hash(ngram) for ngram in ngrams), dtype=np.uint64, count=len(ngrams))
+        if self.tokenization == "char":
+            count = max(0, len(text) - size + 1)
+            hashes = (self._hash(text[i : i + size]) for i in range(count))
+        else:
+            tokens = text.split()
+            count = max(0, len(tokens) - size + 1)
+            # Keep word boundaries in the hash input.
+            hashes = (self._hash(" ".join(tokens[i : i + size])) for i in range(count))
+        return np.fromiter(hashes, dtype=np.uint64, count=count)
 
     @staticmethod
     def _hash(text):
@@ -351,3 +449,95 @@ class BenchmarkContaminationFilter(Filter):
 
     def process_single(self, sample):
         return sample[Fields.stats][self.contamination_ratio_key] <= self.threshold
+
+    @staticmethod
+    def _ratio_mask(stats, ratio_key, threshold):
+        return pc.less_equal(pc.struct_field(stats, [ratio_key]), threshold)
+
+    def _rejected_batches(self, dataset, ratio_key, threshold):
+        """Yield the score batches and positions of rejected logical rows."""
+        projected = dataset.with_format("arrow", columns=[Fields.stats])
+        offset = 0
+        batch_size = self.batch_size if self.batch_size and self.batch_size > 0 else DEFAULT_BATCH_SIZE
+        for batch in projected.iter(batch_size=batch_size):
+            stats = batch[Fields.stats]
+            rejected = pc.indices_nonzero(pc.invert(self._ratio_mask(stats, ratio_key, threshold)))
+            if len(rejected):
+                yield offset, stats, rejected
+            offset += batch.num_rows
+
+    def _rejection_ranks(self, batches, ratio_key):
+        count_key = self.contamination_ngram_count_key
+        for offset, stats, rejected in batches:
+            ratios = pc.take(pc.struct_field(stats, [ratio_key]), rejected).to_pylist()
+            count_field = stats.type.get_field_index(count_key)
+            if count_field >= 0 and pa.types.is_integer(stats.type[count_field].type):
+                counts = pc.take(pc.struct_field(stats, [count_key]), rejected).to_pylist()
+            else:
+                counts = [0] * len(rejected)
+            for index, ratio, count in zip(rejected.to_pylist(), ratios, counts):
+                # Earlier logical rows win ties, regardless of physical shards.
+                yield (-math.inf if math.isnan(ratio) else ratio, count or 0, -(offset + index))
+
+    def _trace_rejections(self, tracer, dataset, ratio_key, threshold):
+        if tracer.is_collection_complete(self._name):
+            return
+        batches = self._rejected_batches(dataset, ratio_key, threshold)
+        if self.trace_order == "highest_overlap":
+            ranks = heapq.nlargest(tracer.show_num, self._rejection_ranks(batches, ratio_key))
+            positions = (-index for _, _, index in ranks)
+        else:
+            positions = (offset + index for offset, _, rejected in batches for index in rejected.to_pylist())
+
+        # Decode complete records only for trace entries.
+        for index in islice(positions, tracer.show_num):
+            if not tracer.collect_filter_sample(self._name, dataset[index], False):
+                break
+
+    def _can_reduce_columnar(self, dataset, original_format, ratio_key):
+        if (
+            getattr(self.process, "__wrapped__", None) != self.process_single
+            or type(self).process_single is not BenchmarkContaminationFilter.process_single
+            or original_format["type"] is not None
+            or set(original_format["columns"]) != set(dataset.column_names)
+            or Fields.stats not in dataset.column_names
+            or type(self.threshold) not in (float, int)
+            or (isinstance(self.threshold, int) and self.threshold > 2**53)
+        ):
+            return False
+
+        # The scorer writes a non-null double. Fall back for user-supplied stats
+        # with another type or missing values, so the usual predicate handles errors.
+        stats_type = dataset.data.schema.field(Fields.stats).type
+        if not pa.types.is_struct(stats_type) or stats_type.get_field_index(ratio_key) < 0:
+            return False
+        ratios = pc.struct_field(dataset.data.column(Fields.stats), [ratio_key])
+        return ratios.type == pa.float64() and not ratios.null_count
+
+    def _filter_dataset(self, dataset, *, tracer=None):
+        ratio_key = self.contamination_ratio_key
+        original_format = dataset.format
+        if not self._can_reduce_columnar(dataset, original_format, ratio_key):
+            if tracer is not None and len(dataset) and self.trace_order == "highest_overlap":
+                raise ValueError("trace_order='highest_overlap' requires columnar contamination scores")
+            return super()._filter_dataset(dataset, tracer=tracer)
+
+        # Only the score column is needed here. Keep this scan inline and avoid
+        # serializing the bound predicate (which would carry the whole index).
+        threshold = float(self.threshold)
+        filtered = dataset.with_format("arrow").filter(
+            self._ratio_mask,
+            input_columns=[Fields.stats],
+            fn_kwargs={"ratio_key": ratio_key, "threshold": threshold},
+            batched=True,
+            batch_size=self.batch_size,
+            desc=self._name + "_process",
+        )
+        filtered.set_format(
+            columns=original_format["columns"],
+            output_all_columns=original_format["output_all_columns"],
+            **original_format["format_kwargs"],
+        )
+        if tracer is not None and len(filtered) < len(dataset):
+            self._trace_rejections(tracer, dataset, ratio_key, threshold)
+        return filtered

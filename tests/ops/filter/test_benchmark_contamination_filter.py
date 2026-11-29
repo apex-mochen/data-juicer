@@ -4,14 +4,19 @@ import os
 import shutil
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Barrier
 from unittest.mock import patch
 
+import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
 
 from data_juicer.core.data import NestedDataset as Dataset
 from data_juicer.core.exporter import Exporter
+from data_juicer.core.tracer import Tracer
+from data_juicer.ops.base_op import Filter
 from data_juicer.ops.filter.benchmark_contamination_filter import (
     BenchmarkContaminationFilter,
 )
@@ -126,6 +131,115 @@ class BenchmarkContaminationFilterTest(DataJuicerTestCaseBase):
         self.assertLess(stats["contamination_ratio"], 1.0)
         self.assertGreater(stats["contamination_ngram_count"], 0)
 
+    def test_run_filters_scored_rows_in_order_with_custom_ratio_key(self):
+        ratio_key = "audit.ratio"
+        dataset = Dataset.from_list(
+            [
+                {"id": index, "text": str(index), Fields.stats: {ratio_key: ratio, "other_stat": index}}
+                for index, ratio in enumerate((0.25, 0.5, 0.0, 0.75, float("nan")))
+            ]
+        ).select([2, 4, 3, 0, 1])
+        op = BenchmarkContaminationFilter(
+            contamination_ratio_key=ratio_key, threshold=0.25, batch_size=2, auto_op_parallelism=False
+        )
+        with patch.object(Filter, "_filter_dataset", side_effect=AssertionError("expected batched ratio mask")):
+            result = op.run(dataset)
+        self.assertEqual(list(result["id"]), [2, 0])
+        self.assertEqual(list(result[Fields.stats]), [{ratio_key: 0.0, "other_stat": 2}, {ratio_key: 0.25, "other_stat": 0}])
+        self.assertEqual(result.format, dataset.format)
+
+    def test_run_uses_normal_predicate_for_custom_filter(self):
+        class KeepEverySample(BenchmarkContaminationFilter):
+            def process_single(self, sample):
+                return True
+
+        dataset = Dataset.from_list([{"text": BENCH_EN}, {"text": UNRELATED_EN}])
+        op = KeepEverySample(benchmark_path=self.bench_path, auto_op_parallelism=False)
+        self.assertEqual(list(op.run(dataset)["text"]), [BENCH_EN, UNRELATED_EN])
+
+    def test_run_traces_rejected_sample_and_restores_predicate(self):
+        label = "复核\U0001f9ea"
+        dataset = Dataset.from_list(
+            [{"id": 1, "text": BENCH_EN, "label": label}, {"id": 2, "text": UNRELATED_EN, "label": "keep"}]
+        )
+        op = BenchmarkContaminationFilter(benchmark_path=self.bench_path, auto_op_parallelism=False)
+        tracer = Tracer(self.tmp_dir, op_list_to_trace=[op._name], show_num=1)
+        original = op.process
+        with patch.object(Filter, "_filter_dataset", side_effect=AssertionError("expected columnar trace")):
+            result = op.run(dataset, tracer=tracer)
+        self.assertEqual(list(result["id"]), [2])
+        self.assertIs(op.process, original)
+        entry = json.loads(Path(tracer.get_trace_file_path(op._name)).read_text(encoding="utf-8"))
+        self.assertEqual(entry["id"], 1)
+        self.assertEqual(entry["label"], label)
+        self.assertEqual(entry[Fields.stats][op.contamination_ratio_key], 1.0)
+
+    def test_run_traces_in_selected_order_and_applies_budget_across_runs(self):
+        op = BenchmarkContaminationFilter(threshold=0.2, batch_size=2, auto_op_parallelism=False)
+        dataset = Dataset.from_list(
+            [
+                {"id": index, "text": str(index), Fields.stats: {op.contamination_ratio_key: ratio}}
+                for index, ratio in enumerate((0.9, 0.0, 0.65, 0.3, 0.1))
+            ]
+        ).select([2, 1, 3, 0, 4])
+        tracer = Tracer(self.tmp_dir, op_list_to_trace=[op._name], show_num=2)
+        for _ in range(2):
+            self.assertEqual(list(op.run(dataset, tracer=tracer)["id"]), [1, 4])
+        entries = Path(tracer.get_trace_file_path(op._name)).read_text(encoding="utf-8").splitlines()
+        self.assertEqual([json.loads(line)["id"] for line in entries], [2, 3])
+
+    def test_columnar_trace_preserves_reordered_format_columns(self):
+        op = BenchmarkContaminationFilter(threshold=0.2, auto_op_parallelism=False)
+        dataset = Dataset.from_list(
+            [
+                {"id": 0, "text": BENCH_EN, Fields.stats: {op.contamination_ratio_key: 0.9}},
+                {"id": 1, "text": UNRELATED_EN, Fields.stats: {op.contamination_ratio_key: 0.0}},
+            ]
+        ).with_format(columns=["text", Fields.stats, "id"])
+        tracer = Tracer(self.tmp_dir, op_list_to_trace=[op._name], show_num=1)
+        with patch.object(Filter, "_filter_dataset", side_effect=AssertionError("expected columnar trace")):
+            result = op._filter_dataset(dataset, tracer=tracer)
+        self.assertEqual(result.format, dataset.format)
+        self.assertEqual(list(result["id"]), [1])
+        entry = json.loads(Path(tracer.get_trace_file_path(op._name)).read_text(encoding="utf-8"))
+        self.assertEqual(entry["id"], 0)
+
+    def test_trace_ranks_rejected_rows_across_batches_with_stable_ties(self):
+        op = BenchmarkContaminationFilter(
+            threshold=0.2, batch_size=2, auto_op_parallelism=False, trace_order="highest_overlap"
+        )
+        stats = [(0.9, 500), (0.0, 0), (1.0, 9), (1.0, None), (1.0, 9), (1.0, 12), (0.95, 22), (float("nan"), 1200)]
+        dataset = Dataset.from_list(
+            [
+                {
+                    "id": index,
+                    "text": str(index),
+                    Fields.stats: {op.contamination_ratio_key: ratio, op.contamination_ngram_count_key: count},
+                }
+                for index, (ratio, count) in enumerate(stats)
+            ]
+        ).select([3, 4, 6, 0, 2, 1, 5, 7])
+        tracer = Tracer(self.tmp_dir, op_list_to_trace=[op._name], show_num=3)
+        self.assertEqual(list(op.run(dataset, tracer=tracer)["id"]), [1])
+        entries = Path(tracer.get_trace_file_path(op._name)).read_text(encoding="utf-8").splitlines()
+        self.assertEqual([json.loads(line)["id"] for line in entries], [5, 4, 2])
+
+    def test_trace_order_can_reuse_existing_scores(self):
+        standard = BenchmarkContaminationFilter(benchmark_path=self.bench_path)
+        ranked = BenchmarkContaminationFilter(benchmark_path=self.bench_path, trace_order="highest_overlap")
+        self.assertEqual(standard._fingerprint_bytes(), ranked._fingerprint_bytes())
+
+    def test_run_keeps_strict_error_for_null_ratio(self):
+        op = BenchmarkContaminationFilter(auto_op_parallelism=False)
+        dataset = Dataset.from_list(
+            [
+                {"text": UNRELATED_EN, Fields.stats: {op.contamination_ratio_key: 0.0}},
+                {"text": BENCH_EN, Fields.stats: {op.contamination_ratio_key: None}},
+            ]
+        )
+        with self.assertRaises(TypeError):
+            op.run(dataset)
+
     def test_word_tokenization(self):
         op = BenchmarkContaminationFilter(benchmark_path=self.bench_path, ngram_size=8, tokenization="word")
         ds_list = [
@@ -133,6 +247,21 @@ class BenchmarkContaminationFilterTest(DataJuicerTestCaseBase):
             {"text": UNRELATED_EN},
         ]
         self.assertEqual(self._run_filter(ds_list, op), [{"text": UNRELATED_EN}])
+
+    def test_ngram_hashes_match_existing_index_format(self):
+        text = "  Ａ中\t🔬 Cafe\u0301\r\n\u3000x  "
+        for tokenization, separator in [("char", ""), ("word", " ")]:
+            for size in (1, 2, 13):
+                with self.subTest(tokenization=tokenization, size=size):
+                    op = BenchmarkContaminationFilter(tokenization=tokenization, ngram_size=size)
+                    normalized = op._normalize(text)
+                    tokens = list(normalized) if tokenization == "char" else normalized.split()
+                    expected = np.array(
+                        [op._hash(separator.join(tokens[i : i + size])) for i in range(len(tokens) - size + 1)],
+                        dtype=np.uint64,
+                    )
+                    np.testing.assert_array_equal(op._ngram_hashes(normalized), expected, strict=True)
+                    np.testing.assert_array_equal(op._ngram_hashes(""), expected[:0], strict=True)
 
     def test_benchmark_text_key(self):
         bench_path = os.path.join(self.tmp_dir, "bench_qa.jsonl")
@@ -163,6 +292,77 @@ class BenchmarkContaminationFilterTest(DataJuicerTestCaseBase):
         op = BenchmarkContaminationFilter(benchmark_path=None)
         ds_list = [{"text": BENCH_EN}, {"text": UNRELATED_EN}]
         self.assertEqual(self._run_filter(ds_list, op), ds_list)
+
+    def test_gzip_cache_hit_preserves_run_output(self):
+        path = Path(self.tmp_dir) / "compressed.jsonl.gz"
+        with gzip.open(path, "wt", encoding="utf-8") as fout:
+            fout.write(json.dumps({"text": BENCH_EN}) + "\n")
+        cache = Path(self.tmp_dir) / "cache"
+        options = dict(benchmark_path=str(path), auto_op_parallelism=False, num_proc=None)
+        uncached = BenchmarkContaminationFilter(**options)
+        BenchmarkContaminationFilter(**options, index_cache_dir=str(cache))
+        with patch.object(BenchmarkContaminationFilter, "_index_texts", side_effect=AssertionError("cache miss")):
+            reused = BenchmarkContaminationFilter(**options, index_cache_dir=str(cache))
+
+        rows = [{"text": BENCH_EN}, {"text": UNRELATED_EN}]
+        expected = uncached.run(Dataset.from_list(rows)).to_list()
+        self.assertEqual(reused.run(Dataset.from_list(rows)).to_list(), expected)
+        self.assertEqual([row["text"] for row in expected], [UNRELATED_EN])
+
+    def test_cache_key_tracks_content_and_indexing_settings(self):
+        path = Path(self.tmp_dir) / "benchmark.txt"
+        cache = Path(self.tmp_dir) / "cache"
+        options = dict(benchmark_path=str(path), index_cache_dir=str(cache), ngram_size=3)
+        path.write_text("Alpha Romeo", encoding="utf-8")
+        original = path.stat()
+        first = BenchmarkContaminationFilter(**options)
+        path.write_text("Bravo Oscar", encoding="utf-8")
+        os.utime(path, ns=(original.st_atime_ns, original.st_mtime_ns))
+        second = BenchmarkContaminationFilter(**options)
+        case_sensitive = BenchmarkContaminationFilter(**options, lowercase=False)
+
+        self.assertEqual(first._count_hits(first._ngram_hashes("alpha romeo")), 9)
+        self.assertEqual(second._count_hits(second._ngram_hashes("alpha romeo")), 0)
+        self.assertEqual(case_sensitive._count_hits(case_sensitive._ngram_hashes("Bravo Oscar")), 9)
+        self.assertEqual(case_sensitive._count_hits(case_sensitive._ngram_hashes("bravo oscar")), 5)
+        self.assertEqual(len(list(cache.glob("*.bin"))), 3)
+
+    def test_corrupt_cache_is_rebuilt_and_unusable_cache_falls_back(self):
+        cache = Path(self.tmp_dir) / "cache"
+        options = dict(benchmark_path=self.bench_path, index_cache_dir=str(cache))
+        expected = BenchmarkContaminationFilter(**options)._index
+        entry = next(cache.iterdir())
+        original = entry.read_bytes()
+        entry.write_bytes(original[:-1] + bytes([original[-1] ^ 1]))
+        rebuilt = BenchmarkContaminationFilter(**options)
+        self.assertEqual(entry.read_bytes(), original)
+        np.testing.assert_array_equal(rebuilt._index, expected)
+
+        unusable = Path(self.tmp_dir) / "not_a_directory"
+        unusable.touch()
+        with self.assertLogs(level="WARNING"):
+            fallback = BenchmarkContaminationFilter(benchmark_path=self.bench_path, index_cache_dir=str(unusable))
+        np.testing.assert_array_equal(fallback._index, expected)
+
+    def test_simultaneous_cold_builds_publish_complete_entries(self):
+        cache = Path(self.tmp_dir) / "cache"
+        options = dict(benchmark_path=self.bench_path, index_cache_dir=str(cache))
+        build = BenchmarkContaminationFilter._index_texts
+        barrier = Barrier(3, timeout=10)
+
+        def synchronized_build(operator, *args):
+            barrier.wait()
+            return build(operator, *args)
+
+        with patch.object(BenchmarkContaminationFilter, "_index_texts", synchronized_build):
+            with ThreadPoolExecutor(max_workers=3) as pool:
+                futures = [pool.submit(BenchmarkContaminationFilter, **options) for _ in range(3)]
+                indexes = [future.result()._index for future in futures]
+
+        self.assertEqual(len(list(cache.iterdir())), 1)
+        warm = BenchmarkContaminationFilter(**options)._index
+        for index in indexes:
+            np.testing.assert_array_equal(warm, index)
 
     def test_unsupported_format_raises(self):
         bad_path = os.path.join(self.tmp_dir, "bench.csv")
@@ -209,6 +409,9 @@ class BenchmarkContaminationFilterTest(DataJuicerTestCaseBase):
             BenchmarkContaminationFilter(benchmark_path=self.bench_path, tokenization="sentence")
         with self.assertRaises(ValueError):
             BenchmarkContaminationFilter(benchmark_path=self.bench_path, ngram_size=0)
+        with self.assertRaisesRegex(ValueError, "trace_order"):
+            BenchmarkContaminationFilter(benchmark_path=self.bench_path, trace_order="random")
+
     def test_second_benchmark_does_not_reuse_stats(self):
         """Two benchmarks in one recipe must not share their stats fields.
 
@@ -225,9 +428,7 @@ class BenchmarkContaminationFilterTest(DataJuicerTestCaseBase):
             fout.write(json.dumps({"text": BENCH_EN}, ensure_ascii=False) + "\n")
 
         dataset = Dataset.from_list([{"text": BENCH_EN}])
-        dataset = dataset.add_column(
-            name=Fields.stats, column=[{}] * dataset.num_rows
-        )
+        dataset = dataset.add_column(name=Fields.stats, column=[{}] * dataset.num_rows)
 
         # benchmark A is unrelated: the sample is kept and its ratio is 0
         op_a = BenchmarkContaminationFilter(benchmark_path=bench_a)
