@@ -382,3 +382,22 @@ Three rounds each run four sequential scoring CLI jobs against a cold shared ind
 | Median score-through-review time | 63.744 s | 63.748 s |
 
 All 319 injected exact copies were removed by the unchanged filter. The reservation trades overall overlap priority for GSM8K coverage. Other rows are unlabelled, and suite match counts can overlap. The [raw report](suite-reservation-results.json) records peak memory, verified inputs, and the queue results for every round.
+
+## Reuse the merged multi-suite index across scoring jobs
+
+The [shared-block revision](https://github.com/apex-mochen/data-juicer/commit/d063ed3cbc5dfe3e8f5ea15f1f7fb258130b254c) extends the existing `index_cache_dir` setting to merged suite blocks. A block stores the sorted n-gram values and their suite membership masks in two contiguous arrays. The cache key binds the on-disk version, effective named indexes, scoring settings, and block offset. Independent processes recheck the same cache entry after acquiring its lock. Cache writes are atomic and checksum-validated. The per-reference caches and merged-block caches use separate file names.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_shared_suite_index.py \
+  --before ../suite-reserved-review --after ../shared-suite-index \
+  --prepared-run ./suite-reservation-review --output ./shared-suite-index-review
+```
+
+Use the earlier suite-reservation run as input. Each arm uses the same 35,189 rows, four independent scoring jobs, two workers per job, and a strict 319-record review queue with 64 GSM8K places reserved. A cold arm starts with an empty shared cache. A warm arm copies the corresponding complete cache outside the timer. Run order alternates across two cold pairs and three warm pairs. Wall time includes spawning the scoring jobs, preparing indexes, scoring, filtering, and producing the review queue.
+
+| Cache state | Per-job merge median pipeline | Shared block median pipeline | Per-job median slowest preparation | Shared block median slowest preparation |
+| --- | ---: | ---: | ---: | ---: |
+| Cold | 18.778 s | 18.723 s | 6.390 s | 6.462 s |
+| Warm | 13.192 s | 12.726 s | 0.491 s | 0.088 s |
+
+Each candidate cold arm merged the suite block once. Each candidate warm arm loaded it with zero merges. The block added 40,966,214 bytes to the local cache. All runs matched every scored row, retained ID, and complete review record from the previous run in order. The focused suite passed 48 tests, including corruption recovery with two simultaneous cache misses and strict review after replacing a reference at the same path, size, and modification time. The [raw report](shared-suite-index-results.json) includes each scoring job's preparation time and the full pipeline timing.
