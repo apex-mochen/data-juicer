@@ -1039,3 +1039,26 @@ The harness starts a fresh local Ray session in each scoring CLI, writes the sig
 | Retained Parquet bytes per run | 1,379,765 | 1,262,824 |
 
 All three Ray pairs matched every signed score, all 8,396 retained records projected to their source columns, and every field of the 319-record ordered review queue. The retained Parquet shrank by 8.48%. Runtime varied by pair, with a 0.090 s median difference. The [raw report](ray-retained-schema-results.json) includes alternated timing order, output digests, and the standalone diagnostic runs.
+
+## Share one reference scan across separate review queues
+
+Several data batches may have separate review budgets and use the same reference and n-gram settings. Build their pooled shortlists independently. The batch evidence command indexes the union of candidate texts, uses one exact scan of the reference JSONL, and certifies each queue against its own pooled boundary before publishing the output directory. The full payload is read one shortlist at a time.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_batched_evidence.py \
+  --checkout ../batched-reference-evidence \
+  --manifest ./ray-retained-schema-replay/round-0/ray_fixed/scored.parquet/manifest.json \
+  --reference ./contamination-run/reference.jsonl \
+  --full-evidence ./reference-evidence-run/mixed/all-evidence.parquet \
+  --output ./batched-evidence-replay --queue-counts 1 2 4 --candidate-window 4096 --budget 319 --repeats 3
+```
+
+The [benchmark checkout](https://github.com/apex-mochen/data-juicer/commit/cc7e4343b7e3f9dae5804d16a3143a507044b3ad) uses four native signed score shards covering 35,189 records. The timing starts from prepared pooled shortlists, includes CLI startup, reference verification and Parquet publication, and compares sequential independent jobs with one batched job. Each queue uses 319 places and up to 4,096 candidates plus its proof boundary.
+
+| Independent queues | Separate median | Batch median | Separate to batch peak RSS |
+| ---: | ---: | ---: | ---: |
+| 1 | 3.457 s | 3.411 s | 256.9 to 254.8 MiB |
+| 2 | 6.844 s | 4.224 s | 257.3 to 350.6 MiB |
+| 4 | 13.770 s | 5.729 s | 257.0 to 525.9 MiB |
+
+The four-queue median fell 58.39%. All 21 timed queue pairs matched in content, order and certification metadata. Full ranking of the 26,793 eligible records from the prior exact evidence pass reproduced the selected rows and reference evidence for all 21 queues. The [focused patch](https://github.com/apex-mochen/data-juicer/commit/5938d1dc39b367534dac7fde5775687e9e909f74) is based directly on #1286. [Raw timings, input digests, and certified prefixes](batched-reference-evidence-results.json)
