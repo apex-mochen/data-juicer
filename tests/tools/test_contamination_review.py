@@ -763,6 +763,31 @@ pq.write_table(pa.Table.from_pylist(rows), sys.argv[2])
         self.assertEqual(legacy["id"].to_pylist(), [1])
         self.assertTrue(json.loads(legacy.schema.metadata[b"reference_evidence"])["certified_against_tail"])
 
+        rescored = self.root / "rescored.parquet"
+        completed = subprocess.run(
+            [sys.executable, "-c", score_fixture, str(changed_reference), str(rescored)],
+            cwd=Path(__file__).resolve().parents[2],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        rescored_manifest = self.root / "rescored.json"
+        self.review.write_shard_manifest([rescored], rescored_manifest)
+        completed = self.run_evidence(
+            changed_reference,
+            "--shard-manifest",
+            rescored_manifest,
+            "--candidate-window",
+            3,
+            "--budget",
+            1,
+            "--threshold",
+            0.3,
+            "--require-reference-provenance",
+        )
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        self.assertEqual(pq.read_table(self.output)["id"].to_pylist(), [3])
+
         completed = self.run_evidence(reference, *options, "--require-reference-provenance")
         self.assertEqual(completed.returncode, 0, completed.stderr)
         verified = pq.read_table(self.output)
