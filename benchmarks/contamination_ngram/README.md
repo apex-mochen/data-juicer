@@ -168,3 +168,33 @@ python benchmarks/contamination_ngram/benchmark_review_queue_provenance.py \
 ```
 
 Each Data-Juicer job builds its reference index independently and records the scoring digest. The replay compares every overlap ratio, match count, and row ID with the prior scores. It compares the 319 selected records with the prior queue, excluding the new digest field. Two additional scoring jobs use a different reference and a different normalization setting, respectively. The strict merge must reject each mismatch and unsigned inputs without replacing the previously published queue.
+
+### Measure the cost of strict provenance
+
+Use one Data-Juicer checkout at the revision in the [paired results](review-provenance-cost-results.json). To replay the same order as the recorded run, supply `combined.parquet` from the ranked-trace experiment and `reference.jsonl` from the columnar-mask experiment.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_review_provenance_cost.py \
+  --checkout ../review-provenance --query ./ranked-run/combined.parquet \
+  --reference ./columnar-mask-run/reference.jsonl --output ./provenance-cost-run
+```
+
+Alternatively, replace `--query` and `--reference` with `--corpus mixed-corpus/input.parquet` to prepare the same query and reference collections directly in their original sampling order. This path needs only the public corpus preparation above and the tested checkout.
+
+Each pair uses the same shard boundaries, two workers per scoring job, a 319-record budget, and fresh reference indexes. Strict mode records the digest when scoring and requires it at merge. Execution order alternates across pairs. The total is the sum of subprocess wall times, including startup, four independent index builds, scoring, and the review write. Each pair checks all score and count values and the ordered retained and review records. The review comparison excludes the new provenance field.
+
+| Mode | Median full pipeline | Input rows/s | Max sampled RSS | Scored shard size |
+| --- | ---: | ---: | ---: | ---: |
+| Unsigned | 77.791 s | 452.4 | 967 MiB | 4,993,151 bytes |
+| Strict provenance | 78.516 s | 448.2 | 966 MiB | 7,389,067 bytes |
+
+All three pairs matched all 35,189 scores and counts, the 8,396 retained IDs, and the 319 complete review records after excluding the digest. The strict-minus-unsigned time differences were −0.114 s, +0.387 s, and +0.883 s. The scored Parquet grew by 2,395,916 bytes because the nested digest leaf was stored as uncompressed plain text.
+
+### Isolate dictionary encoding for the digest
+
+```bash
+python benchmarks/contamination_ngram/probe_review_provenance_encoding.py \
+  --checkout ../review-provenance --run ./provenance-cost-run --output ./encoding-probe
+```
+
+The probe rewrites the four already scored shards in two arms, preserving their row groups and applying the same codec and dictionary settings to all other leaves. Enabling dictionary encoding on just the digest reduced those four rewritten files from 7,387,829 to 4,995,361 bytes. The digest column itself went from 2,393,528 bytes to 1,016 bytes. Both arms reproduced every scored record and all 319 review records in order, including the digest. These [probe results](review-provenance-encoding-results.json) measure an isolated PyArrow rewrite. The Data-Juicer CLI writer in the paired benchmark uses the original encoding.

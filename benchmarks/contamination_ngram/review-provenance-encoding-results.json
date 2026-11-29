@@ -1,0 +1,14 @@
+{
+  "original_scored_bytes": 7389067,
+  "queue_rows": 319,
+  "plain": {
+    "scored_bytes": 7387829,
+    "provenance_column_bytes": 2393528,
+    "all_scored_rows_and_ordered_queue_match_original": true
+  },
+  "dictionary": {
+    "scored_bytes": 4995361,
+    "provenance_column_bytes": 1016,
+    "all_scored_rows_and_ordered_queue_match_original": true
+  }
+}
