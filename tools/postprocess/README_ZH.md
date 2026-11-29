@@ -45,6 +45,8 @@ python tools/postprocess/contamination_review.py \
 
 同一盘符上的分片路径相对于清单所在目录保存。保持目录结构即可搬迁这批产物。清单模式先读取每个文件校验摘要，再进行排名。文件缺失、内容变化或行数不符时，工具保留已有复核结果。
 
+指定 `--unique-id-key` 后，清单中的每份文件仍会校验。字节完全相同的副本只按清单顺序的第一份参与排名。
+
 [Datasets 5.1.0](https://github.com/huggingface/datasets/releases/tag/5.1.0) 为嵌套标量列启用了压缩和字典编码，可减少重复摘要的存储开销。逻辑字段类型和摘要一致时，复核工具可以同时读取普通编码和字典编码的分片。
 
 

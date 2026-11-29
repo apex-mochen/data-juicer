@@ -960,6 +960,46 @@ pq.write_table(pa.Table.from_pylist(rows), sys.argv[2])
         with self.assertRaisesRegex(ValueError, "exactly once"):
             self.review.build_review_queue(None, self.output, budget=2, threshold=0.3, shard_manifest=manifest)
 
+    def test_id_aware_manifest_ranks_only_the_earliest_identical_shard(self):
+        first = self.write_shard("first.parquet", [(1, 0.9, 8), (2, 0.9, 8)])
+        retry = self.root / "retry.parquet"
+        shutil.copyfile(first, retry)
+        other = self.write_shard("other.parquet", [(3, 0.9, 8), (2, 1.0, 9)])
+        manifest = self.root / "run.json"
+        self.review.write_shard_manifest([retry, other, first], manifest)
+        options = dict(budget=3, threshold=0.3, unique_id_key="id")
+        self.review.build_review_queue([retry, other, first], self.output, **options)
+        expected = pq.read_table(self.output)
+
+        with patch.object(self.review, "_scan_scores", wraps=self.review._scan_scores) as scan:
+            self.review.build_review_queue(None, self.output, shard_manifest=manifest, **options)
+            self.assertEqual(scan.call_args.args[0], [retry, other])
+        self.assertTrue(expected.equals(pq.read_table(self.output), check_metadata=True))
+        self.assertEqual(expected["id"].to_pylist(), [2, 1, 3])
+
+        with patch.object(self.review, "_scan_scores", wraps=self.review._scan_scores) as scan:
+            self.review.build_review_queue(None, self.output, shard_manifest=manifest, budget=4, threshold=0.3)
+            self.assertEqual(scan.call_args.args[0], [retry, other, first])
+        self.assertEqual(pq.read_table(self.output)["id"].to_pylist(), [2, 1, 2, 3])
+
+        previous = self.output.read_bytes()
+        load = self.review._load_candidates
+
+        def replace_skipped_copy(*args):
+            queue = load(*args)
+            self.write_shard(first.name, [(4, 0.9, 8), (2, 0.9, 8), (5, 0.4, 3)])
+            return queue
+
+        with patch.object(self.review, "_load_candidates", side_effect=replace_skipped_copy):
+            with self.assertRaisesRegex(ValueError, "changed during selection"):
+                self.review.build_review_queue(None, self.output, shard_manifest=manifest, **options)
+        self.assertEqual(self.output.read_bytes(), previous)
+
+        self.write_shard(first.name, [(4, 0.9, 8), (2, 0.9, 8)])
+        with self.assertRaisesRegex(ValueError, "SHA-256"):
+            self.review.build_review_queue(None, self.output, shard_manifest=manifest, **options)
+        self.assertEqual(self.output.read_bytes(), previous)
+
     def test_rejects_replaced_input_before_publishing(self):
         shard = self.write_shard("a.parquet", [(1, 0.7, 10)])
         load = self.review._load_candidates

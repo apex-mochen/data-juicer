@@ -113,6 +113,8 @@ python tools/postprocess/contamination_review.py \
 
 Paths on the same drive are relative to the manifest directory. Keep the same directory layout to move the run. If each scoring job has its own manifest, pass their paths to `--shard-manifest` in job order to share one budget. Manifest review reads each file to verify its checksum before ranking, and preserves any existing queue if a file is missing, changed, or has a different row count. The manifest pins the exported files, while score provenance checks which reference and settings produced their scores.
 
+With `--unique-id-key`, all manifest files are still verified. For byte-identical copies, only the first copy in manifest order participates in ranking.
+
 Use `--group-key language --reserve-group zh 80` to reserve up to 80 slots for flagged records whose top-level `language` field equals `zh`. Repeat `--reserve-group VALUE COUNT` for other values of the same column. The queue fills unused slots from the global ranking and presents the selected records in global score order. Group and suite reservations share the same overall budget.
 
 For a shortlist scored against one JSONL reference with character n-grams, record the best matching reference line for each candidate.

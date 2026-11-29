@@ -568,11 +568,18 @@ def build_review_queue(
     if budget <= 0 or batch_size <= 0 or math.isnan(threshold) or threshold < 0:
         raise ValueError("use a positive budget and batch size and a non-negative threshold")
 
-    versions = [_file_version(shard) for shard in shards]
+    versions = {shard: _file_version(shard) for shard in shards}
     if receipts is not None:
+        unique_shards = {}
         for shard, receipt in zip(shards, receipts, strict=True):
             if _shard_receipt(shard) != receipt:
                 raise ValueError(f"scored shard does not match manifest row count or SHA-256: {shard}")
+            if unique_id_key is not None:
+                unique_shards.setdefault(receipt, shard)
+        # In an ID-aware queue, the first identical shard wins every tie.
+        # Retain the versions of skipped copies so they are checked at publication.
+        if unique_shards:
+            shards = list(unique_shards.values())
     if union_payload_columns:
         shard_schemas = [pq.read_schema(shard) for shard in shards]
         schema = _union_payload_schema(shards, shard_schemas)
@@ -621,7 +628,7 @@ def build_review_queue(
         queue = _transform_queue(queue)
     with _atomic_output(output) as temporary:
         pq.write_table(queue, temporary)
-        for shard, version in zip(shards, versions, strict=True):
+        for shard, version in versions.items():
             if _file_version(shard) != version:
                 raise ValueError(f"scored shard changed during selection: {shard}")
     return queue.num_rows
