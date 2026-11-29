@@ -539,3 +539,32 @@ done
 Incremental peak is the median of the per-run process peak minus the working set before exchange. With 25% local entries the increase above the starting working set at 1.6 million entries fell by 69.2 MiB. At 90% or 100% local entries, inserting most keys individually into a new dictionary was more expensive than the original dictionary copy on this machine. These synthetic graphs measure the effect of ownership skew. Its prevalence in production jobs is unknown.
 
 For the full-session control with fewer duplicate rows, pass the original 35,189-row `./contamination-run/input.parquet` to the full command. Use the original input preparation linked in the CPU MinHash section and a fresh output directory. All six runs reproduced the same expected 33,305 rows in order. Merge time changed from 221 to 206 ms. Overall throughput changed from 2,925 to 2,915 rows/s and the maximum sampled process-tree RSS changed from 3,741 to 3,768 MiB. [Scale matrix, lower-duplicate runs and checksums](results-ray-minhash-bts-merge-skew.json)
+
+### Select the parent map strategy from observed ownership
+
+Revision `fbb99c3` records foreign keys in insertion order during edge collection. When at most half the keys leave the partition, it copies the original map and deletes those keys from the copy. When most keys leave, it walks the ordered list of foreign keys and builds the smaller local map. The original complete map remains available for convergence and the next round.
+
+Repeat the commands above with `--after ../bts-merge-fbb99c3`. Run the 400,000-entry case at 25%, 50%, 75%, 90% and 100% local ownership. Run the 1,600,000-entry case at 25%, 90% and 100%. The 50% case exercises the equality boundary of the copy path. The same fields and checksums are captured for each run.
+
+| Parent entries | Local entries | Median exchange time, main and adaptive | Median incremental peak working set, main and adaptive |
+| ---: | ---: | ---: | ---: |
+| 400,000 | 25% | 96.5 and 78.3 ms | 27.5 and 15.5 MiB |
+| 400,000 | 50% | 81.5 and 66.2 ms | 25.7 and 25.7 MiB |
+| 400,000 | 75% | 67.9 and 59.5 ms | 23.9 and 23.2 MiB |
+| 400,000 | 90% | 56.1 and 52.6 ms | 22.8 and 22.5 MiB |
+| 400,000 | 100% | 48.8 and 47.0 ms | 22.1 and 22.1 MiB |
+| 1,600,000 | 25% | 384.8 and 328.5 ms | 109.6 and 60.1 MiB |
+| 1,600,000 | 90% | 217.0 and 206.6 ms | 91.1 and 91.1 MiB |
+| 1,600,000 | 100% | 179.9 and 177.0 ms | 88.2 and 88.2 MiB |
+
+The adaptive implementation saves less memory on the 25%-local graph than the first patch. It retains a list of foreign keys in the exchange. At 1.6 million entries and 90% or 100% local keys, the exchange no longer showed the time and memory increases measured on the first patch.
+
+| CPU Ray workload | Wall time, before and after | Merge time, before and after | Input throughput, before and after | Maximum sampled process-tree RSS, before and after |
+| --- | ---: | ---: | ---: | ---: |
+| 105,567 rows with repeated copies, three pairs | 19.937 and 19.746 s | 1.354 and 1.220 s | 5,295 and 5,346 rows/s | 3,991.3 and 4,034.0 MiB |
+| 35,189 original rows, first three pairs | 12.125 and 12.737 s | 0.212 and 0.246 s | 2,902 and 2,763 rows/s | 3,770.7 and 3,762.8 MiB |
+| 35,189 original rows, additional three pairs | 12.236 and 12.330 s | 0.221 and 0.222 s | 2,876 and 2,854 rows/s | 3,769.2 and 3,747.2 MiB |
+| 35,189 original rows, all six pairs | 12.152 and 12.484 s | 0.214 and 0.234 s | 2,896 and 2,819 rows/s | 3,770.7 and 3,762.8 MiB |
+| 105,567 rows, prior changes combined, one pair | 19.292 and 20.206 s | 1.304 and 1.197 s | 5,472 and 5,225 rows/s | 3,969.6 and 3,958.2 MiB |
+
+The three high-duplicate pairs each ran faster end to end. Across the six lower-duplicate pairs, overall throughput fell 2.7%. The one-pair integration test compares `f45afdd` with `ef0e386` and checks compatibility with #1291 through #1294. All 20 sessions reproduced the expected 33,305-row export in order. The standalone and integration checkouts passed 31 and 41 selected tests respectively, with three deselected in each run. [All adaptive measurements, revisions and checksums](results-ray-minhash-bts-merge-adaptive.json)
