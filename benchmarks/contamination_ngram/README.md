@@ -1169,3 +1169,20 @@ The replay copies four native scored Parquet shards to simulate repeated job out
 | 64 | 2,252,096 | 4.831 s | 1.371 s |
 
 For the verified reference evidence path, use the same command with `--before ../current-contamination-integration --after ../verified-retry-review --reference ./contamination-run/reference.jsonl --copies 64` and a fresh output directory. The [integration checkout](https://github.com/apex-mochen/data-juicer/commit/4077a6fd3857b5c322ecde00dfb75db8274e17a2) reduced median wall time from 8.208 s to 3.737 s. The full ordered queue and certificate matched the unrepeated bound review. Replacing a retry while leaving its old receipt caused both commands to reject publication and preserve the previous output. [Queue timings](verified-shard-retry-results.json) · [Verified evidence timings](verified-shard-retry-evidence-results.json)
+
+## Read legacy score structs in their stored field order
+
+The [score schema patch](https://github.com/apex-mochen/data-juicer/commit/2ee37287af40c278667b3f00fbeacaedb28fe22f) lets `--union-payload-columns` align nested score fields by name. It preserves the first shard's schema, requires matching field types and nullability, and aligns selected rows at export. The [strict evidence integration](https://github.com/apex-mochen/data-juicer/commit/6cc3eb0ed703a70c9562948d6cdc60ce9372dc49) accepts the same option with single or multiple score-manifest cohorts.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_score_schema_compatibility.py \
+  --before ../verified-retry-review --after ../legacy-score-evidence-review \
+  --manifests ./legacy-exports/default/manifest.json ./legacy-exports/ray/scored.parquet/manifest.json \
+  --reference ./contamination-run/reference.jsonl \
+  --expected-queue ./legacy-exports/default/evidence.parquet \
+  --output ./legacy-schema-replay --repeats 3
+```
+
+The input manifests came from the two-executor replay on [the integration checkpoint before export order was unified](https://github.com/apex-mochen/data-juicer/commit/f6c128d863d2cde615d54c8824192b49de3a2f56). Each covers 35,189 native rows with the same source reference binding, and the two provenance fields appear in opposite struct order. The original union reader rejected the combination. The timed control verifies the original receipts, rewrites only the mismatched shards using Arrow, then runs strict evidence review. The candidate consumes the original manifests directly.
+
+The three paired runs produced the same 319 records as the original standalone queue, including its Arrow schema, order and certificate metadata. Median manifest-to-evidence wall time was **3.816 s** with the rewrite and **3.343 s** with direct input. A separate cohort run checked that both the mixed-manifest and standalone-only cohorts produce that same exact queue. [Source digests and paired measurements](legacy-score-schema-results.json)
