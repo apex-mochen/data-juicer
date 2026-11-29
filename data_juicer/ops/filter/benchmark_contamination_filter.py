@@ -310,16 +310,24 @@ class BenchmarkContaminationFilter(Filter):
                     logger.warning("could not remove temporary benchmark index %s: %s", temp_path, cleanup_error)
 
     def _index_texts(self, source, suffix, benchmark_path):
-        hashes = [self._ngram_hashes(self._normalize(text)) for text in self._iter_benchmark_texts(source, suffix)]
+        merged = np.empty(0, dtype=np.uint64)
+        used = 0
+        has_text = False
+        for text in self._iter_benchmark_texts(source, suffix):
+            has_text = True
+            hashes = self._ngram_hashes(self._normalize(text))
+            stop = used + hashes.size
+            if stop > merged.size:
+                merged.resize(max(stop, merged.size + max(65536, merged.size // 4)))
+            merged[used:stop] = hashes
+            used = stop
 
-        if not hashes:
+        if not has_text:
             logger.warning(
                 "benchmark file %r contains no usable text, %s " "will keep every sample.", benchmark_path, OP_NAME
             )
-            return np.empty(0, dtype=np.uint64)
-
-        merged = np.concatenate(hashes)
-        if merged.size == 0:
+            return merged
+        if used == 0:
             # every benchmark document is shorter than ngram_size
             logger.warning(
                 "no %d-gram could be built from the benchmark file %r, "
@@ -330,9 +338,25 @@ class BenchmarkContaminationFilter(Filter):
             )
             return np.empty(0, dtype=np.uint64)
 
-        index = np.unique(merged)
-        logger.info("%s indexed %d distinct %d-grams from %r", OP_NAME, index.size, self.ngram_size, benchmark_path)
-        return index
+        # Reuse the sorted hash buffer and bound the mask and gather for each block.
+        merged.resize(used)
+        merged.sort()
+        written = 1
+        previous = merged[0]
+        block_size = 1024 * 1024
+        for offset in range(1, merged.size, block_size):
+            block = merged[offset : offset + block_size]
+            keep = np.empty(block.size, dtype=bool)
+            keep[0] = block[0] != previous
+            np.not_equal(block[1:], block[:-1], out=keep[1:])
+            previous = block[-1]
+            distinct = block[keep]
+            merged[written : written + distinct.size] = distinct
+            written += distinct.size
+            del block
+        merged.resize(written)
+        logger.info("%s indexed %d distinct %d-grams from %r", OP_NAME, written, self.ngram_size, benchmark_path)
+        return merged
 
     def _iter_benchmark_texts(self, source, suffix):
         """Yield the raw text of every benchmark record."""
