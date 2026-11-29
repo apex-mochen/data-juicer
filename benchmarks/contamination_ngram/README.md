@@ -136,3 +136,22 @@ The larger case copies the same four scored files 16 times to measure scale and 
 | 563,024 rows, 64 shards | 3.004 s / 907 MiB | 1.301 s / 204 MiB | 1.219 s / 197 MiB |
 
 Each cell gives the median of five runs and the largest sampled process-tree RSS. All methods selected the same 319 rows in the same order, with exact score and payload equality. The scale comparison measures replayed scored inputs during the merge stage.
+
+## Project ranking fields from wide scored shards
+
+This comparison uses the same 64-shard, 563,024-row replay and 319-row review budget. The narrow fixture keeps the original stats struct. The wide fixture adds one synthetic 128-element float32 statistics vector to each row while preserving the real ranking scores and row group boundaries. The auxiliary column accounts for 313 MiB of compressed Parquet column data across the wide input. Selected records still include the complete auxiliary vector.
+
+Use the completed review-queue benchmark as `--scored-run` and the revisions in the [projection results](review-queue-projection-results.json).
+
+```bash
+python benchmarks/contamination_ngram/benchmark_review_queue_projection.py \
+  --scored-run ./merge-review-run --before ../stats-struct --after ../ranking-leaves \
+  --output ./review-projection-run --copies 16 --vector-width 128 --budget 319 --repeats 5
+```
+
+| Workload | Read the stats struct | Read the ranking fields |
+| --- | ---: | ---: |
+| Narrow scored shards | 1.254 s / 203 MiB | 1.238 s / 207 MiB |
+| Wide scored shards | 1.795 s / 281 MiB | 1.478 s / 261 MiB |
+
+Each cell reports median CLI wall time and max sampled RSS across five runs. Both methods produced the same 319 full records within each fixture, and the narrow and wide fixtures selected the same IDs in the same order with exact score and count equality. The benchmark measures the review merge stage on previously scored inputs.

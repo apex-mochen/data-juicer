@@ -1,0 +1,187 @@
+{
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.14",
+  "dependencies": {
+    "datasets": "4.7.0",
+    "numpy": "2.2.6",
+    "psutil": "7.2.2",
+    "pyarrow": "26.0.1"
+  },
+  "revisions": {
+    "stats_struct": "0269986f795db70cfa9f221dec0793fdeba84948",
+    "ranking_leaves": "613d8db0dc4b0b66f00fda673e94f11889c5a32a"
+  },
+  "budget": 319,
+  "copies": 16,
+  "synthetic_vector_width_float32": 128,
+  "synthetic_vector_seed_for_first_shard": 20261129,
+  "auxiliary_column_compressed_bytes": 328182592,
+  "scenarios": {
+    "narrow": {
+      "rows": 563024,
+      "shards": 64,
+      "input_bytes": 79890416,
+      "trials": {
+        "stats_struct": [
+          {
+            "seconds": 1.1990040000528097,
+            "peak_process_tree_rss_mib": 193.765625,
+            "missed_rss_samples": 0,
+            "queue_sha256": "f1849159fd628932be1786ec2bffdc8dda8009e9d836eaa2a9a14fd689dbf18c"
+          },
+          {
+            "seconds": 1.2541421999922022,
+            "peak_process_tree_rss_mib": 203.21875,
+            "missed_rss_samples": 0,
+            "queue_sha256": "f1849159fd628932be1786ec2bffdc8dda8009e9d836eaa2a9a14fd689dbf18c"
+          },
+          {
+            "seconds": 1.262267499929294,
+            "peak_process_tree_rss_mib": 196.0703125,
+            "missed_rss_samples": 0,
+            "queue_sha256": "f1849159fd628932be1786ec2bffdc8dda8009e9d836eaa2a9a14fd689dbf18c"
+          },
+          {
+            "seconds": 1.2133174000773579,
+            "peak_process_tree_rss_mib": 198.04296875,
+            "missed_rss_samples": 0,
+            "queue_sha256": "f1849159fd628932be1786ec2bffdc8dda8009e9d836eaa2a9a14fd689dbf18c"
+          },
+          {
+            "seconds": 1.2566139999544248,
+            "peak_process_tree_rss_mib": 188.7421875,
+            "missed_rss_samples": 0,
+            "queue_sha256": "f1849159fd628932be1786ec2bffdc8dda8009e9d836eaa2a9a14fd689dbf18c"
+          }
+        ],
+        "ranking_leaves": [
+          {
+            "seconds": 1.207638300023973,
+            "peak_process_tree_rss_mib": 198.4453125,
+            "missed_rss_samples": 0,
+            "queue_sha256": "f1849159fd628932be1786ec2bffdc8dda8009e9d836eaa2a9a14fd689dbf18c"
+          },
+          {
+            "seconds": 1.2377795000793412,
+            "peak_process_tree_rss_mib": 186.6640625,
+            "missed_rss_samples": 0,
+            "queue_sha256": "f1849159fd628932be1786ec2bffdc8dda8009e9d836eaa2a9a14fd689dbf18c"
+          },
+          {
+            "seconds": 1.2450800999067724,
+            "peak_process_tree_rss_mib": 179.9765625,
+            "missed_rss_samples": 1,
+            "queue_sha256": "f1849159fd628932be1786ec2bffdc8dda8009e9d836eaa2a9a14fd689dbf18c"
+          },
+          {
+            "seconds": 1.238859900040552,
+            "peak_process_tree_rss_mib": 196.33984375,
+            "missed_rss_samples": 0,
+            "queue_sha256": "f1849159fd628932be1786ec2bffdc8dda8009e9d836eaa2a9a14fd689dbf18c"
+          },
+          {
+            "seconds": 1.1769089000299573,
+            "peak_process_tree_rss_mib": 206.83984375,
+            "missed_rss_samples": 0,
+            "queue_sha256": "f1849159fd628932be1786ec2bffdc8dda8009e9d836eaa2a9a14fd689dbf18c"
+          }
+        ]
+      },
+      "summary": {
+        "stats_struct": {
+          "median_seconds": 1.2541421999922022,
+          "rows_per_second": 448931.5485943306,
+          "max_rss_mib": 203.21875
+        },
+        "ranking_leaves": {
+          "median_seconds": 1.2377795000793412,
+          "rows_per_second": 454866.1534335561,
+          "max_rss_mib": 206.83984375
+        }
+      }
+    },
+    "wide": {
+      "rows": 563024,
+      "shards": 64,
+      "input_bytes": 402084032,
+      "trials": {
+        "stats_struct": [
+          {
+            "seconds": 1.7946051000617445,
+            "peak_process_tree_rss_mib": 281.2421875,
+            "missed_rss_samples": 0,
+            "queue_sha256": "4784e0b344b7e0225895193bcb2a7ac4a9c40259972d2f39925d17df6bb061da"
+          },
+          {
+            "seconds": 1.8368934000609443,
+            "peak_process_tree_rss_mib": 255.6015625,
+            "missed_rss_samples": 1,
+            "queue_sha256": "4784e0b344b7e0225895193bcb2a7ac4a9c40259972d2f39925d17df6bb061da"
+          },
+          {
+            "seconds": 1.775273900013417,
+            "peak_process_tree_rss_mib": 240.0,
+            "missed_rss_samples": 0,
+            "queue_sha256": "4784e0b344b7e0225895193bcb2a7ac4a9c40259972d2f39925d17df6bb061da"
+          },
+          {
+            "seconds": 1.7837045999476686,
+            "peak_process_tree_rss_mib": 262.49609375,
+            "missed_rss_samples": 0,
+            "queue_sha256": "4784e0b344b7e0225895193bcb2a7ac4a9c40259972d2f39925d17df6bb061da"
+          },
+          {
+            "seconds": 1.8627107999054715,
+            "peak_process_tree_rss_mib": 255.7890625,
+            "missed_rss_samples": 1,
+            "queue_sha256": "4784e0b344b7e0225895193bcb2a7ac4a9c40259972d2f39925d17df6bb061da"
+          }
+        ],
+        "ranking_leaves": [
+          {
+            "seconds": 1.516525899991393,
+            "peak_process_tree_rss_mib": 254.20703125,
+            "missed_rss_samples": 1,
+            "queue_sha256": "4784e0b344b7e0225895193bcb2a7ac4a9c40259972d2f39925d17df6bb061da"
+          },
+          {
+            "seconds": 1.5202567999949679,
+            "peak_process_tree_rss_mib": 253.49609375,
+            "missed_rss_samples": 1,
+            "queue_sha256": "4784e0b344b7e0225895193bcb2a7ac4a9c40259972d2f39925d17df6bb061da"
+          },
+          {
+            "seconds": 1.475905800005421,
+            "peak_process_tree_rss_mib": 226.19140625,
+            "missed_rss_samples": 0,
+            "queue_sha256": "4784e0b344b7e0225895193bcb2a7ac4a9c40259972d2f39925d17df6bb061da"
+          },
+          {
+            "seconds": 1.477670400054194,
+            "peak_process_tree_rss_mib": 244.4140625,
+            "missed_rss_samples": 0,
+            "queue_sha256": "4784e0b344b7e0225895193bcb2a7ac4a9c40259972d2f39925d17df6bb061da"
+          },
+          {
+            "seconds": 1.452265299973078,
+            "peak_process_tree_rss_mib": 260.51171875,
+            "missed_rss_samples": 0,
+            "queue_sha256": "4784e0b344b7e0225895193bcb2a7ac4a9c40259972d2f39925d17df6bb061da"
+          }
+        ]
+      },
+      "summary": {
+        "stats_struct": {
+          "median_seconds": 1.7946051000617445,
+          "rows_per_second": 313731.4164440014,
+          "max_rss_mib": 281.2421875
+        },
+        "ranking_leaves": {
+          "median_seconds": 1.477670400054194,
+          "rows_per_second": 381021.3698395467,
+          "max_rss_mib": 260.51171875
+        }
+      }
+    }
+  }
+}

@@ -59,7 +59,7 @@ def measure_scenario(name, shards, args, output, checkouts, overlay):
             sample = measure_cli(command, checkout, env, job / "cli.log")
             queue = pq.read_table(destination)
             assert len(queue) == args.budget
-            if mode == "full_sort" and expected is None:
+            if expected is None:
                 expected = queue
             assert queue.equals(expected), job.name
             sample["queue_sha256"] = sha256(destination)
