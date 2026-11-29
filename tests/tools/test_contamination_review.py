@@ -739,12 +739,16 @@ class ContaminationReviewTest(unittest.TestCase):
 import sys
 import pyarrow as pa
 import pyarrow.parquet as pq
+from datasets import Dataset
 from data_juicer.ops.filter.benchmark_contamination_filter import BenchmarkContaminationFilter
 from data_juicer.utils.constant import Fields
 
 op = BenchmarkContaminationFilter(benchmark_path=sys.argv[1], ngram_size=2, record_reference_provenance=True)
 rows = [op.compute_stats_single({"id": i, "text": text, Fields.stats: {}})
         for i, text in enumerate(("ab", "ay", "wxyz"), 1)]
+inferred = pa.struct(list(pa.Table.from_pylist([row[Fields.stats] for row in rows]).schema))
+declared = op._add_stats_column(Dataset.from_dict({"text": ["ab", "ay", "wxyz"]})).data.schema.field(Fields.stats).type
+assert inferred == declared
 pq.write_table(pa.Table.from_pylist(rows), sys.argv[2])
 """
         completed = subprocess.run(

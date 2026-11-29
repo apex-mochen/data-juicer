@@ -358,10 +358,10 @@ class BenchmarkContaminationFilter(Filter):
             pa.field(self.contamination_ngram_count_key, pa.int64()),
             pa.field(self.contamination_ratio_key, pa.float64()),
         ]
-        if self._score_provenance is not None:
-            fields.insert(0, pa.field(self._provenance_key, pa.string()))
         if self._reference_provenance is not None:
             fields.insert(0, pa.field(self._reference_key, pa.string()))
+        if self._score_provenance is not None:
+            fields.insert(0, pa.field(self._provenance_key, pa.string()))
         # An empty Python dict can be inferred as JSON by Datasets.
         column = pa.StructArray.from_arrays(
             [pa.nulls(len(dataset), type=field.type) for field in fields], fields=fields
