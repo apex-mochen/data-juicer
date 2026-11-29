@@ -743,3 +743,26 @@ The scaled cases repeat the four native scored shards in their original order to
 At 256 shards, all five pairs improved and median throughput increased by 27.3%. Peak review RSS across the five trials was 169.5 MiB before and 176.2 MiB after. All pairs returned identical ordered output records, including IDs and the complete score struct. An independent differential replay also matched the baseline on 128 generated cases covering physical and distinct-ID queues, overlapping suite reservations, NaNs, and unsigned counts above the signed 64-bit boundary. [Raw timings and candidate counts](review-cutoff-results.json)
 
 The [updated integration checkout](https://github.com/apex-mochen/data-juicer/commit/dd60647bb4368709fc0ec4f9b971312dd4528da5) passed 67 focused tests. The full 35,189-row score-to-review replay still reproduced the same queue across cold and warm indexes, recovered all 319 records after a shard retry, and rejected a mix of old and revised scores while preserving the existing output. Replay it with the latest integration command above, using the updated checkout and #1286 head `881194175846b340f3b01aff905fa89c11bb0c1e`.
+
+## Share large reference indexes across local scoring workers
+
+When a standalone multi-suite job uses at least four scoring workers and its reference blocks total at least 32 MiB, write one temporary snapshot and let each worker open its own read-only view. A worker receives the scorer configuration, snapshot path, and array layout. The snapshot spans the score map and is cleaned up when the map exits, including when a cached map runs a shard in the parent process. Snapshot creation failures fall back to the original worker callback. The dataset cache fingerprint uses the existing suite signature to identify the effective indexes.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_projected_score_export.py \
+  --before ../review-cutoff-integrated --after ../suite-worker-index \
+  --review-checkout ../review-cutoff-integrated --prepared-run ./suite-reservation-review \
+  --warm-cache ./contamination-tolerant-batches-run/shared_cold-0-baseline/index-cache \
+  --output ./suite-worker-index-four --compare-scorers --bytes-per-row 0 --workers 4 --repeats 5
+```
+
+Repeat with `--workers 2 --repeats 3` and a fresh output directory for the control that uses compact fingerprints and the original worker transport. The [baseline checkout](https://github.com/apex-mochen/data-juicer/commit/dd60647bb4368709fc0ec4f9b971312dd4528da5) and [candidate checkout](https://github.com/apex-mochen/data-juicer/commit/806c9e1b069dd1ce21cba0abcdbe473c7874606c) use the same 35,189 mixed-language rows, three reference suites, four concurrent jobs, and 319 review places. The timer includes process startup, scoring, Parquet export, and the review CLI through exit. Run order alternates in each series.
+
+| Workers per job | Paired runs | Median scoring | Median full pipeline | Throughput |
+| --- | ---: | ---: | ---: | ---: |
+| 4 | 5 | 6.443 to 6.129 s | 7.406 to 7.103 s | 4,751 to 4,954 rows/s |
+| 2 | 3 | 5.891 to 5.685 s | 6.854 to 6.641 s | 5,134 to 5,299 rows/s |
+
+The four-worker median throughput rose 4.3%. The slowest round went from 7.554 to 7.302 s. Aggregate process-tree peak scoring RSS was 5,230 MiB for the baseline and 5,201 MiB for the candidate. The isolated `multiprocess.reduction.ForkingPickler` probe serialized 41,000,496 bytes for the projected scorer before the change and 1,648 bytes for the new callback. The temporary snapshot held 40,966,182 bytes. RSS can include shared pages in multiple workers.
+
+All eight pairs matched the ordered per-suite scores, the 8,701 ordered retained IDs, the retained Parquet checksums, and the ordered 319-record review queue. The benchmark ran on Windows with Python 3.12.14 and Datasets 4.8.4. The upstream PR checkout passed 23 operator tests on the local CPU-only machine with the GPU cleanup stub. The integration checkout passed 69 focused tests without the stub. [Paired timings, input checksums, and serialized sizes](suite-worker-index-results.json)
