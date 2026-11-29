@@ -9,7 +9,7 @@ import sys
 from html import escape
 from pathlib import Path
 from statistics import median
-from time import perf_counter, sleep
+from time import perf_counter, process_time, sleep
 
 import psutil
 import pyarrow as pa
@@ -18,6 +18,17 @@ from benchmark_multilingual import digest
 
 
 SPILL_STATS_MARKER = "Ray object-store counters = "
+CPU_BATCH_MARKER = "Ray CPU batch = "
+
+
+def report_cpu_batch(stage, rows, wall_started, cpu_started):
+    measurement = {
+        "stage": stage,
+        "rows": rows,
+        "wall_seconds": perf_counter() - wall_started,
+        "cpu_seconds": process_time() - cpu_started,
+    }
+    print(f"{CPU_BATCH_MARKER}{json.dumps(measurement)}", flush=True)
 
 
 def worker(args):
@@ -26,6 +37,14 @@ def worker(args):
     from data_juicer.ops.deduplicator.ray_bts_minhash_deduplicator import (
         RayBTSMinhashDeduplicatorWithUid,
     )
+
+    class TimedRayMinhash(RayBTSMinhashDeduplicatorWithUid):
+        def calc_minhash(self, text_list, uid_list):
+            wall_started = perf_counter()
+            cpu_started = process_time()
+            result = super().calc_minhash(text_list, uid_list)
+            report_cpu_batch("minhash", len(text_list), wall_started, cpu_started)
+            return result
 
     context = ray.init(
         address="local",
@@ -36,7 +55,8 @@ def worker(args):
     )
     try:
         ray.data.DataContext.get_current().execution_options.preserve_order = True
-        operator = RayBTSMinhashDeduplicatorWithUid(
+        operator_class = TimedRayMinhash if args.profile_cpu_batches else RayBTSMinhashDeduplicatorWithUid
+        operator = operator_class(
             tokenization="character",
             window_size=10,
             num_permutations=128,
@@ -45,7 +65,8 @@ def worker(args):
             minhash_batch_size=256,
             work_dir=str(args.output.parent),
         )
-        source = ray.data.read_parquet(args.input.as_posix())
+        read_options = {} if args.read_blocks is None else {"override_num_blocks": args.read_blocks}
+        source = ray.data.read_parquet(args.input.as_posix(), **read_options)
         if args.clean_html:
             from data_juicer.ops.mapper.clean_html_mapper import CleanHtmlMapper
 
@@ -54,9 +75,15 @@ def worker(args):
             def clean_html(batch):
                 import selectolax.lexbor  # noqa: F401
 
+                if args.profile_cpu_batches:
+                    wall_started = perf_counter()
+                    cpu_started = process_time()
                 cleaned = mapper.process_batched({"text": batch["text"].to_pylist()})
                 column = batch.schema.get_field_index("text")
-                return batch.set_column(column, "text", pa.array(cleaned["text"]))
+                result = batch.set_column(column, "text", pa.array(cleaned["text"]))
+                if args.profile_cpu_batches:
+                    report_cpu_batch("clean_html", len(batch), wall_started, cpu_started)
+                return result
 
             source = source.map_batches(clean_html, batch_format="pyarrow")
         result = operator.run(source)
@@ -86,6 +113,8 @@ def worker(args):
 
 def run(args, checkout, source, output):
     spill_stats = getattr(args, "spill_stats", False)
+    profile_cpu_batches = getattr(args, "profile_cpu_batches", False)
+    read_blocks = getattr(args, "read_blocks", None)
     env = os.environ | {
         "PYTHONPATH": os.pathsep.join(str(path) for path in [checkout, *args.extra_pythonpath]),
         "RAY_DEDUP_LOGS": "0",
@@ -106,6 +135,10 @@ def run(args, checkout, source, output):
         argv.append("--clean-html")
     if spill_stats:
         argv.append("--spill-stats")
+    if profile_cpu_batches:
+        argv.append("--profile-cpu-batches")
+    if read_blocks is not None:
+        argv.extend(("--read-blocks", str(read_blocks)))
     log_path = output.with_suffix(".log")
     peak = 0
     misses = 0
@@ -144,6 +177,13 @@ def run(args, checkout, source, output):
     }
     if spill_stats:
         measurement["object_store"] = json.loads(read_measurement(SPILL_STATS_MARKER))
+    if profile_cpu_batches:
+        batch_samples = [
+            json.loads(line.split(CPU_BATCH_MARKER, 1)[1]) for line in log.splitlines() if CPU_BATCH_MARKER in line
+        ]
+        if not batch_samples:
+            raise RuntimeError(f"No CPU batch measurements. See {log_path}")
+        measurement["cpu_batches"] = batch_samples
     return measurement
 
 
@@ -175,6 +215,8 @@ def main(args):
         "runs": {arm: [] for arm in checkouts},
         "run_order": [],
     }
+    if getattr(args, "read_blocks", None) is not None:
+        report["read_blocks"] = args.read_blocks
     expected = digest(args.expected_export) if args.expected_export else None
     if expected is not None:
         report["expected_export"] = expected
@@ -208,9 +250,13 @@ if __name__ == "__main__":
         parser.add_argument(f"--{name}", type=lambda path: Path(path).resolve())
     parser.add_argument("--pairs", type=int, default=3)
     parser.add_argument("--object-store-mib", type=int, default=256)
+    parser.add_argument("--read-blocks", type=int, help="override the number of output blocks from the Parquet reader")
     parser.add_argument("--clean-html", action="store_true")
     parser.add_argument(
         "--spill-stats", action="store_true", help="sample Ray's cumulative object-store counters before shutdown"
+    )
+    parser.add_argument(
+        "--profile-cpu-batches", action="store_true", help="time the HTML cleaner and CPU hash batch calls"
     )
     parser.add_argument("--extra-pythonpath", type=Path, action="append", default=[])
     parser.add_argument("--variant", nargs=2, action="append", default=[], metavar=("NAME", "CHECKOUT"))
@@ -222,6 +268,8 @@ if __name__ == "__main__":
         parser.error("provide " + ", ".join(f"--{name}" for name in required))
     if options.pairs < 1:
         parser.error("--pairs must be positive")
+    if options.read_blocks is not None and options.read_blocks < 1:
+        parser.error("--read-blocks must be positive")
     variant_names = [name for name, _ in options.variant]
     if any(not re.fullmatch(r"[a-z][a-z0-9-]*", name) for name in variant_names):
         parser.error("variant names must use lowercase letters, numbers, or hyphens, starting with a letter")

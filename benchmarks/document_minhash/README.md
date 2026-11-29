@@ -270,3 +270,55 @@ This replay used the GCS address returned by the fresh local Ray cluster. The pr
 An earlier three-round replay used Ray address discovery. Its median full times were 21.102 s on main, 21.063 s with the first two changes, and 19.105 s with all three. Subtracting the probe time from each run gave medians of 19.178 s, 19.277 s and 17.142 s, respectively. Spilled bytes fell by 37.9% with all three changes. Throughput differed between campaigns, and both reproduced the lower spill volume. All 18 exports matched the independently generated 1,101-row file byte for byte, including attachments and order. Two earlier preflight attempts stopped on missing optional dependencies.
 
 [Per-run timing, spill and restore counters, and expected export digest](results-ray-minhash-combined-spill.json)
+
+## Separate CPU hashing from Ray task submission
+
+Use the same 1,159-row input, with texts of 1,665–19,545 characters before HTML wrapping. At a character window of 10, every input fits within one shingle group. Compare `08d3e34` (#1291 plus #1292) with `dee3bc1` (all three changes). This isolates the effect of adding #1293 to the first two patches.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_cpu_batches.py \
+  --before ../minhash-combined-08d3e34 --after ../minhash-combined-dee3bc1 \
+  --input ./long-with-attachments.parquet --output ./standalone-cpu-batches \
+  --workers 1 4 --pairs 3
+```
+
+The standalone benchmark runs the production `calc_minhash` entry point and captures the outgoing band messages in process. Wall span starts at the first worker's hash call and ends at the last worker's return. Each corresponding worker shard produced the same UID, destination and band digest for both checkouts in all three pairs.
+
+| Standalone workload | #1291 and #1292 | All three changes |
+| --- | ---: | ---: |
+| One process, median hash span | 8.002 s | 8.077 s |
+| Four processes, median hash span | 3.256 s | 3.211 s |
+
+Separately, we timed the shingle set, SHA-1 and permutation reduction on all 4,360,256 within-document unique windows. At 4 MiB tiles, the median shingling time was 0.715 s with a direct set and 0.817 s with streamed shingling. Median permutation time was 3.368 s with 4 MiB tiles and 3.322 s with 8 MiB tiles when both used streamed shingling. The SHA-1 cache trials took 4.49–4.55 s versus 3.69 s for the existing generator. On an additional 35,189-short-row diagnostic, grouping permutation reductions across documents took 2.92–3.75 s versus 2.33 s for per-document reduction. Signatures matched within each comparison.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_permutation.py \
+  --before ../minhash-combined-08d3e34 --after ../minhash-combined-dee3bc1 \
+  --input ./long-with-attachments.parquet --expected-export ./expected-retained.jsonl \
+  --output ./profiled-ray --object-store-mib 96 --clean-html --spill-stats \
+  --profile-cpu-batches --pairs 3
+```
+
+| Ray metrics with default reader splitting | #1291 and #1292 | All three changes |
+| --- | ---: | ---: |
+| Median full session | 16.396 s | 20.938 s |
+| Median MinHash stage | 9.443 s | 13.777 s |
+| Median summed `calc_minhash` worker CPU time | 9.438 s | 10.625 s |
+| Median summed HTML-cleaning worker CPU time | 0.953 s | 1.063 s |
+| Median first-to-last fused-map task submission span | 6.510 s | 10.919 s |
+| Median last submission to completion | 0.355 s | 0.399 s |
+
+Ray reported 63 fused-map tasks and zero failed tasks in each session. Each profiled stage processed exactly 1,159 rows. The workload shows a wider task-submission span with #1293. Summed worker CPU time can overlap across workers, and this comparison does not identify which Ray backpressure policy limited task submission. One debug trace omitted an intermediate submission event. The first and last events and the final Ray task counts were present.
+
+Repeat the profiled command with `--read-blocks 16` and a new output directory. All other settings and the prepared Parquet digest are identical. This passes `override_num_blocks=16` to the Ray Parquet reader. Data-Juicer already forwards the equivalent top-level `override_num_blocks` configuration from its loader. [Data-Juicer reader configuration](https://github.com/datajuicer/data-juicer/blob/0bb106602bd621e4f84f280580a5a494ca407bc6/data_juicer/config/config_all.yaml#L84-L88)
+
+| Ray metrics with 16 reader blocks | #1291 and #1292 | All three changes |
+| --- | ---: | ---: |
+| Median full session | 19.260 s | 18.580 s |
+| Median MinHash stage | 12.045 s | 10.107 s |
+| Median first-to-last fused-map task submission span | 7.595 s | 6.269 s |
+| Median spilled bytes | 409.40 MiB | 409.40 MiB |
+
+Ray reported 16 fused-map tasks and zero failed tasks in each replay. With all three changes, the median full-session throughput was 12.7% higher at 16 blocks than with default splitting and the median spilled bytes were 68.5% lower. The first-two-PR revision ran longer at 16 blocks than with default splitting. These are three-pair results on one fixture with a deliberately small object store. All 12 profiled exports matched the same independent 1,101-row file byte for byte.
+
+[Per-run checksums, phase totals and Ray scheduler metrics](results-ray-minhash-single-group-cpu.json)
