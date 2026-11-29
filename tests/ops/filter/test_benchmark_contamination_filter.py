@@ -539,6 +539,29 @@ class BenchmarkContaminationFilterTest(DataJuicerTestCaseBase):
             self.assertEqual(stats["contamination_ratio"], max(score["ratio"] for score in scores.values()))
         self.assertEqual(op.run(dataset).select_columns("text").to_list(), records[2:])
 
+    def test_reference_binding_uses_same_stats_in_scalar_and_batch_scoring(self):
+        options = {"benchmark_path": self.bench_path, "record_reference_provenance": True}
+        scalar = BenchmarkContaminationFilter(**options)
+        batch = BenchmarkContaminationFilter(**options, batch_mode=True)
+        texts = [BENCH_EN, BENCH_ZH, UNRELATED_EN, ""]
+        expected = [scalar.compute_stats_single({"text": text, Fields.stats: {}})[Fields.stats] for text in texts]
+        scored = batch.compute_stats_batched({"text": texts, Fields.stats: [{} for _ in texts]})
+        self.assertEqual(scored[Fields.stats], expected)
+        for stats in scored[Fields.stats]:
+            self.assertEqual(len(stats["contamination_ratio_reference_provenance"]), 64)
+
+    def test_suite_rescoring_removes_a_stale_single_reference_binding(self):
+        suites = {"math": self.bench_path}
+        with self.assertRaisesRegex(ValueError, "requires a single benchmark_path"):
+            BenchmarkContaminationFilter(benchmark_suites=suites, record_reference_provenance=True)
+        op = BenchmarkContaminationFilter(benchmark_suites=suites)
+        row = op.compute_stats_single({"text": BENCH_EN, Fields.stats: {}})
+        stats = row[Fields.stats]
+        binding = "contamination_ratio_reference_provenance"
+        stats[binding] = "a" * 64
+        self.assertEqual(op.compute_stats_single(row)[Fields.stats]["contamination_ratio"], 1.0)
+        self.assertNotIn(binding, stats)
+
     def test_suite_hashes_once_and_refreshes_when_reference_changes(self):
         opts = {"benchmark_suites": {"a": self.bench_path, "b": self.bench_path}}
         op = BenchmarkContaminationFilter(**opts)
@@ -835,9 +858,7 @@ class BenchmarkContaminationFilterTest(DataJuicerTestCaseBase):
             self.assertEqual(batched.run(Dataset.from_list(records), reduce=False).to_list(), expected_scores)
 
         indexed = Dataset.from_list(records).select([7, 4, 6, 3, 5, 7])
-        self.assertEqual(
-            batched.run(indexed, reduce=False).to_list(), scalar.run(indexed, reduce=False).to_list()
-        )
+        self.assertEqual(batched.run(indexed, reduce=False).to_list(), scalar.run(indexed, reduce=False).to_list())
         all_invalid = Dataset.from_list(records[:3])
         self.assertEqual(len(batched.run(all_invalid, reduce=False)), 0)
 
@@ -856,9 +877,7 @@ class BenchmarkContaminationFilterTest(DataJuicerTestCaseBase):
             scored.data["payload"].chunk(0).buffers()[-1].address,
             rows.data["payload"].chunk(0).buffers()[-1].address,
         )
-        self.assertEqual(
-            [row["contamination_ratio"] for row in scored[Fields.stats]], [1.0, 0.0]
-        )
+        self.assertEqual([row["contamination_ratio"] for row in scored[Fields.stats]], [1.0, 0.0])
 
         mixed = Dataset.from_dict(
             {"text": [BENCH_EN, "invalid", UNRELATED_EN], "payload": [b"left", b"skip", b"right"]}

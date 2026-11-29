@@ -6,8 +6,9 @@ import heapq
 import json
 import math
 import re
+import tempfile
 import unicodedata
-from collections import Counter, defaultdict
+from collections import Counter
 from itertools import pairwise
 from pathlib import Path
 
@@ -15,9 +16,13 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from data_juicer.utils.constant import Fields, StatsKeys
+from data_juicer.utils.contamination_provenance import (
+    contamination_reference_provenance,
+)
 from tools.postprocess.contamination_review import (
     _atomic_output,
     _file_version,
+    _read_shard_manifest,
     build_review_queue,
 )
 
@@ -44,14 +49,22 @@ def _grams(text, size, lowercase, normalize_whitespace):
 
 def reference_evidence(texts, reference, size, reference_text_key, *, lowercase=True, normalize_whitespace=True):
     """Find exact per-reference matches with memory bounded by the candidate n-grams."""
-    queries = [_grams(text, size, lowercase, normalize_whitespace) for text in texts]
-    postings = defaultdict(list)
-    for index, query in enumerate(queries):
+    postings = {}
+    sizes = []
+    for index, text in enumerate(texts):
+        query = _grams(text, size, lowercase, normalize_whitespace)
+        sizes.append(len(query))
         for gram in query:
-            postings[gram].append(index)
+            posting = postings.get(gram)
+            if posting is None:
+                postings[gram] = index
+            elif isinstance(posting, int):
+                postings[gram] = [posting, index]
+            else:
+                posting.append(index)
 
-    matches = [0] * len(queries)
-    lines = [None] * len(queries)
+    matches = [0] * len(sizes)
+    lines = [None] * len(sizes)
     seen = set()
     digest = hashlib.sha256()
     with reference.open("rb") as stream:
@@ -62,24 +75,33 @@ def reference_evidence(texts, reference, size, reference_text_key, *, lowercase=
             record = json.loads(raw)
             if not isinstance(record, dict) or reference_text_key not in record:
                 raise ValueError(f"missing reference field {reference_text_key!r} at line {line_number}")
-            matched = [
-                gram
-                for gram in _grams(record[reference_text_key], size, lowercase, normalize_whitespace)
-                if gram in postings
-            ]
-            seen.update(matched)
-            counts = Counter(index for gram in matched for index in postings[gram])
+            counts = Counter()
+            for gram in _grams(record[reference_text_key], size, lowercase, normalize_whitespace):
+                posting = postings.get(gram)
+                if posting is None:
+                    continue
+                seen.add(gram)
+                if isinstance(posting, int):
+                    counts[posting] += 1
+                else:
+                    counts.update(posting)
             for index, overlap in counts.items():
                 if overlap > matches[index]:
                     matches[index] = overlap
                     lines[index] = line_number
 
-    pooled = [len(query & seen) for query in queries]
+    pooled = Counter()
+    for gram in seen:
+        posting = postings[gram]
+        if isinstance(posting, int):
+            pooled[posting] += 1
+        else:
+            pooled.update(posting)
     evidence = [
-        {"reference_line": line, "matching_ngram_count": hit, "overlap_ratio": hit / len(query) if query else 0.0}
-        for line, hit, query in zip(lines, matches, queries, strict=True)
+        {"reference_line": line, "matching_ngram_count": hit, "overlap_ratio": hit / size if size else 0.0}
+        for line, hit, size in zip(lines, matches, sizes, strict=True)
     ]
-    return evidence, pooled, [len(query) for query in queries], digest.hexdigest()
+    return evidence, [pooled[index] for index in range(len(sizes))], sizes, digest.hexdigest()
 
 
 def _first_certified_prefix(evidence, ratios, counts, budget):
@@ -112,6 +134,8 @@ def _annotate_table(
     normalize_whitespace=True,
     budget=None,
     certify_tail=False,
+    _reference_result=None,
+    _verified_reference_provenance=None,
 ):
     if ngram_size <= 0 or (budget is not None and budget <= 0):
         raise ValueError("n-gram size and optional budget must be positive")
@@ -134,14 +158,16 @@ def _annotate_table(
         if stats.type.get_field_index(count_key) >= 0
         else [None] * len(table)
     )
-    evidence, pooled, sizes, digest = reference_evidence(
-        table[text_key].to_pylist(),
-        reference,
-        ngram_size,
-        reference_text_key,
-        lowercase=lowercase,
-        normalize_whitespace=normalize_whitespace,
-    )
+    if _reference_result is None:
+        _reference_result = reference_evidence(
+            table[text_key].to_pylist(),
+            reference,
+            ngram_size,
+            reference_text_key,
+            lowercase=lowercase,
+            normalize_whitespace=normalize_whitespace,
+        )
+    evidence, pooled, sizes, digest = _reference_result
     for index, (ratio, count, pooled_count, size) in enumerate(zip(ratios, counts, pooled, sizes, strict=True)):
         expected = pooled_count / size if size else 0.0
         if ratio is None or not math.isclose(ratio, expected, rel_tol=1e-6, abs_tol=1e-8):
@@ -181,6 +207,11 @@ def _annotate_table(
             "reference_text_key": reference_text_key,
             "certified_against_tail": certify_tail,
             "certified_candidate_window": certified_window,
+            **(
+                {"score_reference_provenance": _verified_reference_provenance}
+                if _verified_reference_provenance is not None
+                else {}
+            ),
         },
         sort_keys=True,
     ).encode("utf-8")
@@ -201,6 +232,174 @@ def enrich_reference_evidence(candidates, reference, output, **options):
     return table.num_rows
 
 
+def enrich_reference_evidence_batch(
+    candidates,
+    reference,
+    output,
+    *,
+    ngram_size=13,
+    text_key="text",
+    reference_text_key="text",
+    lowercase=True,
+    normalize_whitespace=True,
+    certify_tail=False,
+    _candidate_window=None,
+    **options,
+):
+    """Share one reference scan while keeping each shortlist's independent order and budget."""
+    reference, output = Path(reference).resolve(), Path(output).resolve()
+    candidates = [Path(path).resolve() for path in candidates]
+    names = [path.name for path in candidates]
+    if not names or len(set(name.casefold() for name in names)) != len(names):
+        raise ValueError("batch candidate filenames must be unique")
+    if output.exists():
+        raise FileExistsError(f"batch output directory already exists: {output}")
+    if ngram_size <= 0:
+        raise ValueError("n-gram size must be positive")
+    versions = {path: _file_version(path) for path in [*candidates, reference]}
+    text_ids = {}
+    table_ids = []
+    for path in candidates:
+        ids = []
+        text_column = pq.read_table(path, columns=[text_key])[text_key]
+        for text in text_column.to_pylist():
+            if not isinstance(text, str):
+                raise ValueError("expected string text in candidates")
+            ids.append(text_ids.setdefault(text, len(text_ids)))
+        table_ids.append(ids)
+
+    evidence, pooled, sizes, digest = reference_evidence(
+        text_ids,
+        reference,
+        ngram_size,
+        reference_text_key,
+        lowercase=lowercase,
+        normalize_whitespace=normalize_whitespace,
+    )
+    output.parent.mkdir(parents=True, exist_ok=True)
+    count = 0
+    with tempfile.TemporaryDirectory(prefix=".reference-review-", dir=output.parent) as temporary:
+        staged = Path(temporary) / "queues"
+        staged.mkdir()
+        for path, indices in zip(candidates, table_ids, strict=True):
+            result = _annotate_table(
+                pq.read_table(path),
+                reference,
+                ngram_size=ngram_size,
+                text_key=text_key,
+                reference_text_key=reference_text_key,
+                lowercase=lowercase,
+                normalize_whitespace=normalize_whitespace,
+                certify_tail=certify_tail if _candidate_window is None else len(indices) > _candidate_window,
+                _reference_result=(
+                    [evidence[i] for i in indices],
+                    [pooled[i] for i in indices],
+                    [sizes[i] for i in indices],
+                    digest,
+                ),
+                **options,
+            )
+            pq.write_table(result, staged / path.name)
+            count += result.num_rows
+        if any(_file_version(path) != version for path, version in versions.items()):
+            raise ValueError("candidate or reference file changed during batch evidence generation")
+        if output.exists():
+            raise FileExistsError(f"batch output directory already exists: {output}")
+        staged.rename(output)
+    return count
+
+
+def _validate_manifest_review(budget, candidate_window, threshold):
+    if budget is None or budget <= 0 or candidate_window is None or candidate_window < budget or threshold is None:
+        raise ValueError(
+            "manifest reranking requires a threshold and a candidate window at least as large as the budget"
+        )
+
+
+def _expected_reference_provenance(reference, options):
+    return contamination_reference_provenance(
+        reference,
+        text_key=options.get("text_key", "text"),
+        reference_text_key=options.get("reference_text_key", "text"),
+        ngram_size=options.get("ngram_size", 13),
+        lowercase=options.get("lowercase", True),
+        normalize_whitespace=options.get("normalize_whitespace", True),
+    )
+
+
+def rerank_cohort_manifests(
+    cohorts,
+    reference,
+    output,
+    *,
+    budget,
+    candidate_window,
+    threshold,
+    unique_id_key=None,
+    payload_columns=None,
+    require_score_provenance=False,
+    require_reference_provenance=False,
+    ratio_key=StatsKeys.contamination_ratio,
+    count_key=StatsKeys.contamination_ngram_count,
+    **options,
+):
+    """Verify independent score cohorts and publish all evidence queues together."""
+    _validate_manifest_review(budget, candidate_window, threshold)
+    reference, output = (Path(path).resolve() for path in (reference, output))
+    if output.exists():
+        raise FileExistsError(f"batch output directory already exists: {output}")
+    cohorts = [[Path(path).resolve() for path in manifests] for manifests in cohorts]
+    if not cohorts or not all(cohorts):
+        raise ValueError("provide at least one scored manifest for each review cohort")
+
+    versions = {reference: _file_version(reference)}
+    provenance = _expected_reference_provenance(reference, options) if require_reference_provenance else None
+    for manifest in dict.fromkeys(path for manifests in cohorts for path in manifests):
+        versions[manifest] = _file_version(manifest)
+        shards, _ = _read_shard_manifest(manifest)
+        for shard in shards:
+            versions.setdefault(shard, _file_version(shard))
+
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=".cohort-review-", dir=output.parent) as temporary:
+        root = Path(temporary)
+        candidates = []
+        for number, manifests in enumerate(cohorts, 1):
+            shortlist = root / f"cohort-{number:03d}.parquet"
+            build_review_queue(
+                None,
+                shortlist,
+                budget=candidate_window + 1,
+                threshold=threshold,
+                ratio_key=ratio_key,
+                count_key=count_key,
+                unique_id_key=unique_id_key,
+                payload_columns=payload_columns,
+                require_score_provenance=require_score_provenance or require_reference_provenance,
+                shard_manifest=manifests,
+                _expected_reference_provenance=provenance,
+            )
+            candidates.append(shortlist)
+        staged = root / "queues"
+        count = enrich_reference_evidence_batch(
+            candidates,
+            reference,
+            staged,
+            budget=budget,
+            ratio_key=ratio_key,
+            count_key=count_key,
+            _candidate_window=candidate_window,
+            _verified_reference_provenance=provenance,
+            **options,
+        )
+        if any(_file_version(path) != version for path, version in versions.items()):
+            raise ValueError("scored shard, manifest or reference changed during cohort review")
+        if output.exists():
+            raise FileExistsError(f"batch output directory already exists: {output}")
+        staged.rename(output)
+    return count
+
+
 def rerank_review_manifests(
     shard_manifest,
     reference,
@@ -212,6 +411,7 @@ def rerank_review_manifests(
     unique_id_key=None,
     payload_columns=None,
     require_score_provenance=False,
+    require_reference_provenance=False,
     ratio_key=StatsKeys.contamination_ratio,
     count_key=StatsKeys.contamination_ngram_count,
     **options,
@@ -220,11 +420,9 @@ def rerank_review_manifests(
     reference, output = (Path(path).resolve() for path in (reference, output))
     if reference == output:
         raise ValueError("output must be distinct from the reference file")
-    if budget is None or budget <= 0 or candidate_window is None or candidate_window < budget or threshold is None:
-        raise ValueError(
-            "manifest reranking requires a threshold and a candidate window at least as large as the budget"
-        )
+    _validate_manifest_review(budget, candidate_window, threshold)
     reference_version = _file_version(reference)
+    provenance = _expected_reference_provenance(reference, options) if require_reference_provenance else None
 
     def annotate(table):
         result = _annotate_table(
@@ -234,6 +432,7 @@ def rerank_review_manifests(
             ratio_key=ratio_key,
             count_key=count_key,
             certify_tail=len(table) > candidate_window,
+            _verified_reference_provenance=provenance,
             **options,
         )
         if _file_version(reference) != reference_version:
@@ -249,9 +448,10 @@ def rerank_review_manifests(
         count_key=count_key,
         unique_id_key=unique_id_key,
         payload_columns=payload_columns,
-        require_score_provenance=require_score_provenance,
+        require_score_provenance=require_score_provenance or require_reference_provenance,
         shard_manifest=shard_manifest,
         _transform_queue=annotate,
+        _expected_reference_provenance=provenance,
     )
 
 
@@ -259,7 +459,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     inputs = parser.add_mutually_exclusive_group(required=True)
     inputs.add_argument("--candidates", type=Path)
+    inputs.add_argument("--batch-candidates", nargs="+", type=Path, help="Shortlists sharing one reference scan")
     inputs.add_argument("--shard-manifest", nargs="+", type=Path, help="Ordered score manifests for a certified review")
+    inputs.add_argument(
+        "--cohort-manifests",
+        action="append",
+        nargs="+",
+        type=Path,
+        metavar="MANIFEST",
+        help="Score manifests for one cohort. Repeat for separate review queues and one reference scan.",
+    )
     for name in ("reference", "output"):
         parser.add_argument(f"--{name}", required=True, type=Path)
     parser.add_argument("--ngram-size", default=13, type=int)
@@ -280,16 +489,26 @@ def main():
     parser.add_argument("--unique-id-key", help="Use at most one shortlist slot per stable record ID")
     parser.add_argument("--payload-column", dest="payload_columns", action="append", help="Include a source column")
     parser.add_argument("--require-score-provenance", action="store_true")
+    parser.add_argument(
+        "--require-reference-provenance",
+        action="store_true",
+        help="Verify every scored row against the supplied reference file and evidence settings.",
+    )
     args = parser.parse_args()
     try:
         options = vars(args)
         manifests = options.pop("shard_manifest")
+        cohorts = options.pop("cohort_manifests")
         candidates = options.pop("candidates")
+        batch = options.pop("batch_candidates")
         certify_tail = options.pop("certify_tail")
-        if manifests is not None:
+        if manifests is not None or cohorts is not None:
             if certify_tail:
                 raise ValueError("manifest reranking certifies the boundary automatically")
-            count = rerank_review_manifests(manifests, **options)
+            if cohorts is not None:
+                count = rerank_cohort_manifests(cohorts, **options)
+            else:
+                count = rerank_review_manifests(manifests, **options)
         else:
             for key in (
                 "candidate_window",
@@ -297,11 +516,15 @@ def main():
                 "unique_id_key",
                 "payload_columns",
                 "require_score_provenance",
+                "require_reference_provenance",
             ):
                 value = options.pop(key)
                 if value is not None and value is not False:
-                    raise ValueError(f"{key.replace('_', '-')} requires --shard-manifest")
-            count = enrich_reference_evidence(candidates, certify_tail=certify_tail, **options)
+                    raise ValueError(f"{key.replace('_', '-')} requires --shard-manifest or --cohort-manifests")
+            if batch is not None:
+                count = enrich_reference_evidence_batch(batch, certify_tail=certify_tail, **options)
+            else:
+                count = enrich_reference_evidence(candidates, certify_tail=certify_tail, **options)
     except (OSError, ValueError, pa.ArrowException) as exc:
         parser.error(str(exc))
     print(f"Wrote {count} records with reference evidence to {args.output}")

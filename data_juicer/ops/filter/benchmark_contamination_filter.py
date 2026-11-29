@@ -24,6 +24,8 @@ from filelock import FileLock, Timeout
 from data_juicer.utils.constant import Fields, StatsKeys
 from data_juicer.utils.contamination_provenance import (
     contamination_provenance_key,
+    contamination_reference_key,
+    contamination_reference_provenance,
     contamination_score_provenance,
 )
 from data_juicer.utils.fingerprint_utils import generate_fingerprint
@@ -135,6 +137,7 @@ class BenchmarkContaminationFilter(Filter):
         deduplicate_reference_texts: bool = False,
         benchmark_suites: dict[str, str] = None,
         contamination_breakdown_key: str = "contamination_breakdown",
+        record_reference_provenance: bool = False,
         **kwargs,
     ):
         """
@@ -214,6 +217,8 @@ class BenchmarkContaminationFilter(Filter):
         :param contamination_breakdown_key: stats field for per-suite scores
             and fingerprints of the scoring configuration and normalized
             input text in multi-suite mode.
+        :param record_reference_provenance: record a digest of one reference
+            file and evidence settings. Implies record_score_provenance.
         :param args: extra args
         :param kwargs: extra args
         """
@@ -246,8 +251,16 @@ class BenchmarkContaminationFilter(Filter):
         self.index_cache_dir = Path(index_cache_dir) if index_cache_dir else None
         self.trace_order = trace_order
         self._provenance_key = contamination_provenance_key(contamination_ratio_key)
+        self._reference_key = contamination_reference_key(contamination_ratio_key)
         self.contamination_breakdown_key = contamination_breakdown_key
         self._score_provenance = None
+        self._reference_provenance = None
+        if record_reference_provenance:
+            if not benchmark_path or benchmark_suites is not None:
+                raise ValueError("record_reference_provenance requires a single benchmark_path")
+            if self._reference_key == contamination_ngram_count_key:
+                raise ValueError("contamination_ngram_count_key conflicts with the reference provenance field")
+            record_score_provenance = True
         if record_score_provenance and self._provenance_key in (
             contamination_ngram_count_key,
             contamination_breakdown_key if benchmark_suites is not None else None,
@@ -256,7 +269,27 @@ class BenchmarkContaminationFilter(Filter):
 
         if benchmark_suites is None:
             self._suite_blocks = None
+            if record_reference_provenance:
+                reference_stat = os.stat(benchmark_path)
+                self._reference_provenance = contamination_reference_provenance(
+                    benchmark_path,
+                    text_key=self.text_key,
+                    reference_text_key=benchmark_text_key,
+                    ngram_size=ngram_size,
+                    tokenization=tokenization,
+                    lowercase=lowercase,
+                    normalize_whitespace=normalize_whitespace,
+                )
             self._index = self._build_index(benchmark_path)
+            if record_reference_provenance:
+                current = os.stat(benchmark_path)
+                if (current.st_dev, current.st_ino, current.st_size, current.st_mtime_ns) != (
+                    reference_stat.st_dev,
+                    reference_stat.st_ino,
+                    reference_stat.st_size,
+                    reference_stat.st_mtime_ns,
+                ):
+                    raise ValueError("benchmark file changed while building the reference index")
             if record_score_provenance:
                 self._score_provenance = contamination_score_provenance(
                     self._index,
@@ -734,6 +767,10 @@ class BenchmarkContaminationFilter(Filter):
             stats[self._provenance_key] = self._score_provenance
         else:
             stats.pop(self._provenance_key, None)
+        if self._reference_provenance is not None:
+            stats[self._reference_key] = self._reference_provenance
+        elif self._reference_key != self.contamination_ngram_count_key:
+            stats.pop(self._reference_key, None)
         hits = int(hits)
         stats[self.contamination_ngram_count_key] = hits
         stats[self.contamination_ratio_key] = hits / size if size else 0.0
@@ -752,6 +789,10 @@ class BenchmarkContaminationFilter(Filter):
         breakdown = stats.get(self.contamination_breakdown_key)
         return (
             self._score_provenance is None
+            and (
+                self._reference_key not in stats
+                or self._reference_key in (self.contamination_ngram_count_key, self.contamination_breakdown_key)
+            )
             and isinstance(breakdown, dict)
             and breakdown.get("signature") == self._suite_signature
             and breakdown.get("text_signature") == text_signature
@@ -772,6 +813,8 @@ class BenchmarkContaminationFilter(Filter):
             stats[self._provenance_key] = self._score_provenance
         else:
             stats.pop(self._provenance_key, None)
+        if self._reference_key not in (self.contamination_ngram_count_key, self.contamination_breakdown_key):
+            stats.pop(self._reference_key, None)
         stats[self.contamination_breakdown_key] = {
             "signature": self._suite_signature,
             "text_signature": text_signature,
@@ -833,6 +876,8 @@ class BenchmarkContaminationFilter(Filter):
         ]
         if self._score_provenance is not None:
             fields.insert(0, pa.field(self._provenance_key, pa.string()))
+        if self._reference_provenance is not None:
+            fields.insert(0, pa.field(self._reference_key, pa.string()))
         if self._suite_blocks is not None:
             score = pa.struct([pa.field("ngram_count", pa.int64()), pa.field("ratio", pa.float64())])
             suites = pa.struct([pa.field(name, score) for names, _, _ in self._suite_blocks for name in names])

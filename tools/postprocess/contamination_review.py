@@ -17,7 +17,10 @@ import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
 from data_juicer.utils.constant import Fields, StatsKeys
-from data_juicer.utils.contamination_provenance import contamination_provenance_key
+from data_juicer.utils.contamination_provenance import (
+    contamination_provenance_key,
+    contamination_reference_key,
+)
 
 from data_juicer.utils.scored_shard_manifest import SHARD_MANIFEST_VERSION, write_shard_manifest
 from data_juicer.utils.scored_shard_manifest import atomic_output as _atomic_output
@@ -135,6 +138,7 @@ def _scan_scores(
     group_key,
     group_reservations,
     cutoffs,
+    expected_reference_provenance=None,
 ):
     stats_index = schema.get_field_index(Fields.stats)
     if stats_index < 0 or not pa.types.is_struct(schema[stats_index].type):
@@ -157,6 +161,15 @@ def _scan_scores(
         if not (pa.types.is_string(provenance_type) or pa.types.is_large_string(provenance_type)):
             raise ValueError(f"expected a string score provenance field {provenance_key!r}")
         rank_keys.append(provenance_key)
+    if expected_reference_provenance is not None:
+        reference_key = contamination_reference_key(ratio_key)
+        reference_index = stats_type.get_field_index(reference_key)
+        if reference_index < 0:
+            raise ValueError(f"missing reference provenance field {reference_key!r}")
+        reference_type = stats_type[reference_index].type
+        if not (pa.types.is_string(reference_type) or pa.types.is_large_string(reference_type)):
+            raise ValueError(f"expected a string reference provenance field {reference_key!r}")
+        rank_keys.append(reference_key)
     rank_paths = [(key,) for key in rank_keys] + _suite_rank_paths(stats_type, suite_breakdown_key, suite_reservations)
     columns = [".".join((Fields.stats, *path)) for path in rank_paths]
     # Parquet joins path components with dots. A literal dotted field can
@@ -213,6 +226,13 @@ def _scan_scores(
                                 raise ValueError(f"invalid score provenance in {path}, row group {group}")
                         if not pc.all(pc.equal(provenance, expected_provenance)).as_py():
                             raise ValueError(f"score provenance differs in {path}, row group {group}")
+                    if expected_reference_provenance is not None and batch.num_rows:
+                        reference = pc.struct_field(stats, [reference_key])
+                        if (
+                            reference.null_count
+                            or not pc.all(pc.equal(reference, expected_reference_provenance)).as_py()
+                        ):
+                            raise ValueError(f"reference provenance differs in {path}, row group {group}")
                     ratios = pc.struct_field(stats, [ratio_key])
                     if ratios.null_count:
                         raise ValueError(f"missing contamination ratio in {path}, row group {group}")
@@ -505,6 +525,7 @@ def build_review_queue(
     payload_columns=None,
     shard_manifest=None,
     _transform_queue=None,
+    _expected_reference_provenance=None,
 ):
     """Write a ranked queue, retaining all stats and optionally projecting top-level payload columns."""
     suite_reservations = {} if suite_reservations is None else suite_reservations
@@ -588,6 +609,7 @@ def build_review_queue(
         group_key,
         group_reservations,
         cutoffs,
+        _expected_reference_provenance,
     )
     select = _select_unique_candidates if unique_id_key is not None else _select_candidates
     candidates = select(rejected, budget, reservations, cutoffs)
