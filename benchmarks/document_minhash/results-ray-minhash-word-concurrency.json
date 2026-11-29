@@ -1,0 +1,1480 @@
+{
+  "environment": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.14",
+    "numpy": "2.2.6",
+    "scipy": "1.14.1",
+    "pyarrow": "26.0.1",
+    "psutil": "7.2.2",
+    "ray": "2.52.0"
+  },
+  "characters_per_document": 4194304,
+  "sessions": {
+    "256": {
+      "space": {
+        "input_rows": 6,
+        "source_sha256": "d6107dcbfe502eb550f58dc30941da8c604243f2e29a58148c74570ecc55d1be",
+        "prepared_sha256": "e3cd6ea50df1907250efb5e4526415ed74735a31a1e522d04f668f2845c76265",
+        "clean_html": false,
+        "tokenization": "space",
+        "object_store_mib": 256,
+        "union_find_actors": 2,
+        "revisions": {
+          "before": "361a6759da548344c489743351cbc679eeefbe53",
+          "after": "b4c4e5b1456e41e5db72be593d556e0fd917533c"
+        },
+        "runs": {
+          "before": [
+            {
+              "seconds": 11.903338100062683,
+              "minhash_seconds": 4.467531681060791,
+              "merge_seconds": 0.027997255325317383,
+              "filter_consumption_seconds": 0.49169950000941753,
+              "peak_rss_mib": 4047.1953125,
+              "missed_samples": 1,
+              "output": {
+                "sha256": "4ae0aa410fff71db932701759783dd3b6f6ea5d1fe57de223c9ef4032787c264",
+                "lines": 4,
+                "bytes": 23771004
+              },
+              "object_store": {
+                "spilled_bytes": 177121971,
+                "restored_bytes": 35422920,
+                "spilled_objects": 7,
+                "restored_objects": 1,
+                "sample_seconds": 0.008477000053972006
+              },
+              "merge_barriers": {
+                "redistribute": 0.01525030005723238,
+                "balance": [
+                  0.004787200014106929,
+                  0.002344300039112568
+                ],
+                "exchange": [
+                  0.0022528000408783555
+                ],
+                "squeeze": 0.0016126000555232167
+              },
+              "session_phases": {
+                "cluster_startup": 2.1980949999997392,
+                "operator_and_input_setup": 1.056633900036104,
+                "operator_run": 5.7164115000050515,
+                "consume_filtered": 0.49169950000941753,
+                "export_jsonl": 0.1075262000085786,
+                "post_export": 0.010933000012300909,
+                "cluster_shutdown": 0.9483587999129668,
+                "outside_worker_phases": 1.3736802000785246
+              },
+              "worker_metrics": {
+                "minhash": {
+                  "rows": 6,
+                  "cpu_seconds": 5.484375,
+                  "workers": 4,
+                  "max_overlapping_calls": 4,
+                  "max_worker_peak_mib": 675.36328125,
+                  "worker_peaks_mib": [
+                    323.13671875,
+                    331.5703125,
+                    332.50390625,
+                    675.36328125
+                  ]
+                },
+                "filter": {
+                  "rows": 6,
+                  "cpu_seconds": 0.046875
+                }
+              }
+            },
+            {
+              "seconds": 11.787826300016604,
+              "minhash_seconds": 4.457395553588867,
+              "merge_seconds": 0.028402090072631836,
+              "filter_consumption_seconds": 0.5346115999855101,
+              "peak_rss_mib": 4042.48828125,
+              "missed_samples": 0,
+              "output": {
+                "sha256": "4ae0aa410fff71db932701759783dd3b6f6ea5d1fe57de223c9ef4032787c264",
+                "lines": 4,
+                "bytes": 23771004
+              },
+              "object_store": {
+                "spilled_bytes": 177121971,
+                "restored_bytes": 35422920,
+                "spilled_objects": 7,
+                "restored_objects": 1,
+                "sample_seconds": 0.006608300027437508
+              },
+              "merge_barriers": {
+                "redistribute": 0.015532099991105497,
+                "balance": [
+                  0.0041584999999031425,
+                  0.002557900035753846
+                ],
+                "exchange": [
+                  0.002539800014346838
+                ],
+                "squeeze": 0.0016379000153392553
+              },
+              "session_phases": {
+                "cluster_startup": 2.28797179996036,
+                "operator_and_input_setup": 1.0248424999881536,
+                "operator_run": 5.686542300041765,
+                "consume_filtered": 0.5346115999855101,
+                "export_jsonl": 0.11527660000137985,
+                "post_export": 0.00875769997946918,
+                "cluster_shutdown": 0.7891325999516994,
+                "outside_worker_phases": 1.3406912001082674
+              },
+              "worker_metrics": {
+                "minhash": {
+                  "rows": 6,
+                  "cpu_seconds": 5.5625,
+                  "workers": 4,
+                  "max_overlapping_calls": 4,
+                  "max_worker_peak_mib": 675.65234375,
+                  "worker_peaks_mib": [
+                    323.8125,
+                    331.7421875,
+                    331.74609375,
+                    675.65234375
+                  ]
+                },
+                "filter": {
+                  "rows": 6,
+                  "cpu_seconds": 0.015625
+                }
+              }
+            },
+            {
+              "seconds": 11.806691200006753,
+              "minhash_seconds": 4.46056866645813,
+              "merge_seconds": 0.027851104736328125,
+              "filter_consumption_seconds": 0.8036669000284746,
+              "peak_rss_mib": 3883.94921875,
+              "missed_samples": 0,
+              "output": {
+                "sha256": "4ae0aa410fff71db932701759783dd3b6f6ea5d1fe57de223c9ef4032787c264",
+                "lines": 4,
+                "bytes": 23771004
+              },
+              "object_store": {
+                "spilled_bytes": 177121971,
+                "restored_bytes": 35422920,
+                "spilled_objects": 7,
+                "restored_objects": 1,
+                "sample_seconds": 0.007293100003153086
+              },
+              "merge_barriers": {
+                "redistribute": 0.015051699941977859,
+                "balance": [
+                  0.004993899958208203,
+                  0.002700999961234629
+                ],
+                "exchange": [
+                  0.002150400076061487
+                ],
+                "squeeze": 0.0019727000035345554
+              },
+              "session_phases": {
+                "cluster_startup": 2.2211736999452114,
+                "operator_and_input_setup": 1.0227131000719965,
+                "operator_run": 5.651779199950397,
+                "consume_filtered": 0.8036669000284746,
+                "export_jsonl": 0.10569669993128628,
+                "post_export": 0.009407400037162006,
+                "cluster_shutdown": 0.6728829999919981,
+                "outside_worker_phases": 1.3193712000502273
+              },
+              "worker_metrics": {
+                "minhash": {
+                  "rows": 6,
+                  "cpu_seconds": 5.453125,
+                  "workers": 4,
+                  "max_overlapping_calls": 4,
+                  "max_worker_peak_mib": 674.81640625,
+                  "worker_peaks_mib": [
+                    323.43359375,
+                    332.1875,
+                    332.3046875,
+                    674.81640625
+                  ]
+                },
+                "filter": {
+                  "rows": 6,
+                  "cpu_seconds": 0.03125
+                }
+              }
+            }
+          ],
+          "after": [
+            {
+              "seconds": 11.215776199940592,
+              "minhash_seconds": 4.139002561569214,
+              "merge_seconds": 0.025043249130249023,
+              "filter_consumption_seconds": 0.49863919999916106,
+              "peak_rss_mib": 4280.08984375,
+              "missed_samples": 0,
+              "output": {
+                "sha256": "4ae0aa410fff71db932701759783dd3b6f6ea5d1fe57de223c9ef4032787c264",
+                "lines": 4,
+                "bytes": 23771004
+              },
+              "object_store": {
+                "spilled_bytes": 177121971,
+                "restored_bytes": 35422920,
+                "spilled_objects": 7,
+                "restored_objects": 1,
+                "sample_seconds": 0.020704500027932227
+              },
+              "merge_barriers": {
+                "redistribute": 0.013998799957334995,
+                "balance": [
+                  0.0039836999494582415,
+                  0.0017501000547781587
+                ],
+                "exchange": [
+                  0.0019015000434592366
+                ],
+                "squeeze": 0.0013431999832391739
+              },
+              "session_phases": {
+                "cluster_startup": 2.248269399977289,
+                "operator_and_input_setup": 1.06914889998734,
+                "operator_run": 5.396426899940707,
+                "consume_filtered": 0.49863919999916106,
+                "export_jsonl": 0.10806850006338209,
+                "post_export": 0.023448799969628453,
+                "cluster_shutdown": 0.5123715000227094,
+                "outside_worker_phases": 1.3594029999803752
+              },
+              "worker_metrics": {
+                "minhash": {
+                  "rows": 6,
+                  "cpu_seconds": 4.890625,
+                  "workers": 4,
+                  "max_overlapping_calls": 4,
+                  "max_worker_peak_mib": 644.953125,
+                  "worker_peaks_mib": [
+                    294.6640625,
+                    302.54296875,
+                    302.8046875,
+                    644.953125
+                  ]
+                },
+                "filter": {
+                  "rows": 6,
+                  "cpu_seconds": 0.03125
+                }
+              }
+            },
+            {
+              "seconds": 11.40194450004492,
+              "minhash_seconds": 4.262128591537476,
+              "merge_seconds": 0.02661871910095215,
+              "filter_consumption_seconds": 0.5331869000801817,
+              "peak_rss_mib": 4344.61328125,
+              "missed_samples": 1,
+              "output": {
+                "sha256": "4ae0aa410fff71db932701759783dd3b6f6ea5d1fe57de223c9ef4032787c264",
+                "lines": 4,
+                "bytes": 23771004
+              },
+              "object_store": {
+                "spilled_bytes": 177121971,
+                "restored_bytes": 70845840,
+                "spilled_objects": 7,
+                "restored_objects": 2,
+                "sample_seconds": 0.010571699938736856
+              },
+              "merge_barriers": {
+                "redistribute": 0.01516720000654459,
+                "balance": [
+                  0.0038855000166222453,
+                  0.001981699955649674
+                ],
+                "exchange": [
+                  0.0022305999882519245
+                ],
+                "squeeze": 0.0017450000159442425
+              },
+              "session_phases": {
+                "cluster_startup": 2.214594200020656,
+                "operator_and_input_setup": 1.063452300033532,
+                "operator_run": 5.495612400001846,
+                "consume_filtered": 0.5331869000801817,
+                "export_jsonl": 0.11219509993679821,
+                "post_export": 0.01174480002373457,
+                "cluster_shutdown": 0.6332786000566557,
+                "outside_worker_phases": 1.337880199891515
+              },
+              "worker_metrics": {
+                "minhash": {
+                  "rows": 6,
+                  "cpu_seconds": 4.953125,
+                  "workers": 4,
+                  "max_overlapping_calls": 4,
+                  "max_worker_peak_mib": 646.44140625,
+                  "worker_peaks_mib": [
+                    295.3359375,
+                    302.140625,
+                    302.8515625,
+                    646.44140625
+                  ]
+                },
+                "filter": {
+                  "rows": 6,
+                  "cpu_seconds": 0.015625
+                }
+              }
+            },
+            {
+              "seconds": 11.142447300022468,
+              "minhash_seconds": 4.146430730819702,
+              "merge_seconds": 0.0249481201171875,
+              "filter_consumption_seconds": 0.5033645998919383,
+              "peak_rss_mib": 4077.11328125,
+              "missed_samples": 0,
+              "output": {
+                "sha256": "4ae0aa410fff71db932701759783dd3b6f6ea5d1fe57de223c9ef4032787c264",
+                "lines": 4,
+                "bytes": 23771004
+              },
+              "object_store": {
+                "spilled_bytes": 177121971,
+                "restored_bytes": 35422920,
+                "spilled_objects": 7,
+                "restored_objects": 1,
+                "sample_seconds": 0.007779199979268014
+              },
+              "merge_barriers": {
+                "redistribute": 0.013955399976111948,
+                "balance": [
+                  0.004072099924087524,
+                  0.0022870999528095126
+                ],
+                "exchange": [
+                  0.0018490999937057495
+                ],
+                "squeeze": 0.0015292000025510788
+              },
+              "session_phases": {
+                "cluster_startup": 2.135253000073135,
+                "operator_and_input_setup": 1.096910799969919,
+                "operator_run": 5.37248240003828,
+                "consume_filtered": 0.5033645998919383,
+                "export_jsonl": 0.10257340001408011,
+                "post_export": 0.009619900025427341,
+                "cluster_shutdown": 0.6361617000075057,
+                "outside_worker_phases": 1.286081500002183
+              },
+              "worker_metrics": {
+                "minhash": {
+                  "rows": 6,
+                  "cpu_seconds": 4.875,
+                  "workers": 4,
+                  "max_overlapping_calls": 4,
+                  "max_worker_peak_mib": 645.78515625,
+                  "worker_peaks_mib": [
+                    294.55859375,
+                    302.15234375,
+                    302.84375,
+                    645.78515625
+                  ]
+                },
+                "filter": {
+                  "rows": 6,
+                  "cpu_seconds": 0.0
+                }
+              }
+            }
+          ]
+        },
+        "run_order": [
+          [
+            "before",
+            "after"
+          ],
+          [
+            "after",
+            "before"
+          ],
+          [
+            "before",
+            "after"
+          ]
+        ],
+        "read_blocks": 6,
+        "profile_session": true,
+        "profile_minhash_workers": true,
+        "expected_export": {
+          "sha256": "4ae0aa410fff71db932701759783dd3b6f6ea5d1fe57de223c9ef4032787c264",
+          "lines": 4,
+          "bytes": 23771004
+        },
+        "medians": {
+          "before": {
+            "seconds": 11.806691200006753,
+            "minhash_seconds": 4.46056866645813,
+            "merge_seconds": 0.027997255325317383,
+            "filter_consumption_seconds": 0.5346115999855101,
+            "peak_rss_mib": 4042.48828125,
+            "max_worker_peak_mib": 675.36328125,
+            "minhash_worker_cpu_seconds": 5.484375,
+            "median_spilled_mib": 168.91667461395264
+          },
+          "after": {
+            "seconds": 11.215776199940592,
+            "minhash_seconds": 4.146430730819702,
+            "merge_seconds": 0.025043249130249023,
+            "filter_consumption_seconds": 0.5033645998919383,
+            "peak_rss_mib": 4280.08984375,
+            "max_worker_peak_mib": 645.78515625,
+            "minhash_worker_cpu_seconds": 4.890625,
+            "median_spilled_mib": 168.91667461395264
+          }
+        },
+        "paired_seconds_change": [
+          -0.6875619001220912,
+          -0.3858817999716848,
+          -0.6642438999842852
+        ]
+      },
+      "punctuation": {
+        "input_rows": 6,
+        "source_sha256": "bea8a64aafc39360580ceb93b4ed2aa0c7605761ef13254ebe3e02d4e1b5b6b8",
+        "prepared_sha256": "bd0b7657364183d26f7d185d3c7f3aeb091e3803efd25bdde4cf6492b7a75849",
+        "clean_html": false,
+        "tokenization": "punctuation",
+        "object_store_mib": 256,
+        "union_find_actors": 2,
+        "revisions": {
+          "before": "361a6759da548344c489743351cbc679eeefbe53",
+          "after": "b4c4e5b1456e41e5db72be593d556e0fd917533c"
+        },
+        "runs": {
+          "before": [
+            {
+              "seconds": 13.069505900028162,
+              "minhash_seconds": 6.310148239135742,
+              "merge_seconds": 0.024578094482421875,
+              "filter_consumption_seconds": 0.16014980000909418,
+              "peak_rss_mib": 4478.1640625,
+              "missed_samples": 0,
+              "output": {
+                "sha256": "e5e315603b58a67f7347dd2e0d3fef28daecde0d40500c9b1b2c17bd6610b764",
+                "lines": 4,
+                "bytes": 28035046
+              },
+              "object_store": {
+                "spilled_bytes": 292711455,
+                "restored_bytes": 209074298,
+                "spilled_objects": 9,
+                "restored_objects": 5,
+                "sample_seconds": 0.005086899967864156
+              },
+              "merge_barriers": {
+                "redistribute": 0.016020099981687963,
+                "balance": [
+                  0.0031436000717803836,
+                  0.0021410000044852495
+                ],
+                "exchange": [
+                  0.0017371999565511942
+                ],
+                "squeeze": 0.001004899968393147
+              },
+              "session_phases": {
+                "cluster_startup": 2.336440799990669,
+                "operator_and_input_setup": 1.0733221999835223,
+                "operator_run": 7.498378499993123,
+                "consume_filtered": 0.16014980000909418,
+                "export_jsonl": 0.11502259992994368,
+                "post_export": 0.005677400040440261,
+                "cluster_shutdown": 0.5664757000049576,
+                "outside_worker_phases": 1.3140389000764117
+              },
+              "worker_metrics": {
+                "minhash": {
+                  "rows": 6,
+                  "cpu_seconds": 9.359375,
+                  "workers": 4,
+                  "max_overlapping_calls": 4,
+                  "max_worker_peak_mib": 697.69921875,
+                  "worker_peaks_mib": [
+                    333.3046875,
+                    334.43359375,
+                    334.609375,
+                    697.69921875
+                  ]
+                },
+                "filter": {
+                  "rows": 6,
+                  "cpu_seconds": 0.03125
+                }
+              }
+            },
+            {
+              "seconds": 12.906866700039245,
+              "minhash_seconds": 5.998170614242554,
+              "merge_seconds": 0.026331424713134766,
+              "filter_consumption_seconds": 0.20497129997238517,
+              "peak_rss_mib": 4484.3125,
+              "missed_samples": 0,
+              "output": {
+                "sha256": "e5e315603b58a67f7347dd2e0d3fef28daecde0d40500c9b1b2c17bd6610b764",
+                "lines": 4,
+                "bytes": 28035046
+              },
+              "object_store": {
+                "spilled_bytes": 376361344,
+                "restored_bytes": 209074298,
+                "spilled_objects": 12,
+                "restored_objects": 5,
+                "sample_seconds": 0.0050877999747172
+              },
+              "merge_barriers": {
+                "redistribute": 0.014363800059072673,
+                "balance": [
+                  0.003998700063675642,
+                  0.002243499970063567
+                ],
+                "exchange": [
+                  0.0026123999850824475
+                ],
+                "squeeze": 0.0016044999938458204
+              },
+              "session_phases": {
+                "cluster_startup": 2.2078763999743387,
+                "operator_and_input_setup": 1.0673130999784917,
+                "operator_run": 7.20068240002729,
+                "consume_filtered": 0.20497129997238517,
+                "export_jsonl": 0.1413015000289306,
+                "post_export": 0.0059624999994412065,
+                "cluster_shutdown": 0.7369652000488713,
+                "outside_worker_phases": 1.3417943000094965
+              },
+              "worker_metrics": {
+                "minhash": {
+                  "rows": 6,
+                  "cpu_seconds": 9.0,
+                  "workers": 4,
+                  "max_overlapping_calls": 4,
+                  "max_worker_peak_mib": 696.0703125,
+                  "worker_peaks_mib": [
+                    334.00390625,
+                    334.01171875,
+                    334.2578125,
+                    696.0703125
+                  ]
+                },
+                "filter": {
+                  "rows": 6,
+                  "cpu_seconds": 0.03125
+                }
+              }
+            },
+            {
+              "seconds": 12.76245659997221,
+              "minhash_seconds": 6.167479753494263,
+              "merge_seconds": 0.022103548049926758,
+              "filter_consumption_seconds": 0.1690742999780923,
+              "peak_rss_mib": 4384.33203125,
+              "missed_samples": 0,
+              "output": {
+                "sha256": "e5e315603b58a67f7347dd2e0d3fef28daecde0d40500c9b1b2c17bd6610b764",
+                "lines": 4,
+                "bytes": 28035046
+              },
+              "object_store": {
+                "spilled_bytes": 292711455,
+                "restored_bytes": 167259426,
+                "spilled_objects": 9,
+                "restored_objects": 4,
+                "sample_seconds": 0.0059946000110358
+              },
+              "merge_barriers": {
+                "redistribute": 0.012113500037230551,
+                "balance": [
+                  0.0033723999513313174,
+                  0.001714700018055737
+                ],
+                "exchange": [
+                  0.0022048999089747667
+                ],
+                "squeeze": 0.0010551000013947487
+              },
+              "session_phases": {
+                "cluster_startup": 2.127408199943602,
+                "operator_and_input_setup": 1.0597964000189677,
+                "operator_run": 7.374773300020024,
+                "consume_filtered": 0.1690742999780923,
+                "export_jsonl": 0.12967689998913556,
+                "post_export": 0.006786399986594915,
+                "cluster_shutdown": 0.6179037000983953,
+                "outside_worker_phases": 1.2770373999373987
+              },
+              "worker_metrics": {
+                "minhash": {
+                  "rows": 6,
+                  "cpu_seconds": 9.125,
+                  "workers": 4,
+                  "max_overlapping_calls": 4,
+                  "max_worker_peak_mib": 695.76953125,
+                  "worker_peaks_mib": [
+                    333.04296875,
+                    333.3671875,
+                    334.15234375,
+                    695.76953125
+                  ]
+                },
+                "filter": {
+                  "rows": 6,
+                  "cpu_seconds": 0.015625
+                }
+              }
+            }
+          ],
+          "after": [
+            {
+              "seconds": 12.887246900005266,
+              "minhash_seconds": 6.115453004837036,
+              "merge_seconds": 0.024020671844482422,
+              "filter_consumption_seconds": 0.16557239997200668,
+              "peak_rss_mib": 4449.12890625,
+              "missed_samples": 0,
+              "output": {
+                "sha256": "e5e315603b58a67f7347dd2e0d3fef28daecde0d40500c9b1b2c17bd6610b764",
+                "lines": 4,
+                "bytes": 28035046
+              },
+              "object_store": {
+                "spilled_bytes": 292711455,
+                "restored_bytes": 209074298,
+                "spilled_objects": 9,
+                "restored_objects": 5,
+                "sample_seconds": 0.009774699923582375
+              },
+              "merge_barriers": {
+                "redistribute": 0.012899599969387054,
+                "balance": [
+                  0.004300999920815229,
+                  0.002212399966083467
+                ],
+                "exchange": [
+                  0.00224609998986125
+                ],
+                "squeeze": 0.0013364999322220683
+              },
+              "session_phases": {
+                "cluster_startup": 2.2065540000330657,
+                "operator_and_input_setup": 1.057946400018409,
+                "operator_run": 7.3275372999487445,
+                "consume_filtered": 0.16557239997200668,
+                "export_jsonl": 0.14105650002602488,
+                "post_export": 0.011149900034070015,
+                "cluster_shutdown": 0.6631022000219673,
+                "outside_worker_phases": 1.3143281999509782
+              },
+              "worker_metrics": {
+                "minhash": {
+                  "rows": 6,
+                  "cpu_seconds": 8.859375,
+                  "workers": 4,
+                  "max_overlapping_calls": 4,
+                  "max_worker_peak_mib": 662.92578125,
+                  "worker_peaks_mib": [
+                    298.359375,
+                    300.37890625,
+                    300.58203125,
+                    662.92578125
+                  ]
+                },
+                "filter": {
+                  "rows": 6,
+                  "cpu_seconds": 0.046875
+                }
+              }
+            },
+            {
+              "seconds": 13.039116500061937,
+              "minhash_seconds": 6.1772239208221436,
+              "merge_seconds": 0.02697587013244629,
+              "filter_consumption_seconds": 0.18526709999423474,
+              "peak_rss_mib": 4458.57421875,
+              "missed_samples": 0,
+              "output": {
+                "sha256": "e5e315603b58a67f7347dd2e0d3fef28daecde0d40500c9b1b2c17bd6610b764",
+                "lines": 4,
+                "bytes": 28035046
+              },
+              "object_store": {
+                "spilled_bytes": 292711455,
+                "restored_bytes": 209074298,
+                "spilled_objects": 9,
+                "restored_objects": 5,
+                "sample_seconds": 0.0051574999233707786
+              },
+              "merge_barriers": {
+                "redistribute": 0.017156100017018616,
+                "balance": [
+                  0.003311100066639483,
+                  0.0018848000327125192
+                ],
+                "exchange": [
+                  0.001572500099427998
+                ],
+                "squeeze": 0.001239399891346693
+              },
+              "session_phases": {
+                "cluster_startup": 2.242136700078845,
+                "operator_and_input_setup": 1.0979923999402672,
+                "operator_run": 7.397364699980244,
+                "consume_filtered": 0.18526709999423474,
+                "export_jsonl": 0.11645079997833818,
+                "post_export": 0.006641300045885146,
+                "cluster_shutdown": 0.5865613999776542,
+                "outside_worker_phases": 1.4067021000664681
+              },
+              "worker_metrics": {
+                "minhash": {
+                  "rows": 6,
+                  "cpu_seconds": 8.921875,
+                  "workers": 4,
+                  "max_overlapping_calls": 4,
+                  "max_worker_peak_mib": 662.8828125,
+                  "worker_peaks_mib": [
+                    298.56640625,
+                    299.1328125,
+                    301.99609375,
+                    662.8828125
+                  ]
+                },
+                "filter": {
+                  "rows": 6,
+                  "cpu_seconds": 0.03125
+                }
+              }
+            },
+            {
+              "seconds": 12.912709399941377,
+              "minhash_seconds": 6.002449989318848,
+              "merge_seconds": 0.024176597595214844,
+              "filter_consumption_seconds": 0.15691100002732128,
+              "peak_rss_mib": 4450.52734375,
+              "missed_samples": 1,
+              "output": {
+                "sha256": "e5e315603b58a67f7347dd2e0d3fef28daecde0d40500c9b1b2c17bd6610b764",
+                "lines": 4,
+                "bytes": 28035046
+              },
+              "object_store": {
+                "spilled_bytes": 292711455,
+                "restored_bytes": 209074298,
+                "spilled_objects": 9,
+                "restored_objects": 5,
+                "sample_seconds": 0.006320599932223558
+              },
+              "merge_barriers": {
+                "redistribute": 0.014497400028631091,
+                "balance": [
+                  0.0038707000203430653,
+                  0.0015200000489130616
+                ],
+                "exchange": [
+                  0.0021383999846875668
+                ],
+                "squeeze": 0.0011276000877842307
+              },
+              "session_phases": {
+                "cluster_startup": 2.2306841999525204,
+                "operator_and_input_setup": 1.0680453999666497,
+                "operator_run": 7.263949600048363,
+                "consume_filtered": 0.15691100002732128,
+                "export_jsonl": 0.10574179992545396,
+                "post_export": 0.006947500049136579,
+                "cluster_shutdown": 0.7631530999206007,
+                "outside_worker_phases": 1.3172768000513315
+              },
+              "worker_metrics": {
+                "minhash": {
+                  "rows": 6,
+                  "cpu_seconds": 8.734375,
+                  "workers": 4,
+                  "max_overlapping_calls": 4,
+                  "max_worker_peak_mib": 661.84765625,
+                  "worker_peaks_mib": [
+                    299.1171875,
+                    300.28515625,
+                    301.2109375,
+                    661.84765625
+                  ]
+                },
+                "filter": {
+                  "rows": 6,
+                  "cpu_seconds": 0.0
+                }
+              }
+            }
+          ]
+        },
+        "run_order": [
+          [
+            "before",
+            "after"
+          ],
+          [
+            "after",
+            "before"
+          ],
+          [
+            "before",
+            "after"
+          ]
+        ],
+        "read_blocks": 6,
+        "profile_session": true,
+        "profile_minhash_workers": true,
+        "expected_export": {
+          "sha256": "e5e315603b58a67f7347dd2e0d3fef28daecde0d40500c9b1b2c17bd6610b764",
+          "lines": 4,
+          "bytes": 28035046
+        },
+        "medians": {
+          "before": {
+            "seconds": 12.906866700039245,
+            "minhash_seconds": 6.167479753494263,
+            "merge_seconds": 0.024578094482421875,
+            "filter_consumption_seconds": 0.1690742999780923,
+            "peak_rss_mib": 4478.1640625,
+            "max_worker_peak_mib": 696.0703125,
+            "minhash_worker_cpu_seconds": 9.125,
+            "median_spilled_mib": 279.1513967514038
+          },
+          "after": {
+            "seconds": 12.912709399941377,
+            "minhash_seconds": 6.115453004837036,
+            "merge_seconds": 0.024176597595214844,
+            "filter_consumption_seconds": 0.16557239997200668,
+            "peak_rss_mib": 4450.52734375,
+            "max_worker_peak_mib": 662.8828125,
+            "minhash_worker_cpu_seconds": 8.859375,
+            "median_spilled_mib": 279.1513967514038
+          }
+        },
+        "paired_seconds_change": [
+          -0.18225900002289563,
+          0.1322498000226915,
+          0.15025279996916652
+        ]
+      }
+    },
+    "512": {
+      "space": {
+        "input_rows": 6,
+        "source_sha256": "d6107dcbfe502eb550f58dc30941da8c604243f2e29a58148c74570ecc55d1be",
+        "prepared_sha256": "e3cd6ea50df1907250efb5e4526415ed74735a31a1e522d04f668f2845c76265",
+        "clean_html": false,
+        "tokenization": "space",
+        "object_store_mib": 512,
+        "union_find_actors": 2,
+        "revisions": {
+          "before": "361a6759da548344c489743351cbc679eeefbe53",
+          "after": "b4c4e5b1456e41e5db72be593d556e0fd917533c"
+        },
+        "runs": {
+          "before": [
+            {
+              "seconds": 10.828794600092806,
+              "minhash_seconds": 3.9417343139648438,
+              "merge_seconds": 0.07732844352722168,
+              "filter_consumption_seconds": 0.27063379995524883,
+              "peak_rss_mib": 3616.27734375,
+              "missed_samples": 0,
+              "output": {
+                "sha256": "4ae0aa410fff71db932701759783dd3b6f6ea5d1fe57de223c9ef4032787c264",
+                "lines": 4,
+                "bytes": 23771004
+              },
+              "object_store": {
+                "spilled_bytes": 0,
+                "restored_bytes": 0,
+                "spilled_objects": 0,
+                "restored_objects": 0,
+                "sample_seconds": 0.0078747000079602
+              },
+              "merge_barriers": {
+                "redistribute": 0.06534380000084639,
+                "balance": [
+                  0.004222300020046532,
+                  0.002362599945627153
+                ],
+                "exchange": [
+                  0.00246369990054518
+                ],
+                "squeeze": 0.001590500003658235
+              },
+              "session_phases": {
+                "cluster_startup": 2.1630071999970824,
+                "operator_and_input_setup": 1.0239536999724805,
+                "operator_run": 5.265309300040826,
+                "consume_filtered": 0.27063379995524883,
+                "export_jsonl": 0.09548939997330308,
+                "post_export": 0.009454800048843026,
+                "cluster_shutdown": 0.6348378999391571,
+                "outside_worker_phases": 1.3661085001658648
+              },
+              "worker_metrics": {
+                "minhash": {
+                  "rows": 6,
+                  "cpu_seconds": 5.546875,
+                  "workers": 4,
+                  "max_overlapping_calls": 4,
+                  "max_worker_peak_mib": 675.0078125,
+                  "worker_peaks_mib": [
+                    324.0625,
+                    331.8359375,
+                    332.42578125,
+                    675.0078125
+                  ]
+                },
+                "filter": {
+                  "rows": 6,
+                  "cpu_seconds": 0.015625
+                }
+              }
+            },
+            {
+              "seconds": 10.787573999958113,
+              "minhash_seconds": 4.023743629455566,
+              "merge_seconds": 0.07503652572631836,
+              "filter_consumption_seconds": 0.17966140003409237,
+              "peak_rss_mib": 3609.76171875,
+              "missed_samples": 0,
+              "output": {
+                "sha256": "4ae0aa410fff71db932701759783dd3b6f6ea5d1fe57de223c9ef4032787c264",
+                "lines": 4,
+                "bytes": 23771004
+              },
+              "object_store": {
+                "spilled_bytes": 0,
+                "restored_bytes": 0,
+                "spilled_objects": 0,
+                "restored_objects": 0,
+                "sample_seconds": 0.005337100010365248
+              },
+              "merge_barriers": {
+                "redistribute": 0.061940600047819316,
+                "balance": [
+                  0.005249999929219484,
+                  0.002184300101362169
+                ],
+                "exchange": [
+                  0.0023155000526458025
+                ],
+                "squeeze": 0.0013672999339178205
+              },
+              "session_phases": {
+                "cluster_startup": 2.1472919000079855,
+                "operator_and_input_setup": 1.0582768999738619,
+                "operator_run": 5.3174892999231815,
+                "consume_filtered": 0.17966140003409237,
+                "export_jsonl": 0.09103969996795058,
+                "post_export": 0.0061536000575870275,
+                "cluster_shutdown": 0.7004275999497622,
+                "outside_worker_phases": 1.2872336000436917
+              },
+              "worker_metrics": {
+                "minhash": {
+                  "rows": 6,
+                  "cpu_seconds": 5.640625,
+                  "workers": 4,
+                  "max_overlapping_calls": 4,
+                  "max_worker_peak_mib": 674.67578125,
+                  "worker_peaks_mib": [
+                    323.58203125,
+                    331.4765625,
+                    332.6171875,
+                    674.67578125
+                  ]
+                },
+                "filter": {
+                  "rows": 6,
+                  "cpu_seconds": 0.03125
+                }
+              }
+            }
+          ],
+          "after": [
+            {
+              "seconds": 10.271931400056928,
+              "minhash_seconds": 3.661867141723633,
+              "merge_seconds": 0.06264495849609375,
+              "filter_consumption_seconds": 0.2459480999968946,
+              "peak_rss_mib": 3503.54296875,
+              "missed_samples": 1,
+              "output": {
+                "sha256": "4ae0aa410fff71db932701759783dd3b6f6ea5d1fe57de223c9ef4032787c264",
+                "lines": 4,
+                "bytes": 23771004
+              },
+              "object_store": {
+                "spilled_bytes": 0,
+                "restored_bytes": 0,
+                "spilled_objects": 0,
+                "restored_objects": 0,
+                "sample_seconds": 0.0066754999570548534
+              },
+              "merge_barriers": {
+                "redistribute": 0.05303429998457432,
+                "balance": [
+                  0.002913899952545762,
+                  0.002374800038523972
+                ],
+                "exchange": [
+                  0.0016120999353006482
+                ],
+                "squeeze": 0.0011314000003039837
+              },
+              "session_phases": {
+                "cluster_startup": 2.130501600098796,
+                "operator_and_input_setup": 1.0567082999041304,
+                "operator_run": 4.912419100059196,
+                "consume_filtered": 0.2459480999968946,
+                "export_jsonl": 0.1055723000317812,
+                "post_export": 0.008492699940688908,
+                "cluster_shutdown": 0.47911229997407645,
+                "outside_worker_phases": 1.3331770000513643
+              },
+              "worker_metrics": {
+                "minhash": {
+                  "rows": 6,
+                  "cpu_seconds": 5.015625,
+                  "workers": 4,
+                  "max_overlapping_calls": 4,
+                  "max_worker_peak_mib": 646.30859375,
+                  "worker_peaks_mib": [
+                    295.69140625,
+                    302.86328125,
+                    303.96484375,
+                    646.30859375
+                  ]
+                },
+                "filter": {
+                  "rows": 6,
+                  "cpu_seconds": 0.015625
+                }
+              }
+            },
+            {
+              "seconds": 10.76337619998958,
+              "minhash_seconds": 3.8444831371307373,
+              "merge_seconds": 0.07105469703674316,
+              "filter_consumption_seconds": 0.2408102999906987,
+              "peak_rss_mib": 3586.99609375,
+              "missed_samples": 0,
+              "output": {
+                "sha256": "4ae0aa410fff71db932701759783dd3b6f6ea5d1fe57de223c9ef4032787c264",
+                "lines": 4,
+                "bytes": 23771004
+              },
+              "object_store": {
+                "spilled_bytes": 0,
+                "restored_bytes": 0,
+                "spilled_objects": 0,
+                "restored_objects": 0,
+                "sample_seconds": 0.006013600039295852
+              },
+              "merge_barriers": {
+                "redistribute": 0.05948219995480031,
+                "balance": [
+                  0.007478700019419193,
+                  0.0014056999934837222
+                ],
+                "exchange": [
+                  0.001599100069142878
+                ],
+                "squeeze": 0.0008898000232875347
+              },
+              "session_phases": {
+                "cluster_startup": 2.2603238000301644,
+                "operator_and_input_setup": 1.081079400028102,
+                "operator_run": 5.1293224999681115,
+                "consume_filtered": 0.2408102999906987,
+                "export_jsonl": 0.09767020004801452,
+                "post_export": 0.0067266999976709485,
+                "cluster_shutdown": 0.6446775998920202,
+                "outside_worker_phases": 1.3027657000347972
+              },
+              "worker_metrics": {
+                "minhash": {
+                  "rows": 6,
+                  "cpu_seconds": 5.015625,
+                  "workers": 4,
+                  "max_overlapping_calls": 4,
+                  "max_worker_peak_mib": 645.421875,
+                  "worker_peaks_mib": [
+                    294.46484375,
+                    302.6171875,
+                    302.65625,
+                    645.421875
+                  ]
+                },
+                "filter": {
+                  "rows": 6,
+                  "cpu_seconds": 0.015625
+                }
+              }
+            }
+          ]
+        },
+        "run_order": [
+          [
+            "before",
+            "after"
+          ],
+          [
+            "after",
+            "before"
+          ]
+        ],
+        "read_blocks": 6,
+        "profile_session": true,
+        "profile_minhash_workers": true,
+        "expected_export": {
+          "sha256": "4ae0aa410fff71db932701759783dd3b6f6ea5d1fe57de223c9ef4032787c264",
+          "lines": 4,
+          "bytes": 23771004
+        },
+        "medians": {
+          "before": {
+            "seconds": 10.80818430002546,
+            "minhash_seconds": 3.982738971710205,
+            "merge_seconds": 0.07618248462677002,
+            "filter_consumption_seconds": 0.2251475999946706,
+            "peak_rss_mib": 3613.01953125,
+            "max_worker_peak_mib": 674.841796875,
+            "minhash_worker_cpu_seconds": 5.59375,
+            "median_spilled_mib": 0.0
+          },
+          "after": {
+            "seconds": 10.517653800023254,
+            "minhash_seconds": 3.753175139427185,
+            "merge_seconds": 0.06684982776641846,
+            "filter_consumption_seconds": 0.24337919999379665,
+            "peak_rss_mib": 3545.26953125,
+            "max_worker_peak_mib": 645.865234375,
+            "minhash_worker_cpu_seconds": 5.015625,
+            "median_spilled_mib": 0.0
+          }
+        },
+        "paired_seconds_change": [
+          -0.5568632000358775,
+          -0.024197799968533218
+        ]
+      },
+      "punctuation": {
+        "input_rows": 6,
+        "source_sha256": "bea8a64aafc39360580ceb93b4ed2aa0c7605761ef13254ebe3e02d4e1b5b6b8",
+        "prepared_sha256": "bd0b7657364183d26f7d185d3c7f3aeb091e3803efd25bdde4cf6492b7a75849",
+        "clean_html": false,
+        "tokenization": "punctuation",
+        "object_store_mib": 512,
+        "union_find_actors": 2,
+        "revisions": {
+          "before": "361a6759da548344c489743351cbc679eeefbe53",
+          "after": "b4c4e5b1456e41e5db72be593d556e0fd917533c"
+        },
+        "runs": {
+          "before": [
+            {
+              "seconds": 12.649623800069094,
+              "minhash_seconds": 5.817643165588379,
+              "merge_seconds": 0.02662372589111328,
+              "filter_consumption_seconds": 0.13376009999774396,
+              "peak_rss_mib": 3614.3359375,
+              "missed_samples": 1,
+              "output": {
+                "sha256": "e5e315603b58a67f7347dd2e0d3fef28daecde0d40500c9b1b2c17bd6610b764",
+                "lines": 4,
+                "bytes": 28035046
+              },
+              "object_store": {
+                "spilled_bytes": 0,
+                "restored_bytes": 0,
+                "spilled_objects": 0,
+                "restored_objects": 0,
+                "sample_seconds": 0.004262199974618852
+              },
+              "merge_barriers": {
+                "redistribute": 0.015883500105701387,
+                "balance": [
+                  0.0037689999444410205,
+                  0.00221070006955415
+                ],
+                "exchange": [
+                  0.001484300009906292
+                ],
+                "squeeze": 0.0014432999305427074
+              },
+              "session_phases": {
+                "cluster_startup": 2.1173536999849603,
+                "operator_and_input_setup": 1.0925368999596685,
+                "operator_run": 7.013570900075138,
+                "consume_filtered": 0.13376009999774396,
+                "export_jsonl": 0.12481470010243356,
+                "post_export": 0.006657599937170744,
+                "cluster_shutdown": 0.8231058999663219,
+                "outside_worker_phases": 1.3378240000456572
+              },
+              "worker_metrics": {
+                "minhash": {
+                  "rows": 6,
+                  "cpu_seconds": 8.9375,
+                  "workers": 4,
+                  "max_overlapping_calls": 4,
+                  "max_worker_peak_mib": 735.65234375,
+                  "worker_peaks_mib": [
+                    333.171875,
+                    333.7890625,
+                    334.81640625,
+                    735.65234375
+                  ]
+                },
+                "filter": {
+                  "rows": 6,
+                  "cpu_seconds": 0.03125
+                }
+              }
+            },
+            {
+              "seconds": 13.007612699992023,
+              "minhash_seconds": 6.060221910476685,
+              "merge_seconds": 0.02436661720275879,
+              "filter_consumption_seconds": 0.3970940000144765,
+              "peak_rss_mib": 3619.8671875,
+              "missed_samples": 1,
+              "output": {
+                "sha256": "e5e315603b58a67f7347dd2e0d3fef28daecde0d40500c9b1b2c17bd6610b764",
+                "lines": 4,
+                "bytes": 28035046
+              },
+              "object_store": {
+                "spilled_bytes": 0,
+                "restored_bytes": 0,
+                "spilled_objects": 0,
+                "restored_objects": 0,
+                "sample_seconds": 0.011233099969103932
+              },
+              "merge_barriers": {
+                "redistribute": 0.014389900024980307,
+                "balance": [
+                  0.003348300000652671,
+                  0.002664599916897714
+                ],
+                "exchange": [
+                  0.0019371999660506845
+                ],
+                "squeeze": 0.0008807999547570944
+              },
+              "session_phases": {
+                "cluster_startup": 2.255039000068791,
+                "operator_and_input_setup": 1.039186800015159,
+                "operator_run": 7.326622399967164,
+                "consume_filtered": 0.3970940000144765,
+                "export_jsonl": 0.11283809994347394,
+                "post_export": 0.012714200071059167,
+                "cluster_shutdown": 0.5077603999525309,
+                "outside_worker_phases": 1.356357799959369
+              },
+              "worker_metrics": {
+                "minhash": {
+                  "rows": 6,
+                  "cpu_seconds": 8.625,
+                  "workers": 4,
+                  "max_overlapping_calls": 4,
+                  "max_worker_peak_mib": 736.0078125,
+                  "worker_peaks_mib": [
+                    333.1171875,
+                    333.6953125,
+                    333.95703125,
+                    736.0078125
+                  ]
+                },
+                "filter": {
+                  "rows": 6,
+                  "cpu_seconds": 0.0
+                }
+              }
+            }
+          ],
+          "after": [
+            {
+              "seconds": 12.630629200022668,
+              "minhash_seconds": 5.719021320343018,
+              "merge_seconds": 0.018908977508544922,
+              "filter_consumption_seconds": 0.12631339998915792,
+              "peak_rss_mib": 3587.28125,
+              "missed_samples": 0,
+              "output": {
+                "sha256": "e5e315603b58a67f7347dd2e0d3fef28daecde0d40500c9b1b2c17bd6610b764",
+                "lines": 4,
+                "bytes": 28035046
+              },
+              "object_store": {
+                "spilled_bytes": 0,
+                "restored_bytes": 0,
+                "spilled_objects": 0,
+                "restored_objects": 0,
+                "sample_seconds": 0.004561599926091731
+              },
+              "merge_barriers": {
+                "redistribute": 0.010936100035905838,
+                "balance": [
+                  0.003528399975039065,
+                  0.0013571000890806317
+                ],
+                "exchange": [
+                  0.0012966999784111977
+                ],
+                "squeeze": 0.0008986999746412039
+              },
+              "session_phases": {
+                "cluster_startup": 2.2113850000314415,
+                "operator_and_input_setup": 1.06385430006776,
+                "operator_run": 6.9164868999505416,
+                "consume_filtered": 0.12631339998915792,
+                "export_jsonl": 0.11250960000324994,
+                "post_export": 0.006591400015167892,
+                "cluster_shutdown": 0.9143980999942869,
+                "outside_worker_phases": 1.279090499971062
+              },
+              "worker_metrics": {
+                "minhash": {
+                  "rows": 6,
+                  "cpu_seconds": 8.546875,
+                  "workers": 4,
+                  "max_overlapping_calls": 4,
+                  "max_worker_peak_mib": 702.45703125,
+                  "worker_peaks_mib": [
+                    298.33984375,
+                    299.4296875,
+                    301.0546875,
+                    702.45703125
+                  ]
+                },
+                "filter": {
+                  "rows": 6,
+                  "cpu_seconds": 0.015625
+                }
+              }
+            },
+            {
+              "seconds": 12.564359900075942,
+              "minhash_seconds": 5.807407855987549,
+              "merge_seconds": 0.022116899490356445,
+              "filter_consumption_seconds": 0.13907499995548278,
+              "peak_rss_mib": 3591.50390625,
+              "missed_samples": 0,
+              "output": {
+                "sha256": "e5e315603b58a67f7347dd2e0d3fef28daecde0d40500c9b1b2c17bd6610b764",
+                "lines": 4,
+                "bytes": 28035046
+              },
+              "object_store": {
+                "spilled_bytes": 0,
+                "restored_bytes": 0,
+                "spilled_objects": 0,
+                "restored_objects": 0,
+                "sample_seconds": 0.005176799953915179
+              },
+              "merge_barriers": {
+                "redistribute": 0.011122900061309338,
+                "balance": [
+                  0.003431700053624809,
+                  0.001858699950389564
+                ],
+                "exchange": [
+                  0.0033181000035256147
+                ],
+                "squeeze": 0.0013365999329835176
+              },
+              "session_phases": {
+                "cluster_startup": 2.1231889999471605,
+                "operator_and_input_setup": 1.0606326999841258,
+                "operator_run": 6.999734600074589,
+                "consume_filtered": 0.13907499995548278,
+                "export_jsonl": 0.1156734999967739,
+                "post_export": 0.006934300065040588,
+                "cluster_shutdown": 0.8026078999973834,
+                "outside_worker_phases": 1.3165129000553861
+              },
+              "worker_metrics": {
+                "minhash": {
+                  "rows": 6,
+                  "cpu_seconds": 8.6875,
+                  "workers": 4,
+                  "max_overlapping_calls": 4,
+                  "max_worker_peak_mib": 702.80078125,
+                  "worker_peaks_mib": [
+                    298.62109375,
+                    299.0859375,
+                    300.20703125,
+                    702.80078125
+                  ]
+                },
+                "filter": {
+                  "rows": 6,
+                  "cpu_seconds": 0.0
+                }
+              }
+            }
+          ]
+        },
+        "run_order": [
+          [
+            "before",
+            "after"
+          ],
+          [
+            "after",
+            "before"
+          ]
+        ],
+        "read_blocks": 6,
+        "profile_session": true,
+        "profile_minhash_workers": true,
+        "expected_export": {
+          "sha256": "e5e315603b58a67f7347dd2e0d3fef28daecde0d40500c9b1b2c17bd6610b764",
+          "lines": 4,
+          "bytes": 28035046
+        },
+        "medians": {
+          "before": {
+            "seconds": 12.828618250030559,
+            "minhash_seconds": 5.938932538032532,
+            "merge_seconds": 0.025495171546936035,
+            "filter_consumption_seconds": 0.2654270500061102,
+            "peak_rss_mib": 3617.1015625,
+            "max_worker_peak_mib": 735.830078125,
+            "minhash_worker_cpu_seconds": 8.78125,
+            "median_spilled_mib": 0.0
+          },
+          "after": {
+            "seconds": 12.597494550049305,
+            "minhash_seconds": 5.763214588165283,
+            "merge_seconds": 0.020512938499450684,
+            "filter_consumption_seconds": 0.13269419997232035,
+            "peak_rss_mib": 3589.392578125,
+            "max_worker_peak_mib": 702.62890625,
+            "minhash_worker_cpu_seconds": 8.6171875,
+            "median_spilled_mib": 0.0
+          }
+        },
+        "paired_seconds_change": [
+          -0.018994600046426058,
+          -0.44325279991608113
+        ]
+      }
+    }
+  }
+}

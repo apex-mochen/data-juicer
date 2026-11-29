@@ -25,7 +25,7 @@ PLACEMENT_MARKER = "Ray merge actor placement = "
 FILTER_MARKER = "Ray filter consumption detail = "
 
 
-def report_cpu_batch(stage, rows, wall_started, cpu_started, *, capture_start=False):
+def report_cpu_batch(stage, rows, wall_started, cpu_started, *, capture_start=False, memory=None):
     measurement = {
         "stage": stage,
         "rows": rows,
@@ -34,6 +34,8 @@ def report_cpu_batch(stage, rows, wall_started, cpu_started, *, capture_start=Fa
     }
     if capture_start:
         measurement["started"] = wall_started
+    if memory is not None:
+        measurement["worker_memory"] = memory
     print(f"{CPU_BATCH_MARKER}{json.dumps(measurement)}", flush=True)
 
 
@@ -112,10 +114,28 @@ def worker(args):
 
     class TimedRayMinhash(base_class):
         def calc_minhash(self, text_list, uid_list):
+            worker_process = psutil.Process() if args.profile_minhash_workers else None
+            initial_memory = worker_process.memory_info() if worker_process else None
             wall_started = perf_counter()
             cpu_started = process_time()
             result = super().calc_minhash(text_list, uid_list)
-            report_cpu_batch("minhash", len(text_list), wall_started, cpu_started)
+            memory = None
+            if worker_process:
+                observed = worker_process.memory_info()
+                memory = {
+                    "pid": worker_process.pid,
+                    "rss_before": initial_memory.rss,
+                    "rss_after": observed.rss,
+                    "peak_working_set": observed.peak_wset,
+                }
+            report_cpu_batch(
+                "minhash",
+                len(text_list),
+                wall_started,
+                cpu_started,
+                capture_start=args.profile_minhash_workers,
+                memory=memory,
+            )
             return result
 
         def filter_with_union_find(self, samples):
@@ -253,6 +273,7 @@ def run(args, checkout, source, output):
     profile_cpu_batches = getattr(args, "profile_cpu_batches", False)
     profile_session = getattr(args, "profile_session", False)
     profile_filter = getattr(args, "profile_filter_consumption", False)
+    profile_minhash = getattr(args, "profile_minhash_workers", False)
     local_nodes = getattr(args, "local_nodes", 1)
     read_blocks = getattr(args, "read_blocks", None)
     band_layout = getattr(args, "band_layout", None)
@@ -287,6 +308,8 @@ def run(args, checkout, source, output):
         argv.append("--profile-session")
     if profile_filter:
         argv.append("--profile-filter-consumption")
+    if profile_minhash:
+        argv.append("--profile-minhash-workers")
     if read_blocks is not None:
         argv.extend(("--read-blocks", str(read_blocks)))
     if band_layout is not None:
@@ -401,6 +424,8 @@ def main(args):
         report["profile_session"] = True
     if args.profile_filter_consumption:
         report["profile_filter_consumption"] = True
+    if args.profile_minhash_workers:
+        report["profile_minhash_workers"] = True
     if args.local_nodes == 2:
         report["local_nodes"] = args.local_nodes
     if args.prepared_uids:
@@ -455,13 +480,20 @@ if __name__ == "__main__":
     parser.add_argument(
         "--profile-filter-consumption", action="store_true", help="measure Ray iterator waits and filter-phase restores"
     )
+    parser.add_argument(
+        "--profile-minhash-workers",
+        action="store_true",
+        help="record MinHash task start times and Windows worker peak working sets",
+    )
     parser.add_argument("--extra-pythonpath", type=Path, action="append", default=[])
     parser.add_argument("--variant", nargs=2, action="append", default=[], metavar=("NAME", "CHECKOUT"))
     parser.add_argument("--expected-export", type=Path)
     parser.add_argument("--worker", action="store_true")
     options = parser.parse_args()
-    if options.profile_filter_consumption:
+    if options.profile_filter_consumption or options.profile_minhash_workers:
         options.profile_cpu_batches = True
+    if options.profile_minhash_workers and sys.platform != "win32":
+        parser.error("--profile-minhash-workers requires Windows peak working set metrics")
     if options.band_layout is not None and min(options.band_layout) < 1:
         parser.error("band layout entries must be positive")
     required = ("input", "output") if options.worker else ("input", "output", "before", "after")

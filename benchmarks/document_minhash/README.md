@@ -1052,3 +1052,37 @@ Repeat with `--tokenization punctuation --input ./word-shingle-memory/punctuatio
 Each table uses medians of three paired runs. All 24 isolated measurements matched the complete band messages. The isolated process peak includes text and Arrow input setup. All 12 Ray sessions returned the expected eight records byte for byte, including their order. The measured session includes Ray startup and shutdown. The combined checkout passed 45 focused tests, with three larger operator tests deselected.
 
 [All paired measurements and digests](results-ray-minhash-word-token-streaming.json)
+
+### Run long word-tokenized documents concurrently in Ray
+
+The concurrent fixture uses four disjoint 1,048,576-character excerpts from the same multilingual source. It repeats each excerpt to produce one 4,194,304-character document and appends exact copies of two originals. The punctuation fixture uses CJK commas at the same positions as ASCII spaces in the space fixture. The expected export contains the four complete originals in input order.
+
+```bash
+python benchmarks/document_minhash/make_ray_word_concurrent_fixture.py \
+  --source ./contamination-run/input.parquet --output ./ray-word-concurrent-fixture
+
+python benchmarks/document_minhash/benchmark_ray_permutation.py \
+  --before ../ray-word-base-361a675 --after ../ray-word-b4c4e5b \
+  --input ./ray-word-concurrent-fixture/space.parquet \
+  --expected-export ./ray-word-concurrent-fixture/space.expected.jsonl \
+  --output ./ray-word-concurrent-space --tokenization space --read-blocks 6 \
+  --union-find-actors 2 --object-store-mib 256 --profile-session \
+  --profile-minhash-workers --spill-stats --pairs 3
+```
+
+Repeat with `--tokenization punctuation --input ./ray-word-concurrent-fixture/punctuation.parquet --expected-export ./ray-word-concurrent-fixture/punctuation.expected.jsonl --output ./ray-word-concurrent-punctuation`. The local Ray cluster has four CPU slots. The profiler records per-call intervals and reads the Windows worker peak working set immediately after each call. Worker peak working sets are lifetime maxima. The driver separately samples RSS across the process tree for the full session.
+
+For the larger-store control, rerun both commands with `--object-store-mib 512 --pairs 2` and fresh output directories. Keep the worker count, input and hashing parameters fixed. The spill and restore measurements are cumulative Ray object-store counters for each full session.
+
+#### Concurrent long-document results
+
+| Object store | Tokenization | Highest active worker peak | Full process-tree peak | Complete session |
+| ---: | --- | ---: | ---: | ---: |
+| 256 MiB | space | 675.4 MiB → 645.8 MiB | 4042.5 MiB → 4280.1 MiB | 11.807 s → 11.216 s |
+| 256 MiB | punctuation | 696.1 MiB → 662.9 MiB | 4478.2 MiB → 4450.5 MiB | 12.907 s → 12.913 s |
+| 512 MiB | space | 674.8 MiB → 645.9 MiB | 3613.0 MiB → 3545.3 MiB | 10.808 s → 10.518 s |
+| 512 MiB | punctuation | 735.8 MiB → 702.6 MiB | 3617.1 MiB → 3589.4 MiB | 12.829 s → 12.597 s |
+
+Values are medians across three alternating pairs at 256 MiB and two pairs at 512 MiB for each tokenizer. Each run reached four overlapping MinHash calls. Ray recorded object spilling in 12 of 12 runs at 256 MiB and 0 of 8 runs at 512 MiB. All twenty runs retained the same four complete originals byte for byte, including their order.
+
+[Paired session records](results-ray-minhash-word-concurrency.json)
