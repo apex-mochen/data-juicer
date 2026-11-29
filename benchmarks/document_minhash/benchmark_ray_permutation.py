@@ -3,8 +3,10 @@
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
+from html import escape
 from pathlib import Path
 from statistics import median
 from time import perf_counter, sleep
@@ -22,7 +24,13 @@ def worker(args):
         RayBTSMinhashDeduplicatorWithUid,
     )
 
-    ray.init(address="local", num_cpus=4, include_dashboard=False, object_store_memory=256 << 20, logging_level="ERROR")
+    ray.init(
+        address="local",
+        num_cpus=4,
+        include_dashboard=False,
+        object_store_memory=args.object_store_mib << 20,
+        logging_level="ERROR",
+    )
     try:
         ray.data.DataContext.get_current().execution_options.preserve_order = True
         operator = RayBTSMinhashDeduplicatorWithUid(
@@ -35,8 +43,23 @@ def worker(args):
             work_dir=str(args.output.parent),
         )
         source = ray.data.read_parquet(args.input.as_posix())
+        if args.clean_html:
+            from data_juicer.ops.mapper.clean_html_mapper import CleanHtmlMapper
+
+            mapper = CleanHtmlMapper()
+
+            def clean_html(batch):
+                import selectolax.lexbor  # noqa: F401
+
+                cleaned = mapper.process_batched({"text": batch["text"].to_pylist()})
+                column = batch.schema.get_field_index("text")
+                return batch.set_column(column, "text", pa.array(cleaned["text"]))
+
+            source = source.map_batches(clean_html, batch_format="pyarrow")
         result = operator.run(source)
+        started = perf_counter()
         rows = result.take_all()
+        print(f"Filter consumption seconds = {perf_counter() - started}", flush=True)
         with args.output.open("w", encoding="utf-8", newline="\n") as out:
             for row in rows:
                 print(json.dumps(row, ensure_ascii=False, sort_keys=True), file=out)
@@ -50,7 +73,19 @@ def run(args, checkout, source, output):
         "RAY_DEDUP_LOGS": "0",
         "RAY_TMPDIR": str(output.parent),
     }
-    argv = [sys.executable, __file__, "--worker", "--input", str(source), "--output", str(output)]
+    argv = [
+        sys.executable,
+        __file__,
+        "--worker",
+        "--input",
+        str(source),
+        "--output",
+        str(output),
+        "--object-store-mib",
+        str(args.object_store_mib),
+    ]
+    if args.clean_html:
+        argv.append("--clean-html")
     log_path = output.with_suffix(".log")
     peak = 0
     misses = 0
@@ -75,10 +110,14 @@ def run(args, checkout, source, output):
         if child.returncode:
             raise RuntimeError(f"Ray worker failed. See {log_path}")
     log = log_path.read_text(encoding="utf-8", errors="replace")
-    minhash = next(float(line.split("MinHash time = ")[1]) for line in log.splitlines() if "MinHash time = " in line)
+
+    def phase(marker):
+        return next(float(line.split(marker, 1)[1]) for line in log.splitlines() if marker in line)
+
     return {
         "seconds": elapsed,
-        "minhash_seconds": minhash,
+        "minhash_seconds": phase("MinHash time = "),
+        "filter_consumption_seconds": phase("Filter consumption seconds = "),
         "peak_rss_mib": peak / 2**20,
         "missed_samples": misses,
         "output": digest(output),
@@ -88,6 +127,13 @@ def run(args, checkout, source, output):
 def main(args):
     args.output.mkdir(parents=True)
     source = pq.read_table(args.input)
+    if args.clean_html:
+        words = re.compile(r"(\S+)")
+        text = [
+            "<article><p>" + words.sub(r"<span><em><b>\1</b></em></span>", escape(value)) + "</p></article>"
+            for value in source["text"].to_pylist()
+        ]
+        source = source.set_column(source.schema.get_field_index("text"), "text", pa.array(text))
     source = source.append_column("__dj__uid", pa.array(range(len(source)), type=pa.int64()))
     input_path = args.output / "input.parquet"
     pq.write_table(source, input_path, row_group_size=256)
@@ -95,6 +141,9 @@ def main(args):
     report = {
         "input_rows": len(source),
         "source_sha256": digest(args.input)["sha256"],
+        "prepared_sha256": digest(input_path)["sha256"],
+        "clean_html": args.clean_html,
+        "object_store_mib": args.object_store_mib,
         "revisions": {
             arm: subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=checkout, text=True).strip()
             for arm, checkout in checkouts.items()
@@ -113,7 +162,10 @@ def main(args):
             report["runs"][arm].append(result)
             print(pair, arm, json.dumps(result), flush=True)
     report["medians"] = {
-        arm: {key: median(run[key] for run in runs) for key in ("seconds", "minhash_seconds", "peak_rss_mib")}
+        arm: {
+            key: median(run[key] for run in runs)
+            for key in ("seconds", "minhash_seconds", "filter_consumption_seconds", "peak_rss_mib")
+        }
         for arm, runs in report["runs"].items()
     }
     (args.output / "benchmark.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
@@ -124,6 +176,8 @@ if __name__ == "__main__":
     for name in ("before", "after", "input", "output"):
         parser.add_argument(f"--{name}", type=lambda path: Path(path).resolve())
     parser.add_argument("--pairs", type=int, default=3)
+    parser.add_argument("--object-store-mib", type=int, default=256)
+    parser.add_argument("--clean-html", action="store_true")
     parser.add_argument("--extra-pythonpath", type=Path, action="append", default=[])
     parser.add_argument("--worker", action="store_true")
     options = parser.parse_args()

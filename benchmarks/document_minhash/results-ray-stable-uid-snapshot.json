@@ -1,0 +1,335 @@
+{
+  "environment": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.14",
+    "numpy": "2.2.6",
+    "scipy": "1.14.1",
+    "ray": "2.52.0",
+    "pyarrow": "26.0.1",
+    "psutil": "7.2.2",
+    "selectolax": "0.3.30"
+  },
+  "workloads": {
+    "plain": {
+      "input_rows": 35189,
+      "source_sha256": "5141806c9c9a425ca09652d1ff99a8ef95229bb14bf6c73fea6b36d542a1106b",
+      "prepared_sha256": "755241d25bc657ac6030499586f4434b6e8edf44d78b90a67111eba2ed6c2034",
+      "clean_html": false,
+      "object_store_mib": 256,
+      "revisions": {
+        "before": "0bb106602bd621e4f84f280580a5a494ca407bc6",
+        "after": "a6505185fae1d8f2ec6461671f304820023009bd"
+      },
+      "runs": {
+        "before": [
+          {
+            "seconds": 11.674907100037672,
+            "minhash_seconds": 4.777956008911133,
+            "filter_consumption_seconds": 0.24087259999942034,
+            "peak_rss_mib": 2940.09765625,
+            "missed_samples": 0,
+            "output": {
+              "sha256": "ffdd57959bb635b98c9eac1f30981d9ce768c51e02fee27323603152b338ae04",
+              "lines": 33305,
+              "bytes": 8235397
+            }
+          },
+          {
+            "seconds": 11.585651299916208,
+            "minhash_seconds": 4.900702238082886,
+            "filter_consumption_seconds": 0.2280549000715837,
+            "peak_rss_mib": 2991.58203125,
+            "missed_samples": 1,
+            "output": {
+              "sha256": "ffdd57959bb635b98c9eac1f30981d9ce768c51e02fee27323603152b338ae04",
+              "lines": 33305,
+              "bytes": 8235397
+            }
+          },
+          {
+            "seconds": 11.915534299914725,
+            "minhash_seconds": 5.0228893756866455,
+            "filter_consumption_seconds": 0.4482896000845358,
+            "peak_rss_mib": 2948.3203125,
+            "missed_samples": 0,
+            "output": {
+              "sha256": "ffdd57959bb635b98c9eac1f30981d9ce768c51e02fee27323603152b338ae04",
+              "lines": 33305,
+              "bytes": 8235397
+            }
+          }
+        ],
+        "after": [
+          {
+            "seconds": 11.572247299947776,
+            "minhash_seconds": 4.6933557987213135,
+            "filter_consumption_seconds": 0.17911430005915463,
+            "peak_rss_mib": 2923.5859375,
+            "missed_samples": 0,
+            "output": {
+              "sha256": "ffdd57959bb635b98c9eac1f30981d9ce768c51e02fee27323603152b338ae04",
+              "lines": 33305,
+              "bytes": 8235397
+            }
+          },
+          {
+            "seconds": 11.629138199961744,
+            "minhash_seconds": 4.852797508239746,
+            "filter_consumption_seconds": 0.1641065999865532,
+            "peak_rss_mib": 2925.75390625,
+            "missed_samples": 0,
+            "output": {
+              "sha256": "ffdd57959bb635b98c9eac1f30981d9ce768c51e02fee27323603152b338ae04",
+              "lines": 33305,
+              "bytes": 8235397
+            }
+          },
+          {
+            "seconds": 11.658530100015923,
+            "minhash_seconds": 4.8731913566589355,
+            "filter_consumption_seconds": 0.1585480000358075,
+            "peak_rss_mib": 2997.33203125,
+            "missed_samples": 0,
+            "output": {
+              "sha256": "ffdd57959bb635b98c9eac1f30981d9ce768c51e02fee27323603152b338ae04",
+              "lines": 33305,
+              "bytes": 8235397
+            }
+          }
+        ]
+      },
+      "medians": {
+        "before": {
+          "seconds": 11.674907100037672,
+          "minhash_seconds": 4.900702238082886,
+          "filter_consumption_seconds": 0.24087259999942034,
+          "peak_rss_mib": 2948.3203125
+        },
+        "after": {
+          "seconds": 11.629138199961744,
+          "minhash_seconds": 4.852797508239746,
+          "filter_consumption_seconds": 0.1641065999865532,
+          "peak_rss_mib": 2925.75390625
+        }
+      }
+    },
+    "html": {
+      "input_rows": 35189,
+      "source_sha256": "5141806c9c9a425ca09652d1ff99a8ef95229bb14bf6c73fea6b36d542a1106b",
+      "prepared_sha256": "9cb4c265212be058eaa463a383bb85cd298e713dc61f07e68ef482d689ed2199",
+      "clean_html": true,
+      "object_store_mib": 256,
+      "revisions": {
+        "before": "0bb106602bd621e4f84f280580a5a494ca407bc6",
+        "after": "a6505185fae1d8f2ec6461671f304820023009bd"
+      },
+      "runs": {
+        "before": [
+          {
+            "seconds": 12.622898299945518,
+            "minhash_seconds": 5.054235935211182,
+            "filter_consumption_seconds": 1.039515700074844,
+            "peak_rss_mib": 3038.953125,
+            "missed_samples": 1,
+            "output": {
+              "sha256": "ffdd57959bb635b98c9eac1f30981d9ce768c51e02fee27323603152b338ae04",
+              "lines": 33305,
+              "bytes": 8235397
+            }
+          },
+          {
+            "seconds": 11.946945899981074,
+            "minhash_seconds": 4.888568639755249,
+            "filter_consumption_seconds": 0.6721794999903068,
+            "peak_rss_mib": 3031.921875,
+            "missed_samples": 0,
+            "output": {
+              "sha256": "ffdd57959bb635b98c9eac1f30981d9ce768c51e02fee27323603152b338ae04",
+              "lines": 33305,
+              "bytes": 8235397
+            }
+          },
+          {
+            "seconds": 12.085553999990225,
+            "minhash_seconds": 5.0552966594696045,
+            "filter_consumption_seconds": 0.6199512999737635,
+            "peak_rss_mib": 3050.03515625,
+            "missed_samples": 1,
+            "output": {
+              "sha256": "ffdd57959bb635b98c9eac1f30981d9ce768c51e02fee27323603152b338ae04",
+              "lines": 33305,
+              "bytes": 8235397
+            }
+          }
+        ],
+        "after": [
+          {
+            "seconds": 11.796172000002116,
+            "minhash_seconds": 4.899995803833008,
+            "filter_consumption_seconds": 0.265616099932231,
+            "peak_rss_mib": 3022.02734375,
+            "missed_samples": 0,
+            "output": {
+              "sha256": "ffdd57959bb635b98c9eac1f30981d9ce768c51e02fee27323603152b338ae04",
+              "lines": 33305,
+              "bytes": 8235397
+            }
+          },
+          {
+            "seconds": 11.540747600025497,
+            "minhash_seconds": 4.876367092132568,
+            "filter_consumption_seconds": 0.23027180007193238,
+            "peak_rss_mib": 2962.87890625,
+            "missed_samples": 0,
+            "output": {
+              "sha256": "ffdd57959bb635b98c9eac1f30981d9ce768c51e02fee27323603152b338ae04",
+              "lines": 33305,
+              "bytes": 8235397
+            }
+          },
+          {
+            "seconds": 11.552838200004771,
+            "minhash_seconds": 4.654711961746216,
+            "filter_consumption_seconds": 0.2723899999400601,
+            "peak_rss_mib": 3030.72265625,
+            "missed_samples": 0,
+            "output": {
+              "sha256": "ffdd57959bb635b98c9eac1f30981d9ce768c51e02fee27323603152b338ae04",
+              "lines": 33305,
+              "bytes": 8235397
+            }
+          }
+        ]
+      },
+      "medians": {
+        "before": {
+          "seconds": 12.085553999990225,
+          "minhash_seconds": 5.054235935211182,
+          "filter_consumption_seconds": 0.6721794999903068,
+          "peak_rss_mib": 3038.953125
+        },
+        "after": {
+          "seconds": 11.552838200004771,
+          "minhash_seconds": 4.876367092132568,
+          "filter_consumption_seconds": 0.265616099932231,
+          "peak_rss_mib": 3022.02734375
+        }
+      }
+    },
+    "spill": {
+      "input_rows": 8192,
+      "source_sha256": "61aefb30054b3ac72b1d1cbc518ff4b9fa3d1f786952b5f90e2f5bb4d0fbcb67",
+      "prepared_sha256": "2122728e120bdac048229deac85b2a1d54827804d312ce7d5c0a718e3e85b1c9",
+      "clean_html": true,
+      "object_store_mib": 96,
+      "revisions": {
+        "before": "0bb106602bd621e4f84f280580a5a494ca407bc6",
+        "after": "a6505185fae1d8f2ec6461671f304820023009bd"
+      },
+      "runs": {
+        "before": [
+          {
+            "seconds": 22.395414000027813,
+            "minhash_seconds": 10.004609823226929,
+            "filter_consumption_seconds": 5.457301500020549,
+            "peak_rss_mib": 5032.73828125,
+            "missed_samples": 0,
+            "output": {
+              "sha256": "628607327b7ee9bf3c24d42e1b0820731f0b5a7984b53f7d6bd49a836be67d96",
+              "lines": 8069,
+              "bytes": 134355778
+            },
+            "last_reported_spilled_mib": 3043,
+            "last_reported_restored_mib": 2109
+          },
+          {
+            "seconds": 22.101528799976222,
+            "minhash_seconds": 10.448789596557617,
+            "filter_consumption_seconds": 4.790321800042875,
+            "peak_rss_mib": 4921.1796875,
+            "missed_samples": 0,
+            "output": {
+              "sha256": "628607327b7ee9bf3c24d42e1b0820731f0b5a7984b53f7d6bd49a836be67d96",
+              "lines": 8069,
+              "bytes": 134355778
+            },
+            "last_reported_spilled_mib": 3351,
+            "last_reported_restored_mib": 1862
+          },
+          {
+            "seconds": 21.01978400000371,
+            "minhash_seconds": 9.696858167648315,
+            "filter_consumption_seconds": 4.764053700026125,
+            "peak_rss_mib": 4912.90234375,
+            "missed_samples": 0,
+            "output": {
+              "sha256": "628607327b7ee9bf3c24d42e1b0820731f0b5a7984b53f7d6bd49a836be67d96",
+              "lines": 8069,
+              "bytes": 134355778
+            },
+            "last_reported_spilled_mib": 2758,
+            "last_reported_restored_mib": 2372
+          }
+        ],
+        "after": [
+          {
+            "seconds": 19.21140050003305,
+            "minhash_seconds": 10.433756828308105,
+            "filter_consumption_seconds": 1.7390790999634191,
+            "peak_rss_mib": 4885.27734375,
+            "missed_samples": 1,
+            "output": {
+              "sha256": "628607327b7ee9bf3c24d42e1b0820731f0b5a7984b53f7d6bd49a836be67d96",
+              "lines": 8069,
+              "bytes": 134355778
+            },
+            "last_reported_spilled_mib": 2249,
+            "last_reported_restored_mib": 2000
+          },
+          {
+            "seconds": 18.8510787000414,
+            "minhash_seconds": 10.04417109489441,
+            "filter_consumption_seconds": 1.8886250000214204,
+            "peak_rss_mib": 4904.91015625,
+            "missed_samples": 0,
+            "output": {
+              "sha256": "628607327b7ee9bf3c24d42e1b0820731f0b5a7984b53f7d6bd49a836be67d96",
+              "lines": 8069,
+              "bytes": 134355778
+            },
+            "last_reported_spilled_mib": 2398,
+            "last_reported_restored_mib": 2026
+          },
+          {
+            "seconds": 17.544987799949013,
+            "minhash_seconds": 9.348360776901245,
+            "filter_consumption_seconds": 1.5702685000142083,
+            "peak_rss_mib": 4866.5859375,
+            "missed_samples": 0,
+            "output": {
+              "sha256": "628607327b7ee9bf3c24d42e1b0820731f0b5a7984b53f7d6bd49a836be67d96",
+              "lines": 8069,
+              "bytes": 134355778
+            },
+            "last_reported_spilled_mib": 2249,
+            "last_reported_restored_mib": 1988
+          }
+        ]
+      },
+      "medians": {
+        "before": {
+          "seconds": 22.101528799976222,
+          "minhash_seconds": 10.004609823226929,
+          "filter_consumption_seconds": 4.790321800042875,
+          "peak_rss_mib": 4921.1796875
+        },
+        "after": {
+          "seconds": 18.8510787000414,
+          "minhash_seconds": 10.04417109489441,
+          "filter_consumption_seconds": 1.7390790999634191,
+          "peak_rss_mib": 4885.27734375
+        }
+      }
+    }
+  }
+}

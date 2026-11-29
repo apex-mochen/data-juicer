@@ -59,3 +59,44 @@ python benchmarks/document_minhash/benchmark_ray_permutation.py \
 ```
 
 In three alternating pairs on Ray 2.52.0, median wall time fell from 13.120 to 12.539 s and the operator's measured MinHash phase fell from 6.803 to 6.171 s. Peak sampled process-tree RSS was about 2,974 MiB on both revisions. All six retained exports contained 1,101 records in the same order with identical file digests. [Ray session measurements](results-ray-permutation-workspace.json)
+
+## Reuse the Ray stable-UID input after hashing
+
+The stable-UID operator filters the materialized rows that populated the union-find actors. This lets the filter read the same version of each record. On the original version, the filter executes the upstream data transformations a second time.
+
+Use the same 35,189-row query Parquet as above. To reproduce the plain case, run the Ray benchmark with `--input ./contamination-run/input.parquet --pairs 3`. The HTML case adds `--clean-html`, which wraps the original words in escaped markup and adds Data-Juicer's HTML cleaner as an upstream Ray transformation. Use baseline `0bb1066`, candidate `a650518`, a fresh output directory for each workload, and the same environment in both arms. The recorded runs use Ray 2.52.0, Selectolax 0.3.30, Python 3.12.14, and four local CPUs with two union-find actors.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_permutation.py \
+  --before ../main-0bb1066 --after ../minhash-snapshot-a650518 \
+  --input ./contamination-run/input.parquet --output ./snapshot-html \
+  --pairs 3 --object-store-mib 256 --clean-html
+```
+
+| Input with 256 MiB object store | Median total session | Median filter consumption | Peak sampled process-tree RSS |
+| --- | ---: | ---: | ---: |
+| Plain Parquet | 11.675 to 11.629 s | 0.241 to 0.164 s | 2,992 to 2,997 MiB |
+| HTML cleanup | 12.086 to 11.553 s | 0.672 to 0.266 s | 3,050 to 3,031 MiB |
+
+Total time includes cluster launch, input reading, the MinHash and merge stages, filtering, JSONL export, and shutdown. Filter consumption begins after the operator returns its lazy result and ends when the result is in the driver. Peaks are the maxima across runs. All twelve exports matched byte for byte, with 33,305 retained rows each. [Ray session measurements](results-ray-stable-uid-snapshot.json)
+
+For an object-spilling replay, use the first 8,192 query records and add a deterministic 16 KiB text attachment to each. The runner retains the attachments in the output and compares the entire JSONL file across revisions.
+
+```python
+from base64 import b64encode
+from random import Random
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+rows = pq.read_table("contamination-run/input.parquet").slice(0, 8192)
+random = Random(421)
+attachments = pa.array([
+    b64encode(random.randbytes(12 * 1024)).decode("ascii") for _ in range(len(rows))
+])
+pq.write_table(rows.append_column("attachment", attachments), "snapshot-wide-input.parquet", row_group_size=256)
+```
+
+Run the same command with `--input ./snapshot-wide-input.parquet --output ./snapshot-spill --object-store-mib 96`. Each arm uses the same Parquet input and the same 96 MiB object-store configuration.
+
+Across three paired runs, median session time fell from 22.102 to 18.851 s and median filter consumption fell from 4.790 to 1.739 s. The last cumulative spill report in the Raylet logs had a median of 3,043 MiB before and 2,249 MiB after. Maximum sampled process-tree RSS fell from 5,033 to 4,905 MiB. All six exports had the same 8,069 retained rows, attachment bytes, and order. [Per-run timings, spill observations, and output digests](results-ray-stable-uid-snapshot.json)
