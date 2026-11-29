@@ -17,6 +17,9 @@ import pyarrow.parquet as pq
 from benchmark_multilingual import digest
 
 
+SPILL_STATS_MARKER = "Ray object-store counters = "
+
+
 def worker(args):
     import ray
 
@@ -24,7 +27,7 @@ def worker(args):
         RayBTSMinhashDeduplicatorWithUid,
     )
 
-    ray.init(
+    context = ray.init(
         address="local",
         num_cpus=4,
         include_dashboard=False,
@@ -63,11 +66,26 @@ def worker(args):
         with args.output.open("w", encoding="utf-8", newline="\n") as out:
             for row in rows:
                 print(json.dumps(row, ensure_ascii=False, sort_keys=True), file=out)
+        if args.spill_stats:
+            from ray._private.internal_api import get_memory_info_reply, get_state_from_address
+
+            started = perf_counter()
+            state = get_state_from_address(context.address_info["gcs_address"])
+            stats = get_memory_info_reply(state).store_stats
+            counters = {
+                "spilled_bytes": stats.spilled_bytes_total,
+                "restored_bytes": stats.restored_bytes_total,
+                "spilled_objects": stats.spilled_objects_total,
+                "restored_objects": stats.restored_objects_total,
+                "sample_seconds": perf_counter() - started,
+            }
+            print(f"{SPILL_STATS_MARKER}{json.dumps(counters)}", flush=True)
     finally:
         ray.shutdown()
 
 
 def run(args, checkout, source, output):
+    spill_stats = getattr(args, "spill_stats", False)
     env = os.environ | {
         "PYTHONPATH": os.pathsep.join(str(path) for path in [checkout, *args.extra_pythonpath]),
         "RAY_DEDUP_LOGS": "0",
@@ -86,6 +104,8 @@ def run(args, checkout, source, output):
     ]
     if args.clean_html:
         argv.append("--clean-html")
+    if spill_stats:
+        argv.append("--spill-stats")
     log_path = output.with_suffix(".log")
     peak = 0
     misses = 0
@@ -111,17 +131,20 @@ def run(args, checkout, source, output):
             raise RuntimeError(f"Ray worker failed. See {log_path}")
     log = log_path.read_text(encoding="utf-8", errors="replace")
 
-    def phase(marker):
-        return next(float(line.split(marker, 1)[1]) for line in log.splitlines() if marker in line)
+    def read_measurement(marker):
+        return next(line.split(marker, 1)[1] for line in log.splitlines() if marker in line)
 
-    return {
+    measurement = {
         "seconds": elapsed,
-        "minhash_seconds": phase("MinHash time = "),
-        "filter_consumption_seconds": phase("Filter consumption seconds = "),
+        "minhash_seconds": float(read_measurement("MinHash time = ")),
+        "filter_consumption_seconds": float(read_measurement("Filter consumption seconds = ")),
         "peak_rss_mib": peak / 2**20,
         "missed_samples": misses,
         "output": digest(output),
     }
+    if spill_stats:
+        measurement["object_store"] = json.loads(read_measurement(SPILL_STATS_MARKER))
+    return measurement
 
 
 def main(args):
@@ -186,6 +209,9 @@ if __name__ == "__main__":
     parser.add_argument("--pairs", type=int, default=3)
     parser.add_argument("--object-store-mib", type=int, default=256)
     parser.add_argument("--clean-html", action="store_true")
+    parser.add_argument(
+        "--spill-stats", action="store_true", help="sample Ray's cumulative object-store counters before shutdown"
+    )
     parser.add_argument("--extra-pythonpath", type=Path, action="append", default=[])
     parser.add_argument("--variant", nargs=2, action="append", default=[], metavar=("NAME", "CHECKOUT"))
     parser.add_argument("--expected-export", type=Path)

@@ -244,3 +244,29 @@ The short-text replay kept 33,305 rows in identical order in every run. Median w
 The combined #1291, #1292 and #1293 review branches passed 36 selected tests on a local Ray cluster. One full session per revision checked the combined branches before and after the follow-up against the independent two-row export. Both exports matched byte for byte.
 
 [Per-run timings, sampled RSS peaks, revisions, and output digests](results-ray-shingle-digest-reuse.json)
+
+## Measure object spilling across all three Ray changes
+
+Reuse the 1,159 long records and seeded 32 KiB attachments from the earlier combined replay. Limit the Ray object store to 96 MiB and run the same HTML cleaning transform in every arm. Each arm uses four CPUs and two union-find actors. Rotate main, the combined #1291 and #1292 revision, and the combined #1291, #1292 and #1293 revision through all three launch positions.
+
+The optional `--spill-stats` flag uses Ray's object-store RPC after JSONL export and before shutdown. It requires `grpcio` in the Ray worker environment. The report records cumulative bytes and object counts for spills and restores. Full session time includes the RPC and its duration is recorded separately.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_permutation.py \
+  --before ../main-0bb1066 --variant joint ../minhash-combined-08d3e34 \
+  --after ../minhash-combined-dee3bc1 \
+  --input ./long-with-attachments.parquet --expected-export ./expected-retained.jsonl \
+  --output ./combined-ray-spill --object-store-mib 96 --clean-html --spill-stats --pairs 3
+```
+
+| Revision | Median full session | Input rows/s | Median MinHash | Median filter consumption | Median spilled / restored | Max sampled process-tree RSS |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Main, `0bb1066` | 19.449 s | 59.6 | 10.594 s | 2.485 s | 2.076 / 1.617 GiB | 4,733.2 MiB |
+| #1291 and #1292, `08d3e34` | 16.918 s | 68.5 | 9.674 s | 0.597 s | 1.312 / 1.310 GiB | 4,641.9 MiB |
+| All three, `dee3bc1` | 20.464 s | 56.6 | 13.320 s | 0.436 s | 1.314 / 1.310 GiB | 4,629.8 MiB |
+
+This replay used the GCS address returned by the fresh local Ray cluster. The probe took 5–38 ms per run. The first two changes improved throughput by 15.0% and spilled 36.8% fewer bytes than main. Adding #1293 preserved the spill improvement, while the median MinHash phase rose from 9.674 s to 13.320 s. The three-PR revision ran at 5.0% lower end-to-end throughput than main in this replay.
+
+An earlier three-round replay used Ray address discovery. Its median full times were 21.102 s on main, 21.063 s with the first two changes, and 19.105 s with all three. Subtracting the probe time from each run gave medians of 19.178 s, 19.277 s and 17.142 s, respectively. Spilled bytes fell by 37.9% with all three changes. Throughput differed between campaigns, and both reproduced the lower spill volume. All 18 exports matched the independently generated 1,101-row file byte for byte, including attachments and order. Two earlier preflight attempts stopped on missing optional dependencies.
+
+[Per-run timing, spill and restore counters, and expected export digest](results-ray-minhash-combined-spill.json)

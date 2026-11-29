@@ -1,0 +1,528 @@
+{
+  "input_rows": 1159,
+  "source_sha256": "aa0f11e8e4e08f7b364d1f31abc6977cc22bc3b83c490ba66f961aebbd0a0d59",
+  "prepared_sha256": "cbd4b3d15d3badbe675548aa10ea9e103844afb3eeef93617daf3c5a0ff9d720",
+  "clean_html": true,
+  "object_store_mib": 96,
+  "revisions": {
+    "before": "0bb106602bd621e4f84f280580a5a494ca407bc6",
+    "joint": "08d3e340a6d162d13417236479ef5e59e6800863",
+    "after": "dee3bc18a31a629d0e92e564e001c8dca15f71df"
+  },
+  "runs": {
+    "before": [
+      {
+        "seconds": 19.872798900003545,
+        "minhash_seconds": 10.67235779762268,
+        "filter_consumption_seconds": 2.756927000009455,
+        "peak_rss_mib": 4684.92578125,
+        "missed_samples": 0,
+        "output": {
+          "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+          "lines": 1101,
+          "bytes": 43099251
+        },
+        "object_store": {
+          "spilled_bytes": 2230463950,
+          "restored_bytes": 1737171661,
+          "spilled_objects": 189,
+          "restored_objects": 129,
+          "sample_seconds": 0.00703320000320673
+        }
+      },
+      {
+        "seconds": 19.449302099994384,
+        "minhash_seconds": 10.594309568405151,
+        "filter_consumption_seconds": 2.1655220000538975,
+        "peak_rss_mib": 4676.703125,
+        "missed_samples": 1,
+        "output": {
+          "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+          "lines": 1101,
+          "bytes": 43099251
+        },
+        "object_store": {
+          "spilled_bytes": 2229064964,
+          "restored_bytes": 1736473006,
+          "spilled_objects": 187,
+          "restored_objects": 128,
+          "sample_seconds": 0.005321200005710125
+        }
+      },
+      {
+        "seconds": 19.268253199988976,
+        "minhash_seconds": 10.20887541770935,
+        "filter_consumption_seconds": 2.48529260000214,
+        "peak_rss_mib": 4733.1640625,
+        "missed_samples": 0,
+        "output": {
+          "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+          "lines": 1101,
+          "bytes": 43099251
+        },
+        "object_store": {
+          "spilled_bytes": 2215151976,
+          "restored_bytes": 1722567423,
+          "spilled_objects": 184,
+          "restored_objects": 127,
+          "sample_seconds": 0.0064974999986588955
+        }
+      }
+    ],
+    "joint": [
+      {
+        "seconds": 16.619763900060207,
+        "minhash_seconds": 9.673612117767334,
+        "filter_consumption_seconds": 0.5966679999837652,
+        "peak_rss_mib": 4597.08203125,
+        "missed_samples": 0,
+        "output": {
+          "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+          "lines": 1101,
+          "bytes": 43099251
+        },
+        "object_store": {
+          "spilled_bytes": 1409941206,
+          "restored_bytes": 1407123284,
+          "spilled_objects": 135,
+          "restored_objects": 128,
+          "sample_seconds": 0.03711540007498115
+        }
+      },
+      {
+        "seconds": 18.36630039999727,
+        "minhash_seconds": 11.251512050628662,
+        "filter_consumption_seconds": 0.4281781999161467,
+        "peak_rss_mib": 4641.91015625,
+        "missed_samples": 0,
+        "output": {
+          "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+          "lines": 1101,
+          "bytes": 43099251
+        },
+        "object_store": {
+          "spilled_bytes": 1407882601,
+          "restored_bytes": 1406424821,
+          "spilled_objects": 132,
+          "restored_objects": 127,
+          "sample_seconds": 0.022461600019596517
+        }
+      },
+      {
+        "seconds": 16.9176006000489,
+        "minhash_seconds": 9.581526517868042,
+        "filter_consumption_seconds": 0.7725006999680772,
+        "peak_rss_mib": 4606.16796875,
+        "missed_samples": 0,
+        "output": {
+          "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+          "lines": 1101,
+          "bytes": 43099251
+        },
+        "object_store": {
+          "spilled_bytes": 1409241457,
+          "restored_bytes": 1407123284,
+          "spilled_objects": 134,
+          "restored_objects": 128,
+          "sample_seconds": 0.017139700008556247
+        }
+      }
+    ],
+    "after": [
+      {
+        "seconds": 20.592107599950396,
+        "minhash_seconds": 13.506199359893799,
+        "filter_consumption_seconds": 0.43608450004830956,
+        "peak_rss_mib": 4629.80859375,
+        "missed_samples": 0,
+        "output": {
+          "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+          "lines": 1101,
+          "bytes": 43099251
+        },
+        "object_store": {
+          "spilled_bytes": 1410676477,
+          "restored_bytes": 1407159863,
+          "spilled_objects": 136,
+          "restored_objects": 128,
+          "sample_seconds": 0.005639899987727404
+        }
+      },
+      {
+        "seconds": 20.46359709999524,
+        "minhash_seconds": 13.320496320724487,
+        "filter_consumption_seconds": 0.5355641000205651,
+        "peak_rss_mib": 4535.12109375,
+        "missed_samples": 1,
+        "output": {
+          "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+          "lines": 1101,
+          "bytes": 43099251
+        },
+        "object_store": {
+          "spilled_bytes": 1410642811,
+          "restored_bytes": 1406425046,
+          "spilled_objects": 136,
+          "restored_objects": 127,
+          "sample_seconds": 0.012740799924358726
+        }
+      },
+      {
+        "seconds": 16.331629600026645,
+        "minhash_seconds": 9.105053901672363,
+        "filter_consumption_seconds": 0.4271623999811709,
+        "peak_rss_mib": 4623.8984375,
+        "missed_samples": 0,
+        "output": {
+          "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+          "lines": 1101,
+          "bytes": 43099251
+        },
+        "object_store": {
+          "spilled_bytes": 1410645307,
+          "restored_bytes": 1406425046,
+          "spilled_objects": 136,
+          "restored_objects": 127,
+          "sample_seconds": 0.006303600035607815
+        }
+      }
+    ]
+  },
+  "run_order": [
+    [
+      "before",
+      "joint",
+      "after"
+    ],
+    [
+      "joint",
+      "after",
+      "before"
+    ],
+    [
+      "after",
+      "before",
+      "joint"
+    ]
+  ],
+  "expected_export": {
+    "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+    "lines": 1101,
+    "bytes": 43099251
+  },
+  "medians": {
+    "before": {
+      "seconds": 19.449302099994384,
+      "minhash_seconds": 10.594309568405151,
+      "filter_consumption_seconds": 2.48529260000214,
+      "peak_rss_mib": 4684.92578125,
+      "spilled_bytes": 2229064964,
+      "restored_bytes": 1736473006,
+      "sample_seconds": 0.0064974999986588955,
+      "max_sampled_tree_rss_mib": 4733.1640625,
+      "input_rows_per_second": 59.59082716908051,
+      "seconds_excluding_spill_probe": 19.443980899988674
+    },
+    "joint": {
+      "seconds": 16.9176006000489,
+      "minhash_seconds": 9.673612117767334,
+      "filter_consumption_seconds": 0.5966679999837652,
+      "peak_rss_mib": 4606.16796875,
+      "spilled_bytes": 1409241457,
+      "restored_bytes": 1407123284,
+      "sample_seconds": 0.022461600019596517,
+      "max_sampled_tree_rss_mib": 4641.91015625,
+      "input_rows_per_second": 68.5085330597443,
+      "seconds_excluding_spill_probe": 16.900460900040343
+    },
+    "after": {
+      "seconds": 20.46359709999524,
+      "minhash_seconds": 13.320496320724487,
+      "filter_consumption_seconds": 0.43608450004830956,
+      "peak_rss_mib": 4623.8984375,
+      "spilled_bytes": 1410645307,
+      "restored_bytes": 1406425046,
+      "sample_seconds": 0.006303600035607815,
+      "max_sampled_tree_rss_mib": 4629.80859375,
+      "input_rows_per_second": 56.63715886979956,
+      "seconds_excluding_spill_probe": 20.450856300070882
+    }
+  },
+  "probe_connection": "explicit local Ray GCS address",
+  "initial_replay": {
+    "input_rows": 1159,
+    "source_sha256": "aa0f11e8e4e08f7b364d1f31abc6977cc22bc3b83c490ba66f961aebbd0a0d59",
+    "prepared_sha256": "cbd4b3d15d3badbe675548aa10ea9e103844afb3eeef93617daf3c5a0ff9d720",
+    "clean_html": true,
+    "object_store_mib": 96,
+    "revisions": {
+      "before": "0bb106602bd621e4f84f280580a5a494ca407bc6",
+      "joint": "08d3e340a6d162d13417236479ef5e59e6800863",
+      "after": "dee3bc18a31a629d0e92e564e001c8dca15f71df"
+    },
+    "runs": {
+      "before": [
+        {
+          "seconds": 20.790081599960104,
+          "minhash_seconds": 10.135112047195435,
+          "filter_consumption_seconds": 2.26729059999343,
+          "peak_rss_mib": 4725.58984375,
+          "missed_samples": 0,
+          "output": {
+            "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+            "lines": 1101,
+            "bytes": 43099251
+          },
+          "object_store": {
+            "spilled_bytes": 2230463782,
+            "restored_bytes": 1737171473,
+            "spilled_objects": 189,
+            "restored_objects": 129,
+            "sample_seconds": 1.7577715000370517
+          }
+        },
+        {
+          "seconds": 21.102226400049403,
+          "minhash_seconds": 10.081769704818726,
+          "filter_consumption_seconds": 2.6088192000752315,
+          "peak_rss_mib": 4642.1875,
+          "missed_samples": 0,
+          "output": {
+            "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+            "lines": 1101,
+            "bytes": 43099251
+          },
+          "object_store": {
+            "spilled_bytes": 2261327406,
+            "restored_bytes": 1739302774,
+            "spilled_objects": 198,
+            "restored_objects": 132,
+            "sample_seconds": 1.9245801999932155
+          }
+        },
+        {
+          "seconds": 24.88158059993293,
+          "minhash_seconds": 12.319541215896606,
+          "filter_consumption_seconds": 4.229455700027756,
+          "peak_rss_mib": 4682.4765625,
+          "missed_samples": 0,
+          "output": {
+            "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+            "lines": 1101,
+            "bytes": 43099251
+          },
+          "object_store": {
+            "spilled_bytes": 2236148124,
+            "restored_bytes": 1738597589,
+            "spilled_objects": 197,
+            "restored_objects": 131,
+            "sample_seconds": 1.8067868000362068
+          }
+        }
+      ],
+      "joint": [
+        {
+          "seconds": 21.063262499985285,
+          "minhash_seconds": 12.216746091842651,
+          "filter_consumption_seconds": 0.42622660007327795,
+          "peak_rss_mib": 4456.98046875,
+          "missed_samples": 0,
+          "output": {
+            "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+            "lines": 1101,
+            "bytes": 43099251
+          },
+          "object_store": {
+            "spilled_bytes": 1388140898,
+            "restored_bytes": 1388132751,
+            "spilled_objects": 125,
+            "restored_objects": 123,
+            "sample_seconds": 1.787844399921596
+          }
+        },
+        {
+          "seconds": 22.76110670005437,
+          "minhash_seconds": 13.77027416229248,
+          "filter_consumption_seconds": 0.40741770004387945,
+          "peak_rss_mib": 4610.50390625,
+          "missed_samples": 0,
+          "output": {
+            "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+            "lines": 1101,
+            "bytes": 43099251
+          },
+          "object_store": {
+            "spilled_bytes": 1360820893,
+            "restored_bytes": 1360812770,
+            "spilled_objects": 121,
+            "restored_objects": 119,
+            "sample_seconds": 1.784517899970524
+          }
+        },
+        {
+          "seconds": 21.019546400057152,
+          "minhash_seconds": 12.154829025268555,
+          "filter_consumption_seconds": 0.4860429000109434,
+          "peak_rss_mib": 4621.2578125,
+          "missed_samples": 1,
+          "output": {
+            "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+            "lines": 1101,
+            "bytes": 43099251
+          },
+          "object_store": {
+            "spilled_bytes": 1410644873,
+            "restored_bytes": 1407823221,
+            "spilled_objects": 136,
+            "restored_objects": 129,
+            "sample_seconds": 1.742928099934943
+          }
+        }
+      ],
+      "after": [
+        {
+          "seconds": 20.298876799992286,
+          "minhash_seconds": 11.455665349960327,
+          "filter_consumption_seconds": 0.37650599994231015,
+          "peak_rss_mib": 4515.9765625,
+          "missed_samples": 0,
+          "output": {
+            "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+            "lines": 1101,
+            "bytes": 43099251
+          },
+          "object_store": {
+            "spilled_bytes": 1370280126,
+            "restored_bytes": 1370271991,
+            "spilled_objects": 123,
+            "restored_objects": 121,
+            "sample_seconds": 1.9605107000097632
+          }
+        },
+        {
+          "seconds": 19.105322499992326,
+          "minhash_seconds": 10.23336386680603,
+          "filter_consumption_seconds": 0.3962638999801129,
+          "peak_rss_mib": 4585.01953125,
+          "missed_samples": 0,
+          "output": {
+            "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+            "lines": 1101,
+            "bytes": 43099251
+          },
+          "object_store": {
+            "spilled_bytes": 1388141123,
+            "restored_bytes": 1388132976,
+            "spilled_objects": 125,
+            "restored_objects": 123,
+            "sample_seconds": 1.9629719000076875
+          }
+        },
+        {
+          "seconds": 18.634223800036125,
+          "minhash_seconds": 9.304540872573853,
+          "filter_consumption_seconds": 0.7401010000612587,
+          "peak_rss_mib": 4654.37890625,
+          "missed_samples": 0,
+          "output": {
+            "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+            "lines": 1101,
+            "bytes": 43099251
+          },
+          "object_store": {
+            "spilled_bytes": 1408549210,
+            "restored_bytes": 1407826006,
+            "spilled_objects": 133,
+            "restored_objects": 129,
+            "sample_seconds": 1.8283085000002757
+          }
+        }
+      ]
+    },
+    "run_order": [
+      [
+        "before",
+        "joint",
+        "after"
+      ],
+      [
+        "joint",
+        "after",
+        "before"
+      ],
+      [
+        "after",
+        "before",
+        "joint"
+      ]
+    ],
+    "expected_export": {
+      "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+      "lines": 1101,
+      "bytes": 43099251
+    },
+    "medians": {
+      "before": {
+        "seconds": 21.102226400049403,
+        "minhash_seconds": 10.135112047195435,
+        "filter_consumption_seconds": 2.6088192000752315,
+        "peak_rss_mib": 4682.4765625,
+        "spilled_bytes": 2236148124,
+        "restored_bytes": 1738597589,
+        "sample_seconds": 1.8067868000362068,
+        "max_sampled_tree_rss_mib": 4725.58984375,
+        "input_rows_per_second": 54.92311465283524,
+        "seconds_excluding_spill_probe": 19.177646200056188
+      },
+      "joint": {
+        "seconds": 21.063262499985285,
+        "minhash_seconds": 12.216746091842651,
+        "filter_consumption_seconds": 0.42622660007327795,
+        "peak_rss_mib": 4610.50390625,
+        "spilled_bytes": 1388140898,
+        "restored_bytes": 1388132751,
+        "sample_seconds": 1.784517899970524,
+        "max_sampled_tree_rss_mib": 4621.2578125,
+        "input_rows_per_second": 55.02471423887015,
+        "seconds_excluding_spill_probe": 19.27661830012221
+      },
+      "after": {
+        "seconds": 19.105322499992326,
+        "minhash_seconds": 10.23336386680603,
+        "filter_consumption_seconds": 0.3962638999801129,
+        "peak_rss_mib": 4585.01953125,
+        "spilled_bytes": 1388141123,
+        "restored_bytes": 1388132976,
+        "sample_seconds": 1.9605107000097632,
+        "max_sampled_tree_rss_mib": 4654.37890625,
+        "input_rows_per_second": 60.66372342055286,
+        "seconds_excluding_spill_probe": 17.14235059998464
+      }
+    },
+    "probe_connection": "default Ray address discovery"
+  },
+  "environment": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.14",
+    "numpy": "2.2.6",
+    "scipy": "1.14.1",
+    "pyarrow": "26.0.1",
+    "psutil": "7.2.2",
+    "ray": "2.52.0",
+    "selectolax": "0.3.30",
+    "grpcio": "1.78.0"
+  },
+  "diagnostic_attempts": [
+    {
+      "arm": "before",
+      "completed": false,
+      "reason": "selectolax was missing from the worker environment"
+    },
+    {
+      "arm": "before",
+      "completed": false,
+      "reason": "grpcio was missing from the worker environment",
+      "export_matches_expected": true
+    }
+  ]
+}
