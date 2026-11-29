@@ -60,6 +60,30 @@ def stage_times(log_path):
     }
 
 
+def measure_cli(command, checkout, environment, log_path):
+    peak = missed = 0
+    with log_path.open("wb") as log:
+        start = perf_counter()
+        child = subprocess.Popen(command, cwd=checkout, env=environment, stdout=log, stderr=subprocess.STDOUT)
+        process = psutil.Process(child.pid)
+        while child.poll() is None:
+            try:
+                rss = 0
+                for member in [process, *process.children(recursive=True)]:
+                    try:
+                        rss += member.memory_info().rss
+                    except (psutil.NoSuchProcess, psutil.AccessDenied):
+                        continue
+                peak = max(peak, rss)
+            except (psutil.Error, OSError):
+                missed += 1
+            sleep(0.05)
+        seconds = perf_counter() - start
+    if child.returncode:
+        raise RuntimeError(f"{log_path.parent.name} exited {child.returncode}. See {log_path}.")
+    return {"seconds": seconds, "peak_process_tree_rss_mib": peak / 2**20, "missed_rss_samples": missed}
+
+
 def prepare(corpus, directory, input_rows, injected_rows):
     rows = pq.read_table(corpus, columns=["id", "domain", "text"]).to_pylist()
     random.Random(SEED).shuffle(rows)
@@ -99,11 +123,13 @@ def run(
     threshold=THRESHOLD,
     trace_num=None,
     trace_order=None,
+    scored_parquet=False,
 ):
     job = recipe_root / tag
     job.mkdir()
-    output = job / "retained.jsonl"
+    output = job / ("retained.parquet" if scored_parquet else "retained.jsonl")
     stats = job / "retained_stats.jsonl"
+    scored_path = job / "scored.parquet"
     log_path = job / "cli.log"
     recipe = job / "recipe.yaml"
     sources = [source] if isinstance(source, Path) else source
@@ -131,8 +157,9 @@ def run(
                             "benchmark_path": reference.as_posix(),
                             "ngram_size": 13,
                             "threshold": threshold,
-                            "index_cache_dir": cache.as_posix(),
+                            **({"index_cache_dir": cache.as_posix()} if cache is not None else {}),
                             **({"trace_order": trace_order} if trace_order is not None else {}),
+                            **({"stats_export_path": scored_path.as_posix()} if scored_parquet else {}),
                         }
                     }
                 ],
@@ -153,43 +180,20 @@ def run(
         "OMP_NUM_THREADS": "1",
         "MKL_NUM_THREADS": "1",
     }
-    peak = missed = 0
-    with log_path.open("wb") as log:
-        start = perf_counter()
-        child = subprocess.Popen(
-            [sys.executable, "tools/process_data.py", "--config", str(recipe)],
-            cwd=checkout,
-            env=environment,
-            stdout=log,
-            stderr=subprocess.STDOUT,
-        )
-        process = psutil.Process(child.pid)
-        while child.poll() is None:
-            try:
-                rss = 0
-                for member in [process, *process.children(recursive=True)]:
-                    try:
-                        rss += member.memory_info().rss
-                    except (psutil.NoSuchProcess, psutil.AccessDenied):
-                        continue
-                peak = max(peak, rss)
-            except (psutil.Error, OSError):
-                missed += 1
-            sleep(0.05)
-        seconds = perf_counter() - start
-    if child.returncode:
-        raise RuntimeError(f"{tag} exited {child.returncode}. See {log_path}.")
-    metrics = {
-        "tag": tag,
-        "seconds": seconds,
-        "peak_process_tree_rss_mib": peak / 2**20,
-        "missed_rss_samples": missed,
-        "export_sha256": sha256(output),
-        "stats_sha256": sha256(stats),
-    }
+    command = [sys.executable, "tools/process_data.py", "--config", str(recipe)]
+    metrics = measure_cli(command, checkout, environment, log_path)
+    metrics.update(tag=tag, export_sha256=sha256(output), stats_sha256=sha256(stats))
     metrics.update(stage_times(log_path))
-    kept = [row["id"] for row in read_jsonl(output)]
-    print(f"{tag}: {seconds:.3f}s ({peak / 2**20:.1f} MiB), {len(kept)} retained", flush=True)
+    if scored_parquet:
+        kept = pq.read_table(output, columns=["id"])["id"].to_pylist()
+        metrics["scored_sha256"] = sha256(scored_path)
+        metrics["scored_rows"] = pq.read_metadata(scored_path).num_rows
+    else:
+        kept = [row["id"] for row in read_jsonl(output)]
+    print(
+        f"{tag}: {metrics['seconds']:.3f}s ({metrics['peak_process_tree_rss_mib']:.1f} MiB), {len(kept)} retained",
+        flush=True,
+    )
     return metrics, kept
 
 

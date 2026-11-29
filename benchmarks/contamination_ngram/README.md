@@ -96,3 +96,22 @@ python benchmarks/contamination_ngram/benchmark_ranked_trace_cli.py \
 | Highest overlap | 65 | 20.38% | 21.726 s | 1,620 |
 
 The six timed sessions used 35,189 queries, two scoring workers, and one warm reference index built from 61,843 reference records. A single-file run produced the same ranked trace bytes as the four-shard recipe. The retained rows and statistics matched across all runs, and a separate audit confirmed score parity for all 35,189 inputs. The warm index checksum and modification time matched across runs.
+
+## Merge a review queue after independent scoring jobs
+
+This benchmark starts four separate Data-Juicer CLI jobs, exports each job's complete pre-filter scores as Parquet, and builds a single queue of 319 records. The scoring jobs use the same reference index and filter settings. The postprocessing tool consumes the original Arrow score values. The full-sort baseline materializes all rows and sorts the rejected ones with the same priorities.
+
+Use the completed four-shard ranked-trace run as `--ranked-run` and the earlier columnar filtering run as `--index-run`. The [review queue results](review-queue-results.json) record the scorer and review tool revisions.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_review_queue_cli.py \
+  --scorer ../ranked-trace --review ../review-queue --ranked-run ./ranked-trace-run \
+  --index-run ./contamination-run --output ./merge-review-run --repeats 5
+```
+
+| Merge implementation | Median CLI wall time | Input rows/s | Peak process-tree RSS (MiB) |
+| --- | ---: | ---: | ---: |
+| Full-row sort | 1.053 s | 33,412 | 209 |
+| Projected selection | 0.923 s | 38,120 | 169 |
+
+Both queues matched in every field and matched the order of the single-job ranked trace. The four jobs scored 35,189 rows in 41.44 seconds total and retained the same 8,396 records as the combined job. Scoring and merging took 42.36 seconds for the projected implementation when run serially. A separate 1,024-row smoke test produced the exact expected 31-row queue from the upstream filter's Parquet exports.
