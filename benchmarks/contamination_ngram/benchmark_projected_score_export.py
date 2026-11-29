@@ -22,7 +22,7 @@ from benchmark_shared_suite_index import RESERVATION, SUITES
 MODES = ("full", "review_projection", "both_projected")
 
 
-def replay(args, directory, shards, refs, mode):
+def replay(args, directory, shards, refs, mode, *, scoring_checkout=None):
     directory.mkdir()
     cache = directory / "index-cache"
     shutil.copytree(args.warm_cache, cache, ignore=shutil.ignore_patterns("*.lock"))
@@ -33,9 +33,11 @@ def replay(args, directory, shards, refs, mode):
     project_review = mode != "full"
     if project_scores:
         options["stats_export_columns"] = list(PAYLOAD_COLUMNS)
+    if scoring_checkout is None:
+        scoring_checkout = args.after if project_scores else args.before
     work = directory / "jobs"
     elapsed, peak, results = score_jobs(
-        args.after if project_scores else args.before,
+        scoring_checkout,
         work,
         jobs,
         args.workers,
@@ -83,13 +85,22 @@ def benchmark(args):
         raise ValueError("expected four prepared raw input shards")
     refs = {name: args.prepared_run / f"reference-{i}.jsonl" for i, name in enumerate(SUITES)}
     args.output.mkdir(parents=True)
-    shards = add_attachments(source, args.output / "input", args.bytes_per_row, fixed_width=False)
-    trials = {mode: [] for mode in MODES}
+    shards = source
+    if args.bytes_per_row:
+        shards = add_attachments(source, args.output / "input", args.bytes_per_row, fixed_width=False)
+    modes = ("before", "after") if args.compare_scorers else MODES
+    trials = {mode: [] for mode in modes}
     expected = None
     for repeat in range(args.repeats):
-        offset = repeat % len(MODES)
-        for mode in MODES[offset:] + MODES[:offset]:
-            metrics, result = replay(args, args.output / f"round-{repeat}-{mode}", shards, refs, mode)
+        offset = repeat % len(modes)
+        for mode in modes[offset:] + modes[:offset]:
+            directory = args.output / f"round-{repeat}-{mode}"
+            if args.compare_scorers:
+                metrics, result = replay(
+                    args, directory, shards, refs, "both_projected", scoring_checkout=getattr(args, mode)
+                )
+            else:
+                metrics, result = replay(args, directory, shards, refs, mode)
             if expected is None:
                 expected = result
             assert all(left.equals(right) for left, right in zip(result[0], expected[0], strict=True))
@@ -125,6 +136,7 @@ def benchmark(args):
         "synthetic_attachment_bytes_per_row": args.bytes_per_row,
         "scoring_workers_per_job": args.workers,
         "scoring_jobs": len(shards),
+        "both_arms_project_scored_shards_and_review": args.compare_scorers,
         "equal_ordered_scores_retained_parquet_and_projected_review": True,
         "trials": trials,
         "summary": summary,
@@ -141,7 +153,10 @@ if __name__ == "__main__":
     parser.add_argument("--bytes-per-row", type=int, default=16384)
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--repeats", type=int, default=3)
+    parser.add_argument("--compare-scorers", action="store_true", help="Run both checkouts with the same projections.")
     args = parser.parse_args()
-    if min(args.repeats, args.workers, args.bytes_per_row) < 1:
-        parser.error("use a positive repeat count, worker count, and payload width")
+    if args.repeats < 1 or args.workers < 1 or args.bytes_per_row < 0:
+        parser.error("use positive repeats and workers, and a nonnegative payload width")
+    if not args.bytes_per_row and not args.compare_scorers:
+        parser.error("zero payload width requires --compare-scorers")
     benchmark(args)

@@ -661,3 +661,34 @@ The replay starts with 35,189 original mixed-language inputs. It adds the same s
 | Projected scored shards and review | 13.2 MiB | 0.988 s | 7.822 s | 4,499 |
 
 Writing projected scored shards removed 97.7% of intermediate bytes on this fixture. The full-run timings do not establish an incremental speedup over projecting only the review. All modes produced identical ordered IDs, text, and per-suite scores, byte-identical retained Parquet files containing all 8,701 retained rows, and identical projected content for all 319 ordered review records. [Raw trials and input digests](projected-score-export-results.json)
+
+## Keep wide payloads out of the score worker caches
+
+The default standalone multi-suite scorer maps a view containing only text and existing stats. The map writes scores and logical input positions, then the operator attaches scores to the original Arrow columns. It keeps the existing row-level path for input stats with known null rows, indexed datasets, and custom formats. The retained dataset and the review budget have the same semantics as before.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_projected_score_export.py \
+  --before ../projected-score-export --after ../narrow-contamination-stats \
+  --review-checkout ../review-project-payload --prepared-run ./suite-reservation-review \
+  --warm-cache ./contamination-tolerant-batches-run/shared_cold-0-baseline/index-cache \
+  --output ./narrow-score-map-wide --compare-scorers --bytes-per-row 16384 --repeats 5
+```
+
+Both arms use the same scored-shard and review projection. Run the same comparison with `--bytes-per-row 0 --repeats 3` and a fresh output directory for the original inputs. For malformed input, use `benchmark_tolerant_suite_batches.py` with the same checkouts and `--fault-stride 1024 --repeats 3`.
+
+To inspect the actual worker Arrow caches, run the following once per checkout with its own empty reader-cache directory. This probe includes just the files created by the score map. It checks that rerunning scoring reuses both files and produces the same scores.
+
+```bash
+python benchmarks/contamination_ngram/probe_suite_score_cache.py \
+  --checkout ../narrow-contamination-stats --input ./narrow-score-map-wide/input/scored-00.parquet \
+  --prepared-run ./suite-reservation-review --reader-cache ./score-cache-probe \
+  --warm-cache ./contamination-tolerant-batches-run/shared_cold-0-baseline/index-cache
+```
+
+| End-to-end replay | Paired runs | Baseline median | Projected score map median |
+| --- | ---: | ---: | ---: |
+| 16 KiB synthetic attachment per row | 5 | 7.198 s | 7.199 s |
+| Original input | 3 | 6.588 s | 6.563 s |
+| Original input with 36 injected null stats rows | 3 | 6.634 s | 6.556 s |
+
+Both revisions produced identical per-suite scores and the same ordered 319-record review queues in all paired runs. The clean and wide replays yielded byte-identical retained Parquet. The fault replay skipped the same 36 rows and retained the same 8,695 IDs. On the wide fixture, peak aggregate scoring RSS fell from 5,816 MiB to 5,169 MiB. In the separate disk-cache check on 8,797 wide rows, the two worker files totaled 141.6 MiB before the change and 2.3 MiB afterward. Both revisions reused the worker files on replay and produced the same score digest. [Raw trials and cache evidence](narrow-suite-score-map-results.json)
