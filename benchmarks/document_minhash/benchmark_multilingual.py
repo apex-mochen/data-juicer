@@ -92,7 +92,7 @@ def stage_times(log_path):
     }
 
 
-def run(checkout, source, job, workers, row_count, extra_pythonpath, *, use_cache=False):
+def run(checkout, source, job, workers, row_count, extra_pythonpath, *, use_cache=False, tokenization="character"):
     job.mkdir()
     destination = job / "retained.jsonl"
     recipe = job.with_suffix(".yaml")
@@ -114,7 +114,7 @@ def run(checkout, source, job, workers, row_count, extra_pythonpath, *, use_cach
                 "process": [
                     {
                         "document_minhash_deduplicator": {
-                            "tokenization": "character",
+                            "tokenization": tokenization,
                             "window_size": 10,
                             "num_permutations": 128,
                             "jaccard_threshold": 0.7,

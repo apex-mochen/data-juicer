@@ -32,6 +32,7 @@ def main(args):
     report = {
         "source_sha256": digest(args.input)["sha256"],
         "workers": args.workers,
+        "tokenization": args.tokenization,
         "revisions": {
             arm: subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=checkout, text=True).strip()
             for arm, checkout in checkouts.items()
@@ -57,6 +58,7 @@ def main(args):
                     args.workers,
                     len(table),
                     args.extra_pythonpath,
+                    tokenization=args.tokenization,
                 )
                 exports = sample["retained"], sample["trace"]
                 if expected is None:
@@ -83,6 +85,7 @@ if __name__ == "__main__":
         parser.add_argument(f"--{name}", type=lambda path: Path(path).resolve(), required=True)
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--pairs", type=int, default=3)
+    parser.add_argument("--tokenization", choices=("character", "punctuation", "space"), default="character")
     parser.add_argument("--groups", type=int, nargs="+", default=[1, 32, 128])
     parser.add_argument("--extra-pythonpath", type=Path, action="append", default=[])
     main(parser.parse_args())

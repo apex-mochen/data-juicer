@@ -951,3 +951,63 @@ At 96 MiB, adding band columns changed the median consumption time by +0.623 s. 
 All eight control sessions exported the same 24,489 complete records byte for byte. Each table cell is the median of two fresh Ray sessions. The iterator, worker and scheduler timers can overlap. One 512 MiB session omitted an interior submission in the Ray log. Object-store deltas are cluster-wide observations bounded by the filter-consumption timer.
 
 [Per-run measurements and output checksums](results-ray-minhash-filter-consumption-phases.json)
+
+## Bound token storage in standalone word MinHash
+
+The standalone operator previously kept a full token list for the space and punctuation tokenizers while folding MinHash shingles in bounded blocks. On long documents, the patch splits literal spaces in bounded character slices and consumes punctuation tokens through the regex iterator. Only the overlap needed for the next shingle crosses token blocks. Literal spaces continue to be the sole separator in space mode, and punctuation mode keeps empty tokens between consecutive delimiters.
+
+Use main `0bb1066`, the candidate `e00bae1`, and the same multilingual query Parquet from the earlier contamination input preparation. The isolated Windows benchmark concatenates texts in input order. The punctuation fixture translates ASCII spaces to Chinese commas to model a delimiter-heavy document. The timer covers the production standalone `compute_hash()` with 128 permutations and five-token shingles. The reported process peak is the OS working-set maximum, including process setup.
+
+```bash
+python benchmarks/document_minhash/benchmark_word_token_streaming.py \
+  --before ../main-0bb1066 --after ../word-tokens-e00bae1 \
+  --source ./contamination-run/input.parquet --output ./word-shingle-memory \
+  --sizes 32768 1048576 4194304 --pairs 3
+```
+
+Use the resulting `space.txt` and `punctuation.txt` to build the full CLI inputs. Each has eight 524,288-character originals and two exact text copies with distinct IDs. Run both files with two workers and enable duplicate tracing through the existing benchmark harness.
+
+```python
+from pathlib import Path
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+folder = Path("./word-shingle-memory")
+for mode in ("space", "punctuation"):
+    with (folder / f"{mode}.txt").open(encoding="utf-8", newline="") as stream:
+        texts = [stream.read(524288) for _ in range(8)]
+    rows = [{"id": f"{mode}-{i}", "domain": "multilingual", "text": text} for i, text in enumerate(texts)]
+    rows += [{**rows[i], "id": f"{mode}-{i}-copy"} for i in (1, 5)]
+    pq.write_table(pa.Table.from_pylist(rows), folder / f"{mode}-e2e.parquet", row_group_size=1)
+```
+
+```bash
+python benchmarks/document_minhash/benchmark_permutation.py \
+  --before ../main-0bb1066 --after ../word-tokens-e00bae1 \
+  --input ./word-shingle-memory/space-e2e.parquet --output ./word-shingle-cli-space \
+  --tokenization space --groups 1 --workers 2 --pairs 3
+```
+
+Repeat with `--tokenization punctuation --input ./word-shingle-memory/punctuation-e2e.parquet --output ./word-shingle-cli-punctuation`.
+
+### Word MinHash results
+
+The isolated table shows medians of three alternating pairs. Each fresh process computes all 128 permutations and captures the complete band digest. Peak working set includes process setup and reading the input text. All 36 measurements matched the expected band digests.
+
+| Tokenization | Characters | Peak working set, main → patch | Compute time, main → patch |
+| --- | ---: | ---: | ---: |
+| space | 32,768 | 189.9 MiB → 189.7 MiB | 0.011 s → 0.010 s |
+| space | 1,048,576 | 211.1 MiB → 204.2 MiB | 0.311 s → 0.294 s |
+| space | 4,194,304 | 244.6 MiB → 215.4 MiB | 1.229 s → 1.153 s |
+| punctuation | 32,768 | 192.7 MiB → 193.0 MiB | 0.014 s → 0.014 s |
+| punctuation | 1,048,576 | 212.2 MiB → 203.7 MiB | 0.416 s → 0.419 s |
+| punctuation | 4,194,304 | 251.3 MiB → 214.4 MiB | 1.663 s → 1.672 s |
+
+| Tokenization | Whole CLI wall time, main → patch | Median sampled process-tree peak, main → patch |
+| --- | ---: | ---: |
+| space | 8.220 s → 7.968 s | 946.5 MiB → 942.5 MiB |
+| punctuation | 8.189 s → 8.238 s | 942.7 MiB → 936.2 MiB |
+
+Each CLI input has eight 524,288-character originals and two exact copies. Both modes used two workers. All 12 complete sessions retained the expected eight original records in order. The two duplicate pairs and their full trace files matched byte for byte within each mode.
+
+[Per-run measurements and output digests](results-minhash-word-token-streaming.json)
