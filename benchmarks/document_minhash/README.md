@@ -189,3 +189,58 @@ python benchmarks/document_minhash/benchmark_ray_permutation.py \
 Every worker profile produced identical actor band messages across all runs. Each Ray export matched its control byte for byte. The long-document runs also matched the independent expected exports of twelve and two original rows, respectively. The first very-long Ray replay stopped on a Windows Raylet startup assertion. The table uses the subsequent complete replay with the same configuration. [Per-run measurements and output digests](results-ray-streamed-shingles.json)
 
 The integration branch resolves the overlapping reduction hunk with #1291 and includes the snapshot fix from #1292. It passed 34 focused Python tests. One additional very-long pair compared the previous two-patch checkout with the three-patch checkout. Peak sampled process-tree RSS was 2,891 to 2,602 MiB, and runtime was 13.768 to 15.202 s. Both exports matched the independently generated two-row result. [Integration checkout](https://github.com/apex-mochen/data-juicer/commit/c8a89e079b98d95c8f2f1fc683757c1f0008de47)
+
+## Reuse exact digests across shingle groups
+
+The first streamed version hashes unique shingles within each group. On the 2,097,152-character mixed document it emits roughly 1.65 million digests, with about 315,000 redundant entries across groups. A fixed table holds recent uint32 digests and skips permutation work on exact table hits. Slot collisions can evict prior entries and lead to extra work. Hashes equal to zero are always processed. The table is allocated on the second group, uses 4 MiB, and is paired with a 4 MiB permutation tile budget.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_shingles.py \
+  --before ../streamed-ray-e54cf27 --after ../streamed-ray-80a9f60 \
+  --input ./contamination-run/input.parquet --output ./digest-reuse-worker \
+  --sizes 524288 2097152 --pairs 3
+```
+
+For the full Ray comparison, prepare the three-row 2,097,152-character fixture and the two-row expected export from the previous section. Main, the initial streamed version and the digest-table version run in rotating order. A separate two-arm replay uses the original 35,189 short records.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_permutation.py \
+  --before ../main-0bb1066 --variant streamed ../streamed-ray-e54cf27 \
+  --after ../streamed-ray-80a9f60 --input ./very-long.parquet \
+  --expected-export ./very-long-expected.jsonl --output ./digest-reuse-long \
+  --object-store-mib 256 --pairs 3
+```
+
+| Worker workload | Initial and updated working set | Initial and updated hash call |
+| --- | ---: | ---: |
+| 524,288 mixed characters | 264.5 and 260.4 MiB | 0.830 and 0.798 s |
+| 2,097,152 mixed characters | 279.8 and 278.7 MiB | 3.570 and 3.294 s |
+| 2,097,152 repetitive characters | 238.3 and 238.6 MiB | 0.255 and 0.256 s |
+
+Every worker run produced the same actor messages, including their band bytes, destinations and record IDs.
+
+| Ray full session, three 2,097,152-character rows | Median wall time | Input rows/s | Median MinHash stage | Max sampled process-tree RSS |
+| --- | ---: | ---: | ---: | ---: |
+| Main, `0bb1066` | 14.453 s | 0.208 | 8.173 s | 2,824.7 MiB |
+| Initial streaming, `e54cf27` | 15.857 s | 0.189 | 9.411 s | 2,695.5 MiB |
+| Streaming with digest reuse, `80a9f60` | 15.529 s | 0.193 | 9.149 s | 2,612.1 MiB |
+
+All nine successful sessions retained the same two rows in the same order, matching the independent expected export byte for byte. A lost Windows Ray GCS connection interrupted one initial-streaming attempt. The same arm was retried with a fresh cluster and identical configuration. Its successful retry is included in the table.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_permutation.py \
+  --before ../streamed-ray-e54cf27 --after ../streamed-ray-80a9f60 \
+  --input ./contamination-run/input.parquet --output ./digest-reuse-short \
+  --object-store-mib 256 --pairs 3
+```
+
+| Ray full session, 35,189 short rows | Median wall time | Input rows/s | Median MinHash stage | Max sampled process-tree RSS |
+| --- | ---: | ---: | ---: | ---: |
+| Initial streaming, `e54cf27` | 11.450 s | 3,073 | 4.703 s | 2,996.9 MiB |
+| Streaming with digest reuse, `80a9f60` | 11.790 s | 2,985 | 4.720 s | 2,947.5 MiB |
+
+The short-text replay kept 33,305 rows in identical order in every run. Median whole-session time rose 3.0%, and median MinHash time rose 0.4% in these three pairs. The long-document workload benefits from digest reuse, and the short-text replay provides the measured trade-off for this machine and sample.
+
+The combined #1291, #1292 and #1293 review branches passed 36 selected tests on a local Ray cluster. One full session per revision checked the combined branches before and after the follow-up against the independent two-row export. Both exports matched byte for byte.
+
+[Per-run timings, sampled RSS peaks, revisions, and output digests](results-ray-shingle-digest-reuse.json)
