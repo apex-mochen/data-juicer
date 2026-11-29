@@ -84,8 +84,14 @@ def worker(args):
         RayBTSMinhashDeduplicatorWithUid,
     )
 
+    placement_actors = {}
+
     class MergeProfileRayMinhash(RayBTSMinhashDeduplicatorWithUid):
         def merge(self):
+            if args.local_nodes == 2:
+                placement_actors.update(union_find=self.union_find_list, edge_buffer=self.remote_edge_buffers)
+            if not args.profile_session:
+                return super().merge()
             self.merge_barriers = []
             super().merge()
             durations = self.merge_barriers
@@ -105,12 +111,16 @@ def worker(args):
             )
 
         def merge_op_batch(self, object_refs):
+            if not args.profile_session:
+                return super().merge_op_batch(object_refs)
             started = perf_counter()
             result = super().merge_op_batch(object_refs)
             self.merge_barriers.append(perf_counter() - started)
             return result
 
-    base_class = MergeProfileRayMinhash if args.profile_session else RayBTSMinhashDeduplicatorWithUid
+    base_class = (
+        MergeProfileRayMinhash if args.profile_session or args.local_nodes == 2 else RayBTSMinhashDeduplicatorWithUid
+    )
 
     class TimedRayMinhash(base_class):
         def calc_minhash(self, text_list, uid_list):
@@ -236,10 +246,8 @@ def worker(args):
         exported = perf_counter()
         if cluster is not None:
             placement = {}
-            for role, actors in (
-                ("union_find", operator.union_find_list),
-                ("edge_buffer", operator.remote_edge_buffers),
-            ):
+            for role in ("union_find", "edge_buffer"):
+                actors = placement_actors[role]
                 placements = ray.get([actor.__ray_call__.remote(actor_node_id) for actor in actors], timeout=30)
                 placement[role] = {node: placements.count(node) for node in sorted(set(placements))}
                 if len(placement[role]) != 2:
@@ -280,6 +288,7 @@ def run(args, checkout, source, output):
     tokenization = getattr(args, "tokenization", "character")
     env = os.environ | {
         "PYTHONPATH": os.pathsep.join(str(path) for path in [checkout, *args.extra_pythonpath]),
+        "PYTHONUTF8": "1",
         "RAY_DEDUP_LOGS": "0",
         "RAY_TMPDIR": str(output.parent),
     }

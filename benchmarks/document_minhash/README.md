@@ -1130,3 +1130,38 @@ On 35,195 mixed-length rows, all eight single-stage control sessions exported th
 One candidate launch from the initial chained campaign failed during local Windows Raylet startup. We used a fresh campaign for the published comparison. One launch of the single-stage control timed out during Ray initialization. We preserved the five completed measurements and retried the failed launch with the same input and settings. Wall time covers separate full sessions. The baseline exports different data in the chained recipe, so those wall times describe different output workloads.
 
 [Per-run output counts, checksums, and timings](results-ray-minhash-checkpoint-isolation.json)
+
+### Replay repeated calls with overlapping UID ranges
+
+Use the initial #1299 checkout `89147a1` and the actor isolation checkout `d75253b`. The runner generates the input and full-record oracles and compares Fresh/Reuse sessions in alternating launch order.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_minhash_run_state.py \
+  --before ../checkpoint-89147a1 --after ../checkpoint-d75253b \
+  --output ./run-state-provided --mode provided --pairs 3
+```
+
+Repeat with `--mode assigned` and a new output directory. The measured runs used Windows, Python 3.12.14, and Ray 2.52.0.
+
+The two-node smoke check uses `run-state-provided/input-0.parquet`. Produce the expected JSONL by keeping the first complete record for each `id` in source order and omitting `__dj__uid`. Serialize the rows with sorted keys, UTF-8, and LF line endings.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_permutation.py \
+  --before ../checkpoint-89147a1 --after ../checkpoint-d75253b \
+  --input ./run-state-provided/input-0.parquet --expected-export ./two-local-expected.jsonl \
+  --output ./run-state-two-local --prepared-uids --read-blocks 8 --local-nodes 2 \
+  --union-find-actors 2 --object-store-mib 512 --profile-session --pairs 1
+```
+
+Each complete session processed 16,384 and 32,768 input records in a four-CPU Ray cluster. The two source files reuse UID ranges, with different positions for the exact copies. The application created both lazy results and then exported the second result before the first.
+
+| UID source | Previous patch, fresh operator per call | Current patch, one reused operator |
+| --- | ---: | ---: |
+| Provided | 13.496 s | 13.239 s |
+| Assigned | 14.680 s | 14.573 s |
+
+All 12 sessions matched the two complete-record oracles, retaining 4,096 and 8,192 exact payloads. The table reports end-to-end medians of three alternating pairs for each UID mode. The comparison recorded 0 local Ray startup retries. The table contains successful attempts.
+
+A two-node smoke check on the same Windows host also matched the independent export and verified both union-find and edge-buffer placement across both Ray nodes.
+
+[Per-session records](results-ray-minhash-run-state.json)
