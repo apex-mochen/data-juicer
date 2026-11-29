@@ -33,14 +33,14 @@ def read_jsonl(path):
         return [json.loads(line) for line in stream]
 
 
-def cli_dependencies(checkout, overlay):
+def cli_dependencies(checkout, overlay, packages=("datasets", "numpy", "psutil", "pyarrow")):
     environment = {**os.environ, "PYTHONPATH": os.pathsep.join(str(path) for path in [*overlay, checkout])}
     command = (
-        "import json; from importlib.metadata import version; "
-        'print(json.dumps({name: version(name) for name in ("datasets", "numpy", "psutil", "pyarrow")}))'
+        "import json, sys; from importlib.metadata import version; "
+        "print(json.dumps({name: version(name) for name in sys.argv[1:]}))"
     )
     return json.loads(
-        subprocess.check_output([sys.executable, "-c", command], cwd=checkout, env=environment, text=True)
+        subprocess.check_output([sys.executable, "-c", command, *packages], cwd=checkout, env=environment, text=True)
     )
 
 

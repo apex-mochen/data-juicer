@@ -198,3 +198,22 @@ python benchmarks/contamination_ngram/probe_review_provenance_encoding.py \
 ```
 
 The probe rewrites the four already scored shards in two arms, preserving their row groups and applying the same codec and dictionary settings to all other leaves. Enabling dictionary encoding on just the digest reduced those four rewritten files from 7,387,829 to 4,995,361 bytes. The digest column itself went from 2,393,528 bytes to 1,016 bytes. Both arms reproduced every scored record and all 319 review records in order, including the digest. These [probe results](review-provenance-encoding-results.json) measure an isolated PyArrow rewrite. The Data-Juicer CLI writer in the paired benchmark uses the original encoding.
+
+### Check the native exporter with two Datasets writers
+
+[Datasets 5.1.0](https://github.com/huggingface/datasets/releases/tag/5.1.0) enabled compression and dictionary encoding for nested scalar fields. Compare the Data-Juicer lockfile's Datasets 4.8.4 with 5.1.0 using the same already scored inputs and one strict review budget. Supply an isolated overlay containing Datasets 5.1.0 and its compatible Hugging Face Hub version.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_review_provenance_versions.py \
+  --checkout ../review-provenance --scored-run ./provenance-cost-run \
+  --nested-pythonpath ../datasets-5.1-overlay --output ./native-writer-run
+```
+
+The script calls Data-Juicer's `Exporter.export_compute_stats` to export all four existing scored shards and then runs the strict review CLI. It checks every row, including the scores and provenance digest, and repeats the merge with alternating old and new physical encodings. All three merges produce the same ordered 319-record review queue on 35,189 scored inputs.
+
+| Datasets writer | Four scored files | Provenance leaf | Digest encoding |
+| --- | ---: | ---: | --- |
+| 4.8.4 | 7,392,209 bytes | 2,392,976 bytes | Uncompressed, plain |
+| 5.1.0 | 4,628,216 bytes | 484 bytes | Snappy, dictionary |
+
+These [native-writer results](review-provenance-writer-results.json) cover exporting previously scored rows through queue output. Recomputing scores with Datasets 4.8.4 in the rebuilt Windows environment stopped with a NumPy dispatcher pickling error during the stats map with either one or two configured workers. The report does not use that failed scoring attempt as throughput evidence.

@@ -1,0 +1,74 @@
+{
+  "revision": "2943e9a7f289b29dec0ecf103d290915ff5edc1e",
+  "input_shard_sha256": [
+    "7b1cffc357bd0b2226a66a97629195788f1b4ecb5471e579b8dcafcb721b71a7",
+    "9a60b03dd172a48b90f595053946d630ab8e166a13e0d119c716fbc658a3d75f",
+    "650182c232cb6273127da5ff19b023c7ff99e37ce9a37f414fdf19582b2ead16",
+    "a00511cc78d916f61a8c063d5244ba29939eb40661bea42c24da79f0dbd9206b"
+  ],
+  "rows_with_matching_payload_scores_counts_and_provenance": 35189,
+  "ordered_review_records": 319,
+  "mixed_encoding_merge": {
+    "seconds": 0.9149140000808984,
+    "peak_process_tree_rss_mib": 164.38671875,
+    "missed_rss_samples": 0
+  },
+  "writer_runs": {
+    "locked_writer": {
+      "dependencies": {
+        "datasets": "4.8.4",
+        "numpy": "2.2.6",
+        "psutil": "7.2.2",
+        "pyarrow": "26.0.1",
+        "dill": "0.3.8",
+        "multiprocess": "0.70.16",
+        "huggingface-hub": "0.36.0"
+      },
+      "native_export": {
+        "seconds": 1.4487543000141159,
+        "peak_process_tree_rss_mib": 219.53515625,
+        "missed_rss_samples": 0
+      },
+      "strict_review": {
+        "seconds": 0.8985513000516221,
+        "peak_process_tree_rss_mib": 164.2265625,
+        "missed_rss_samples": 0
+      },
+      "scored_bytes": 7392209,
+      "codecs": [
+        "UNCOMPRESSED"
+      ],
+      "dictionary_row_groups": 0,
+      "row_groups": 4,
+      "provenance_column_bytes": 2392976
+    },
+    "nested_writer": {
+      "dependencies": {
+        "datasets": "5.1.0",
+        "numpy": "2.2.6",
+        "psutil": "7.2.2",
+        "pyarrow": "26.0.1",
+        "dill": "0.3.8",
+        "multiprocess": "0.70.16",
+        "huggingface-hub": "1.33.0"
+      },
+      "native_export": {
+        "seconds": 1.50875429995358,
+        "peak_process_tree_rss_mib": 228.30859375,
+        "missed_rss_samples": 0
+      },
+      "strict_review": {
+        "seconds": 0.9138677000300959,
+        "peak_process_tree_rss_mib": 161.98046875,
+        "missed_rss_samples": 0
+      },
+      "scored_bytes": 4628216,
+      "codecs": [
+        "SNAPPY"
+      ],
+      "dictionary_row_groups": 4,
+      "row_groups": 4,
+      "provenance_column_bytes": 484
+    }
+  }
+}
