@@ -1,0 +1,295 @@
+{
+  "input_rows": 1159,
+  "source_sha256": "aa0f11e8e4e08f7b364d1f31abc6977cc22bc3b83c490ba66f961aebbd0a0d59",
+  "prepared_sha256": "cbd4b3d15d3badbe675548aa10ea9e103844afb3eeef93617daf3c5a0ff9d720",
+  "clean_html": true,
+  "object_store_mib": 96,
+  "revisions": {
+    "before": "0bb106602bd621e4f84f280580a5a494ca407bc6",
+    "permutation": "cc01fff3bab3b42634b622e3ff2496bbdcb6ce39",
+    "snapshot": "a6505185fae1d8f2ec6461671f304820023009bd",
+    "after": "08d3e340a6d162d13417236479ef5e59e6800863"
+  },
+  "runs": {
+    "before": [
+      {
+        "seconds": 24.81486689997837,
+        "minhash_seconds": 14.335093259811401,
+        "filter_consumption_seconds": 4.129214400076307,
+        "peak_rss_mib": 4671.5859375,
+        "missed_samples": 0,
+        "output": {
+          "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+          "lines": 1101,
+          "bytes": 43099251
+        }
+      },
+      {
+        "seconds": 18.93142210005317,
+        "minhash_seconds": 10.27080774307251,
+        "filter_consumption_seconds": 2.107462099986151,
+        "peak_rss_mib": 4693.17578125,
+        "missed_samples": 0,
+        "output": {
+          "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+          "lines": 1101,
+          "bytes": 43099251
+        }
+      },
+      {
+        "seconds": 18.610525500029325,
+        "minhash_seconds": 10.024824380874634,
+        "filter_consumption_seconds": 2.356855300022289,
+        "peak_rss_mib": 4712.6484375,
+        "missed_samples": 0,
+        "output": {
+          "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+          "lines": 1101,
+          "bytes": 43099251
+        }
+      },
+      {
+        "seconds": 24.092349499929696,
+        "minhash_seconds": 13.064064741134644,
+        "filter_consumption_seconds": 4.4258327999850735,
+        "peak_rss_mib": 4715.48828125,
+        "missed_samples": 0,
+        "output": {
+          "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+          "lines": 1101,
+          "bytes": 43099251
+        }
+      }
+    ],
+    "permutation": [
+      {
+        "seconds": 19.69535579998046,
+        "minhash_seconds": 8.815240383148193,
+        "filter_consumption_seconds": 4.5005485999863595,
+        "peak_rss_mib": 4643.6796875,
+        "missed_samples": 0,
+        "output": {
+          "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+          "lines": 1101,
+          "bytes": 43099251
+        }
+      },
+      {
+        "seconds": 23.598661400028504,
+        "minhash_seconds": 13.330365896224976,
+        "filter_consumption_seconds": 4.003922899952158,
+        "peak_rss_mib": 4700.4921875,
+        "missed_samples": 0,
+        "output": {
+          "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+          "lines": 1101,
+          "bytes": 43099251
+        }
+      },
+      {
+        "seconds": 17.37792720005382,
+        "minhash_seconds": 8.832271575927734,
+        "filter_consumption_seconds": 2.37467559997458,
+        "peak_rss_mib": 4668.609375,
+        "missed_samples": 0,
+        "output": {
+          "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+          "lines": 1101,
+          "bytes": 43099251
+        }
+      },
+      {
+        "seconds": 20.128437200095505,
+        "minhash_seconds": 11.48330307006836,
+        "filter_consumption_seconds": 2.189088699989952,
+        "peak_rss_mib": 4691.7265625,
+        "missed_samples": 0,
+        "output": {
+          "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+          "lines": 1101,
+          "bytes": 43099251
+        }
+      }
+    ],
+    "snapshot": [
+      {
+        "seconds": 21.738351800013334,
+        "minhash_seconds": 14.831585884094238,
+        "filter_consumption_seconds": 0.33626040001399815,
+        "peak_rss_mib": 4586.24609375,
+        "missed_samples": 0,
+        "output": {
+          "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+          "lines": 1101,
+          "bytes": 43099251
+        }
+      },
+      {
+        "seconds": 18.861575999995694,
+        "minhash_seconds": 11.900557041168213,
+        "filter_consumption_seconds": 0.4228452000534162,
+        "peak_rss_mib": 4619.1640625,
+        "missed_samples": 0,
+        "output": {
+          "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+          "lines": 1101,
+          "bytes": 43099251
+        }
+      },
+      {
+        "seconds": 17.362236100016162,
+        "minhash_seconds": 10.291817665100098,
+        "filter_consumption_seconds": 0.400345699978061,
+        "peak_rss_mib": 4565.5546875,
+        "missed_samples": 0,
+        "output": {
+          "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+          "lines": 1101,
+          "bytes": 43099251
+        }
+      },
+      {
+        "seconds": 16.98985549993813,
+        "minhash_seconds": 10.014062881469727,
+        "filter_consumption_seconds": 0.5736493999138474,
+        "peak_rss_mib": 4408.23828125,
+        "missed_samples": 0,
+        "output": {
+          "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+          "lines": 1101,
+          "bytes": 43099251
+        }
+      }
+    ],
+    "after": [
+      {
+        "seconds": 19.552458200021647,
+        "minhash_seconds": 11.800180673599243,
+        "filter_consumption_seconds": 0.5103941999841481,
+        "peak_rss_mib": 4556.703125,
+        "missed_samples": 0,
+        "output": {
+          "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+          "lines": 1101,
+          "bytes": 43099251
+        }
+      },
+      {
+        "seconds": 16.288815399981104,
+        "minhash_seconds": 9.158809661865234,
+        "filter_consumption_seconds": 0.42088719992898405,
+        "peak_rss_mib": 4597.4140625,
+        "missed_samples": 1,
+        "output": {
+          "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+          "lines": 1101,
+          "bytes": 43099251
+        }
+      },
+      {
+        "seconds": 16.174093000008725,
+        "minhash_seconds": 9.251142024993896,
+        "filter_consumption_seconds": 0.36149689997546375,
+        "peak_rss_mib": 4607.28515625,
+        "missed_samples": 0,
+        "output": {
+          "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+          "lines": 1101,
+          "bytes": 43099251
+        }
+      },
+      {
+        "seconds": 17.12690529995598,
+        "minhash_seconds": 10.12406039237976,
+        "filter_consumption_seconds": 0.39292210002895445,
+        "peak_rss_mib": 4586.421875,
+        "missed_samples": 1,
+        "output": {
+          "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+          "lines": 1101,
+          "bytes": 43099251
+        }
+      }
+    ]
+  },
+  "run_order": [
+    [
+      "before",
+      "permutation",
+      "snapshot",
+      "after"
+    ],
+    [
+      "permutation",
+      "snapshot",
+      "after",
+      "before"
+    ],
+    [
+      "snapshot",
+      "after",
+      "before",
+      "permutation"
+    ],
+    [
+      "after",
+      "before",
+      "permutation",
+      "snapshot"
+    ]
+  ],
+  "expected_export": {
+    "sha256": "7703508826ce7e8690d8e2c547779267497bb20174bbcbd4a46d8643eb5730e6",
+    "lines": 1101,
+    "bytes": 43099251
+  },
+  "medians": {
+    "before": {
+      "seconds": 21.511885799991433,
+      "minhash_seconds": 11.667436242103577,
+      "filter_consumption_seconds": 3.2430348500492983,
+      "peak_rss_mib": 4702.912109375
+    },
+    "permutation": {
+      "seconds": 19.911896500037983,
+      "minhash_seconds": 10.157787322998047,
+      "filter_consumption_seconds": 3.189299249963369,
+      "peak_rss_mib": 4680.16796875
+    },
+    "snapshot": {
+      "seconds": 18.111906050005928,
+      "minhash_seconds": 11.096187353134155,
+      "filter_consumption_seconds": 0.4115954500157386,
+      "peak_rss_mib": 4575.900390625
+    },
+    "after": {
+      "seconds": 16.70786034996854,
+      "minhash_seconds": 9.687601208686829,
+      "filter_consumption_seconds": 0.40690464997896925,
+      "peak_rss_mib": 4591.91796875
+    }
+  },
+  "workload": {
+    "attachment_kib_per_row": 32,
+    "attachment_seed": 421,
+    "distinct_texts": 1101,
+    "injected_exact_copies": 58
+  },
+  "diagnostic_pilot": {
+    "attachment_kib_per_row": 128,
+    "object_store_mib": 96,
+    "revision": "0bb106602bd621e4f84f280580a5a494ca407bc6",
+    "completed_arms": 0,
+    "failure": "Windows Raylet CreateFileMapping error 1450 during materialization"
+  },
+  "environment": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.14",
+    "numpy": "2.2.6",
+    "scipy": "1.14.1",
+    "pyarrow": "26.0.1",
+    "psutil": "7.2.2",
+    "ray": "2.52.0",
+    "selectolax": "0.3.30"
+  }
+}

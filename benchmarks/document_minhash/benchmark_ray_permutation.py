@@ -137,7 +137,8 @@ def main(args):
     source = source.append_column("__dj__uid", pa.array(range(len(source)), type=pa.int64()))
     input_path = args.output / "input.parquet"
     pq.write_table(source, input_path, row_group_size=256)
-    checkouts = {"before": args.before, "after": args.after}
+    checkouts = {"before": args.before, **dict(args.variant), "after": args.after}
+    checkouts = {name: Path(checkout).resolve() for name, checkout in checkouts.items()}
     report = {
         "input_rows": len(source),
         "source_sha256": digest(args.input)["sha256"],
@@ -149,10 +150,17 @@ def main(args):
             for arm, checkout in checkouts.items()
         },
         "runs": {arm: [] for arm in checkouts},
+        "run_order": [],
     }
-    expected = None
+    expected = digest(args.expected_export) if args.expected_export else None
+    if expected is not None:
+        report["expected_export"] = expected
+    arms = list(checkouts)
     for pair in range(args.pairs):
-        for arm in checkouts if pair % 2 == 0 else reversed(checkouts):
+        start = pair % len(arms)
+        order = arms[start:] + arms[:start]
+        report["run_order"].append(order)
+        for arm in order:
             folder = args.output / f"arm-{pair}-{arm}"
             folder.mkdir()
             result = run(args, checkouts[arm], input_path, folder / "retained.jsonl")
@@ -179,6 +187,18 @@ if __name__ == "__main__":
     parser.add_argument("--object-store-mib", type=int, default=256)
     parser.add_argument("--clean-html", action="store_true")
     parser.add_argument("--extra-pythonpath", type=Path, action="append", default=[])
+    parser.add_argument("--variant", nargs=2, action="append", default=[], metavar=("NAME", "CHECKOUT"))
+    parser.add_argument("--expected-export", type=Path)
     parser.add_argument("--worker", action="store_true")
     options = parser.parse_args()
+    required = ("input", "output") if options.worker else ("input", "output", "before", "after")
+    if any(getattr(options, name) is None for name in required):
+        parser.error("provide " + ", ".join(f"--{name}" for name in required))
+    if options.pairs < 1:
+        parser.error("--pairs must be positive")
+    variant_names = [name for name, _ in options.variant]
+    if any(not re.fullmatch(r"[a-z][a-z0-9-]*", name) for name in variant_names):
+        parser.error("variant names must use lowercase letters, numbers, or hyphens, starting with a letter")
+    if len(set(variant_names + ["before", "after"])) != len(variant_names) + 2:
+        parser.error("variant names must be unique and distinct from before and after")
     worker(options) if options.worker else main(options)

@@ -100,3 +100,52 @@ pq.write_table(rows.append_column("attachment", attachments), "snapshot-wide-inp
 Run the same command with `--input ./snapshot-wide-input.parquet --output ./snapshot-spill --object-store-mib 96`. Each arm uses the same Parquet input and the same 96 MiB object-store configuration.
 
 Across three paired runs, median session time fell from 22.102 to 18.851 s and median filter consumption fell from 4.790 to 1.739 s. The last cumulative spill report in the Raylet logs had a median of 3,043 MiB before and 2,249 MiB after. Maximum sampled process-tree RSS fell from 5,033 to 4,905 MiB. All six exports had the same 8,069 retained rows, attachment bytes, and order. [Per-run timings, spill observations, and output digests](results-ray-stable-uid-snapshot.json)
+
+## Replay both Ray CPU MinHash changes together
+
+The four revisions are upstream main `0bb1066`, permutation workspace reuse from #1291 `cc01fff`, stable-UID snapshot reuse from #1292 `a650518`, and their combination `08d3e34`. Each round runs every revision in a fresh four-CPU Ray session and rotates its launch position. HTML cleaning runs upstream, with the object store limited to 96 MiB. [Combined checkout](https://github.com/apex-mochen/data-juicer/commit/08d3e340a6d162d13417236479ef5e59e6800863)
+
+Start with `group-32/input.parquet` from the permutation workspace benchmark above. This input has 1,159 long records, comprising 1,101 distinct texts and 58 injected exact copies. Add seeded 32 KiB attachments and generate an independent expected export. The oracle keeps the first occurrence of each text, whose record has the smallest assigned UID. It compares the full exported records, including the attachments and order.
+
+The first pilot used 128 KiB attachments. It stopped on the main revision when the Windows Raylet reported `CreateFileMapping` error 1450 during materialization. The measured workload uses 32 KiB attachments with the same 96 MiB object-store limit.
+
+```python
+import json
+from base64 import b64encode
+from random import Random
+
+import pyarrow as pa
+import pyarrow.parquet as pq
+
+source = pq.read_table("minhash-workspace-run/group-32/input.parquet")
+random = Random(421)
+source = source.append_column("attachment", pa.array([
+    b64encode(random.randbytes(24 * 1024)).decode("ascii") for _ in range(len(source))
+]))
+pq.write_table(source, "long-with-attachments.parquet", row_group_size=256)
+seen = set()
+with open("expected-retained.jsonl", "w", encoding="utf-8", newline="\n") as target:
+    for batch in source.to_batches(max_chunksize=128):
+        for row in batch.to_pylist():
+            if row["text"] in seen:
+                continue
+            seen.add(row["text"])
+            print(json.dumps(row, ensure_ascii=False, sort_keys=True), file=target)
+```
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_permutation.py \
+  --before ../main-0bb1066 --variant permutation ../minhash-workspace-cc01fff \
+  --variant snapshot ../minhash-snapshot-a650518 --after ../minhash-combined-08d3e34 \
+  --input ./long-with-attachments.parquet --expected-export ./expected-retained.jsonl \
+  --output ./combined-ray-run --object-store-mib 96 --clean-html --pairs 4
+```
+
+| Revision | Median total session | Median MinHash phase | Median filter consumption | Peak sampled process-tree RSS |
+| --- | ---: | ---: | ---: | ---: |
+| Main | 21.512 s | 11.667 s | 3.243 s | 4,715 MiB |
+| #1291 | 19.912 s | 10.158 s | 3.189 s | 4,700 MiB |
+| #1292 | 18.112 s | 11.096 s | 0.412 s | 4,619 MiB |
+| Both | 16.708 s | 9.688 s | 0.407 s | 4,607 MiB |
+
+The combined revision finished ahead of main in all four rounds and lifted median end-to-end throughput by 28.8%. All sixteen exports matched the independent expected file byte for byte, including record order and attachment data. The combined checkout passed 31 focused Python tests covering signature parity, Ray union-find, and stable-UID snapshot reuse. [Per-run timings and expected export digest](results-ray-combined-minhash.json)
