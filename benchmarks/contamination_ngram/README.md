@@ -720,3 +720,26 @@ The replay uses 35,189 original rows, four scoring jobs with two workers per job
 The cold and warm runs reproduce the same 35,189 ordered scores and 319 ordered review records. After appending the retry of one scored shard, stable-ID review recovered the same 319 records in order. Physical-row ranking allocated those slots to 251 distinct IDs. Updating the reference changed the selected row's overlap ratio from 0 to 1. Mixing one revised scored shard with three earlier shards triggered a provenance error and preserved the existing review Parquet byte for byte.
 
 The combined checkout passed 65 focused tests, covering the scorer, the review CLI, CPU cleanup, and preserving projected score exports during filter fusion. The replay times cover one run per cache state. [Exact heads, merge conflicts, and raw measurements](current-contamination-stack-results.json)
+
+## Prune candidates against the filled review shortlist
+
+After a global or suite shortlist fills, its worst score and count provide a bound for subsequent batches. A later row at the same score and count loses the existing input-order tie-break. Filter those rows column-wise before decoding IDs and creating Python heap candidates. Provenance, ID, and suite score validation still cover every input row.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_review_cutoff.py \
+  --before ../review-before-cutoff --after ../review-cutoff \
+  --scored-run ./current-contamination-stack-replay/cold/jobs \
+  --output ./review-cutoff-replay --copies 1 16 64 --repeats 5
+```
+
+The scaled cases repeat the four native scored shards in their original order to simulate overlapping retries. Both arms use stable record IDs, a 64-seat GSM8K reservation, a 319-record budget, and projected review output. Timing covers the review CLI from process start through the Parquet write and exit. Candidate counts come from separate instrumented runs.
+
+| Rows and shards | Baseline median | Cutoff median | Baseline to cutoff heap candidates |
+| --- | ---: | ---: | ---: |
+| 35,189 in 4 shards | 0.960 s | 0.959 s | 7,449 to 1,688 |
+| 563,024 in 64 shards | 1.274 s | 1.148 s | 119,184 to 7,388 |
+| 2,252,096 in 256 shards | 2.355 s | 1.849 s | 476,736 to 25,628 |
+
+At 256 shards, all five pairs improved and median throughput increased by 27.3%. Peak review RSS across the five trials was 169.5 MiB before and 176.2 MiB after. All pairs returned identical ordered output records, including IDs and the complete score struct. An independent differential replay also matched the baseline on 128 generated cases covering physical and distinct-ID queues, overlapping suite reservations, NaNs, and unsigned counts above the signed 64-bit boundary. [Raw timings and candidate counts](review-cutoff-results.json)
+
+The [updated integration checkout](https://github.com/apex-mochen/data-juicer/commit/dd60647bb4368709fc0ec4f9b971312dd4528da5) passed 67 focused tests. The full 35,189-row score-to-review replay still reproduced the same queue across cold and warm indexes, recovered all 319 records after a shard retry, and rejected a mix of old and revised scores while preserving the existing output. Replay it with the latest integration command above, using the updated checkout and #1286 head `881194175846b340f3b01aff905fa89c11bb0c1e`.
