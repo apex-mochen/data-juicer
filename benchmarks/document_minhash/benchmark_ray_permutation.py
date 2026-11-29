@@ -22,16 +22,51 @@ CPU_BATCH_MARKER = "Ray CPU batch = "
 MERGE_MARKER = "Ray merge barriers = "
 SESSION_MARKER = "Ray session phases = "
 PLACEMENT_MARKER = "Ray merge actor placement = "
+FILTER_MARKER = "Ray filter consumption detail = "
 
 
-def report_cpu_batch(stage, rows, wall_started, cpu_started):
+def report_cpu_batch(stage, rows, wall_started, cpu_started, *, capture_start=False):
     measurement = {
         "stage": stage,
         "rows": rows,
         "wall_seconds": perf_counter() - wall_started,
         "cpu_seconds": process_time() - cpu_started,
     }
+    if capture_start:
+        measurement["started"] = wall_started
     print(f"{CPU_BATCH_MARKER}{json.dumps(measurement)}", flush=True)
+
+
+def store_counters(context):
+    from ray._private.internal_api import get_memory_info_reply, get_state_from_address
+
+    started = perf_counter()
+    state = get_state_from_address(context.address_info["gcs_address"])
+    stats = get_memory_info_reply(state).store_stats
+    return {
+        "spilled_bytes": stats.spilled_bytes_total,
+        "restored_bytes": stats.restored_bytes_total,
+        "spilled_objects": stats.spilled_objects_total,
+        "restored_objects": stats.restored_objects_total,
+        "sample_seconds": perf_counter() - started,
+    }
+
+
+def filter_iteration_stats(result):
+    current = result._current_executor
+    summary = current.get_stats().to_summary() if current else result._get_stats_summary()
+    stats = summary.iter_stats
+    timers = (
+        "initialize_time",
+        "time_to_first_batch",
+        "block_time",
+        "get_ref_bundles_time",
+        "get_time",
+        "format_time",
+        "user_time",
+        "total_time",
+    )
+    return {field: getattr(stats, field).get() for field in timers}
 
 
 def actor_node_id(_actor):
@@ -87,7 +122,9 @@ def worker(args):
             wall_started = perf_counter()
             cpu_started = process_time()
             result = super().filter_with_union_find(samples)
-            report_cpu_batch("filter", len(samples), wall_started, cpu_started)
+            report_cpu_batch(
+                "filter", len(samples), wall_started, cpu_started, capture_start=args.profile_filter_consumption
+            )
             return result
 
     session_started = perf_counter()
@@ -154,9 +191,25 @@ def worker(args):
         input_ready = perf_counter()
         result = operator.run(source)
         result_ready = perf_counter()
+        filter_store_before = store_counters(context) if args.profile_filter_consumption else None
+        consume_started = perf_counter()
         rows = result.take_all()
         filtered = perf_counter()
-        print(f"Filter consumption seconds = {filtered - result_ready}", flush=True)
+        print(f"Filter consumption seconds = {filtered - consume_started}", flush=True)
+        if args.profile_filter_consumption:
+            filter_store_after = store_counters(context)
+            stages = {
+                "started": consume_started,
+                "finished": filtered,
+                "iteration": filter_iteration_stats(result),
+                "object_store": {
+                    field: filter_store_after[field] - filter_store_before[field]
+                    for field in ("spilled_bytes", "restored_bytes", "spilled_objects", "restored_objects")
+                },
+                "measurement_seconds": filter_store_before["sample_seconds"] + filter_store_after["sample_seconds"],
+            }
+            print(FILTER_MARKER + json.dumps(stages), flush=True)
+        export_started = perf_counter() if args.profile_filter_consumption else filtered
         with args.output.open("w", encoding="utf-8", newline="\n") as out:
             for row in rows:
                 print(json.dumps(row, ensure_ascii=False, sort_keys=True), file=out)
@@ -173,19 +226,7 @@ def worker(args):
                     raise RuntimeError(f"Expected {role} actors on both Ray nodes, got {placement[role]}")
             print(f"{PLACEMENT_MARKER}{json.dumps(placement)}", flush=True)
         if args.spill_stats:
-            from ray._private.internal_api import get_memory_info_reply, get_state_from_address
-
-            started = perf_counter()
-            state = get_state_from_address(context.address_info["gcs_address"])
-            stats = get_memory_info_reply(state).store_stats
-            counters = {
-                "spilled_bytes": stats.spilled_bytes_total,
-                "restored_bytes": stats.restored_bytes_total,
-                "spilled_objects": stats.spilled_objects_total,
-                "restored_objects": stats.restored_objects_total,
-                "sample_seconds": perf_counter() - started,
-            }
-            print(f"{SPILL_STATS_MARKER}{json.dumps(counters)}", flush=True)
+            print(f"{SPILL_STATS_MARKER}{json.dumps(store_counters(context))}", flush=True)
         teardown_started = perf_counter()
     finally:
         ray.shutdown()
@@ -197,11 +238,13 @@ def worker(args):
             "cluster_startup": cluster_ready - session_started,
             "operator_and_input_setup": input_ready - cluster_ready,
             "operator_run": result_ready - input_ready,
-            "consume_filtered": filtered - result_ready,
-            "export_jsonl": exported - filtered,
+            "consume_filtered": filtered - consume_started,
+            "export_jsonl": exported - export_started,
             "post_export": teardown_started - exported,
             "cluster_shutdown": closed - teardown_started,
         }
+        if args.profile_filter_consumption:
+            phases["observe_filter"] = (consume_started - result_ready) + (export_started - filtered)
         print(f"{SESSION_MARKER}{json.dumps(phases)}", flush=True)
 
 
@@ -209,6 +252,7 @@ def run(args, checkout, source, output):
     spill_stats = getattr(args, "spill_stats", False)
     profile_cpu_batches = getattr(args, "profile_cpu_batches", False)
     profile_session = getattr(args, "profile_session", False)
+    profile_filter = getattr(args, "profile_filter_consumption", False)
     local_nodes = getattr(args, "local_nodes", 1)
     read_blocks = getattr(args, "read_blocks", None)
     band_layout = getattr(args, "band_layout", None)
@@ -240,6 +284,8 @@ def run(args, checkout, source, output):
         argv.append("--profile-cpu-batches")
     if profile_session:
         argv.append("--profile-session")
+    if profile_filter:
+        argv.append("--profile-filter-consumption")
     if read_blocks is not None:
         argv.extend(("--read-blocks", str(read_blocks)))
     if band_layout is not None:
@@ -283,6 +329,8 @@ def run(args, checkout, source, output):
     }
     if spill_stats:
         measurement["object_store"] = json.loads(read_measurement(SPILL_STATS_MARKER))
+    if profile_filter:
+        measurement["filter_detail"] = json.loads(read_measurement(FILTER_MARKER))
     if profile_session:
         barriers = json.loads(read_measurement(MERGE_MARKER))
         phases = json.loads(read_measurement(SESSION_MARKER))
@@ -347,6 +395,8 @@ def main(args):
         report["band_layout"] = args.band_layout
     if getattr(args, "profile_session", False):
         report["profile_session"] = True
+    if args.profile_filter_consumption:
+        report["profile_filter_consumption"] = True
     if args.local_nodes == 2:
         report["local_nodes"] = args.local_nodes
     if args.prepared_uids:
@@ -397,11 +447,16 @@ if __name__ == "__main__":
         "--profile-cpu-batches", action="store_true", help="time HTML cleaning, CPU hashing and duplicate filtering"
     )
     parser.add_argument("--profile-session", action="store_true", help="time Ray session phases and merge barriers")
+    parser.add_argument(
+        "--profile-filter-consumption", action="store_true", help="measure Ray iterator waits and filter-phase restores"
+    )
     parser.add_argument("--extra-pythonpath", type=Path, action="append", default=[])
     parser.add_argument("--variant", nargs=2, action="append", default=[], metavar=("NAME", "CHECKOUT"))
     parser.add_argument("--expected-export", type=Path)
     parser.add_argument("--worker", action="store_true")
     options = parser.parse_args()
+    if options.profile_filter_consumption:
+        options.profile_cpu_batches = True
     if options.band_layout is not None and min(options.band_layout) < 1:
         parser.error("band layout entries must be positive")
     required = ("input", "output") if options.worker else ("input", "output", "before", "after")

@@ -919,3 +919,35 @@ On main, adding band columns changed median throughput by +24.9%. Paired wall-ti
 All 16 sessions exported the expected 24,489 records byte for byte, including attachments and input order. The process-tree RSS sample miss count was 2. The spill and restore volumes cover the whole session. The worker CPU samples accounted for every input row in both profiled stages.
 
 [Per-run results and output digests](results-ray-minhash-bts-wide-band-ablation.json)
+
+### Diagnose filtered-result consumption
+
+Compare the two combined revisions on the same 74,463-row Parquet and ordered 24,489-row oracle used above. The observed interval starts immediately before Ray's `take_all()` and ends when all retained rows reach the driver. Capture the Ray iterator timers, filter-worker intervals, map task submission logs and cluster object-store counters immediately before and after that interval. The two counter reads and the iterator stats read sit outside the measured interval.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_permutation.py \
+  --before ../bts-stack-71eab38 --after ../bts-stack-3754874 \
+  --input ./bts-wide-band-recipe/input.parquet --expected-export ./bts-wide-band-expected.jsonl \
+  --output ./bts-filter-phases-96 --object-store-mib 96 --read-blocks 16 \
+  --union-find-actors 4 --band-layout 64 4 --profile-session --profile-filter-consumption \
+  --spill-stats --pairs 2
+```
+
+Repeat with `--object-store-mib 512 --output ./bts-filter-phases-512`. The two settings change the local Ray object-store allocation while the data, operator settings, block count and actors stay fixed. The original four paired sessions also provide archived Ray task-submission metrics. The filter-worker CPU totals, submission interval and iterator waits measure different activity and can overlap.
+
+#### Filter-phase results
+
+The earlier four paired changes in filtered-result consumption ranged from -0.877 to +0.898 seconds. Across those eight sessions, first-to-last map submission ranged from 0.467 to 1.412 seconds. Ray's summed task completion time excluding its measured backpressure ranged from 0.156 to 0.181 seconds.
+
+| Object store | Revision | Consume filtered result | First-to-last logged submit | Summed filter-worker CPU | Restored during consumption | Iterator blocked |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 96 MiB | #1291–#1296 | 1.131 s | 1.080 s | 0.125 s | 345 MiB | 0.927 s |
+| 96 MiB | #1291–#1297 | 1.754 s | 1.700 s | 0.180 s | 351 MiB | 1.550 s |
+| 512 MiB | #1291–#1296 | 0.312 s | 0.264 s | 0.141 s | 0 MiB | 0.121 s |
+| 512 MiB | #1291–#1297 | 0.307 s | 0.260 s | 0.211 s | 0 MiB | 0.124 s |
+
+At 96 MiB, adding band columns changed the median consumption time by +0.623 s. The median Ray iterator block time changed by +0.622 s and summed filter-worker CPU time by +0.055 s. In the second pair, both revisions restored the same number of bytes while their consumption times differed by 1.061 s. At 512 MiB, every filter-consumption interval recorded zero restores. The medians were 0.312 and 0.307 s. These controls place the main observed difference in iterator waits under object-store pressure.
+
+All eight control sessions exported the same 24,489 complete records byte for byte. Each table cell is the median of two fresh Ray sessions. The iterator, worker and scheduler timers can overlap. One 512 MiB session omitted an interior submission in the Ray log. Object-store deltas are cluster-wide observations bounded by the filter-consumption timer.
+
+[Per-run measurements and output checksums](results-ray-minhash-filter-consumption-phases.json)

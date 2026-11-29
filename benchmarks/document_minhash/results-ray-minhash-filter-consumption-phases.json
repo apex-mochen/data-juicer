@@ -1,0 +1,893 @@
+{
+  "environment": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.14",
+    "numpy": "2.2.6",
+    "scipy": "1.14.1",
+    "pyarrow": "26.0.1",
+    "psutil": "7.2.2",
+    "ray": "2.52.0"
+  },
+  "archived_filter_runs": {
+    "before": [
+      {
+        "task_count": 24.0,
+        "failed_task_count": 0.0,
+        "input_rows": 74463.0,
+        "output_rows": 24489.0,
+        "scheduler_backpressure_s": 1.3790627997368574,
+        "tasks_excluding_backpressure_s": 0.18148690019734204,
+        "logged_tasks": 24,
+        "missing_task_indices": [],
+        "first_to_last_submit_s": 1.381,
+        "consume_s": 1.433455399936065,
+        "filter_cpu_s": 0.109375
+      },
+      {
+        "task_count": 24.0,
+        "failed_task_count": 0.0,
+        "input_rows": 74463.0,
+        "output_rows": 24489.0,
+        "scheduler_backpressure_s": 0.5083427999634296,
+        "tasks_excluding_backpressure_s": 0.17310540040489286,
+        "logged_tasks": 24,
+        "missing_task_indices": [],
+        "first_to_last_submit_s": 0.467,
+        "consume_s": 0.5559259000001475,
+        "filter_cpu_s": 0.125
+      },
+      {
+        "task_count": 24.0,
+        "failed_task_count": 0.0,
+        "input_rows": 74463.0,
+        "output_rows": 24489.0,
+        "scheduler_backpressure_s": 0.523589700111188,
+        "tasks_excluding_backpressure_s": 0.17835970013402402,
+        "logged_tasks": 24,
+        "missing_task_indices": [],
+        "first_to_last_submit_s": 0.517,
+        "consume_s": 0.5648471999447793,
+        "filter_cpu_s": 0.140625
+      },
+      {
+        "task_count": 24.0,
+        "failed_task_count": 0.0,
+        "input_rows": 74463.0,
+        "output_rows": 24489.0,
+        "scheduler_backpressure_s": 0.5125282002845779,
+        "tasks_excluding_backpressure_s": 0.17350280017126352,
+        "logged_tasks": 24,
+        "missing_task_indices": [],
+        "first_to_last_submit_s": 0.529,
+        "consume_s": 0.5851306000258774,
+        "filter_cpu_s": 0.15625
+      }
+    ],
+    "after": [
+      {
+        "task_count": 24.0,
+        "failed_task_count": 0.0,
+        "input_rows": 74463.0,
+        "output_rows": 24489.0,
+        "scheduler_backpressure_s": 0.4988553001312539,
+        "tasks_excluding_backpressure_s": 0.1576826999662444,
+        "logged_tasks": 24,
+        "missing_task_indices": [],
+        "first_to_last_submit_s": 0.506,
+        "consume_s": 0.5564822000451386,
+        "filter_cpu_s": 0.15625
+      },
+      {
+        "task_count": 24.0,
+        "failed_task_count": 0.0,
+        "input_rows": 74463.0,
+        "output_rows": 24489.0,
+        "scheduler_backpressure_s": 1.2972573000006378,
+        "tasks_excluding_backpressure_s": 0.18096520006656647,
+        "logged_tasks": 24,
+        "missing_task_indices": [],
+        "first_to_last_submit_s": 1.31,
+        "consume_s": 1.358560600085184,
+        "filter_cpu_s": 0.140625
+      },
+      {
+        "task_count": 24.0,
+        "failed_task_count": 0.0,
+        "input_rows": 74463.0,
+        "output_rows": 24489.0,
+        "scheduler_backpressure_s": 0.6781684000743553,
+        "tasks_excluding_backpressure_s": 0.1752691997680813,
+        "logged_tasks": 24,
+        "missing_task_indices": [],
+        "first_to_last_submit_s": 1.412,
+        "consume_s": 1.4628675000276417,
+        "filter_cpu_s": 0.09375
+      },
+      {
+        "task_count": 24.0,
+        "failed_task_count": 0.0,
+        "input_rows": 74463.0,
+        "output_rows": 24489.0,
+        "scheduler_backpressure_s": 0.4559466001810506,
+        "tasks_excluding_backpressure_s": 0.15568809967953712,
+        "logged_tasks": 24,
+        "missing_task_indices": [],
+        "first_to_last_submit_s": 0.483,
+        "consume_s": 0.534942000056617,
+        "filter_cpu_s": 0.109375
+      }
+    ]
+  },
+  "fresh_control": {
+    "96": {
+      "input_rows": 74463,
+      "source_sha256": "afa0ae381c6ca8fadc5aab98bb6884c379facd44d2c20a15d801dbf6cb490977",
+      "prepared_sha256": "7936fba8503886d0b3694a63c24c277bcfa1660eca670b7a5aa45e7116e6b135",
+      "clean_html": false,
+      "object_store_mib": 96,
+      "union_find_actors": 4,
+      "revisions": {
+        "before": "71eab382623996605e8e832c8f0ffc1226a442f5",
+        "after": "3754874179719fa99c39173b832596b2ca50a8d2"
+      },
+      "runs": {
+        "before": [
+          {
+            "seconds": 49.2633908999851,
+            "minhash_seconds": 38.273313760757446,
+            "merge_seconds": 1.7742433547973633,
+            "filter_consumption_seconds": 1.737984300008975,
+            "peak_rss_mib": 5224.80859375,
+            "missed_samples": 0,
+            "output": {
+              "sha256": "ae625db85a548a6ed3d95755b5409337d3f9e1e123cdf82085d9ffca17a0d5f7",
+              "lines": 24489,
+              "bytes": 106847410
+            },
+            "object_store": {
+              "spilled_bytes": 718263609,
+              "restored_bytes": 707067336,
+              "spilled_objects": 56,
+              "restored_objects": 51,
+              "sample_seconds": 0.011097799986600876
+            },
+            "filter_detail": {
+              "started": 1044120.9375799,
+              "finished": 1044122.6755642,
+              "iteration": {
+                "initialize_time": 0.1077439000364393,
+                "time_to_first_batch": 0.08984170004259795,
+                "block_time": 1.534869400318712,
+                "get_ref_bundles_time": 1.5762894998770207,
+                "get_time": 0.045559200225397944,
+                "format_time": 0.0003236999036744237,
+                "user_time": 0.09308299981057644,
+                "total_time": 1.7378784000175074
+              },
+              "object_store": {
+                "spilled_bytes": 68651359,
+                "restored_bytes": 363463748,
+                "spilled_objects": 10,
+                "restored_objects": 26
+              },
+              "measurement_seconds": 0.014091599965468049
+            },
+            "merge_barriers": {
+              "redistribute": 1.5569780999794602,
+              "balance": [
+                0.1255638999864459,
+                0.07230670005083084
+              ],
+              "exchange": [
+                0.010831299936398864
+              ],
+              "squeeze": 0.004623499931767583
+            },
+            "session_phases": {
+              "cluster_startup": 2.273790100007318,
+              "operator_and_input_setup": 0.8656075999606401,
+              "operator_run": 41.71624920004979,
+              "consume_filtered": 1.737984300008975,
+              "export_jsonl": 0.5831722998991609,
+              "post_export": 0.011743000010028481,
+              "cluster_shutdown": 0.7514839000068605,
+              "observe_filter": 0.016365400049835443,
+              "outside_worker_phases": 1.3069950999924913
+            },
+            "filter_work": {
+              "filter_cpu_s": 0.140625,
+              "filter_wall_sum_s": 0.1493199998512864,
+              "filter_first_start_s": 0.03098179993685335,
+              "filter_worker_span_s": 1.6884472999954596,
+              "driver_tail_s": 0.018555200076662004,
+              "batch_count": 24
+            },
+            "filter_scheduler": {
+              "task_count": 24.0,
+              "failed_task_count": 0.0,
+              "input_rows": 74463.0,
+              "output_rows": 24489.0,
+              "scheduler_backpressure_s": 1.2360526996199042,
+              "tasks_excluding_backpressure_s": 0.1682221997762099,
+              "logged_tasks": 24,
+              "missing_task_indices": [],
+              "first_to_last_submit_s": 1.684
+            }
+          },
+          {
+            "seconds": 46.74093839991838,
+            "minhash_seconds": 37.32630777359009,
+            "merge_seconds": 1.5318853855133057,
+            "filter_consumption_seconds": 0.5245794000802562,
+            "peak_rss_mib": 4861.046875,
+            "missed_samples": 0,
+            "output": {
+              "sha256": "ae625db85a548a6ed3d95755b5409337d3f9e1e123cdf82085d9ffca17a0d5f7",
+              "lines": 24489,
+              "bytes": 106847410
+            },
+            "object_store": {
+              "spilled_bytes": 703007266,
+              "restored_bytes": 702999576,
+              "spilled_objects": 52,
+              "restored_objects": 50,
+              "sample_seconds": 0.008521000039763749
+            },
+            "filter_detail": {
+              "started": 1044247.4869244,
+              "finished": 1044248.0115038,
+              "iteration": {
+                "initialize_time": 0.08739949995651841,
+                "time_to_first_batch": 0.07996889995411038,
+                "block_time": 0.3196697998791933,
+                "get_ref_bundles_time": 0.4002414996502921,
+                "get_time": 0.030278299702331424,
+                "format_time": 0.00031360064167529345,
+                "user_time": 0.11403519997838885,
+                "total_time": 0.5244389999425039
+              },
+              "object_store": {
+                "spilled_bytes": 53395016,
+                "restored_bytes": 359395988,
+                "spilled_objects": 6,
+                "restored_objects": 25
+              },
+              "measurement_seconds": 0.011454699910245836
+            },
+            "merge_barriers": {
+              "redistribute": 1.3203098999802023,
+              "balance": [
+                0.12554529996123165,
+                0.06851400004234165
+              ],
+              "exchange": [
+                0.011017000069841743
+              ],
+              "squeeze": 0.004487199941650033
+            },
+            "session_phases": {
+              "cluster_startup": 2.2090288000181317,
+              "operator_and_input_setup": 0.8676407999591902,
+              "operator_run": 40.56423969997559,
+              "consume_filtered": 0.5245794000802562,
+              "export_jsonl": 0.5668060999596491,
+              "post_export": 0.008966100052930415,
+              "cluster_shutdown": 0.6309862999478355,
+              "observe_filter": 0.013416699948720634,
+              "outside_worker_phases": 1.3552744999760762
+            },
+            "filter_work": {
+              "filter_cpu_s": 0.109375,
+              "filter_wall_sum_s": 0.1351930999662727,
+              "filter_first_start_s": 0.03159090003464371,
+              "filter_worker_span_s": 0.47790079994592816,
+              "driver_tail_s": 0.015087700099684298,
+              "batch_count": 24
+            },
+            "filter_scheduler": {
+              "task_count": 24.0,
+              "failed_task_count": 0.0,
+              "input_rows": 74463.0,
+              "output_rows": 24489.0,
+              "scheduler_backpressure_s": 0.46717539976816624,
+              "tasks_excluding_backpressure_s": 0.1565638001775369,
+              "logged_tasks": 24,
+              "missing_task_indices": [],
+              "first_to_last_submit_s": 0.476
+            }
+          }
+        ],
+        "after": [
+          {
+            "seconds": 39.136531599913724,
+            "minhash_seconds": 28.26407766342163,
+            "merge_seconds": 1.6463916301727295,
+            "filter_consumption_seconds": 1.922826600028202,
+            "peak_rss_mib": 4917.359375,
+            "missed_samples": 0,
+            "output": {
+              "sha256": "ae625db85a548a6ed3d95755b5409337d3f9e1e123cdf82085d9ffca17a0d5f7",
+              "lines": 24489,
+              "bytes": 106847410
+            },
+            "object_store": {
+              "spilled_bytes": 724186221,
+              "restored_bytes": 720701215,
+              "spilled_objects": 59,
+              "restored_objects": 52,
+              "sample_seconds": 0.005571600049734116
+            },
+            "filter_detail": {
+              "started": 1044160.1734624,
+              "finished": 1044162.096289,
+              "iteration": {
+                "initialize_time": 0.09627910004928708,
+                "time_to_first_batch": 0.07344099995680153,
+                "block_time": 1.7336524996208027,
+                "get_ref_bundles_time": 1.7613885998725891,
+                "get_time": 0.057893500314094126,
+                "format_time": 0.0002484001452103257,
+                "user_time": 0.09042610006872565,
+                "total_time": 1.9226802999619395
+              },
+              "object_store": {
+                "spilled_bytes": 71119637,
+                "restored_bytes": 377097635,
+                "spilled_objects": 9,
+                "restored_objects": 27
+              },
+              "measurement_seconds": 0.025433999951928854
+            },
+            "merge_barriers": {
+              "redistribute": 1.4384705000557005,
+              "balance": [
+                0.12264740001410246,
+                0.06619489996228367
+              ],
+              "exchange": [
+                0.011060399934649467
+              ],
+              "squeeze": 0.0038677999982610345
+            },
+            "session_phases": {
+              "cluster_startup": 2.2335209000157192,
+              "operator_and_input_setup": 0.8797291000373662,
+              "operator_run": 31.55134999996517,
+              "consume_filtered": 1.922826600028202,
+              "export_jsonl": 0.5011993000516668,
+              "post_export": 0.005955799948424101,
+              "cluster_shutdown": 0.6716495000291616,
+              "observe_filter": 0.02744049998000264,
+              "outside_worker_phases": 1.3428598998580128
+            },
+            "filter_work": {
+              "filter_cpu_s": 0.21875,
+              "filter_wall_sum_s": 0.2559198001399636,
+              "filter_first_start_s": 0.033616599976085126,
+              "filter_worker_span_s": 1.868525700061582,
+              "driver_tail_s": 0.020684299990534782,
+              "batch_count": 24
+            },
+            "filter_scheduler": {
+              "task_count": 24.0,
+              "failed_task_count": 0.0,
+              "input_rows": 74463.0,
+              "output_rows": 24489.0,
+              "scheduler_backpressure_s": 1.67150810000021,
+              "tasks_excluding_backpressure_s": 0.27717320004012436,
+              "logged_tasks": 24,
+              "missing_task_indices": [],
+              "first_to_last_submit_s": 1.865
+            }
+          },
+          {
+            "seconds": 38.90256909991149,
+            "minhash_seconds": 28.09650707244873,
+            "merge_seconds": 1.8666269779205322,
+            "filter_consumption_seconds": 1.5854723999509588,
+            "peak_rss_mib": 4965.578125,
+            "missed_samples": 1,
+            "output": {
+              "sha256": "ae625db85a548a6ed3d95755b5409337d3f9e1e123cdf82085d9ffca17a0d5f7",
+              "lines": 24489,
+              "bytes": 106847410
+            },
+            "object_store": {
+              "spilled_bytes": 704747815,
+              "restored_bytes": 702999568,
+              "spilled_objects": 55,
+              "restored_objects": 50,
+              "sample_seconds": 0.012944100075401366
+            },
+            "filter_detail": {
+              "started": 1044199.4158062,
+              "finished": 1044201.0012786,
+              "iteration": {
+                "initialize_time": 0.09695199993439019,
+                "time_to_first_batch": 0.07593380007892847,
+                "block_time": 1.3658097999868914,
+                "get_ref_bundles_time": 1.4373516001505777,
+                "get_time": 0.04445570020470768,
+                "format_time": 0.00025919999461621046,
+                "user_time": 0.12013099971227348,
+                "total_time": 1.5853540999814868
+              },
+              "object_store": {
+                "spilled_bytes": 37893632,
+                "restored_bytes": 359395988,
+                "spilled_objects": 5,
+                "restored_objects": 25
+              },
+              "measurement_seconds": 0.013554600067436695
+            },
+            "merge_barriers": {
+              "redistribute": 1.6310795999597758,
+              "balance": [
+                0.13300310005433857,
+                0.06877709995023906
+              ],
+              "exchange": [
+                0.010276900022290647
+              ],
+              "squeeze": 0.018431799951940775
+            },
+            "session_phases": {
+              "cluster_startup": 2.217491100076586,
+              "operator_and_input_setup": 0.8613500000210479,
+              "operator_run": 31.608407599967904,
+              "consume_filtered": 1.5854723999509588,
+              "export_jsonl": 0.5713925000745803,
+              "post_export": 0.01336979994084686,
+              "cluster_shutdown": 0.683236200013198,
+              "observe_filter": 0.0156559000024572,
+              "outside_worker_phases": 1.3461935998639092
+            },
+            "filter_work": {
+              "filter_cpu_s": 0.140625,
+              "filter_wall_sum_s": 0.19380499992985278,
+              "filter_first_start_s": 0.03363039996474981,
+              "filter_worker_span_s": 1.5418247000779957,
+              "driver_tail_s": 0.010017299908213317,
+              "batch_count": 24
+            },
+            "filter_scheduler": {
+              "task_count": 24.0,
+              "failed_task_count": 0.0,
+              "input_rows": 74463.0,
+              "output_rows": 24489.0,
+              "scheduler_backpressure_s": 0.6039688998134807,
+              "tasks_excluding_backpressure_s": 0.21575569943524897,
+              "logged_tasks": 24,
+              "missing_task_indices": [],
+              "first_to_last_submit_s": 1.536
+            }
+          }
+        ]
+      },
+      "run_order": [
+        [
+          "before",
+          "after"
+        ],
+        [
+          "after",
+          "before"
+        ]
+      ],
+      "read_blocks": 16,
+      "band_layout": [
+        64,
+        4
+      ],
+      "profile_session": true,
+      "profile_filter_consumption": true,
+      "expected_export": {
+        "sha256": "ae625db85a548a6ed3d95755b5409337d3f9e1e123cdf82085d9ffca17a0d5f7",
+        "lines": 24489,
+        "bytes": 106847410
+      },
+      "medians": {
+        "before": {
+          "seconds": 48.00216464995174,
+          "minhash_seconds": 37.79981076717377,
+          "merge_seconds": 1.6530643701553345,
+          "filter_consumption_seconds": 1.1312818500446156,
+          "peak_rss_mib": 5042.927734375
+        },
+        "after": {
+          "seconds": 39.019550349912606,
+          "minhash_seconds": 28.18029236793518,
+          "merge_seconds": 1.7565093040466309,
+          "filter_consumption_seconds": 1.7541494999895804,
+          "peak_rss_mib": 4941.46875
+        }
+      }
+    },
+    "512": {
+      "input_rows": 74463,
+      "source_sha256": "afa0ae381c6ca8fadc5aab98bb6884c379facd44d2c20a15d801dbf6cb490977",
+      "prepared_sha256": "7936fba8503886d0b3694a63c24c277bcfa1660eca670b7a5aa45e7116e6b135",
+      "clean_html": false,
+      "object_store_mib": 512,
+      "union_find_actors": 4,
+      "revisions": {
+        "before": "71eab382623996605e8e832c8f0ffc1226a442f5",
+        "after": "3754874179719fa99c39173b832596b2ca50a8d2"
+      },
+      "runs": {
+        "before": [
+          {
+            "seconds": 31.964983300073072,
+            "minhash_seconds": 22.432687997817993,
+            "merge_seconds": 1.7007920742034912,
+            "filter_consumption_seconds": 0.32466229994315654,
+            "peak_rss_mib": 5225.2890625,
+            "missed_samples": 0,
+            "output": {
+              "sha256": "ae625db85a548a6ed3d95755b5409337d3f9e1e123cdf82085d9ffca17a0d5f7",
+              "lines": 24489,
+              "bytes": 106847410
+            },
+            "object_store": {
+              "spilled_bytes": 0,
+              "restored_bytes": 0,
+              "spilled_objects": 0,
+              "restored_objects": 0,
+              "sample_seconds": 0.10769939993042499
+            },
+            "filter_detail": {
+              "started": 1044281.2115373,
+              "finished": 1044281.5361996,
+              "iteration": {
+                "initialize_time": 0.07189610006753355,
+                "time_to_first_batch": 0.06412429991178215,
+                "block_time": 0.12796720035839826,
+                "get_ref_bundles_time": 0.16593859973363578,
+                "get_time": 0.07800729991868138,
+                "format_time": 0.00024690013378858566,
+                "user_time": 0.12183009972795844,
+                "total_time": 0.3245595999760553
+              },
+              "object_store": {
+                "spilled_bytes": 0,
+                "restored_bytes": 0,
+                "spilled_objects": 0,
+                "restored_objects": 0
+              },
+              "measurement_seconds": 0.02787670004181564
+            },
+            "merge_barriers": {
+              "redistribute": 1.468706600018777,
+              "balance": [
+                0.1274573999689892,
+                0.07337989995721728
+              ],
+              "exchange": [
+                0.02429690002463758
+              ],
+              "squeeze": 0.0037931998958811164
+            },
+            "session_phases": {
+              "cluster_startup": 2.198855100083165,
+              "operator_and_input_setup": 0.8701643999665976,
+              "operator_run": 25.78947680001147,
+              "consume_filtered": 0.32466229994315654,
+              "export_jsonl": 0.5739837000146508,
+              "post_export": 0.10860909998882562,
+              "cluster_shutdown": 0.7637280999915674,
+              "observe_filter": 0.030075800023041666,
+              "outside_worker_phases": 1.305428000050597
+            },
+            "filter_work": {
+              "filter_cpu_s": 0.171875,
+              "filter_wall_sum_s": 0.26548880024347454,
+              "filter_first_start_s": 0.03733969992026687,
+              "filter_worker_span_s": 0.2673506001010537,
+              "driver_tail_s": 0.01997199992183596,
+              "batch_count": 24
+            },
+            "filter_scheduler": {
+              "task_count": 24.0,
+              "failed_task_count": 0.0,
+              "input_rows": 74463.0,
+              "output_rows": 24489.0,
+              "scheduler_backpressure_s": 0.2582517999690026,
+              "tasks_excluding_backpressure_s": 0.28777269984129816,
+              "logged_tasks": 24,
+              "missing_task_indices": [],
+              "first_to_last_submit_s": 0.266
+            }
+          },
+          {
+            "seconds": 31.28486180002801,
+            "minhash_seconds": 21.954861164093018,
+            "merge_seconds": 1.6745076179504395,
+            "filter_consumption_seconds": 0.29871209990233183,
+            "peak_rss_mib": 5192.2421875,
+            "missed_samples": 0,
+            "output": {
+              "sha256": "ae625db85a548a6ed3d95755b5409337d3f9e1e123cdf82085d9ffca17a0d5f7",
+              "lines": 24489,
+              "bytes": 106847410
+            },
+            "object_store": {
+              "spilled_bytes": 0,
+              "restored_bytes": 0,
+              "spilled_objects": 0,
+              "restored_objects": 0,
+              "sample_seconds": 0.005319299991242588
+            },
+            "filter_detail": {
+              "started": 1044364.4652541,
+              "finished": 1044364.7639662,
+              "iteration": {
+                "initialize_time": 0.05514970002695918,
+                "time_to_first_batch": 0.064143699943088,
+                "block_time": 0.11451869993470609,
+                "get_ref_bundles_time": 0.16160100046545267,
+                "get_time": 0.07360590028110892,
+                "format_time": 0.00028259993996471167,
+                "user_time": 0.12586350017227232,
+                "total_time": 0.29858750000130385
+              },
+              "object_store": {
+                "spilled_bytes": 0,
+                "restored_bytes": 0,
+                "spilled_objects": 0,
+                "restored_objects": 0
+              },
+              "measurement_seconds": 0.02558300003875047
+            },
+            "merge_barriers": {
+              "redistribute": 1.459385299938731,
+              "balance": [
+                0.1275187999708578,
+                0.0671481000026688
+              ],
+              "exchange": [
+                0.012767900014296174
+              ],
+              "squeeze": 0.00420480000320822
+            },
+            "session_phases": {
+              "cluster_startup": 2.320655500050634,
+              "operator_and_input_setup": 0.8693785999203101,
+              "operator_run": 25.27845400001388,
+              "consume_filtered": 0.29871209990233183,
+              "export_jsonl": 0.5619427000638098,
+              "post_export": 0.005911299958825111,
+              "cluster_shutdown": 0.6182917000260204,
+              "observe_filter": 0.027549900114536285,
+              "outside_worker_phases": 1.3039659999776632
+            },
+            "filter_work": {
+              "filter_cpu_s": 0.109375,
+              "filter_wall_sum_s": 0.2159813002217561,
+              "filter_first_start_s": 0.021801299997605383,
+              "filter_worker_span_s": 0.2633238999405876,
+              "driver_tail_s": 0.013586899964138865,
+              "batch_count": 24
+            },
+            "filter_scheduler": {
+              "task_count": 24.0,
+              "failed_task_count": 0.0,
+              "input_rows": 74463.0,
+              "output_rows": 24489.0,
+              "scheduler_backpressure_s": 0.23237550002522767,
+              "tasks_excluding_backpressure_s": 0.23596989968791604,
+              "logged_tasks": 24,
+              "missing_task_indices": [],
+              "first_to_last_submit_s": 0.261
+            }
+          }
+        ],
+        "after": [
+          {
+            "seconds": 25.933193400036544,
+            "minhash_seconds": 16.486053228378296,
+            "merge_seconds": 1.7216901779174805,
+            "filter_consumption_seconds": 0.2663539999630302,
+            "peak_rss_mib": 5129.20703125,
+            "missed_samples": 0,
+            "output": {
+              "sha256": "ae625db85a548a6ed3d95755b5409337d3f9e1e123cdf82085d9ffca17a0d5f7",
+              "lines": 24489,
+              "bytes": 106847410
+            },
+            "object_store": {
+              "spilled_bytes": 0,
+              "restored_bytes": 0,
+              "spilled_objects": 0,
+              "restored_objects": 0,
+              "sample_seconds": 0.0043741000117734075
+            },
+            "filter_detail": {
+              "started": 1044307.4305127,
+              "finished": 1044307.6968667,
+              "iteration": {
+                "initialize_time": 0.055754299974069,
+                "time_to_first_batch": 0.02315010002348572,
+                "block_time": 0.07703190017491579,
+                "get_ref_bundles_time": 0.12400759989395738,
+                "get_time": 0.07258859986905009,
+                "format_time": 0.0002743997611105442,
+                "user_time": 0.13105780014302582,
+                "total_time": 0.2662169999675825
+              },
+              "object_store": {
+                "spilled_bytes": 0,
+                "restored_bytes": 0,
+                "spilled_objects": 0,
+                "restored_objects": 0
+              },
+              "measurement_seconds": 0.02032640005927533
+            },
+            "merge_barriers": {
+              "redistribute": 1.4906608999008313,
+              "balance": [
+                0.12469460000284016,
+                0.06971359997987747
+              ],
+              "exchange": [
+                0.011247500078752637
+              ],
+              "squeeze": 0.020784299937076867
+            },
+            "session_phases": {
+              "cluster_startup": 2.200860199984163,
+              "operator_and_input_setup": 0.9146708999760449,
+              "operator_run": 19.867147300043143,
+              "consume_filtered": 0.2663539999630302,
+              "export_jsonl": 0.5102171999169514,
+              "post_export": 0.004735100083053112,
+              "cluster_shutdown": 0.8345911999931559,
+              "observe_filter": 0.023153600050136447,
+              "outside_worker_phases": 1.3114639000268653
+            },
+            "filter_work": {
+              "filter_cpu_s": 0.234375,
+              "filter_wall_sum_s": 0.18653909978456795,
+              "filter_first_start_s": 0.023170300060883164,
+              "filter_worker_span_s": 0.23102289997041225,
+              "driver_tail_s": 0.0121607999317348,
+              "batch_count": 24
+            },
+            "filter_scheduler": {
+              "task_count": 24.0,
+              "failed_task_count": 0.0,
+              "input_rows": 74463.0,
+              "output_rows": 24489.0,
+              "scheduler_backpressure_s": 0.21166970010381192,
+              "tasks_excluding_backpressure_s": 0.20803789992351085,
+              "logged_tasks": 24,
+              "missing_task_indices": [],
+              "first_to_last_submit_s": 0.229
+            }
+          },
+          {
+            "seconds": 25.403235399979167,
+            "minhash_seconds": 16.24621272087097,
+            "merge_seconds": 1.7004141807556152,
+            "filter_consumption_seconds": 0.34733999997843057,
+            "peak_rss_mib": 5168.49609375,
+            "missed_samples": 0,
+            "output": {
+              "sha256": "ae625db85a548a6ed3d95755b5409337d3f9e1e123cdf82085d9ffca17a0d5f7",
+              "lines": 24489,
+              "bytes": 106847410
+            },
+            "object_store": {
+              "spilled_bytes": 0,
+              "restored_bytes": 0,
+              "spilled_objects": 0,
+              "restored_objects": 0,
+              "sample_seconds": 0.005556099931709468
+            },
+            "filter_detail": {
+              "started": 1044333.1815495,
+              "finished": 1044333.5288895,
+              "iteration": {
+                "initialize_time": 0.05320239998400211,
+                "time_to_first_batch": 0.03332399995997548,
+                "block_time": 0.17158750002272427,
+                "get_ref_bundles_time": 0.21717030019499362,
+                "get_time": 0.07015589973889291,
+                "format_time": 0.00024580012541264296,
+                "user_time": 0.11976450018119067,
+                "total_time": 0.34724079992156476
+              },
+              "object_store": {
+                "spilled_bytes": 0,
+                "restored_bytes": 0,
+                "spilled_objects": 0,
+                "restored_objects": 0
+              },
+              "measurement_seconds": 0.017232200014404953
+            },
+            "merge_barriers": {
+              "redistribute": 1.4864192999666557,
+              "balance": [
+                0.12398620008025318,
+                0.06177099992055446
+              ],
+              "exchange": [
+                0.02027129998896271
+              ],
+              "squeeze": 0.003981199930422008
+            },
+            "session_phases": {
+              "cluster_startup": 2.2264494000701234,
+              "operator_and_input_setup": 0.8326964000007138,
+              "operator_run": 19.5984217999503,
+              "consume_filtered": 0.34733999997843057,
+              "export_jsonl": 0.4904356000479311,
+              "post_export": 0.00600060005672276,
+              "cluster_shutdown": 0.6146338999969885,
+              "observe_filter": 0.019673299975693226,
+              "outside_worker_phases": 1.2675843999022618
+            },
+            "filter_work": {
+              "filter_cpu_s": 0.1875,
+              "filter_wall_sum_s": 0.3849881000351161,
+              "filter_first_start_s": 0.01967850001528859,
+              "filter_worker_span_s": 0.3125875999685377,
+              "driver_tail_s": 0.01507389999460429,
+              "batch_count": 24
+            },
+            "filter_scheduler": {
+              "task_count": 24.0,
+              "failed_task_count": 0.0,
+              "input_rows": 74463.0,
+              "output_rows": 24489.0,
+              "scheduler_backpressure_s": 0.30824570008553565,
+              "tasks_excluding_backpressure_s": 0.4056882995646447,
+              "logged_tasks": 23,
+              "missing_task_indices": [
+                13
+              ],
+              "first_to_last_submit_s": 0.29
+            }
+          }
+        ]
+      },
+      "run_order": [
+        [
+          "before",
+          "after"
+        ],
+        [
+          "after",
+          "before"
+        ]
+      ],
+      "read_blocks": 16,
+      "band_layout": [
+        64,
+        4
+      ],
+      "profile_session": true,
+      "profile_filter_consumption": true,
+      "expected_export": {
+        "sha256": "ae625db85a548a6ed3d95755b5409337d3f9e1e123cdf82085d9ffca17a0d5f7",
+        "lines": 24489,
+        "bytes": 106847410
+      },
+      "medians": {
+        "before": {
+          "seconds": 31.62492255005054,
+          "minhash_seconds": 22.193774580955505,
+          "merge_seconds": 1.6876498460769653,
+          "filter_consumption_seconds": 0.3116871999227442,
+          "peak_rss_mib": 5208.765625
+        },
+        "after": {
+          "seconds": 25.668214400007855,
+          "minhash_seconds": 16.366132974624634,
+          "merge_seconds": 1.7110521793365479,
+          "filter_consumption_seconds": 0.3068469999707304,
+          "peak_rss_mib": 5148.8515625
+        }
+      }
+    }
+  }
+}
