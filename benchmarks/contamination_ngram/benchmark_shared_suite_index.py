@@ -63,6 +63,7 @@ def run_arm(checkout, session, shards, refs, expected, workers, concurrency, pri
     merge, queue = review(checkout, session, "reserved", paths, 319, RESERVATION)
     assert scored.equals(expected[0]) and retained == expected[1] and queue.equals(expected[2]), session
     logs = [(path.parent / "cli.log").read_text(encoding="utf-8", errors="replace") for path in paths]
+    reference_builds = [log.count(BUILD_LOG) for log in logs]
     blocks = sorted(cache.glob("benchmark-suite-*.bin"))
     return {
         "scoring_seconds": scoring,
@@ -70,7 +71,8 @@ def run_arm(checkout, session, shards, refs, expected, workers, concurrency, pri
         "pipeline_seconds": scoring + merge["seconds"],
         "peak_scoring_rss_mib": rss,
         "preparation_seconds_by_job": [job["operator_preparation_seconds"] for job, _ in metrics],
-        "reference_builds": sum(log.count(BUILD_LOG) for log in logs),
+        "reference_builds": sum(reference_builds),
+        "reference_builds_by_job": reference_builds,
         "merged_block_builds_logged": sum(log.count(MERGE_LOG) for log in logs),
         "merged_block_cache_bytes": sum(path.stat().st_size for path in blocks),
         "merged_block_cache_sha256": [sha256(path) for path in blocks],

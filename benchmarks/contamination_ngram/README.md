@@ -786,3 +786,24 @@ The [integrated checkout](https://github.com/apex-mochen/data-juicer/commit/3133
 | 563,024 rows in 64 shards simulating retries | 1.152 s | 1.357 s | 1.154 s |
 
 All six pairs returned identical ordered queues. Dropping one export from the direct command still wrote a full 319-row queue and displaced 76 IDs selected by the complete run. Manifest review rejected both a missing shard and a replacement with the same number of rows, preserving the existing queue byte for byte. The repeated case reads 212 MiB of Parquet to verify the manifest. [Raw timings, digests, and fault replay](review-shard-manifest-results.json)
+
+## Distribute cold reference index builds across the scoring jobs
+
+A cache-backed multi-suite job first tries each reference lock without waiting. When another job is building a reference, it defers that reference until it has tried the other suites. Each job holds at most one reference lock. The final suite signature and scores still follow sorted suite names.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_suite_index_membership.py \
+  --before ../review-shard-manifest --after ../concurrent-suite-index \
+  --prepared-run ./suite-reservation-review --output ./concurrent-suite-index-replay \
+  --repeats 0 --shared-repeats 5 --warm-repeats 3 --workers 2 --concurrency 4
+```
+
+Repeat with `--scoring-jobs 1 --concurrency 1 --shared-repeats 2 --warm-repeats 0` and a fresh output directory for the single-job control. The [baseline](https://github.com/apex-mochen/data-juicer/commit/34a9964461613f58c2cd151508cc469bcc4cc448) and [candidate](https://github.com/apex-mochen/data-juicer/commit/8c6ffbe8010764555e941b2048ed5631b8d1af0a) each process the same 35,189 queries against 61,843 references in three suites. The timer includes process startup, scoring, Parquet export, and the signed 319-record review. Both arms start from an empty cache in each cold trial. Both warm arms reuse copies of the same complete baseline cache.
+
+| Workload | Paired runs | End-to-end median | Slowest job preparation median |
+| --- | ---: | ---: | ---: |
+| Four concurrent jobs, cold | 5 | 11.701 to 8.842 s | 4.845 to 2.080 s |
+| Four concurrent jobs, warm | 3 | 7.523 to 7.673 s | 0.105 to 0.106 s |
+| One job, cold | 2 | 12.454 to 12.457 s | 4.598 to 4.615 s |
+
+In every four-job cold replay, the baseline built all three reference indexes in a single process. The candidate used three different scoring processes and built each index once. Median end-to-end throughput increased by 32.3% (3,007 to 3,980 rows/s). Peak scoring process-tree RSS was 3,404 MiB before and 3,410 MiB after. All pairs matched every suite score, the 8,701 retained IDs in order, and the 319 selected review records in order. The combined suite block checksums matched. The controls show the measured effect is concentrated in concurrent cold preparation. [Paired timings and builds by job](concurrent-suite-index-results.json)
