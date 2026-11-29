@@ -6,9 +6,12 @@ import heapq
 import json
 import math
 import re
+import sqlite3
+import struct
 import tempfile
 import unicodedata
 from collections import Counter
+from contextlib import closing
 from itertools import pairwise
 from pathlib import Path
 
@@ -49,7 +52,7 @@ def _grams(text, size, lowercase, normalize_whitespace):
     return {text[i : i + size] for i in range(len(text) - size + 1)}
 
 
-def reference_evidence(texts, reference, size, reference_text_key, *, lowercase=True, normalize_whitespace=True):
+def _scan_reference_evidence(texts, reference, size, reference_text_key, *, lowercase, normalize_whitespace):
     """Find exact per-reference matches with memory bounded by the candidate n-grams."""
     postings = {}
     sizes = []
@@ -106,6 +109,128 @@ def reference_evidence(texts, reference, size, reference_text_key, *, lowercase=
     return evidence, [pooled[index] for index in range(len(sizes))], sizes, digest.hexdigest()
 
 
+_EVIDENCE_RECORD = struct.Struct("<qqqq")
+
+
+def _cached_reference_evidence(
+    texts, reference, size, reference_text_key, cache_path, *, lowercase, normalize_whitespace
+):
+    settings = {"lowercase": lowercase, "normalize_whitespace": normalize_whitespace}
+    digester = hashlib.sha256()
+    with reference.open("rb") as stream:
+        for block in iter(lambda: stream.read(1024 * 1024), b""):
+            digester.update(block)
+    digest = digester.hexdigest()
+    scope = hashlib.sha256(
+        json.dumps(
+            [
+                "char-evidence-v1",
+                digest,
+                size,
+                reference_text_key,
+                lowercase,
+                normalize_whitespace,
+                unicodedata.unidata_version,
+            ],
+            ensure_ascii=True,
+        ).encode("ascii")
+    ).digest()
+    keys = []
+    distinct = {}
+    for text in texts:
+        if not isinstance(text, str):
+            raise ValueError("expected string text in candidates and references")
+        key = hashlib.sha256(text.encode("utf-8", "surrogatepass")).digest()
+        keys.append(key)
+        distinct.setdefault(key, text)
+    if not keys:
+        return _scan_reference_evidence((), reference, size, reference_text_key, **settings)
+
+    cache_path = Path(cache_path).resolve()
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    records = {}
+    missing = {}
+    try:
+        with closing(sqlite3.connect(cache_path)) as database:
+            database.execute(
+                "CREATE TABLE IF NOT EXISTS evidence_cache_v1 (scope BLOB NOT NULL, candidate BLOB NOT NULL, "
+                "record BLOB NOT NULL, checksum BLOB NOT NULL, PRIMARY KEY (scope, candidate)) WITHOUT ROWID"
+            )
+            for key, text in distinct.items():
+                row = database.execute(
+                    "SELECT record, checksum FROM evidence_cache_v1 WHERE scope = ? AND candidate = ?", (scope, key)
+                ).fetchone()
+                if row is not None:
+                    record, checksum = row
+                    if (
+                        isinstance(record, bytes)
+                        and len(record) == _EVIDENCE_RECORD.size
+                        and hashlib.sha256(scope + key + record).digest() == checksum
+                    ):
+                        line, hit, pooled, count = _EVIDENCE_RECORD.unpack(record)
+                        if line >= 0 and bool(line) == bool(hit) == bool(pooled) and 0 <= hit <= pooled <= count:
+                            records[key] = (line, hit, pooled, count)
+                            continue
+                missing[key] = text
+
+            if missing:
+                evidence, pooled, sizes, scanned_digest = _scan_reference_evidence(
+                    missing.values(), reference, size, reference_text_key, **settings
+                )
+                if scanned_digest != digest:
+                    raise ValueError("reference file changed while computing cached evidence")
+                additions = []
+                for key, match, pooled_count, count in zip(missing, evidence, pooled, sizes, strict=True):
+                    values = (match["reference_line"] or 0, match["matching_ngram_count"], pooled_count, count)
+                    records[key] = values
+                    record = _EVIDENCE_RECORD.pack(*values)
+                    additions.append((scope, key, record, hashlib.sha256(scope + key + record).digest()))
+                with database:
+                    database.executemany("INSERT OR REPLACE INTO evidence_cache_v1 VALUES (?, ?, ?, ?)", additions)
+    except sqlite3.Error as exc:
+        raise ValueError(f"cannot use reference evidence cache {cache_path}: {exc}") from exc
+
+    evidence, pooled, sizes = [], [], []
+    for key in keys:
+        line, hit, pooled_count, count = records[key]
+        evidence.append(
+            {
+                "reference_line": line or None,
+                "matching_ngram_count": hit,
+                "overlap_ratio": hit / count if count else 0.0,
+            }
+        )
+        pooled.append(pooled_count)
+        sizes.append(count)
+    return evidence, pooled, sizes, digest
+
+
+def reference_evidence(
+    texts,
+    reference,
+    size,
+    reference_text_key,
+    *,
+    lowercase=True,
+    normalize_whitespace=True,
+    reference_evidence_cache=None,
+):
+    """Find exact reference evidence and optionally reuse results from a local cache."""
+    settings = {"lowercase": lowercase, "normalize_whitespace": normalize_whitespace}
+    if reference_evidence_cache is not None:
+        return _cached_reference_evidence(
+            texts, reference, size, reference_text_key, reference_evidence_cache, **settings
+        )
+    return _scan_reference_evidence(texts, reference, size, reference_text_key, **settings)
+
+
+def _validate_evidence_cache_path(cache, output, *inputs):
+    if cache is not None:
+        path = Path(cache).resolve()
+        if path.is_relative_to(output) or path in inputs:
+            raise ValueError("reference evidence cache must be separate from evidence inputs and output")
+
+
 def _first_certified_prefix(evidence, ratios, counts, budget):
     # Each next pooled score upper-bounds all later single-reference scores.
     top = []
@@ -136,6 +261,7 @@ def _annotate_table(
     normalize_whitespace=True,
     budget=None,
     certify_tail=False,
+    reference_evidence_cache=None,
     _reference_result=None,
     _verified_reference_provenance=None,
 ):
@@ -168,6 +294,7 @@ def _annotate_table(
             reference_text_key,
             lowercase=lowercase,
             normalize_whitespace=normalize_whitespace,
+            reference_evidence_cache=reference_evidence_cache,
         )
     evidence, pooled, sizes, digest = _reference_result
     for index, (ratio, count, pooled_count, size) in enumerate(zip(ratios, counts, pooled, sizes, strict=True)):
@@ -223,6 +350,7 @@ def _annotate_table(
 def enrich_reference_evidence(candidates, reference, output, **options):
     """Add evidence and optionally rerank the supplied shortlist by one-reference overlap."""
     candidates, reference, output = (Path(path).resolve() for path in (candidates, reference, output))
+    _validate_evidence_cache_path(options.get("reference_evidence_cache"), output, candidates, reference)
     if output in (candidates, reference):
         raise ValueError("output must be distinct from the candidate and reference files")
     candidate_version, reference_version = _file_version(candidates), _file_version(reference)
@@ -245,12 +373,14 @@ def enrich_reference_evidence_batch(
     lowercase=True,
     normalize_whitespace=True,
     certify_tail=False,
+    reference_evidence_cache=None,
     _candidate_window=None,
     **options,
 ):
     """Share one reference scan while keeping each shortlist's independent order and budget."""
     reference, output = Path(reference).resolve(), Path(output).resolve()
     candidates = [Path(path).resolve() for path in candidates]
+    _validate_evidence_cache_path(reference_evidence_cache, output, reference, *candidates)
     names = [path.name for path in candidates]
     if not names or len(set(name.casefold() for name in names)) != len(names):
         raise ValueError("batch candidate filenames must be unique")
@@ -277,6 +407,7 @@ def enrich_reference_evidence_batch(
         reference_text_key,
         lowercase=lowercase,
         normalize_whitespace=normalize_whitespace,
+        reference_evidence_cache=reference_evidence_cache,
     )
     output.parent.mkdir(parents=True, exist_ok=True)
     count = 0
@@ -349,6 +480,7 @@ def rerank_cohort_manifests(
     """Verify independent score cohorts and publish all evidence queues together."""
     _validate_manifest_review(budget, candidate_window, threshold)
     reference, output = (Path(path).resolve() for path in (reference, output))
+    _validate_evidence_cache_path(options.get("reference_evidence_cache"), output, reference)
     if output.exists():
         raise FileExistsError(f"batch output directory already exists: {output}")
     cohorts = [[Path(path).resolve() for path in manifests] for manifests in cohorts]
@@ -448,6 +580,7 @@ def rerank_review_manifests(
 ):
     """Build and rerank a single pooled shortlist, certifying before publishing."""
     reference, output = (Path(path).resolve() for path in (reference, output))
+    _validate_evidence_cache_path(options.get("reference_evidence_cache"), output, reference)
     if reference == output:
         raise ValueError("output must be distinct from the reference file")
     _validate_manifest_review(budget, candidate_window, threshold)
@@ -505,6 +638,9 @@ def main():
     parser.add_argument("--ngram-size", default=13, type=int)
     parser.add_argument("--text-key", default="text")
     parser.add_argument("--reference-text-key", default="text")
+    parser.add_argument(
+        "--reference-evidence-cache", type=Path, help="Reuse exact reference results in a local SQLite file"
+    )
     parser.add_argument("--ratio-key", default=StatsKeys.contamination_ratio)
     parser.add_argument("--count-key", default=StatsKeys.contamination_ngram_count)
     parser.add_argument("--lowercase", action=argparse.BooleanOptionalAction, default=True)

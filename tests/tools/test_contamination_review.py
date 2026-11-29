@@ -764,12 +764,95 @@ class ContaminationReviewTest(unittest.TestCase):
         self.assertTrue(json.loads(expected[0].schema.metadata[b"reference_evidence"])["certified_against_tail"])
         self.assertFalse(json.loads(expected[1].schema.metadata[b"reference_evidence"])["certified_against_tail"])
 
+        cache = self.root / "cohort-cache.sqlite3"
+        for run in ("cold", "warm"):
+            self.output = self.root / run
+            completed = self.run_evidence(reference, *cohort_args, *opts, "--reference-evidence-cache", cache)
+            self.assertEqual(completed.returncode, 0, completed.stderr)
+            for index, table in enumerate(expected, 1):
+                self.assertTrue(
+                    pq.read_table(self.output / f"cohort-{index:03d}.parquet").equals(table, check_metadata=True)
+                )
+        self.assertTrue(cache.is_file())
+
         self.output = self.root / "rejected-cohorts"
         pq.write_table(pq.read_table(second).slice(1, 1), second)
         completed = self.run_evidence(reference, *cohort_args, *opts)
         self.assertEqual(completed.returncode, 2, completed.stderr)
         self.assertIn("does not match manifest row count or SHA-256", completed.stderr)
         self.assertFalse(self.output.exists())
+
+    def test_exact_reference_cache_reuses_hits_and_repairs_corrupt_records(self):
+        fixture = """
+import hashlib
+import sqlite3
+import sys
+from contextlib import closing
+from pathlib import Path
+from unittest.mock import patch
+
+from tools.postprocess import contamination_reference_evidence as evidence
+
+root = Path(sys.argv[1])
+reference = root / "reference.jsonl"
+reference.write_text('{"text":"abc"}\\n{"text":"cdef"}\\n{"text":"wxyz"}\\n', encoding="utf-8")
+cache = root / "reference-cache.sqlite3"
+opts = {"reference_evidence_cache": cache}
+initial = ["ABCDEF", "x", "ABCDEF"]
+expanded = ["cdef", "ABCDEF", "x", "cdef"]
+native = evidence.reference_evidence
+scan = evidence._scan_reference_evidence
+
+expected = native(initial, reference, 2, "text")
+assert native(initial, reference, 2, "text", **opts) == expected
+assert expected[0][0]["reference_line"] == 2
+assert expected[0][1]["reference_line"] is None
+with patch.object(evidence, "_scan_reference_evidence", side_effect=AssertionError("warm cache scanned references")):
+    assert native(initial, reference, 2, "text", **opts) == expected
+
+expected_expanded = native(expanded, reference, 2, "text")
+with patch.object(evidence, "_scan_reference_evidence", wraps=scan) as searched:
+    assert native(expanded, reference, 2, "text", **opts) == expected_expanded
+    assert list(searched.call_args.args[0]) == ["cdef"]
+
+with closing(sqlite3.connect(cache)) as database, database:
+    database.execute("UPDATE evidence_cache_v1 SET checksum = ? WHERE candidate = ?",
+                     (bytes(32), hashlib.sha256(b"ABCDEF").digest()))
+with patch.object(evidence, "_scan_reference_evidence", wraps=scan) as searched:
+    assert native(expanded, reference, 2, "text", **opts) == expected_expanded
+    assert list(searched.call_args.args[0]) == ["ABCDEF"]
+
+case_sensitive = native(initial, reference, 2, "text", lowercase=False)
+assert case_sensitive != expected
+assert native(initial, reference, 2, "text", lowercase=False, **opts) == case_sensitive
+reference.write_text('{"text":"abcdef"}\\n' + reference.read_text(encoding="utf-8"), encoding="utf-8")
+changed = native(initial, reference, 2, "text")
+assert changed != expected and changed[0][0]["reference_line"] == 1
+assert native(initial, reference, 2, "text", **opts) == changed
+
+def replace_before_scan(*args, **kwargs):
+    with reference.open("a", encoding="utf-8") as stream:
+        stream.write('{"text":"new candidate"}\\n')
+    return scan(*args, **kwargs)
+
+with closing(sqlite3.connect(cache)) as database:
+    before = database.execute("SELECT count(*) FROM evidence_cache_v1").fetchone()[0]
+    with patch.object(evidence, "_scan_reference_evidence", side_effect=replace_before_scan):
+        try:
+            native(["never cached"], reference, 2, "text", **opts)
+        except ValueError as exc:
+            assert "reference file changed" in str(exc)
+        else:
+            raise AssertionError("a changed reference populated the cache")
+    assert database.execute("SELECT count(*) FROM evidence_cache_v1").fetchone()[0] == before
+"""
+        completed = subprocess.run(
+            [sys.executable, "-c", fixture, str(self.root.resolve())],
+            cwd=Path(__file__).resolve().parents[2],
+            capture_output=True,
+            encoding="utf-8",
+        )
+        self.assertEqual(completed.returncode, 0, completed.stderr)
 
     def test_cohorts_verify_shared_shards_once_and_reject_inconsistent_receipts(self):
         reference = self.root / "reference.jsonl"
