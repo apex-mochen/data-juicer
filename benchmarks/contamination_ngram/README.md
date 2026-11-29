@@ -539,7 +539,7 @@ All runs scored the same 35,189 rows with a 319-record review budget. Both arms 
 | Four jobs with a shared cold cache | 2 | 17.439 s | 17.380 s |
 | Four jobs with the same warm cache | 4 | 13.316 s | 13.311 s |
 
-These runs leave the CLI default `skip_op_error: true` in place, which selects scalar scoring for this operator. They serve as a control for the path that keeps row-level fault tolerance. The four-job medians were within 0.4%, with individual warm pairs moving in both directions.
+These runs leave the CLI default `skip_op_error: true` in place, which selects scalar scoring in the two revisions tested here. They serve as a control for the path that keeps row-level fault tolerance. The four-job medians were within 0.4%, with individual warm pairs moving in both directions.
 
 To exercise the candidate lookup in the entire pipeline, pass `--strict-batch` to both arms through the benchmark runner. The runner sets `batch_mode: true` and `skip_op_error: false` on the scorer. Share the default baseline's warm cache across all strict runs. Add `--scoring-jobs 1 --concurrency 1` to collect all four input shards in one job with two workers.
 
@@ -567,3 +567,33 @@ python benchmarks/contamination_ngram/benchmark_suite_hash_lookup.py \
 ```
 
 All 72 captured batches used the partitioned path on the 4,551,798-hash suite index. Across five pairs, median lookup time for 3,866,884 query hashes dropped from 1.335 s to 0.653 s. Both methods returned identical positions and hit masks for every hash.
+
+## Batch suite scoring with row-level error handling
+
+The standalone scorer batches clean rows with the CLI default `skip_op_error: true`. It copies each stats dictionary before scoring. If a batch raises, it retries the original rows through the existing row-level scorer, which skips failing rows and preserves their successful neighbors. The filter and tracer continue using their original execution mode. Explicit `batch_mode` settings retain their existing behavior.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_suite_index_membership.py \
+  --before ../contamination-prefix-lookups --after ../contamination-tolerant-batches \
+  --prepared-run ./suite-reservation-review --output ./contamination-tolerant-batches-run \
+  --repeats 0 --shared-repeats 2 --warm-repeats 3
+```
+
+Both arms use the same 35,189 rows, the default row-level error policy, and a 319-record review budget. The four jobs each use two CPU workers. Every replay retains the same 8,701 IDs in order and produces identical per-suite scores and review records. The cold runs produce byte-identical merged caches. The warm runs reuse the baseline's cache. [Baseline checkout](https://github.com/apex-mochen/data-juicer/commit/23b80538aa7ac30798b537b15fe948ce84e7fe35) · [Candidate checkout](https://github.com/apex-mochen/data-juicer/commit/736fc875c0e1326534b0f1b4ef70baed45b965ec)
+
+| Workload | Paired runs | Median baseline | Median candidate | Baseline to candidate throughput |
+| --- | ---: | ---: | ---: | ---: |
+| Four jobs with a shared cold cache | 2 | 17.498 s | 10.851 s | 2,011 to 3,243 rows/s |
+| Four jobs with the same warm cache | 3 | 13.145 s | 6.728 s | 2,677 to 5,230 rows/s |
+| One job with two workers and the same warm cache | 3 | 27.634 s | 7.534 s | 1,273 to 4,671 rows/s |
+
+For one job, pass `--scoring-jobs 1 --concurrency 1 --shared-repeats 0 --warm-repeats 3` and seed `--warm-cache` from the first four-job cold baseline. This run reads all four original input shards in one job. The warm four-job peak scoring process-tree RSS fell from 3,829 MiB to 3,405 MiB. The corresponding one-job peak fell from 1,485 MiB to 942 MiB.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_tolerant_suite_batches.py \
+  --before ../contamination-prefix-lookups --after ../contamination-tolerant-batches \
+  --prepared-run ./suite-reservation-review --output ./tolerant-suite-batches-fault-replay \
+  --warm-cache ./contamination-tolerant-batches-run/shared_cold-0-baseline/index-cache
+```
+
+The fault replay injects 26 null stats records into two public-data shards containing 512 rows. This includes an entirely invalid batch and invalid rows on both sides of a worker partition. Two workers per job skipped exactly those 26 rows in both arms, leaving 486 scored rows in order, 92 retained IDs, and the same 319-record review queue. A separate disk-cache check reused scored outputs across work directories and recomputed scores after changing the reference at the same path. The integration suite passed 60 focused tests. The #1277 checkout passed 21 operator tests with GPU model cleanup stubbed in the local CPU-only harness. [Raw timings and fault replay](tolerant-suite-batches-results.json)
