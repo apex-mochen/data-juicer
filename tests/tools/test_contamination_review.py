@@ -663,6 +663,40 @@ class ContaminationReviewTest(unittest.TestCase):
             evidence.enrich_reference_evidence_batch([first, second], reference, failed, **options)
         self.assertFalse(failed.exists())
 
+    def test_reference_postings_match_exact_sets_with_repeated_grams(self):
+        from tools.postprocess.contamination_reference_evidence import (
+            reference_evidence,
+        )
+
+        texts = ["aaaa", "abca", "baba", "a", "zz", "abca", "cab", ""]
+        references = ["abab", "", "abc", "aaaa", "zz", "abca", "abc", "aaaa"]
+        reference = self.root / "reference.jsonl"
+        reference.write_text(
+            "".join(json.dumps({"text": text}) + "\n" if text else "\n" for text in references),
+            encoding="utf-8",
+        )
+
+        def grams(text):
+            return set(zip(text, text[1:]))
+
+        reference_grams = [grams(text) for text in references]
+        union = set().union(*reference_grams)
+        evidence, pooled, sizes, _ = reference_evidence(texts, reference, 2, "text")
+        for index, text in enumerate(texts):
+            query = grams(text)
+            overlaps = [len(query & row) for row in reference_grams]
+            best = max(overlaps)
+            self.assertEqual(pooled[index], len(query & union))
+            self.assertEqual(sizes[index], len(query))
+            self.assertEqual(
+                evidence[index],
+                {
+                    "reference_line": overlaps.index(best) + 1 if best else None,
+                    "matching_ngram_count": best,
+                    "overlap_ratio": best / len(query) if query else 0.0,
+                },
+            )
+
     def test_review_reserves_groups_and_fills_unavailable_seats_globally(self):
         first = self.write_shard("first.parquet", [(1, 0.99, 9), (2, 0.98, 8), (3, 0.8, 5)])
         second = self.write_shard("second.parquet", [(4, 0.97, 7), (3, 0.75, 4), (5, 0.77, 6)])

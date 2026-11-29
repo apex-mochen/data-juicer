@@ -8,7 +8,7 @@ import math
 import re
 import tempfile
 import unicodedata
-from collections import Counter, defaultdict
+from collections import Counter
 from itertools import pairwise
 from pathlib import Path
 
@@ -45,14 +45,22 @@ def _grams(text, size, lowercase, normalize_whitespace):
 
 def reference_evidence(texts, reference, size, reference_text_key, *, lowercase=True, normalize_whitespace=True):
     """Find exact per-reference matches with memory bounded by the candidate n-grams."""
-    queries = [_grams(text, size, lowercase, normalize_whitespace) for text in texts]
-    postings = defaultdict(list)
-    for index, query in enumerate(queries):
+    postings = {}
+    sizes = []
+    for index, text in enumerate(texts):
+        query = _grams(text, size, lowercase, normalize_whitespace)
+        sizes.append(len(query))
         for gram in query:
-            postings[gram].append(index)
+            posting = postings.get(gram)
+            if posting is None:
+                postings[gram] = index
+            elif isinstance(posting, int):
+                postings[gram] = [posting, index]
+            else:
+                posting.append(index)
 
-    matches = [0] * len(queries)
-    lines = [None] * len(queries)
+    matches = [0] * len(sizes)
+    lines = [None] * len(sizes)
     seen = set()
     digest = hashlib.sha256()
     with reference.open("rb") as stream:
@@ -63,24 +71,33 @@ def reference_evidence(texts, reference, size, reference_text_key, *, lowercase=
             record = json.loads(raw)
             if not isinstance(record, dict) or reference_text_key not in record:
                 raise ValueError(f"missing reference field {reference_text_key!r} at line {line_number}")
-            matched = [
-                gram
-                for gram in _grams(record[reference_text_key], size, lowercase, normalize_whitespace)
-                if gram in postings
-            ]
-            seen.update(matched)
-            counts = Counter(index for gram in matched for index in postings[gram])
+            counts = Counter()
+            for gram in _grams(record[reference_text_key], size, lowercase, normalize_whitespace):
+                posting = postings.get(gram)
+                if posting is None:
+                    continue
+                seen.add(gram)
+                if isinstance(posting, int):
+                    counts[posting] += 1
+                else:
+                    counts.update(posting)
             for index, overlap in counts.items():
                 if overlap > matches[index]:
                     matches[index] = overlap
                     lines[index] = line_number
 
-    pooled = [len(query & seen) for query in queries]
+    pooled = Counter()
+    for gram in seen:
+        posting = postings[gram]
+        if isinstance(posting, int):
+            pooled[posting] += 1
+        else:
+            pooled.update(posting)
     evidence = [
-        {"reference_line": line, "matching_ngram_count": hit, "overlap_ratio": hit / len(query) if query else 0.0}
-        for line, hit, query in zip(lines, matches, queries, strict=True)
+        {"reference_line": line, "matching_ngram_count": hit, "overlap_ratio": hit / size if size else 0.0}
+        for line, hit, size in zip(lines, matches, sizes, strict=True)
     ]
-    return evidence, pooled, [len(query) for query in queries], digest.hexdigest()
+    return evidence, [pooled[index] for index in range(len(sizes))], sizes, digest.hexdigest()
 
 
 def _first_certified_prefix(evidence, ratios, counts, budget):
