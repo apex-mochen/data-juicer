@@ -1086,3 +1086,26 @@ Use the previously published `5938d1d` patch as the baseline. The four-queue cas
 | Eight full cohorts | 26,793 | 9.293 s | 8.109 s | 836.3 and 508.1 MiB |
 
 All 39 timed queue pairs matched every field, order and Parquet schema metadata, and agreed with the independent full evidence. An additional [Windows Job Object](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_extended_limit_information) test set a 640 MiB per-process commit limit. In this test, both arms used one native math-library thread to keep interpreter startup within the limit. The baseline raised `MemoryError` on both repeats and published zero queues. The compact arm wrote all eight correct queues on both repeats. Without the native-thread settings, both arms hit the limit during imports. [Paired measurements and capped run results](compact-reference-evidence-results.json)
+
+## Review scored manifest cohorts in one command
+
+The [cohort manifest patch](https://github.com/apex-mochen/data-juicer/commit/56fa2d6f42cec067d521c4e56f342df8de2b078e) includes the updated #1286 CLI tests and compact postings. It builds and verifies each cohort's shortlist from its manifests, scans the shared reference once, and publishes every verified queue in one directory. The command retains each cohort's independent budget and reference-evidence certificate.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_cohort_manifests.py \
+  --checkout ../cohort-manifest-evidence \
+  --manifest ./ray-retained-schema-replay/round-0/ray_fixed/scored.parquet/manifest.json \
+  --reference ./contamination-run/reference.jsonl \
+  --full-evidence ./reference-evidence-run/mixed/all-evidence.parquet \
+  --output ./cohort-manifest-replay --cohort-counts 1 2 4 --candidate-window 4096 --budget 319 --repeats 3
+```
+
+The timer starts from the scored manifests and includes CLI startup, receipt checks, candidate ranking, full reference verification, and Parquet publication. The control runs one CLI per cohort sequentially. The candidate has one CLI for the entire batch.
+
+| Cohorts | Scored rows | Separate median | Shared median | Separate to shared peak process-tree RSS |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 8,797 | 3.553 s | 3.518 s | 214.6 to 221.4 MiB |
+| 2 | 17,594 | 7.147 s | 4.498 s | 214.8 to 281.4 MiB |
+| 4 | 35,189 | 14.192 s | 6.154 s | 215.0 to 386.6 MiB |
+
+All 21 timed queues had the same 319 records, ordering, evidence and certification metadata as the controls. Every ordered queue also matched the independent exact evidence pass over the eligible rows. With a deliberately incorrect checksum in the fourth cohort, the shared CLI exited with an error and published zero queues. [Raw timings and failure result](cohort-manifest-results.json)
