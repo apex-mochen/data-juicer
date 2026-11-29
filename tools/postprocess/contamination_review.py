@@ -8,6 +8,8 @@ import os
 import re
 from bisect import bisect_left
 from collections import defaultdict
+from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from typing import NamedTuple
 
@@ -40,6 +42,18 @@ class Candidate(NamedTuple):
     def priority(self):
         ratio = -math.inf if math.isnan(self.ratio) else self.ratio
         return ratio, self.count, -self.shard, -self.row_group, -self.row
+
+
+@dataclass
+class _ScoreProvenance:
+    digest: str | None = None
+
+
+class _ShardShortlist(NamedTuple):
+    schema: pa.Schema
+    shard_schema: pa.Schema
+    provenance: str | None
+    candidates: list[Candidate]
 
 
 def _shortlist_batch(rejected, scores, counts, budget, identities=None, *, cutoff=None):
@@ -139,6 +153,9 @@ def _scan_scores(
     group_reservations,
     cutoffs,
     expected_reference_provenance=None,
+    *,
+    start_shard=0,
+    score_provenance=None,
 ):
     stats_index = schema.get_field_index(Fields.stats)
     if stats_index < 0 or not pa.types.is_struct(schema[stats_index].type):
@@ -198,8 +215,9 @@ def _scan_scores(
         if columns is not None:
             columns = None if "." in group_key else list(dict.fromkeys([*columns, group_key]))
 
-    expected_provenance = None
-    for shard, (path, shard_schema) in enumerate(zip(shards, shard_schemas, strict=True)):
+    if score_provenance is None:
+        score_provenance = _ScoreProvenance()
+    for shard, (path, shard_schema) in enumerate(zip(shards, shard_schemas, strict=True), start_shard):
         with pq.ParquetFile(path) as source:
             if not source.schema_arrow.equals(shard_schema, check_metadata=False):
                 raise ValueError(f"scored shard schema differs from the first shard: {path}")
@@ -220,11 +238,11 @@ def _scan_scores(
                         provenance = pc.struct_field(stats, [provenance_key])
                         if provenance.null_count:
                             raise ValueError(f"missing score provenance in {path}, row group {group}")
-                        if expected_provenance is None:
-                            expected_provenance = provenance[0].as_py()
-                            if not re.fullmatch(r"[0-9a-f]{64}", expected_provenance):
+                        if score_provenance.digest is None:
+                            score_provenance.digest = provenance[0].as_py()
+                            if not re.fullmatch(r"[0-9a-f]{64}", score_provenance.digest):
                                 raise ValueError(f"invalid score provenance in {path}, row group {group}")
-                        if not pc.all(pc.equal(provenance, expected_provenance)).as_py():
+                        if not pc.all(pc.equal(provenance, score_provenance.digest)).as_py():
                             raise ValueError(f"score provenance differs in {path}, row group {group}")
                     if expected_reference_provenance is not None and batch.num_rows:
                         reference = pc.struct_field(stats, [reference_key])
@@ -552,6 +570,35 @@ def _verify_shard_receipts(shards, receipts, versions, verified=None):
             verified[shard] = version, actual
 
 
+def _scan_cohort_scores(shards, shard_schemas, schema, scan, select, budget, cutoffs, shared_shortlists):
+    provenance = _ScoreProvenance()
+    for shard, (path, shard_schema) in enumerate(zip(shards, shard_schemas, strict=True)):
+        if path not in shared_shortlists:
+            yield from scan([path], [shard_schema], cutoffs=cutoffs, start_shard=shard, score_provenance=provenance)
+            continue
+        cached = shared_shortlists[path]
+        if (
+            cached is None
+            or not cached.schema.equals(schema, check_metadata=False)
+            or not cached.shard_schema.equals(shard_schema, check_metadata=False)
+        ):
+            # A row outside its shard's top k already loses to k distinct rows
+            # (or IDs) in any cohort containing that shard. Use a local cutoff.
+            local_provenance = _ScoreProvenance()
+            local_cutoffs = {}
+            ranked = scan([path], [shard_schema], cutoffs=local_cutoffs, score_provenance=local_provenance)
+            candidates = select(ranked, budget, {}, local_cutoffs)
+            cached = _ShardShortlist(schema, shard_schema, local_provenance.digest, candidates)
+            shared_shortlists[path] = cached
+        if cached.provenance is not None:
+            if provenance.digest is not None and cached.provenance != provenance.digest:
+                raise ValueError(f"score provenance differs in {path}")
+            provenance.digest = cached.provenance
+        for candidate in cached.candidates:
+            item = candidate._replace(shard=shard)
+            yield None, item.priority(), item
+
+
 def build_review_queue(
     shards,
     output,
@@ -573,6 +620,7 @@ def build_review_queue(
     _transform_queue=None,
     _expected_reference_provenance=None,
     _verified_shard_receipts=None,
+    _shared_shortlists=None,
 ):
     """Write a ranked queue, retaining all stats and optionally projecting top-level payload columns."""
     suite_reservations = {} if suite_reservations is None else suite_reservations
@@ -646,25 +694,27 @@ def build_review_queue(
             metadata.pop(b"pandas", None)
             queue_schema = pa.schema(fields, metadata=metadata or None)
     cutoffs = {}
-    rejected = _scan_scores(
-        shards,
-        shard_schemas,
-        schema,
-        ratio_key,
-        count_key,
-        threshold,
-        batch_size,
-        budget,
-        require_score_provenance,
-        suite_reservations,
-        suite_breakdown_key,
-        unique_id_key,
-        group_key,
-        group_reservations,
-        cutoffs,
-        _expected_reference_provenance,
+    scan = partial(
+        _scan_scores,
+        schema=schema,
+        ratio_key=ratio_key,
+        count_key=count_key,
+        threshold=threshold,
+        batch_size=batch_size,
+        budget=budget,
+        require_score_provenance=require_score_provenance,
+        suite_reservations=suite_reservations,
+        suite_breakdown_key=suite_breakdown_key,
+        unique_id_key=unique_id_key,
+        group_key=group_key,
+        group_reservations=group_reservations,
+        expected_reference_provenance=_expected_reference_provenance,
     )
     select = _select_unique_candidates if unique_id_key is not None else _select_candidates
+    if _shared_shortlists and receipts is not None and _verified_shard_receipts is not None and not reservations:
+        rejected = _scan_cohort_scores(shards, shard_schemas, schema, scan, select, budget, cutoffs, _shared_shortlists)
+    else:
+        rejected = scan(shards, shard_schemas, cutoffs=cutoffs)
     candidates = select(rejected, budget, reservations, cutoffs)
     project_payload = queue_schema is not schema
     queue = _load_candidates(

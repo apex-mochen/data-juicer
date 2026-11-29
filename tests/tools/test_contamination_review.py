@@ -844,6 +844,69 @@ checks.assertFalse(output.exists())
         )
         self.assertEqual(completed.returncode, 0, completed.stderr)
 
+    def test_shared_shortlist_preserves_cohort_order_identity_and_provenance(self):
+        fixture = {
+            "shared": [(7, 1.0, 20), (7, 1.0, 19), (8, 0.9, 15), (9, 0.4, 2)],
+            "first": [(7, 1.0, 20), (8, 0.9, 15), (2, 0.9, 15)],
+            "second": [(7, 1.0, 20), (8, 0.9, 15), (3, 0.9, 15)],
+            "bad": [(4, 0.1, 1)],
+        }
+        paths = {}
+        manifests = {}
+        for name, items in fixture.items():
+            path = self.write_shard(f"{name}.parquet", items, provenance=("b" if name == "bad" else "a") * 64)
+            table = pq.read_table(path).append_column("origin", pa.repeat(name, len(items)))
+            pq.write_table(table, path, row_group_size=2)
+            paths[name] = path.resolve()
+            manifest = path.with_suffix(".json")
+            self.review.write_shard_manifest([path], manifest)
+            manifests[name] = manifest
+
+        options = {"budget": 3, "threshold": 0.3, "batch_size": 2, "require_score_provenance": True}
+        cohorts = [("first", "shared"), ("shared", "second")]
+        for unique_id_key in ("id", None):
+            with self.subTest(unique_id_key=unique_id_key):
+                shared = {paths["shared"]: None}
+                verified = {}
+                expected = []
+                for names in cohorts:
+                    self.review.build_review_queue(
+                        None,
+                        self.output,
+                        shard_manifest=[manifests[name] for name in names],
+                        unique_id_key=unique_id_key,
+                        **options,
+                    )
+                    expected.append(pq.read_table(self.output))
+
+                with patch.object(self.review, "_scan_scores", wraps=self.review._scan_scores) as scan:
+                    for names, queue in zip(cohorts, expected, strict=True):
+                        self.review.build_review_queue(
+                            None,
+                            self.output,
+                            shard_manifest=[manifests[name] for name in names],
+                            unique_id_key=unique_id_key,
+                            _verified_shard_receipts=verified,
+                            _shared_shortlists=shared,
+                            **options,
+                        )
+                        self.assertTrue(pq.read_table(self.output).equals(queue, check_metadata=True))
+
+                self.assertEqual(sum(paths["shared"] in call.args[0] for call in scan.call_args_list), 1)
+                self.assertEqual([queue["origin"][0].as_py() for queue in expected], ["first", "shared"])
+                previous = self.output.read_bytes()
+                with self.assertRaisesRegex(ValueError, "score provenance differs"):
+                    self.review.build_review_queue(
+                        None,
+                        self.output,
+                        shard_manifest=[manifests["bad"], manifests["shared"]],
+                        unique_id_key=unique_id_key,
+                        _verified_shard_receipts=verified,
+                        _shared_shortlists=shared,
+                        **options,
+                    )
+                self.assertEqual(self.output.read_bytes(), previous)
+
     def test_reference_binding_rejects_changed_reference_before_publishing_a_certificate(self):
         reference = self.root / "reference.jsonl"
         reference.write_text('{"text":"ab"}\n{"text":"ay"}\n', encoding="utf-8")

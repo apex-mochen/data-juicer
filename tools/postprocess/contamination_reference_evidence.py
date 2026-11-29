@@ -356,14 +356,19 @@ def rerank_cohort_manifests(
 
     versions = {reference: _file_version(reference)}
     verified = {}
+    manifest_shards = {}
     provenance = _expected_reference_provenance(reference, options) if require_reference_provenance else None
     for manifest in dict.fromkeys(path for manifests in cohorts for path in manifests):
         versions[manifest] = _file_version(manifest)
         shards, receipts = _read_shard_manifest(manifest)
+        manifest_shards[manifest] = shards
         for shard in shards:
             if shard not in versions:
                 versions[shard] = _file_version(shard)
         _verify_shard_receipts(shards, receipts, versions, verified)
+    cohort_shards = [{shard for manifest in cohort for shard in manifest_shards[manifest]} for cohort in cohorts]
+    uses = Counter(shard for shards in cohort_shards for shard in shards)
+    shared_shortlists = dict.fromkeys(shard for shard, count in uses.items() if count > 1)
 
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix=".cohort-review-", dir=output.parent) as temporary:
@@ -385,8 +390,13 @@ def rerank_cohort_manifests(
                 shard_manifest=manifests,
                 _expected_reference_provenance=provenance,
                 _verified_shard_receipts=verified,
+                _shared_shortlists=shared_shortlists,
             )
             candidates.append(shortlist)
+            for shard in cohort_shards[number - 1]:
+                uses[shard] -= 1
+                if uses[shard] == 0:
+                    shared_shortlists.pop(shard, None)
         staged = root / "queues"
         count = enrich_reference_evidence_batch(
             candidates,
