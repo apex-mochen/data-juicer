@@ -383,6 +383,23 @@ def _select_candidates(ranked, budget, reservations, cutoffs):
     return sorted(selected.values(), key=Candidate.priority, reverse=True)
 
 
+def _compatible_score_type(expected, actual):
+    if expected.equals(actual):
+        return True
+    if not (pa.types.is_struct(expected) and pa.types.is_struct(actual)) or len(expected) != len(actual):
+        return False
+    if len({field.name for field in expected}) != len(expected):
+        return False
+    for field in expected:
+        index = actual.get_field_index(field.name)
+        if index < 0:
+            return False
+        source = actual[index]
+        if source.nullable != field.nullable or not _compatible_score_type(field.type, source.type):
+            return False
+    return True
+
+
 def _union_payload_schema(shards, schemas):
     first = schemas[0]
     first_stats = first.get_field_index(Fields.stats)
@@ -395,14 +412,14 @@ def _union_payload_schema(shards, schemas):
         if len(set(schema.names)) != len(schema):
             raise ValueError(f"scored shard has duplicate column names: {path}")
         stats = schema.get_field_index(Fields.stats)
-        if stats < 0 or not schema[stats].type.equals(score_type):
+        if stats < 0 or not _compatible_score_type(score_type, schema[stats].type):
             raise ValueError(f"scored shard has different score columns: {path}")
         for field in schema:
             presence[field.name] += 1
             previous = fields.get(field.name)
             if previous is None:
                 fields[field.name] = field
-            elif previous.type.equals(field.type) or pa.types.is_null(field.type):
+            elif field.name == Fields.stats or previous.type.equals(field.type) or pa.types.is_null(field.type):
                 fields[field.name] = previous.with_nullable(
                     previous.nullable or field.nullable or pa.types.is_null(field.type)
                 )
@@ -426,6 +443,15 @@ def _union_payload_schema(shards, schemas):
     return result.with_metadata(metadata or None)
 
 
+def _align_score_struct(array, score_type):
+    if array.type.equals(score_type):
+        return array
+    fields = list(score_type)
+    children = [_align_score_struct(array.field(field.name), field.type) for field in fields]
+    # Keep null parent structs distinct from structs whose children are null.
+    return pa.StructArray.from_arrays(children, fields=fields, mask=array.is_null())
+
+
 def _align_selected_rows(batch, schema):
     if batch.schema.equals(schema, check_metadata=False):
         return batch
@@ -434,6 +460,8 @@ def _align_selected_rows(batch, schema):
         index = batch.schema.get_field_index(field.name)
         if index < 0 or pa.types.is_null(batch.schema[index].type):
             arrays.append(pa.nulls(batch.num_rows, type=field.type))
+        elif field.name == Fields.stats:
+            arrays.append(_align_score_struct(batch.column(index), field.type))
         else:
             arrays.append(batch.column(index))
     return pa.RecordBatch.from_arrays(arrays, schema=schema)

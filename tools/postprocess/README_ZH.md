@@ -61,7 +61,7 @@ python -m tools.postprocess.contamination_review \
 ```
 
 - `--reserve-suite NAME COUNT` 按该套件的重叠率和匹配数为拒绝样本预留名额。可指定多个套件，每个套件填一次。评分文件需包含套件明细，自定义字段名可通过 `--suite-breakdown-key` 指定。重叠候选只占一个名额，余量按全局排名补齐。
-- `--union-payload-columns` 保留各分片的业务列，缺失值按类型补空。各分片的分数结构须一致，同名业务列须具有兼容的 Arrow 类型。
+- `--union-payload-columns` 保留各分片的业务列，缺失值按类型补空。嵌套评分字段按名称对齐，输出采用首个分片的字段顺序。评分字段仍须具有相同的类型和可空性，同名业务列须具有兼容的 Arrow 类型。证据工具读取评分清单时也支持此选项。
 - `--unique-id-key COLUMN` 让同一个非空字符串或整数 ID 在整份队列中只占一个名额。使用分片重跑时保持稳定的 ID。每份候选列表按该 ID 的最高排名记录计算。
 
 ## 用法

@@ -444,6 +444,48 @@ class ContaminationReviewTest(unittest.TestCase):
             self.review.build_review_queue([first, no_scores], self.output, **options)
         self.assertEqual(self.output.read_bytes(), b"existing queue")
 
+    def test_payload_union_matches_reordered_nested_score_fields_by_name(self):
+        ratio = StatsKeys.contamination_ratio
+        count = StatsKeys.contamination_ngram_count
+        provenance = contamination_provenance_key(ratio)
+        detail = pa.struct([("left", pa.string()), ("right", pa.int64())])
+        fields = [
+            pa.field(ratio, pa.float64()),
+            pa.field(count, pa.int64()),
+            pa.field(provenance, pa.string()),
+            pa.field("extra", detail),
+        ]
+        canonical = pa.struct(fields)
+        reordered = pa.struct([pa.field("extra", pa.struct(list(reversed(list(detail))))), *reversed(fields[:-1])])
+        first, second = (self.root / name for name in ("first.parquet", "second.parquet"))
+        rows = [
+            {"id": 1, Fields.stats: {ratio: 0.8, count: 9, provenance: "a" * 64, "extra": {"left": "kept"}}},
+            {"id": 2, Fields.stats: {ratio: 0.9, count: 8, provenance: "a" * 64, "extra": None}},
+            {
+                "id": 3,
+                Fields.stats: {ratio: 0.9, count: 10, provenance: "a" * 64, "extra": {"left": "moved", "right": 17}},
+            },
+        ]
+
+        def table(records, score_type):
+            return pa.Table.from_pylist(records, schema=pa.schema([("id", pa.int64()), (Fields.stats, score_type)]))
+
+        pq.write_table(table(rows[:1], canonical), first)
+        pq.write_table(table(rows[1:], reordered), second)
+        opts = dict(budget=3, threshold=0.3, require_score_provenance=True, payload_columns=["id"])
+        with self.assertRaisesRegex(ValueError, "schema differs"):
+            self.review.build_review_queue([first, second], self.output, **opts)
+        self.review.build_review_queue([first, second], self.output, union_payload_columns=True, **opts)
+        expected = table([rows[2], rows[1], rows[0]], canonical)
+        self.assertTrue(pq.read_table(self.output).equals(expected))
+
+        previous = self.output.read_bytes()
+        incompatible = pa.struct([fields[0], pa.field(count, pa.int32()), *fields[2:]])
+        pq.write_table(table(rows[1:], incompatible), second)
+        with self.assertRaisesRegex(ValueError, "different score columns"):
+            self.review.build_review_queue([first, second], self.output, union_payload_columns=True, **opts)
+        self.assertEqual(self.output.read_bytes(), previous)
+
     def test_cli_combines_suite_reservation_payload_union_and_retry_deduplication(self):
         root = Path(__file__).resolve().parents[2]
         provenance = contamination_provenance_key(StatsKeys.contamination_ratio)
