@@ -1,0 +1,30 @@
+{
+  "query_sha256": "ea35ba4dfc2dc05ae17a604a872fa7557e271f8b64236645555f7b5a70592525",
+  "reference_sha256": "647937f3275e8d536a05872868e0c68308e8977fa8cbe8f9d0e17dd4955ade5c",
+  "dependencies": {
+    "datasets": "4.8.4",
+    "numpy": "2.2.6",
+    "pyarrow": "26.0.1",
+    "dill": "0.3.8",
+    "multiprocess": "0.70.16"
+  },
+  "workers": 2,
+  "retained_records": 96,
+  "all_scored_rows_match": true,
+  "torch_installed": false,
+  "baseline_completed": false,
+  "baseline_failure_stage": "free_models -> torch.cuda.empty_cache -> lazy torch installation",
+  "updated_completed": true,
+  "updated_metrics": {
+    "seconds": 6.680200000060722,
+    "peak_process_tree_rss_mib": 703.70703125,
+    "missed_rss_samples": 0,
+    "tag": "score",
+    "export_sha256": "bb3f23de651e6da6c6bd183fa34af42db4f1a8bf67cb5724be7d0874aeeb06bf",
+    "stats_sha256": "3304419b7c8c82c783a2ad23646a88b5ac09a6607040114f5fce6b47aab70b84",
+    "operator_preparation_seconds": 0.002,
+    "dataset_processing_seconds": 4.95,
+    "scored_sha256": "e802865b439606c5becf8105efefd0276c32451c279c544e4db680788ad07571",
+    "scored_rows": 96
+  }
+}

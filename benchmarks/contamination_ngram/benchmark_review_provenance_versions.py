@@ -1,4 +1,4 @@
-"""Exercise Data-Juicer's native scored export with two Datasets writers."""
+"""Compare Data-Juicer scoring and native exports with two Datasets writers."""
 
 import argparse
 import json
@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pyarrow.parquet as pq
 from benchmark_ngram_cli import THRESHOLD, cli_dependencies, measure_cli, sha256
+from benchmark_review_provenance_cost import execute, split_input
 from probe_review_provenance_encoding import PROVENANCE_PATH
 
 EXPORT = """
@@ -52,6 +53,16 @@ def benchmark(args):
     original = [pq.read_table(path) for path in shards]
     expected_queue = pq.read_table(source / "review.parquet")
     query_rows = sum(table.num_rows for table in original)
+    scoring = args.query is not None
+    if scoring:
+        query, reference = args.query.resolve(), args.reference.resolve()
+        rows, scoring_shards = split_input(query, output, len(shards))
+        assert rows == query_rows
+        expected_retained = [
+            row_id
+            for shard in shards
+            for row_id in pq.read_table(shard.with_name("retained.parquet"), columns=["id"])["id"].to_pylist()
+        ]
     base = [path.resolve() for path in args.base_pythonpath]
     variants = {
         "locked_writer": (base, "4.8.4", "UNCOMPRESSED", False),
@@ -88,11 +99,20 @@ def benchmark(args):
         )
         assert deps["datasets"] == expected_version, deps
         env = environment(overlay)
-        destination = output / name
-        destination.mkdir()
-        command = [sys.executable, "-c", EXPORT, str(destination), *map(str, shards)]
-        metrics = measure_cli(command, checkout, env, output / f"{name}-export.log")
-        outputs[name] = sorted(destination.glob("part-*.parquet"))
+        if scoring:
+            metrics, outputs[name], retained, review = execute(
+                checkout, output, name, True, scoring_shards, reference, overlay, args.workers, expected_queue.num_rows
+            )
+            assert retained == expected_retained, name
+            assert pq.read_table(review).equals(expected_queue), name
+            measurements = {"scoring_and_review": metrics}
+        else:
+            destination = output / name
+            destination.mkdir()
+            command = [sys.executable, "-c", EXPORT, str(destination), *map(str, shards)]
+            metrics = measure_cli(command, checkout, env, output / f"{name}-export.log")
+            outputs[name] = sorted(destination.glob("part-*.parquet"))
+            measurements = {"native_export": metrics, "strict_review": merge(name, outputs[name], env)}
         for expected, current in zip(original, outputs[name], strict=True):
             assert pq.read_table(current).equals(expected), current
         encoding = digest_encoding(outputs[name])
@@ -100,8 +120,7 @@ def benchmark(args):
         assert encoding["dictionary_row_groups"] == (encoding["row_groups"] if dictionary else 0), name
         arms[name] = {
             "dependencies": deps,
-            "native_export": metrics,
-            "strict_review": merge(name, outputs[name], env),
+            **measurements,
             "scored_bytes": sum(path.stat().st_size for path in outputs[name]),
             **encoding,
         }
@@ -119,7 +138,17 @@ def benchmark(args):
         "mixed_encoding_merge": merge("mixed", mixed, environment(base)),
         "writer_runs": arms,
     }
-    (output / "review-provenance-writer-results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    report_name = "review-provenance-writer-results.json"
+    if scoring:
+        report.update(
+            workers_per_job=args.workers,
+            query_sha256=sha256(query),
+            reference_sha256=sha256(reference),
+            scored_input_shard_sha256=[sha256(path) for path in scoring_shards],
+            ordered_retained_rows=len(expected_retained),
+        )
+        report_name = "review-provenance-rescore-results.json"
+    (output / report_name).write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, indent=2), flush=True)
 
 
@@ -129,4 +158,10 @@ if __name__ == "__main__":
         parser.add_argument(f"--{option}", type=Path, required=True)
     parser.add_argument("--base-pythonpath", type=Path, action="append", default=[])
     parser.add_argument("--nested-pythonpath", type=Path, action="append", required=True)
-    benchmark(parser.parse_args())
+    parser.add_argument("--query", type=Path, help="Unscored query Parquet for full CLI replay")
+    parser.add_argument("--reference", type=Path, help="Reference JSONL for full CLI replay")
+    parser.add_argument("--workers", type=int, default=2)
+    args = parser.parse_args()
+    if (args.query is None) != (args.reference is None) or args.workers < 1:
+        parser.error("provide query and reference together and use at least one worker")
+    benchmark(args)

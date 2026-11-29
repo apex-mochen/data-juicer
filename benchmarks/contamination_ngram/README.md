@@ -216,4 +216,26 @@ The script calls Data-Juicer's `Exporter.export_compute_stats` to export all fou
 | 4.8.4 | 7,392,209 bytes | 2,392,976 bytes | Uncompressed, plain |
 | 5.1.0 | 4,628,216 bytes | 484 bytes | Snappy, dictionary |
 
-These [native-writer results](review-provenance-writer-results.json) cover exporting previously scored rows through queue output. Recomputing scores with Datasets 4.8.4 in the rebuilt Windows environment stopped with a NumPy dispatcher pickling error during the stats map with either one or two configured workers. The report does not use that failed scoring attempt as throughput evidence.
+These [native-writer results](review-provenance-writer-results.json) cover exporting previously scored rows through queue output. An initial Windows scoring attempt placed dependencies outside a recognized site-packages directory, so dill tried to serialize NumPy module contents. The full replay below uses a standard virtual environment and verifies both writers from unscored input.
+
+### Replay full CPU scoring and review
+
+Use the [combined validation revision](https://github.com/apex-mochen/data-juicer/commit/189e349186f32d5d38a387d18fc23a763485c5d3) for typed contamination stats and the CPU model-cleanup change. In a standard virtual environment, use Datasets 4.8.4, NumPy 2.2.6, PyArrow 26.0.1, and the core dependencies with Ray. For the second writer, install Datasets 5.1.0 and Hugging Face Hub 1.33.0 into a separate directory named `site-packages`, then pass that directory as the overlay. Dill treats installed modules as references when spawning workers.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_review_provenance_versions.py \
+  --checkout ../cpu-contamination-replay --scored-run ./provenance-cost-run \
+  --query ./ranked-run/combined.parquet --reference ./columnar-mask-run/reference.jsonl \
+  --nested-pythonpath ./writer51/site-packages --workers 2 --output ./full-cpu-review
+```
+
+Both arms build the reference index separately in each of four CLI scoring jobs. They export the pre-filter scores and retained records, then write a strict queue. Both runs match all 35,189 complete scored rows, 8,396 ordered retained IDs, and 319 ordered review records from the earlier Datasets 4.7.0 replay. Mixing the old and new encodings also reproduces the full queue.
+
+| Datasets version | Full replay | Input rows/s | Peak sampled process-tree RSS | Scored files |
+| --- | ---: | ---: | ---: | ---: |
+| 4.8.4 | 64.884 s | 542.34 | 974.6 MiB | 7,389,067 bytes |
+| 5.1.0 | 66.908 s | 525.93 | 963.0 MiB | 4,625,074 bytes |
+
+The [full replay report](review-provenance-rescore-results.json) contains one complete run per version. The smaller 5.1.0 files reflect Snappy and dictionary encoding of nested scalar columns. The time samples also include dependency-version differences and independent reference index rebuilds.
+
+The local [CPU cleanup smoke results](cpu-cleanup-smoke-results.json) record the same 96-row filter fixture before and after the cleanup change on upstream main. With PyTorch absent and package indexes disabled, the patched run finishes and its scored intermediate matches the original run's intermediate.
