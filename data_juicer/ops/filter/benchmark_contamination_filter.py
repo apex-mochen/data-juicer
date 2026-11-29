@@ -790,11 +790,15 @@ class BenchmarkContaminationFilter(Filter):
         columns = [name for name in dataset.column_names if name in (self.text_key, Fields.stats)]
         project = (
             dataset._indices is None
+            and not options["with_rank"]
             and original_format["type"] is None
             and set(original_format["columns"]) == set(dataset.column_names)
             and len(dataset) > 0
             and len(columns) < len(dataset.column_names)
             and SCORE_ROW_POSITION not in columns
+            # Known malformed stats already use the row-local fallback. Avoid
+            # projecting a batch that is expected to lose rows.
+            and not dataset.data.column(Fields.stats).null_count
         )
         source = dataset
         if project:
@@ -803,6 +807,7 @@ class BenchmarkContaminationFilter(Filter):
             # The result will still reference the original Arrow buffers.
             source.need_to_cleanup_caches = False
             options.update(with_indices=True, remove_columns=columns)
+            scorer = self._score_suite_batch_with_positions
         fingerprint = generate_fingerprint(dataset, scorer, **options)
         scores = source.map(partial(scorer), new_fingerprint=fingerprint, **options)
         if not project:
@@ -811,29 +816,31 @@ class BenchmarkContaminationFilter(Filter):
             return dataset.select([])
 
         stats = scores.data.column(Fields.stats)
-        positions = None
+        payload = dataset.remove_columns(Fields.stats)
         if len(scores) != len(dataset):
+            # Unexpected scoring failures can drop rows even for valid input
+            # stats. Compact the selected payload in Arrow before attaching
+            # scores so the reducer sees the same physical and logical rows.
             positions = scores.data.column(SCORE_ROW_POSITION).to_numpy()
-            # Align the narrow stats to the original table without flattening an
-            # indexed view of the wide payload columns.
-            offsets = np.zeros(len(dataset), dtype=np.int64)
-            offsets[positions] = np.arange(len(positions))
-            missing = np.ones(len(dataset), dtype=bool)
-            missing[positions] = False
-            stats = pc.take(stats, pa.array(offsets, mask=missing))
-        with_stats = dataset.remove_columns(Fields.stats).add_column(
+            payload = payload.select(positions, keep_in_memory=True)
+            if payload._indices is not None:
+                payload = payload.with_format("arrow")
+                payload.need_to_cleanup_caches = False
+                payload = payload.flatten_indices()
+                payload.reset_format()
+        with_stats = payload.add_column(
             Fields.stats,
             stats,
             feature=scores.features[Fields.stats],
             new_fingerprint=generate_fingerprint(dataset, "attach_contamination_suite_stats", scores._fingerprint),
         )
-        with_stats = with_stats.select_columns(dataset.column_names)
-        if positions is not None:
-            with_stats = with_stats.select(positions, keep_in_memory=True)
-        return with_stats
+        return with_stats.select_columns(dataset.column_names)
+
+    def _score_suite_batch_with_positions(self, samples, indices):
+        return self._score_suite_batch_with_row_fallback(samples, indices=indices)
 
     @convert_arrow_to_python
-    def _score_suite_batch_with_row_fallback(self, samples, indices=None, *, context=False):
+    def _score_suite_batch_with_row_fallback(self, samples, context=False, *, indices=None):
         input_keys = tuple(samples)
         failed_rows = set()
         try:
