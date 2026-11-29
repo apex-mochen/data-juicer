@@ -1,0 +1,24 @@
+{
+  "integration_commit": "aaedaeeedaadabf25994d2d3a7b9d4e18eff8dc0",
+  "input_rows": 35189,
+  "input_rows_per_job": [
+    8797,
+    8797,
+    8797,
+    8798
+  ],
+  "retained_rows": 8396,
+  "review_rows": 319,
+  "failed_retry_rows_written": 512,
+  "legacy_duplicate_ids_after_partial_write": 512,
+  "manifest_preserved_after_failure": true,
+  "score_tables_equal_after_successful_retry": true,
+  "all_review_queues_equal_in_order": true,
+  "review_seconds": {
+    "initial": 1.0164787999819964,
+    "direct": 1.017857400001958,
+    "after_failure": 1.0216035000048578,
+    "after_retry": 1.0242105999495834,
+    "previous_snapshot": 1.0226947999326512
+  }
+}

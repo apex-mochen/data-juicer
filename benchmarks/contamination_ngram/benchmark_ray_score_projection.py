@@ -20,6 +20,7 @@ from benchmark_review_suite_reservations import review
 REVIEW_COLUMNS = ["id", "text"]
 FORMATS = ("full", "projected")
 REUSE_MODES = ("projected", "reused")
+PUBLISH_MODES = ("reused", "published")
 
 
 def stage_inputs(sources, output, payload_bytes):
@@ -63,7 +64,8 @@ def run_ray(args):
             num_proc=args.workers,
             stats_export_path=(args.output / "scored.parquet").as_posix(),
             stats_export_columns=REVIEW_COLUMNS if args.mode != "full" else None,
-            **({"stats_export_reuse_scored": True} if args.mode == "reused" else {}),
+            **({"stats_export_reuse_scored": True} if args.mode in PUBLISH_MODES else {}),
+            **({"stats_export_manifest": True} if args.mode == "published" else {}),
         )
         prepared = perf_counter()
         retained = dataset.process(op).data
@@ -106,6 +108,8 @@ def run_benchmark(args):
     runs = []
     expected = None
     modes = REUSE_MODES if args.compare_reuse else FORMATS
+    if args.compare_publication:
+        modes = PUBLISH_MODES
     object_store = [] if args.object_store_mib is None else ["--object-store-mib", str(args.object_store_mib)]
     for repeat in range(args.repeats):
         order = modes if repeat % 2 == 0 else tuple(reversed(modes))
@@ -133,7 +137,15 @@ def run_benchmark(args):
                 environment,
                 session / "ray.log",
             )
-            scored = parquet_parts(session / "scored.parquet")
+            scored_root = session / "scored.parquet"
+            manifest = scored_root / "manifest.json"
+            published = mode == "published"
+            if published:
+                records = json.loads(manifest.read_text(encoding="utf-8"))["shards"]
+                scored = [scored_root / entry["path"] for entry in records]
+                assert sum(entry["rows"] for entry in records) == len(query_ids)
+            else:
+                scored = parquet_parts(scored_root)
             total_bytes = sum(path.stat().st_size for path in scored)
             if mode != "full":
                 for path in scored:
@@ -142,11 +154,12 @@ def run_benchmark(args):
                 args.checkout,
                 session,
                 "review",
-                scored,
+                [manifest] if published else scored,
                 args.budget,
                 {},
                 unique_id_key="id",
                 payload_columns=REVIEW_COLUMNS,
+                use_manifests=published,
             )
             scored_table = pq.read_table(scored, columns=[*REVIEW_COLUMNS, STATS])
             retained = pq.read_table(parquet_parts(session / "retained.parquet"))
@@ -169,6 +182,8 @@ def run_benchmark(args):
             )
             if args.compare_reuse:
                 assert scoring_passes == (1 if mode == "reused" else 2), "Unexpected number of scoring plans"
+            if args.compare_publication:
+                assert scoring_passes == 1, "Publication re-executed scoring"
             runs.append(
                 {
                     "repeat": repeat,
@@ -225,9 +240,11 @@ def main():
     parser.add_argument("--payload-bytes", type=int, default=4096)
     parser.add_argument("--budget", type=int, default=319)
     parser.add_argument("--object-store-mib", type=int)
-    parser.add_argument("--compare-reuse", action="store_true")
+    comparison = parser.add_mutually_exclusive_group()
+    comparison.add_argument("--compare-reuse", action="store_true")
+    comparison.add_argument("--compare-publication", action="store_true")
     parser.add_argument("--run-ray", action="store_true", help=argparse.SUPPRESS)
-    parser.add_argument("--mode", choices=(*FORMATS, "reused"), help=argparse.SUPPRESS)
+    parser.add_argument("--mode", choices=(*FORMATS, *PUBLISH_MODES), help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.run_ray:
         run_ray(args)

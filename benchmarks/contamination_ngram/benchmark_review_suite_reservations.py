@@ -52,12 +52,13 @@ def review(
     union_payload_columns=False,
     unique_id_key=None,
     payload_columns=None,
+    use_manifests=False,
 ):
     output = session / f"{tag}.parquet"
     command = [
         sys.executable,
         "tools/postprocess/contamination_review.py",
-        "--shards",
+        "--shard-manifest" if use_manifests else "--shards",
         *map(str, shards),
         "--budget",
         str(budget),

@@ -909,3 +909,20 @@ Median throughput rose 28.99% in the three paired 4 GiB sessions, with zero byte
 For the spill test, use the same input with `--object-store-mib 1024 --repeats 2`. The 1 GiB runs reproduced the same signed scores and output records. Median time fell from 44.665 to 28.851 seconds, and median throughput rose from 787.9 to 1,219.8 rows/s. Mean cumulative spilled bytes fell from 9.30 to 5.33 GiB. The spill counter includes repeated spills of the same logical data during execution. [Spill run timings and audit](ray-score-reuse-spill-results.json)
 
 The Windows run with a 2 GiB object store and a 64 KiB payload per input row stopped in the control arm while restoring spilled objects. The raylet reported `CreateFileMapping() failed` with Windows error 1455. An earlier 512 MiB trial timed out while starting the local raylet. Both configurations lack paired results.
+
+## Publish a complete Ray score generation
+
+Use the same four input shards and pooled reference as the score-projection run above. Check out the integration revision listed in the results. For the timing comparison, run the same harness with `--compare-publication --object-store-mib 4096 --payload-bytes 16384`. Both arms reuse scored blocks. The published arm writes a new local generation, records the row counts and SHA-256, then verifies the manifest when running review. The score export median was 6.080 s for the direct writer and 6.045 s for manifest publication. Median end-to-end time was 17.801 s and 17.068 s, respectively. These local trials measure publication overhead and do not isolate an independent speedup. All six sessions executed scoring once and matched all ordered scores, retained data, and the 319 review records. [Paired timing results](ray-score-publication-results.json)
+
+Run the failure replay with the same four raw shards and reference.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_ray_score_retry.py \
+  --checkout ../ray-manifest-publish \
+  --inputs ./suite-reservation-run/input-00.parquet ./suite-reservation-run/input-01.parquet \
+           ./suite-reservation-run/input-02.parquet ./suite-reservation-run/input-03.parquet \
+  --reference ./contamination-run/reference.jsonl \
+  --output ./ray-score-retry-run
+```
+
+The replay runs four Ray scoring jobs on a local two-CPU cluster. It injects a failure in the second job after writing 512 real scored records. The legacy flat export gains 512 duplicate IDs. The manifest still points to the original completed export and produces the same ordered queue from all four jobs. A successful retry publishes a different generation with the same complete scores. The new manifest and the saved previous manifest both reproduce the original queue. The direct and manifest review times were 1.018 s and 1.016 s in this replay. [Failure and retry results](ray-score-retry-results.json)

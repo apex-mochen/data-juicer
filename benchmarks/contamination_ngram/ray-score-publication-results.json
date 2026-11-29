@@ -1,0 +1,196 @@
+{
+  "integration_commit": "aaedaeeedaadabf25994d2d3a7b9d4e18eff8dc0",
+  "input_shards_sha256": [
+    "31368753f71e04434d5f5007daf38f33f6f6f43f4048090cf8b59a1d14de5f6b",
+    "1adde1bbfca5e3c533124bf4db8d06bae1b2b04127475e90901d3b89ae8d4789",
+    "37a7b8115b101758f3373d52f8e1f38c7517c3fbb605d73fbe3a61851020ef60",
+    "ea1aec90226435d997c2349eaf08088485025337444cde71f1d886013deef283"
+  ],
+  "reference_sha256": "a49e2a021856994c712d2bd577401548289bd3946f55f28edc89355b7b26e1f5",
+  "input_rows": 35189,
+  "rows_with_deterministic_synthetic_binary_payload": 35189,
+  "synthetic_binary_bytes_per_row": 16384,
+  "review_budget": 319,
+  "workers": 2,
+  "ray_object_store_mib": 4096,
+  "os": "win32",
+  "python": "3.12.14",
+  "ray_version": "2.52.0",
+  "pyarrow_version": "26.0.1",
+  "runs": [
+    {
+      "repeat": 0,
+      "mode": "reused",
+      "ray": {
+        "seconds": 16.64764360000845,
+        "peak_process_tree_rss_mib": 6095.359375,
+        "missed_rss_samples": 0,
+        "ray_startup_seconds": 2.2169931000098586,
+        "read_plan_and_index_seconds": 5.522458299994469,
+        "score_export_path_seconds": 6.080382600077428,
+        "retain_export_path_seconds": 0.5734928998863325,
+        "ray_shutdown_seconds": 0.39926149998791516,
+        "spilled_bytes": 0,
+        "restored_bytes": 0
+      },
+      "review": {
+        "seconds": 1.0151124999392778,
+        "peak_process_tree_rss_mib": 148.49609375,
+        "missed_rss_samples": 0
+      },
+      "end_to_end_seconds": 17.662756099947728,
+      "end_to_end_rows_per_second": 1992.271183550122,
+      "scored_parquet_bytes": 5072854,
+      "executed_scoring_plans": 1,
+      "retained_rows": 8396,
+      "review_rows": 319
+    },
+    {
+      "repeat": 0,
+      "mode": "published",
+      "ray": {
+        "seconds": 16.05646250001155,
+        "peak_process_tree_rss_mib": 6094.890625,
+        "missed_rss_samples": 0,
+        "ray_startup_seconds": 2.110994099988602,
+        "read_plan_and_index_seconds": 5.543083399999887,
+        "score_export_path_seconds": 6.052318300004117,
+        "retain_export_path_seconds": 0.5784895999822766,
+        "ray_shutdown_seconds": 0.3769878000020981,
+        "spilled_bytes": 0,
+        "restored_bytes": 0
+      },
+      "review": {
+        "seconds": 1.0112758000614122,
+        "peak_process_tree_rss_mib": 147.24609375,
+        "missed_rss_samples": 0
+      },
+      "end_to_end_seconds": 17.06773830007296,
+      "end_to_end_rows_per_second": 2061.726010871023,
+      "scored_parquet_bytes": 5072854,
+      "executed_scoring_plans": 1,
+      "retained_rows": 8396,
+      "review_rows": 319
+    },
+    {
+      "repeat": 1,
+      "mode": "published",
+      "ray": {
+        "seconds": 15.99492339999415,
+        "peak_process_tree_rss_mib": 6089.7734375,
+        "missed_rss_samples": 0,
+        "ray_startup_seconds": 2.1770469000330195,
+        "read_plan_and_index_seconds": 5.437066399957985,
+        "score_export_path_seconds": 6.045904800062999,
+        "retain_export_path_seconds": 0.5763211000012234,
+        "ray_shutdown_seconds": 0.30017489998135716,
+        "spilled_bytes": 0,
+        "restored_bytes": 0
+      },
+      "review": {
+        "seconds": 1.0281405000714585,
+        "peak_process_tree_rss_mib": 147.55859375,
+        "missed_rss_samples": 0
+      },
+      "end_to_end_seconds": 17.02306390006561,
+      "end_to_end_rows_per_second": 2067.1366921124218,
+      "scored_parquet_bytes": 5072854,
+      "executed_scoring_plans": 1,
+      "retained_rows": 8396,
+      "review_rows": 319
+    },
+    {
+      "repeat": 1,
+      "mode": "reused",
+      "ray": {
+        "seconds": 16.783237600000575,
+        "peak_process_tree_rss_mib": 6147.9375,
+        "missed_rss_samples": 0,
+        "ray_startup_seconds": 2.132667599944398,
+        "read_plan_and_index_seconds": 5.458473800099455,
+        "score_export_path_seconds": 6.032713599968702,
+        "retain_export_path_seconds": 1.1648337999358773,
+        "ray_shutdown_seconds": 0.5680942001054063,
+        "spilled_bytes": 0,
+        "restored_bytes": 0
+      },
+      "review": {
+        "seconds": 1.017838399973698,
+        "peak_process_tree_rss_mib": 148.69921875,
+        "missed_rss_samples": 0
+      },
+      "end_to_end_seconds": 17.801075999974273,
+      "end_to_end_rows_per_second": 1976.790616480198,
+      "scored_parquet_bytes": 5072854,
+      "executed_scoring_plans": 1,
+      "retained_rows": 8396,
+      "review_rows": 319
+    },
+    {
+      "repeat": 2,
+      "mode": "reused",
+      "ray": {
+        "seconds": 17.562823900021613,
+        "peak_process_tree_rss_mib": 6150.359375,
+        "missed_rss_samples": 0,
+        "ray_startup_seconds": 2.1251945999683812,
+        "read_plan_and_index_seconds": 5.398788099992089,
+        "score_export_path_seconds": 7.0864225999685,
+        "retain_export_path_seconds": 1.1523210000013933,
+        "ray_shutdown_seconds": 0.3446413000347093,
+        "spilled_bytes": 0,
+        "restored_bytes": 0
+      },
+      "review": {
+        "seconds": 1.0126807999331504,
+        "peak_process_tree_rss_mib": 149.86328125,
+        "missed_rss_samples": 0
+      },
+      "end_to_end_seconds": 18.575504699954763,
+      "end_to_end_rows_per_second": 1894.3765226516668,
+      "scored_parquet_bytes": 5072854,
+      "executed_scoring_plans": 1,
+      "retained_rows": 8396,
+      "review_rows": 319
+    },
+    {
+      "repeat": 2,
+      "mode": "published",
+      "ray": {
+        "seconds": 16.150325799942948,
+        "peak_process_tree_rss_mib": 6095.7421875,
+        "missed_rss_samples": 0,
+        "ray_startup_seconds": 2.172397100017406,
+        "read_plan_and_index_seconds": 5.434967300039716,
+        "score_export_path_seconds": 6.044423499959521,
+        "retain_export_path_seconds": 0.5262026999844238,
+        "ray_shutdown_seconds": 0.5454440000467002,
+        "spilled_bytes": 0,
+        "restored_bytes": 0
+      },
+      "review": {
+        "seconds": 1.0174890999915078,
+        "peak_process_tree_rss_mib": 149.69921875,
+        "missed_rss_samples": 0
+      },
+      "end_to_end_seconds": 17.167814899934456,
+      "end_to_end_rows_per_second": 2049.7075606362896,
+      "scored_parquet_bytes": 5072854,
+      "executed_scoring_plans": 1,
+      "retained_rows": 8396,
+      "review_rows": 319
+    }
+  ],
+  "median": {
+    "reused": {
+      "end_to_end_seconds": 17.801075999974273,
+      "end_to_end_rows_per_second": 1976.790616480198,
+      "scored_parquet_bytes": 5072854
+    },
+    "published": {
+      "end_to_end_seconds": 17.06773830007296,
+      "end_to_end_rows_per_second": 2061.726010871023,
+      "scored_parquet_bytes": 5072854
+    }
+  }
+}
