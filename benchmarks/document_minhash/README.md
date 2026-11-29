@@ -391,3 +391,44 @@ Repeat the isolated command with `--sizes 131081 131082` and a new output direct
 At the highest window count that uses the direct set and larger tile, median working set rose by 10.14 MiB. The fixture with one additional window uses streaming. Its working set stayed within 0.31 MiB of the earlier revision. All boundary signatures and actor destinations matched.
 
 The standalone patch passed 11 focused tests. The combined checkout passed 37 selected tests, with three deselected. [Per-session timings, signatures, sampled peaks and retry details](results-ray-minhash-single-window-fast-path.json)
+
+## Compare tile limits on a mixed-length Ray fixture
+
+The fixture retains the 1,159 rows and attachments from the wide replay and interleaves 203 seeded rows. There are 128 short texts, 64 texts one window apart at the cutoff, eight 262,144-character texts and three 2,097,152-character rows, including one exact copy with a different attachment. Seeded texts include both ASCII and Chinese characters. The independent expected export keeps the first occurrence of each text in row order and retains its original attachment.
+
+```bash
+python benchmarks/document_minhash/make_mixed_shingle_fixture.py \
+  --input ./long-with-attachments.parquet --expected-export ./expected-retained.jsonl \
+  --output ./mixed-shingle-fixture
+
+python benchmarks/document_minhash/benchmark_ray_permutation.py \
+  --before ../minhash-combined-dee3bc1 --variant current ../minhash-combined-8d2061d \
+  --after ../minhash-combined-e5a2d63 \
+  --input ./mixed-shingle-fixture/mixed-with-attachments.parquet \
+  --expected-export ./mixed-shingle-fixture/mixed-expected.jsonl \
+  --output ./mixed-shingle-ray --object-store-mib 128 --clean-html --spill-stats --pairs 3
+```
+
+The three revisions use the same two union-find actors, four-CPU local Ray cluster, Parquet input, HTML cleaning and default reader splitting. The candidate keeps the direct character shingle set for a single group and uses the 4 MiB permutation tile limit across both paths.
+
+| Mixed Ray fixture | Median full session | Input rows/s | Median MinHash stage | Median sampled process-tree RSS peak |
+| --- | ---: | ---: | ---: | ---: |
+| Streaming integration before the single-group path, `dee3bc1` | 46.146 s | 29.51 | 38.654 s | 5,069.1 MiB |
+| Single-group integration with 8 MiB for that path, `8d2061d` | 44.149 s | 30.85 | 36.608 s | 5,090.3 MiB |
+| Single-group integration with a uniform 4 MiB tile, `e5a2d63` | 47.070 s | 28.94 | 38.891 s | 5,019.0 MiB |
+
+All nine sessions reproduced the complete 1,303-row expected export, including attachments and order. Median spill volume was about 2.58 GiB for each revision. The current PR's integration gained 4.5% throughput over the earlier streaming implementation. The uniform-tile candidate lowered median sampled process-tree RSS by 71 MiB but had 6.2% lower throughput than the current PR's integration, running slower in every round.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_shingles.py \
+  --before ../streamed-ray-d9df608 --after ../streamed-ray-ec29928 \
+  --input ./contamination-run/input.parquet --output ./mixed-shingle-cutoff \
+  --sizes 131081 131082 --pairs 3
+```
+
+| Isolated mixed input | Character windows | Median peak working set, current PR and uniform tile |
+| --- | ---: | ---: |
+| 131,081 characters | 131,072 | 238.79 and 228.69 MiB |
+| 131,082 characters | 131,073 | 228.61 and 229.14 MiB |
+
+Every isolated replay matched the same band messages, destination and UID as the preceding cutoff benchmark. The 4 MiB tile saved 10.10 MiB at the direct-path boundary. The PR keeps the 8 MiB single-group tile given the throughput difference on this mixed fixture. The uniform candidate passed 11 focused tests and 37 selected integration tests, with three integration tests deselected. [Per-run throughput, spill counters, working sets and checksums](results-ray-minhash-mixed-shingle-lengths.json)
