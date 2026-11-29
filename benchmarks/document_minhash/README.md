@@ -869,3 +869,53 @@ At 74,463 input rows, median throughput changed by +22.0% and wall time was lowe
 Both producer workloads matched key and UID digests in every partition in all three pairs. Windows reports the peak working set from process start, so the values include any earlier setup peak. Peak measurements precede checksum verification.
 
 [Per-run results and partition digests](results-ray-minhash-bts-wide-bands.json)
+
+### Compare band columns in isolation and in the combined Ray MinHash changes
+
+Reuse the 74,463-row Parquet from the high-band public recipe. The stable-UID benchmark assigns consecutive UIDs in input order. Each external ID represents exact copies with the same text and attachment, so the first row for each ID is the independent representative. Write it in first-occurrence order to check both the full payload and export order.
+
+```python
+import json
+import pyarrow.parquet as pq
+
+source = pq.read_table("./bts-wide-band-recipe/input.parquet")
+first = {}
+for index, doc_id in enumerate(source["id"].to_pylist()):
+    first.setdefault(doc_id, index)
+with open("./bts-wide-band-expected.jsonl", "w", encoding="utf-8", newline="\n") as out:
+    for batch in source.take(list(first.values())).to_batches(max_chunksize=512):
+        for row in batch.to_pylist():
+            out.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
+```
+
+The four revisions are main `0bb1066`, the standalone band-column change `b3de762`, the combined #1291–#1296 changes `71eab38`, and the combined #1291–#1297 changes `3754874`. Each revision runs in each launch position once. The paired comparisons measure the band-column change against both baselines. This runs the stable-UID operator, while the prior recipe experiment measures automatic UID assignment and its intermediate Parquet round trip.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_permutation.py \
+  --before ../main-0bb1066 --variant band-columns ../band-columns-b3de762 \
+  --variant previous-stack ../bts-stack-71eab38 --after ../bts-stack-3754874 \
+  --input ./bts-wide-band-recipe/input.parquet --expected-export ./bts-wide-band-expected.jsonl \
+  --output ./bts-wide-combined-ablation --object-store-mib 96 --read-blocks 16 \
+  --union-find-actors 4 --band-layout 64 4 --profile-session --profile-cpu-batches --spill-stats --pairs 4
+```
+
+#### Four-revision results
+
+| Measurement | Main | #1297 alone | #1291–#1296 | #1291–#1297 |
+| --- | ---: | ---: | ---: | ---: |
+| Full wall time | 50.771 s | 40.660 s | 46.735 s | 38.398 s |
+| Input rows per second | 1,467 | 1,831 | 1,593 | 1,939 |
+| MinHash phase | 39.475 s | 29.399 s | 37.148 s | 27.925 s |
+| Summed MinHash worker CPU | 35.109 s | 25.562 s | 32.742 s | 24.008 s |
+| Merge phase | 2.157 s | 2.253 s | 1.679 s | 1.772 s |
+| Filter consumption | 1.580 s | 1.403 s | 0.575 s | 0.958 s |
+| Summed filter worker CPU | 0.273 s | 0.258 s | 0.133 s | 0.125 s |
+| Maximum sampled process-tree RSS | 5,306 MiB | 5,207 MiB | 5,094 MiB | 5,027 MiB |
+| Spilled volume | 958 MiB | 963 MiB | 691 MiB | 674 MiB |
+| Restored volume | 655 MiB | 655 MiB | 681 MiB | 670 MiB |
+
+On main, adding band columns changed median throughput by +24.9%. Paired wall-time changes ranged from -11.379 to -9.489 seconds. On #1291–#1296, adding band columns changed median throughput by +21.7%. Paired wall-time changes ranged from -9.450 to -7.966 seconds. Compared with main, the combined changes changed median throughput by +32.2%. Paired wall-time changes ranged from -14.521 to -11.396 seconds. Median filtered-result consumption changed from 0.575 to 0.958 seconds when band columns were added to #1291–#1296. This timer includes waiting for filtered Ray blocks.
+
+All 16 sessions exported the expected 24,489 records byte for byte, including attachments and input order. The process-tree RSS sample miss count was 2. The spill and restore volumes cover the whole session. The worker CPU samples accounted for every input row in both profiled stages.
+
+[Per-run results and output digests](results-ray-minhash-bts-wide-band-ablation.json)

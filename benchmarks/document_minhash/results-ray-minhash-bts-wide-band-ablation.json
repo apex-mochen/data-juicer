@@ -1,0 +1,995 @@
+{
+  "environment": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.12.14",
+    "numpy": "2.2.6",
+    "scipy": "1.14.1",
+    "pyarrow": "26.0.1",
+    "psutil": "7.2.2",
+    "ray": "2.52.0"
+  },
+  "measurement": {
+    "input_rows": 74463,
+    "source_sha256": "afa0ae381c6ca8fadc5aab98bb6884c379facd44d2c20a15d801dbf6cb490977",
+    "prepared_sha256": "7936fba8503886d0b3694a63c24c277bcfa1660eca670b7a5aa45e7116e6b135",
+    "clean_html": false,
+    "object_store_mib": 96,
+    "union_find_actors": 4,
+    "revisions": {
+      "before": "0bb106602bd621e4f84f280580a5a494ca407bc6",
+      "band-columns": "b3de762f63560aa1f15f21500c424dba679a3634",
+      "previous-stack": "71eab382623996605e8e832c8f0ffc1226a442f5",
+      "after": "3754874179719fa99c39173b832596b2ca50a8d2"
+    },
+    "runs": {
+      "before": [
+        {
+          "seconds": 51.71789600001648,
+          "minhash_seconds": 39.20498585700989,
+          "merge_seconds": 2.0697808265686035,
+          "filter_consumption_seconds": 2.8164149000076577,
+          "peak_rss_mib": 5306.390625,
+          "missed_samples": 0,
+          "output": {
+            "sha256": "ae625db85a548a6ed3d95755b5409337d3f9e1e123cdf82085d9ffca17a0d5f7",
+            "lines": 24489,
+            "bytes": 106847410
+          },
+          "object_store": {
+            "spilled_bytes": 1008744530,
+            "restored_bytes": 687203920,
+            "spilled_objects": 75,
+            "restored_objects": 50,
+            "sample_seconds": 0.008797799935564399
+          },
+          "merge_barriers": {
+            "redistribute": 1.8255169000476599,
+            "balance": [
+              0.14341450005304068,
+              0.07933420001063496
+            ],
+            "exchange": [
+              0.013231799937784672
+            ],
+            "squeeze": 0.004359200014732778
+          },
+          "session_phases": {
+            "cluster_startup": 2.2520948000019416,
+            "operator_and_input_setup": 0.9033865999663249,
+            "operator_run": 42.99735830002464,
+            "consume_filtered": 2.8164149000076577,
+            "export_jsonl": 0.617091599968262,
+            "post_export": 0.00886900001205504,
+            "cluster_shutdown": 0.7815424000145867,
+            "outside_worker_phases": 1.3411384000210091
+          },
+          "worker_cpu": {
+            "minhash": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 35.203125
+            },
+            "filter": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 0.28125
+            }
+          }
+        },
+        {
+          "seconds": 50.737584199989215,
+          "minhash_seconds": 39.27632665634155,
+          "merge_seconds": 2.1359829902648926,
+          "filter_consumption_seconds": 1.7112532999599352,
+          "peak_rss_mib": 4862.7890625,
+          "missed_samples": 0,
+          "output": {
+            "sha256": "ae625db85a548a6ed3d95755b5409337d3f9e1e123cdf82085d9ffca17a0d5f7",
+            "lines": 24489,
+            "bytes": 106847410
+          },
+          "object_store": {
+            "spilled_bytes": 993220184,
+            "restored_bytes": 687203920,
+            "spilled_objects": 73,
+            "restored_objects": 50,
+            "sample_seconds": 0.007625000085681677
+          },
+          "merge_barriers": {
+            "redistribute": 1.891170599963516,
+            "balance": [
+              0.14591620001010597,
+              0.0801059000659734
+            ],
+            "exchange": [
+              0.01214020000770688
+            ],
+            "squeeze": 0.0036050999769940972
+          },
+          "session_phases": {
+            "cluster_startup": 2.3117524000117555,
+            "operator_and_input_setup": 0.9043929999461398,
+            "operator_run": 43.09721160004847,
+            "consume_filtered": 1.7112532999599352,
+            "export_jsonl": 0.6270726000657305,
+            "post_export": 0.007682099938392639,
+            "cluster_shutdown": 0.7577190999872983,
+            "outside_worker_phases": 1.320500100031495
+          },
+          "worker_cpu": {
+            "minhash": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 34.625
+            },
+            "filter": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 0.296875
+            }
+          }
+        },
+        {
+          "seconds": 50.54947840003297,
+          "minhash_seconds": 39.724706411361694,
+          "merge_seconds": 2.1771559715270996,
+          "filter_consumption_seconds": 1.3144579000072554,
+          "peak_rss_mib": 4860.37109375,
+          "missed_samples": 0,
+          "output": {
+            "sha256": "ae625db85a548a6ed3d95755b5409337d3f9e1e123cdf82085d9ffca17a0d5f7",
+            "lines": 24489,
+            "bytes": 106847410
+          },
+          "object_store": {
+            "spilled_bytes": 1000981461,
+            "restored_bytes": 687203920,
+            "spilled_objects": 74,
+            "restored_objects": 50,
+            "sample_seconds": 0.007967300014570355
+          },
+          "merge_barriers": {
+            "redistribute": 1.9303318000165746,
+            "balance": [
+              0.13768300006631762,
+              0.08831819996703416
+            ],
+            "exchange": [
+              0.013373099965974689
+            ],
+            "squeeze": 0.004650500020943582
+          },
+          "session_phases": {
+            "cluster_startup": 2.177751800045371,
+            "operator_and_input_setup": 0.8970376999350265,
+            "operator_run": 43.53822270000819,
+            "consume_filtered": 1.3144579000072554,
+            "export_jsonl": 0.6094822000013664,
+            "post_export": 0.008027200005017221,
+            "cluster_shutdown": 0.6868023000424728,
+            "outside_worker_phases": 1.3176965999882668
+          },
+          "worker_cpu": {
+            "minhash": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 35.015625
+            },
+            "filter": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 0.25
+            }
+          }
+        },
+        {
+          "seconds": 50.80384539999068,
+          "minhash_seconds": 39.673198223114014,
+          "merge_seconds": 2.233985662460327,
+          "filter_consumption_seconds": 1.4487194999819621,
+          "peak_rss_mib": 4841.3828125,
+          "missed_samples": 1,
+          "output": {
+            "sha256": "ae625db85a548a6ed3d95755b5409337d3f9e1e123cdf82085d9ffca17a0d5f7",
+            "lines": 24489,
+            "bytes": 106847410
+          },
+          "object_store": {
+            "spilled_bytes": 1007310760,
+            "restored_bytes": 701294490,
+            "spilled_objects": 74,
+            "restored_objects": 51,
+            "sample_seconds": 0.009059800067916512
+          },
+          "merge_barriers": {
+            "redistribute": 1.9902722999686375,
+            "balance": [
+              0.14304330002050847,
+              0.08031320001464337
+            ],
+            "exchange": [
+              0.013532100012525916
+            ],
+            "squeeze": 0.003766800044104457
+          },
+          "session_phases": {
+            "cluster_startup": 2.2754548999946564,
+            "operator_and_input_setup": 0.84139239997603,
+            "operator_run": 43.54843750002328,
+            "consume_filtered": 1.4487194999819621,
+            "export_jsonl": 0.607035499997437,
+            "post_export": 0.009137099958024919,
+            "cluster_shutdown": 0.7063627999741584,
+            "outside_worker_phases": 1.3673057000851259
+          },
+          "worker_cpu": {
+            "minhash": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 35.375
+            },
+            "filter": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 0.265625
+            }
+          }
+        }
+      ],
+      "band-columns": [
+        {
+          "seconds": 40.339132599998266,
+          "minhash_seconds": 29.260698080062866,
+          "merge_seconds": 2.21195387840271,
+          "filter_consumption_seconds": 1.3775764000602067,
+          "peak_rss_mib": 4937.50390625,
+          "missed_samples": 0,
+          "output": {
+            "sha256": "ae625db85a548a6ed3d95755b5409337d3f9e1e123cdf82085d9ffca17a0d5f7",
+            "lines": 24489,
+            "bytes": 106847410
+          },
+          "object_store": {
+            "spilled_bytes": 939043307,
+            "restored_bytes": 672940602,
+            "spilled_objects": 65,
+            "restored_objects": 48,
+            "sample_seconds": 0.00620339997112751
+          },
+          "merge_barriers": {
+            "redistribute": 1.9640070999739692,
+            "balance": [
+              0.13899730006232858,
+              0.08972970000468194
+            ],
+            "exchange": [
+              0.011892599985003471
+            ],
+            "squeeze": 0.004351800074800849
+          },
+          "session_phases": {
+            "cluster_startup": 2.252925100037828,
+            "operator_and_input_setup": 0.9001522000180557,
+            "operator_run": 33.11271639994811,
+            "consume_filtered": 1.3775764000602067,
+            "export_jsonl": 0.6028689999366179,
+            "post_export": 0.006254000007174909,
+            "cluster_shutdown": 0.7317871999694034,
+            "outside_worker_phases": 1.354852300020866
+          },
+          "worker_cpu": {
+            "minhash": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 25.1875
+            },
+            "filter": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 0.265625
+            }
+          }
+        },
+        {
+          "seconds": 40.98040120000951,
+          "minhash_seconds": 29.537778854370117,
+          "merge_seconds": 2.294525146484375,
+          "filter_consumption_seconds": 1.4417814000044018,
+          "peak_rss_mib": 5206.6953125,
+          "missed_samples": 0,
+          "output": {
+            "sha256": "ae625db85a548a6ed3d95755b5409337d3f9e1e123cdf82085d9ffca17a0d5f7",
+            "lines": 24489,
+            "bytes": 106847410
+          },
+          "object_store": {
+            "spilled_bytes": 1037167358,
+            "restored_bytes": 687203807,
+            "spilled_objects": 77,
+            "restored_objects": 50,
+            "sample_seconds": 0.007758299936540425
+          },
+          "merge_barriers": {
+            "redistribute": 2.048266900004819,
+            "balance": [
+              0.14029440004378557,
+              0.08563999994657934
+            ],
+            "exchange": [
+              0.012284699943847954
+            ],
+            "squeeze": 0.004663700005039573
+          },
+          "session_phases": {
+            "cluster_startup": 2.279366399976425,
+            "operator_and_input_setup": 0.894632300012745,
+            "operator_run": 33.54852559999563,
+            "consume_filtered": 1.4417814000044018,
+            "export_jsonl": 0.6256125000072643,
+            "post_export": 0.007814600015990436,
+            "cluster_shutdown": 0.8271394999464974,
+            "outside_worker_phases": 1.3555289000505581
+          },
+          "worker_cpu": {
+            "minhash": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 25.9375
+            },
+            "filter": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 0.234375
+            }
+          }
+        },
+        {
+          "seconds": 41.06038240005728,
+          "minhash_seconds": 29.93241810798645,
+          "merge_seconds": 2.1912214756011963,
+          "filter_consumption_seconds": 1.3414169000461698,
+          "peak_rss_mib": 4844.13671875,
+          "missed_samples": 0,
+          "output": {
+            "sha256": "ae625db85a548a6ed3d95755b5409337d3f9e1e123cdf82085d9ffca17a0d5f7",
+            "lines": 24489,
+            "bytes": 106847410
+          },
+          "object_store": {
+            "spilled_bytes": 1018228281,
+            "restored_bytes": 687203807,
+            "spilled_objects": 78,
+            "restored_objects": 50,
+            "sample_seconds": 0.006136400043033063
+          },
+          "merge_barriers": {
+            "redistribute": 1.9378904999466613,
+            "balance": [
+              0.14525429997593164,
+              0.08512589999008924
+            ],
+            "exchange": [
+              0.014316000044345856
+            ],
+            "squeeze": 0.0048244999488815665
+          },
+          "session_phases": {
+            "cluster_startup": 2.239431499969214,
+            "operator_and_input_setup": 0.8906819999683648,
+            "operator_run": 33.78624839999247,
+            "consume_filtered": 1.3414169000461698,
+            "export_jsonl": 0.5796663999790326,
+            "post_export": 0.0061938000144436955,
+            "cluster_shutdown": 0.9020583999808878,
+            "outside_worker_phases": 1.3146850001066923
+          },
+          "worker_cpu": {
+            "minhash": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 26.203125
+            },
+            "filter": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 0.265625
+            }
+          }
+        },
+        {
+          "seconds": 39.653373099979945,
+          "minhash_seconds": 28.485820293426514,
+          "merge_seconds": 2.319627523422241,
+          "filter_consumption_seconds": 1.4278374999994412,
+          "peak_rss_mib": 5051.78125,
+          "missed_samples": 1,
+          "output": {
+            "sha256": "ae625db85a548a6ed3d95755b5409337d3f9e1e123cdf82085d9ffca17a0d5f7",
+            "lines": 24489,
+            "bytes": 106847410
+          },
+          "object_store": {
+            "spilled_bytes": 1000981348,
+            "restored_bytes": 687203807,
+            "spilled_objects": 74,
+            "restored_objects": 50,
+            "sample_seconds": 0.006985499989241362
+          },
+          "merge_barriers": {
+            "redistribute": 2.0492340999189764,
+            "balance": [
+              0.16465110005810857,
+              0.08477190008852631
+            ],
+            "exchange": [
+              0.013191299978643656
+            ],
+            "squeeze": 0.00442120002117008
+          },
+          "session_phases": {
+            "cluster_startup": 2.2476630000164732,
+            "operator_and_input_setup": 0.8878269999986514,
+            "operator_run": 32.48706559999846,
+            "consume_filtered": 1.4278374999994412,
+            "export_jsonl": 0.5544089999748394,
+            "post_export": 0.007034200010821223,
+            "cluster_shutdown": 0.729068799992092,
+            "outside_worker_phases": 1.3124679999891669
+          },
+          "worker_cpu": {
+            "minhash": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 24.78125
+            },
+            "filter": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 0.25
+            }
+          }
+        }
+      ],
+      "previous-stack": [
+        {
+          "seconds": 48.354383099940605,
+          "minhash_seconds": 37.72351050376892,
+          "merge_seconds": 1.7663905620574951,
+          "filter_consumption_seconds": 1.433455399936065,
+          "peak_rss_mib": 5093.9765625,
+          "missed_samples": 0,
+          "output": {
+            "sha256": "ae625db85a548a6ed3d95755b5409337d3f9e1e123cdf82085d9ffca17a0d5f7",
+            "lines": 24489,
+            "bytes": 106847410
+          },
+          "object_store": {
+            "spilled_bytes": 717097252,
+            "restored_bytes": 717089525,
+            "spilled_objects": 53,
+            "restored_objects": 51,
+            "sample_seconds": 0.007790299947373569
+          },
+          "merge_barriers": {
+            "redistribute": 1.5425430999603122,
+            "balance": [
+              0.13178649998735636,
+              0.07223419996444136
+            ],
+            "exchange": [
+              0.01196829997934401
+            ],
+            "squeeze": 0.004263900103978813
+          },
+          "session_phases": {
+            "cluster_startup": 2.2014307000208646,
+            "operator_and_input_setup": 0.8702282999875024,
+            "operator_run": 41.194633300066926,
+            "consume_filtered": 1.433455399936065,
+            "export_jsonl": 0.6279254000401124,
+            "post_export": 0.007844300009310246,
+            "cluster_shutdown": 0.7333823000080884,
+            "outside_worker_phases": 1.2854833998717368
+          },
+          "worker_cpu": {
+            "minhash": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 33.90625
+            },
+            "filter": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 0.109375
+            }
+          }
+        },
+        {
+          "seconds": 46.35024599998724,
+          "minhash_seconds": 36.802080392837524,
+          "merge_seconds": 1.6305992603302002,
+          "filter_consumption_seconds": 0.5559259000001475,
+          "peak_rss_mib": 4921.31640625,
+          "missed_samples": 0,
+          "output": {
+            "sha256": "ae625db85a548a6ed3d95755b5409337d3f9e1e123cdf82085d9ffca17a0d5f7",
+            "lines": 24489,
+            "bytes": 106847410
+          },
+          "object_store": {
+            "spilled_bytes": 733976187,
+            "restored_bytes": 689887557,
+            "spilled_objects": 58,
+            "restored_objects": 50,
+            "sample_seconds": 0.008716700016520917
+          },
+          "merge_barriers": {
+            "redistribute": 1.4206283999374136,
+            "balance": [
+              0.11923900002148002,
+              0.07031769992318004
+            ],
+            "exchange": [
+              0.011460799956694245
+            ],
+            "squeeze": 0.00453659996856004
+          },
+          "session_phases": {
+            "cluster_startup": 2.26277749997098,
+            "operator_and_input_setup": 0.8759621999925002,
+            "operator_run": 40.105379799962975,
+            "consume_filtered": 0.5559259000001475,
+            "export_jsonl": 0.6003662999719381,
+            "post_export": 0.008769900072366,
+            "cluster_shutdown": 0.6555527999298647,
+            "outside_worker_phases": 1.2855116000864655
+          },
+          "worker_cpu": {
+            "minhash": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 32.34375
+            },
+            "filter": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 0.125
+            }
+          }
+        },
+        {
+          "seconds": 47.118916300009005,
+          "minhash_seconds": 37.49325895309448,
+          "merge_seconds": 1.7183737754821777,
+          "filter_consumption_seconds": 0.5648471999447793,
+          "peak_rss_mib": 4994.5078125,
+          "missed_samples": 0,
+          "output": {
+            "sha256": "ae625db85a548a6ed3d95755b5409337d3f9e1e123cdf82085d9ffca17a0d5f7",
+            "lines": 24489,
+            "bytes": 106847410
+          },
+          "object_store": {
+            "spilled_bytes": 732431871,
+            "restored_bytes": 711632678,
+            "spilled_objects": 56,
+            "restored_objects": 51,
+            "sample_seconds": 0.008999800076708198
+          },
+          "merge_barriers": {
+            "redistribute": 1.50640429998748,
+            "balance": [
+              0.1235041000181809,
+              0.06816839997190982
+            ],
+            "exchange": [
+              0.012270100065506995
+            ],
+            "squeeze": 0.004206200013868511
+          },
+          "session_phases": {
+            "cluster_startup": 2.2498580999672413,
+            "operator_and_input_setup": 0.8813958000391722,
+            "operator_run": 40.8701035999693,
+            "consume_filtered": 0.5648471999447793,
+            "export_jsonl": 0.6005329000763595,
+            "post_export": 0.00905679992865771,
+            "cluster_shutdown": 0.6462333999807015,
+            "outside_worker_phases": 1.2968885001027957
+          },
+          "worker_cpu": {
+            "minhash": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 33.140625
+            },
+            "filter": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 0.140625
+            }
+          }
+        },
+        {
+          "seconds": 45.73275419999845,
+          "minhash_seconds": 36.16479969024658,
+          "merge_seconds": 1.6399774551391602,
+          "filter_consumption_seconds": 0.5851306000258774,
+          "peak_rss_mib": 4661.8125,
+          "missed_samples": 0,
+          "output": {
+            "sha256": "ae625db85a548a6ed3d95755b5409337d3f9e1e123cdf82085d9ffca17a0d5f7",
+            "lines": 24489,
+            "bytes": 106847410
+          },
+          "object_store": {
+            "spilled_bytes": 715609724,
+            "restored_bytes": 715579633,
+            "spilled_objects": 54,
+            "restored_objects": 51,
+            "sample_seconds": 0.016968399984762073
+          },
+          "merge_barriers": {
+            "redistribute": 1.4298838999820873,
+            "balance": [
+              0.12191330001223832,
+              0.06891690008342266
+            ],
+            "exchange": [
+              0.0119623999344185
+            ],
+            "squeeze": 0.003715700004249811
+          },
+          "session_phases": {
+            "cluster_startup": 2.199281199951656,
+            "operator_and_input_setup": 0.8682316000340506,
+            "operator_run": 39.46413159999065,
+            "consume_filtered": 0.5851306000258774,
+            "export_jsonl": 0.5292922999942675,
+            "post_export": 0.017042199964635074,
+            "cluster_shutdown": 0.7851413000607863,
+            "outside_worker_phases": 1.2845033999765292
+          },
+          "worker_cpu": {
+            "minhash": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 31.609375
+            },
+            "filter": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 0.15625
+            }
+          }
+        }
+      ],
+      "after": [
+        {
+          "seconds": 38.94694590009749,
+          "minhash_seconds": 29.236178398132324,
+          "merge_seconds": 1.7994053363800049,
+          "filter_consumption_seconds": 0.5564822000451386,
+          "peak_rss_mib": 4982.26171875,
+          "missed_samples": 0,
+          "output": {
+            "sha256": "ae625db85a548a6ed3d95755b5409337d3f9e1e123cdf82085d9ffca17a0d5f7",
+            "lines": 24489,
+            "bytes": 106847410
+          },
+          "object_store": {
+            "spilled_bytes": 726658021,
+            "restored_bytes": 698205010,
+            "spilled_objects": 55,
+            "restored_objects": 50,
+            "sample_seconds": 0.00867190002463758
+          },
+          "merge_barriers": {
+            "redistribute": 1.5787445000605658,
+            "balance": [
+              0.1223460000474006,
+              0.06567419995553792
+            ],
+            "exchange": [
+              0.025149599998258054
+            ],
+            "squeeze": 0.004004499991424382
+          },
+          "session_phases": {
+            "cluster_startup": 2.260603000060655,
+            "operator_and_input_setup": 0.8737719999626279,
+            "operator_run": 32.70860080001876,
+            "consume_filtered": 0.5564822000451386,
+            "export_jsonl": 0.534943199949339,
+            "post_export": 0.008728799992240965,
+            "cluster_shutdown": 0.6593889000359923,
+            "outside_worker_phases": 1.3444270000327379
+          },
+          "worker_cpu": {
+            "minhash": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 25.140625
+            },
+            "filter": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 0.15625
+            }
+          }
+        },
+        {
+          "seconds": 37.848136299988255,
+          "minhash_seconds": 27.317493200302124,
+          "merge_seconds": 1.7649390697479248,
+          "filter_consumption_seconds": 1.358560600085184,
+          "peak_rss_mib": 4991.31640625,
+          "missed_samples": 0,
+          "output": {
+            "sha256": "ae625db85a548a6ed3d95755b5409337d3f9e1e123cdf82085d9ffca17a0d5f7",
+            "lines": 24489,
+            "bytes": 106847410
+          },
+          "object_store": {
+            "spilled_bytes": 706461003,
+            "restored_bytes": 704735675,
+            "spilled_objects": 56,
+            "restored_objects": 52,
+            "sample_seconds": 0.007091599982231855
+          },
+          "merge_barriers": {
+            "redistribute": 1.5389994999859482,
+            "balance": [
+              0.13022310007363558,
+              0.07500650000292808
+            ],
+            "exchange": [
+              0.012747000087983906
+            ],
+            "squeeze": 0.004447199986316264
+          },
+          "session_phases": {
+            "cluster_startup": 2.1256076000863686,
+            "operator_and_input_setup": 0.9009908000007272,
+            "operator_run": 30.737085899920203,
+            "consume_filtered": 1.358560600085184,
+            "export_jsonl": 0.6850897999247536,
+            "post_export": 0.0071425000205636024,
+            "cluster_shutdown": 0.7370059000095353,
+            "outside_worker_phases": 1.2966531999409199
+          },
+          "worker_cpu": {
+            "minhash": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 23.75
+            },
+            "filter": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 0.140625
+            }
+          }
+        },
+        {
+          "seconds": 39.15298289991915,
+          "minhash_seconds": 28.532596349716187,
+          "merge_seconds": 1.7785089015960693,
+          "filter_consumption_seconds": 1.4628675000276417,
+          "peak_rss_mib": 5026.78125,
+          "missed_samples": 0,
+          "output": {
+            "sha256": "ae625db85a548a6ed3d95755b5409337d3f9e1e123cdf82085d9ffca17a0d5f7",
+            "lines": 24489,
+            "bytes": 106847410
+          },
+          "object_store": {
+            "spilled_bytes": 705985391,
+            "restored_bytes": 702998940,
+            "spilled_objects": 56,
+            "restored_objects": 50,
+            "sample_seconds": 0.010816900059580803
+          },
+          "merge_barriers": {
+            "redistribute": 1.5648771999403834,
+            "balance": [
+              0.1273620999418199,
+              0.0663413000293076
+            ],
+            "exchange": [
+              0.011571499984711409
+            ],
+            "squeeze": 0.004359700018540025
+          },
+          "session_phases": {
+            "cluster_startup": 2.2881389000685886,
+            "operator_and_input_setup": 0.8677863000193611,
+            "operator_run": 31.956192799960263,
+            "consume_filtered": 1.4628675000276417,
+            "export_jsonl": 0.5523374000331387,
+            "post_export": 0.010886299889534712,
+            "cluster_shutdown": 0.6670585999963805,
+            "outside_worker_phases": 1.347715099924244
+          },
+          "worker_cpu": {
+            "minhash": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 24.265625
+            },
+            "filter": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 0.09375
+            }
+          }
+        },
+        {
+          "seconds": 36.283166100038216,
+          "minhash_seconds": 26.90598750114441,
+          "merge_seconds": 1.6680846214294434,
+          "filter_consumption_seconds": 0.534942000056617,
+          "peak_rss_mib": 4775.796875,
+          "missed_samples": 0,
+          "output": {
+            "sha256": "ae625db85a548a6ed3d95755b5409337d3f9e1e123cdf82085d9ffca17a0d5f7",
+            "lines": 24489,
+            "bytes": 106847410
+          },
+          "object_store": {
+            "spilled_bytes": 703029010,
+            "restored_bytes": 702998940,
+            "spilled_objects": 53,
+            "restored_objects": 50,
+            "sample_seconds": 0.00745560007635504
+          },
+          "merge_barriers": {
+            "redistribute": 1.4492997999768704,
+            "balance": [
+              0.12182640004903078,
+              0.07270520005840808
+            ],
+            "exchange": [
+              0.017353300005197525
+            ],
+            "squeeze": 0.003978999913670123
+          },
+          "session_phases": {
+            "cluster_startup": 2.0832716000732034,
+            "operator_and_input_setup": 0.8583776999730617,
+            "operator_run": 30.231996899936348,
+            "consume_filtered": 0.534942000056617,
+            "export_jsonl": 0.5885298999492079,
+            "post_export": 0.007503400091081858,
+            "cluster_shutdown": 0.7038793999236077,
+            "outside_worker_phases": 1.2746652000350878
+          },
+          "worker_cpu": {
+            "minhash": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 23.296875
+            },
+            "filter": {
+              "rows": 74463,
+              "batches": 24,
+              "cpu_seconds": 0.109375
+            }
+          }
+        }
+      ]
+    },
+    "run_order": [
+      [
+        "before",
+        "band-columns",
+        "previous-stack",
+        "after"
+      ],
+      [
+        "band-columns",
+        "previous-stack",
+        "after",
+        "before"
+      ],
+      [
+        "previous-stack",
+        "after",
+        "before",
+        "band-columns"
+      ],
+      [
+        "after",
+        "before",
+        "band-columns",
+        "previous-stack"
+      ]
+    ],
+    "read_blocks": 16,
+    "band_layout": [
+      64,
+      4
+    ],
+    "profile_session": true,
+    "expected_export": {
+      "sha256": "ae625db85a548a6ed3d95755b5409337d3f9e1e123cdf82085d9ffca17a0d5f7",
+      "lines": 24489,
+      "bytes": 106847410
+    },
+    "medians": {
+      "before": {
+        "seconds": 50.770714799989946,
+        "minhash_seconds": 39.47476243972778,
+        "merge_seconds": 2.156569480895996,
+        "filter_consumption_seconds": 1.5799863999709487,
+        "peak_rss_mib": 4861.580078125,
+        "input_rows_per_second": 1466.6525829574246,
+        "max_sampled_peak_rss_mib": 5306.390625,
+        "spilled_bytes": 1004146110.5,
+        "restored_bytes": 687203920.0,
+        "minhash_worker_cpu_seconds": 35.109375,
+        "filter_worker_cpu_seconds": 0.2734375
+      },
+      "band-columns": {
+        "seconds": 40.65976690000389,
+        "minhash_seconds": 29.39923846721649,
+        "merge_seconds": 2.2532395124435425,
+        "filter_consumption_seconds": 1.402706950029824,
+        "peak_rss_mib": 4994.642578125,
+        "input_rows_per_second": 1831.3680986693723,
+        "max_sampled_peak_rss_mib": 5206.6953125,
+        "spilled_bytes": 1009604814.5,
+        "restored_bytes": 687203807.0,
+        "minhash_worker_cpu_seconds": 25.5625,
+        "filter_worker_cpu_seconds": 0.2578125
+      },
+      "previous-stack": {
+        "seconds": 46.73458114999812,
+        "minhash_seconds": 37.147669672966,
+        "merge_seconds": 1.679175615310669,
+        "filter_consumption_seconds": 0.5749888999853283,
+        "peak_rss_mib": 4957.912109375,
+        "input_rows_per_second": 1593.3169436354945,
+        "max_sampled_peak_rss_mib": 5093.9765625,
+        "spilled_bytes": 724764561.5,
+        "restored_bytes": 713606155.5,
+        "minhash_worker_cpu_seconds": 32.7421875,
+        "filter_worker_cpu_seconds": 0.1328125
+      },
+      "after": {
+        "seconds": 38.39754110004287,
+        "minhash_seconds": 27.925044775009155,
+        "merge_seconds": 1.771723985671997,
+        "filter_consumption_seconds": 0.9575214000651613,
+        "peak_rss_mib": 4986.7890625,
+        "input_rows_per_second": 1939.264803597459,
+        "max_sampled_peak_rss_mib": 5026.78125,
+        "spilled_bytes": 706223197.0,
+        "restored_bytes": 702998940.0,
+        "minhash_worker_cpu_seconds": 24.0078125,
+        "filter_worker_cpu_seconds": 0.125
+      }
+    },
+    "incomplete_worker_cpu": [],
+    "paired_wall_seconds_change": {
+      "before..band-columns": [
+        -11.378763400018215,
+        -9.757182999979705,
+        -9.489095999975689,
+        -11.150472300010733
+      ],
+      "previous-stack..after": [
+        -9.407437199843116,
+        -8.502109699998982,
+        -7.9659334000898525,
+        -9.449588099960238
+      ],
+      "before..after": [
+        -12.770950099918991,
+        -12.88944790000096,
+        -11.396495500113815,
+        -14.520679299952462
+      ]
+    }
+  }
+}
