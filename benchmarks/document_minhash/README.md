@@ -1165,3 +1165,23 @@ All 12 sessions matched the two complete-record oracles, retaining 4,096 and 8,1
 A two-node smoke check on the same Windows host also matched the independent export and verified both union-find and edge-buffer placement across both Ray nodes.
 
 [Per-session records](results-ray-minhash-run-state.json)
+
+### Replay Ray MinHash runtime fallback after a completed merge
+
+Use checkouts `89147a1` and `3bc88b0`. The runner creates the fixture and runs each UID mode with the previous operator, the fixed operator with fallback, and the fixed operator without injection. The replay uses Windows, Python 3.12.14 and Ray 2.52.0.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_minhash_fallback.py \
+  --before ../checkpoint-89147a1 --after ../checkpoint-3bc88b0 --output ./minhash-fallback-replay
+```
+
+A probe raises on the driver immediately after the first MinHash merge completes. The public Ray dataset wrapper then invokes its existing runtime-environment fallback. The probe records the overlap among four union-find and edge-buffer actors, checks restoration of the operator runtime configuration, and uses the executor’s temporary-directory cleanup.
+
+Both previous-operator retries reused all four actors and failed with `TypeError`. Both patched retries used fresh actors and matched the control Parquet exports record for record. Each workload contained 16,384 synthetic input rows, with 4,096 expected records. All six sessions removed the job’s temporary directory and restored the runtime configuration. The single-run wall times show the cost of the deliberately failed first attempt.
+
+| UID source | Previous operator after injection | Patched fallback | Patched control |
+| --- | --- | --- | --- |
+| Assigned | `TypeError` | 4,096 records, 13.218 s | 4,096 records, 9.634 s |
+| Provided | `TypeError` | 4,096 records, 11.507 s | 4,096 records, 8.837 s |
+
+[Session records and digests](results-ray-minhash-runtime-fallback.json)

@@ -1,0 +1,129 @@
+{
+  "input_rows": 16384,
+  "expected_records": 4096,
+  "expected_sha256": "7f99c80595bdcf07a7479cfe94c994dd8d29ea13b5712a7fb720c04cd3781dc4",
+  "revisions": {
+    "before": "89147a1ef5d38c3c0127f3c53add5586fed8850b",
+    "after": "3bc88b0308833b9d811c18411ea9813a42142cc2"
+  },
+  "modes": {
+    "assigned": {
+      "input_sha256": "cf74bafc53b206dca581acbd3d01a6434f540dd405d5feee25101c30544f86ed",
+      "old": {
+        "attempts": [
+          {
+            "with_runtime_env": true,
+            "merge_completed": true
+          },
+          {
+            "with_runtime_env": false,
+            "merge_completed": false
+          }
+        ],
+        "actors_shared_between_attempts": 4,
+        "runtime_env_restored": true,
+        "job_temp_removed": true,
+        "terminal_error_type": "TypeError",
+        "seconds": 10.914545399951749,
+        "exported_records": 0,
+        "export_sha256": null,
+        "ray_startup_retry": false
+      },
+      "fallback": {
+        "attempts": [
+          {
+            "with_runtime_env": true,
+            "merge_completed": true
+          },
+          {
+            "with_runtime_env": false,
+            "merge_completed": true
+          }
+        ],
+        "actors_shared_between_attempts": 0,
+        "runtime_env_restored": true,
+        "job_temp_removed": true,
+        "terminal_error_type": null,
+        "seconds": 13.21819589997176,
+        "exported_records": 4096,
+        "export_sha256": "7f99c80595bdcf07a7479cfe94c994dd8d29ea13b5712a7fb720c04cd3781dc4",
+        "ray_startup_retry": false
+      },
+      "control": {
+        "attempts": [
+          {
+            "with_runtime_env": false,
+            "merge_completed": true
+          }
+        ],
+        "actors_shared_between_attempts": null,
+        "runtime_env_restored": true,
+        "job_temp_removed": true,
+        "terminal_error_type": null,
+        "seconds": 9.63425800006371,
+        "exported_records": 4096,
+        "export_sha256": "7f99c80595bdcf07a7479cfe94c994dd8d29ea13b5712a7fb720c04cd3781dc4",
+        "ray_startup_retry": false
+      }
+    },
+    "provided": {
+      "input_sha256": "1fa2342fb602e1540875ef11b875729b90a7816f9be3c2ba27c9653b2360d0c1",
+      "old": {
+        "attempts": [
+          {
+            "with_runtime_env": true,
+            "merge_completed": true
+          },
+          {
+            "with_runtime_env": false,
+            "merge_completed": false
+          }
+        ],
+        "actors_shared_between_attempts": 4,
+        "runtime_env_restored": true,
+        "job_temp_removed": true,
+        "terminal_error_type": "TypeError",
+        "seconds": 9.95808309991844,
+        "exported_records": 0,
+        "export_sha256": null,
+        "ray_startup_retry": false
+      },
+      "fallback": {
+        "attempts": [
+          {
+            "with_runtime_env": true,
+            "merge_completed": true
+          },
+          {
+            "with_runtime_env": false,
+            "merge_completed": true
+          }
+        ],
+        "actors_shared_between_attempts": 0,
+        "runtime_env_restored": true,
+        "job_temp_removed": true,
+        "terminal_error_type": null,
+        "seconds": 11.507149699958973,
+        "exported_records": 4096,
+        "export_sha256": "7f99c80595bdcf07a7479cfe94c994dd8d29ea13b5712a7fb720c04cd3781dc4",
+        "ray_startup_retry": false
+      },
+      "control": {
+        "attempts": [
+          {
+            "with_runtime_env": false,
+            "merge_completed": true
+          }
+        ],
+        "actors_shared_between_attempts": null,
+        "runtime_env_restored": true,
+        "job_temp_removed": true,
+        "terminal_error_type": null,
+        "seconds": 8.83729769999627,
+        "exported_records": 4096,
+        "export_sha256": "7f99c80595bdcf07a7479cfe94c994dd8d29ea13b5712a7fb720c04cd3781dc4",
+        "ray_startup_retry": false
+      }
+    }
+  }
+}
