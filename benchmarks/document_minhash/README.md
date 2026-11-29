@@ -623,3 +623,31 @@ The isolated command feeds deterministic packed blocks into the real actor flush
 | 105,567 rows on the integration branch, one pair | 633 and 545 ms | 1,244 and 1,170 ms | 5,340 and 5,507 rows/s | 3,962.5 and 3,968.0 MiB |
 
 Both standalone workloads had near-flat end-to-end throughput and higher maximum sampled process-tree RSS. The integration result is a one-pair compatibility check with #1291 through #1295. All 18 sessions reproduced the expected 33,305 rows in order. The standalone and integration branches passed 30 and 42 selected tests respectively, with three deselected in each. The shared image operator's UID regression also passed. [Individual runs, parent-map checksums and exact output digests](results-ray-minhash-bts-column-sort.json)
+
+#### Limit the sorted-key scan workspace
+
+Revision `6b13f6d` uses a 2 MiB target for the gathered keys while scanning sorted indices. The scan includes the previous key when checking a chunk boundary. The smaller key slice also reduces the temporary boundary index arrays. The key and UID columns and the global lexicographic order retain their original sizes.
+
+Re-run the isolated command with `--before ../bts-flush-682088f --after ../bts-scan-6b13f6d`. Use the same six combinations of entry counts, key widths and duplicate rates in the preceding table. The full-session replay uses `--before ../main-0bb1066 --variant previous ../bts-flush-682088f --after ../bts-scan-6b13f6d --profile-session --pairs 3` on each of the two Parquet inputs with the previous four-actor configuration. Each round rotates the three revisions through the run order. The integration replay compares `17a8051` with `6132aee` on the repeated input in one pair.
+
+| Buffered pairs | Width | Extra repeated pairs | Median flush time, 8 MiB and 2 MiB scans | Median incremental peak working set, 8 MiB and 2 MiB scans |
+| ---: | ---: | ---: | ---: | ---: |
+| 65,536 | 36 bytes | 0% | 7.4 and 7.3 ms | 2.30 and 2.25 MiB |
+| 262,144 | 36 bytes | 0% | 38.3 and 35.7 ms | 13.62 and 8.00 MiB |
+| 262,144 | 36 bytes | 50% | 165.9 and 172.5 ms | 17.56 and 15.30 MiB |
+| 1,048,576 | 36 bytes | 0% | 205.0 and 200.7 ms | 23.19 and 12.05 MiB |
+| 1,048,576 | 36 bytes | 50% | 803.8 and 792.9 ms | 64.05 and 61.49 MiB |
+| 262,144 | 20 bytes | 50% | 156.7 and 169.0 ms | 20.38 and 17.98 MiB |
+
+The smaller scan used less peak working set in all six isolated comparisons. The 20-byte repeated workload had the largest time cost of the change, 12.3 ms. All 36 isolated runs matched the original ordered parent-map digest for their fixture.
+
+| Workload | Revision | Median initial redistribution | Median wall time | Maximum sampled process-tree RSS |
+| --- | --- | ---: | ---: | ---: |
+| 35,189 original rows | Main | 156 ms | 12.054 s | 3,793.7 MiB |
+| 35,189 original rows | 8 MiB scan | 101 ms | 12.187 s | 3,765.9 MiB |
+| 35,189 original rows | 2 MiB scan | 104 ms | 12.114 s | 3,765.5 MiB |
+| 105,567 repeated rows | Main | 634 ms | 19.635 s | 3,992.0 MiB |
+| 105,567 repeated rows | 8 MiB scan | 576 ms | 19.829 s | 3,989.2 MiB |
+| 105,567 repeated rows | 2 MiB scan | 593 ms | 20.047 s | 3,986.3 MiB |
+
+The 2 MiB revision retained its initial redistribution improvement relative to main. End-to-end throughput in this replay was 0.5% lower on the original rows and 2.1% lower on the repeated rows. The one-pair integration replay took 19.852 and 19.811 seconds, with initial redistribution taking 547 and 604 ms. All 20 sessions matched the same 33,305-row export byte for byte. The standalone and integration checkouts passed 30 and 42 selected tests, respectively. The image UID regression passed on the standalone checkout. [Per-run timings, peaks and checksums](results-ray-minhash-bts-column-scan.json)
