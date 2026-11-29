@@ -619,3 +619,23 @@ With one invalid row in a 128-row batch, the baseline called the scalar scorer 1
 In the clean control, three paired runs used the same 35,189 inputs and warm cache. Their median end-to-end times were 6.666 s and 6.596 s, with identical per-suite scores, 8,701 retained IDs, and all 319 review records in order. The 512-row fault replay also matched all 486 scores, 92 retained IDs, and the complete review queue, including when entire batches contained invalid rows.
 
 The integration checkout passed 60 focused tests. The #1277 checkout passed 21 operator tests with GPU model cleanup stubbed in the local CPU-only harness. The new regression also verifies that a failure in the shared batch operation still retries all rows. [Per-run timings and fault checks](row-local-retry-results.json)
+
+## Project payload columns in the review queue
+
+Repeated `--payload-column` options retain the specified top-level fields and the complete score struct, including provenance. Ranking and validation still scan the scored shards. The second pass reads the requested fields from selected row groups. This lets an audit export retain text and identifiers while skipping attachments or embeddings.
+
+Use the four native scored Parquet files from the previous clean, signed suite replay. The wide fixture adds a seeded 16 KiB binary attachment to each of the 35,189 mixed-language scored rows and retains the original row groups. It measures the cost of reading opaque payloads. This attachment is synthetic.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_review_payload_projection.py \
+  --before ../review-full-payload --after ../review-project-payload \
+  --scored-run ./contamination-row-local-retry-clean/shared_warm-0-baseline/jobs \
+  --output ./review-payload-projection --bytes-per-row 16384 --repeats 5
+```
+
+| Scored input | Full queue median | Projected queue median | Full to projected peak RSS |
+| --- | ---: | ---: | ---: |
+| Original four shards, 13.2 MiB | 0.962 s | 0.960 s | 169 to 167 MiB |
+| Four shards with attachments, 556.9 MiB | 1.159 s | 0.962 s | 554 to 171 MiB |
+
+Each pair times the full review command from process start through the Parquet write and exit. The wide input's median throughput increased from 30,365 to 36,578 scored rows/s, and the queue shrank from 5,314,172 to 84,319 bytes. The ranking policy, 64-seat GSM8K reservation, and 319-record budget are fixed. All ten pairs produced identical ordered IDs, text, and complete scores after selecting the same output fields. [Raw trials and input digests](review-payload-projection-results.json)

@@ -41,7 +41,18 @@ def source_suites(corpus, query_rows, reference, output):
     return paths, domains
 
 
-def review(checkout, session, tag, shards, budget, reservations, *, union_payload_columns=False, unique_id_key=None):
+def review(
+    checkout,
+    session,
+    tag,
+    shards,
+    budget,
+    reservations,
+    *,
+    union_payload_columns=False,
+    unique_id_key=None,
+    payload_columns=None,
+):
     output = session / f"{tag}.parquet"
     command = [
         sys.executable,
@@ -62,6 +73,8 @@ def review(checkout, session, tag, shards, budget, reservations, *, union_payloa
         command.append("--union-payload-columns")
     if unique_id_key is not None:
         command.extend(["--unique-id-key", unique_id_key])
+    for name in payload_columns or ():
+        command.extend(["--payload-column", name])
     result = measure_cli(command, checkout, {**os.environ, "PYTHONPATH": str(checkout)}, session / f"{tag}.log")
     return result, pq.read_table(output)
 
