@@ -34,6 +34,7 @@ EDGE_DTYPE = np.dtype([("u", UID_DTYPE), ("v", UID_DTYPE)])
 _OBJECT_EDGE_DTYPE = np.dtype([("u", object), ("v", object)])
 HASH_PAIR_BLOCK_BYTES = 8 << 20
 HASH_BOUNDARY_CHUNK_ROWS = 1 << 20
+HASH_SCAN_KEY_BYTES = 2 << 20
 
 # Bound the permutation workspace alongside the per-document digest table.
 _MINHASH_PERMUTATION_BLOCK_BYTES = 4 * 1024 * 1024
@@ -481,7 +482,8 @@ class BTSUnionFind:
         # The structured sort used UID as the secondary field. Keep that order
         # and gather UID values only for runs that need to be unioned.
         order = np.lexsort((uids, keys))
-        chunk_rows = min(HASH_BOUNDARY_CHUNK_ROWS, max(1, HASH_PAIR_BLOCK_BYTES // keys.itemsize))
+        # Leave room for the ordering indices and per-chunk boundary arrays.
+        chunk_rows = min(HASH_BOUNDARY_CHUNK_ROWS, max(1, HASH_SCAN_KEY_BYTES // keys.itemsize - 1))
         run_start = 0
         for start in range(1, total, chunk_rows):
             end = min(start + chunk_rows, total)
