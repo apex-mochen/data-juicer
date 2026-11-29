@@ -829,3 +829,22 @@ The replay scored 35,189 rows in four native Data-Juicer jobs, retained 8,701 ID
 | Original scored shard bytes preserved | No | Yes |
 
 A successful retry on each checkout reproduced every score and the ordered review. Both successful replays also matched the original shard checksum. The [standalone change](https://github.com/apex-mochen/data-juicer/commit/1cde3e189b16a25524efa9085a1681c4c0fafe05) and the [verified integration](https://github.com/apex-mochen/data-juicer/commit/bccec58e6ed827b9fff28d30f86980c0644da46e) are pinned separately. [Failure and recovery measurements](atomic-stats-export-results.json)
+
+## Write Parquet scores alongside JSONL training output
+
+The standalone exporter uses the recognized suffix of `stats_export_path` to select the writer. A path without a recognized suffix continues to use the retained export format. An explicit `.parquet` destination in Ray writes a directory of Parquet score shards. Ray continues to write JSON Lines for its other stats destinations.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_mixed_score_export.py \
+  --before ../atomic-stats-export --after ../mixed-score-export \
+  --prepared-run ./suite-reservation-review \
+  --warm-cache ./contamination-tolerant-batches-run/shared_cold-0-baseline/index-cache \
+  --expected-queue ./atomic-stats-export-replay/atomic/review.parquet \
+  --output ./mixed-score-export-replay --repeats 3
+```
+
+The [baseline](https://github.com/apex-mochen/data-juicer/commit/bccec58e6ed827b9fff28d30f86980c0644da46e) and [candidate](https://github.com/apex-mochen/data-juicer/commit/a7497f4af39640427c4cd5b0d846acc191a948db) scored the same 35,189 inputs using four concurrent standalone jobs with two workers each. Both arms requested `retained.jsonl` and `scores.parquet` and used the same warm reference cache. The baseline wrote JSON Lines into the requested score paths, which the Parquet manifest rejected. The candidate wrote valid Parquet and reproduced the same ordered 319-record review from the preceding native replay.
+
+All three pairs matched every ordered score and all four retained JSONL files byte for byte. The combined score files shrank from 27,417,595 to 13,875,831 bytes (49.4%). The scoring and export medians were 6.078 s and 5.955 s. One candidate run took 9.87 s. These timings cover the two exports before manifest validation and review.
+
+A local Ray 2.52.0 run with pandas 2.3.3 also exercised the real filter path. The baseline wrote JSON shards under the requested Parquet directory. The candidate wrote a readable Parquet shard containing both scored rows. Both runs retained the same clean row, and the exported score values matched. The automated Ray regression lives in `RayFilterStatsExportTest`. [Replay timings and format checks](mixed-score-export-results.json)
