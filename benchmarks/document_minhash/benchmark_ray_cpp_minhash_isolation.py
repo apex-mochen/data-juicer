@@ -1,6 +1,7 @@
 """Run the public Ray recipe with native C++ MinHash, alone and chained."""
 
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -11,6 +12,7 @@ from pathlib import Path
 from statistics import median
 from time import perf_counter
 
+import pyarrow as pa
 import pyarrow.parquet as pq
 from benchmark_multilingual import digest
 from benchmark_ray_bts_recipe import checksum, document_lines
@@ -118,13 +120,32 @@ def run_recipe(args, checkout, work, source, expected, chained):
     }
 
 
+def make_recipe_input(path, documents, attachment_bytes):
+    oracle = make_input(path, documents)
+    if not attachment_bytes:
+        return oracle
+
+    attachments = [
+        hashlib.shake_256(f"attachment-{row}".encode("ascii")).hexdigest(attachment_bytes // 2)
+        for row in range(documents)
+    ]
+    table = pq.read_table(path)
+    wide = table.append_column("attachment", pa.array([attachments[row] for row in table["id"].to_pylist()]))
+    pq.write_table(wide, path, row_group_size=1024)
+    rows = [json.loads(line) for line in oracle]
+    for row in rows:
+        row["attachment"] = attachments[row["id"]]
+    return sorted(document_lines(rows))
+
+
 def main(args):
     args.output.mkdir(parents=True)
     source = args.output / "input.parquet"
-    expected = make_input(source, args.documents)
+    expected = make_recipe_input(source, args.documents, args.attachment_bytes)
     arms = {"before": args.before, "after": args.after}
     report = {
         "cpus": args.cpus,
+        "attachment_bytes": args.attachment_bytes,
         "input_rows": args.documents * 4,
         "input_sha256": digest(source)["sha256"],
         "expected_rows": len(expected),
@@ -136,7 +157,10 @@ def main(args):
         "standalone": {"before": [], "after": []},
         "chained": {"before": [], "after": []},
     }
-    for mode, chained in (("standalone", False), ("chained", True)):
+    modes = [("standalone", False)]
+    if not args.standalone_only:
+        modes.append(("chained", True))
+    for mode, chained in modes:
         for pair in range(args.pairs):
             for arm in arms if pair % 2 == 0 else reversed(arms):
                 work = args.output / f"{mode}-{pair}-{arm}"
@@ -148,7 +172,8 @@ def main(args):
     report["standalone_median_seconds"] = {
         arm: median(run["seconds"] for run in report["standalone"][arm]) for arm in arms
     }
-    report["chained_median_candidate_seconds"] = median(run["seconds"] for run in report["chained"]["after"])
+    if report["chained"]["after"]:
+        report["chained_median_candidate_seconds"] = median(run["seconds"] for run in report["chained"]["after"])
     (args.output / "benchmark.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
 
@@ -159,6 +184,8 @@ if __name__ == "__main__":
     parser.add_argument("--documents", type=int, default=8192)
     parser.add_argument("--pairs", type=int, default=3)
     parser.add_argument("--cpus", type=int, default=8)
+    parser.add_argument("--attachment-bytes", type=int, default=0)
+    parser.add_argument("--standalone-only", action="store_true")
     parser.add_argument(
         "--extra-pythonpath",
         type=lambda value: Path(value).resolve(),
@@ -166,6 +193,8 @@ if __name__ == "__main__":
         default=[],
     )
     options = parser.parse_args()
+    if options.attachment_bytes < 0 or options.attachment_bytes % 2:
+        parser.error("--attachment-bytes must be a nonnegative even integer")
     if options.worker:
         worker(options.worker, options.cpus)
     elif all((options.before, options.after, options.output)) and min(options.documents, options.pairs) > 0:

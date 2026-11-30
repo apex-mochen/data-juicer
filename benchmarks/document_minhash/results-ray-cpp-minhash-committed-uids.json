@@ -1,0 +1,369 @@
+{
+  "environment": {
+    "os": "Windows 11",
+    "python": "3.12.14",
+    "ray": "2.52.0",
+    "pyarrow": "26.0.1",
+    "native_toolchain": "MinGW-w64 GCC 16.2.0 with OpenMP",
+    "ray_cpu_slots_per_recipe": 8,
+    "object_store_mib": 256
+  },
+  "fault": {
+    "input_sha256": "cf74bafc53b206dca581acbd3d01a6434f540dd405d5feee25101c30544f86ed",
+    "runs": {
+      "before": {
+        "input_rows": 16384,
+        "expected_rows": 4096,
+        "expected_multiset_sha256": "7f99c80595bdcf07a7479cfe94c994dd8d29ea13b5712a7fb720c04cd3781dc4",
+        "retained_rows": 3840,
+        "retained_multiset_sha256": "8b47265e7d47423590db9b650e15b16734f22b94373fed88f3561c2f5c6b7be6",
+        "missing": 256,
+        "matches_oracle": false,
+        "attempted_batch_rows": [
+          1024,
+          1024
+        ],
+        "uid_first_last": [
+          [
+            0,
+            1023
+          ],
+          [
+            1024,
+            2047
+          ]
+        ],
+        "text_batch_sha256": "a4befc6df67715f41e65347667c4b5a9bf51d0eeac4d2d13e2853013cb5c5f65",
+        "same_text_batch": true,
+        "same_uids_on_retry": false,
+        "checkpoints_cleaned": true
+      },
+      "after": {
+        "input_rows": 16384,
+        "expected_rows": 4096,
+        "expected_multiset_sha256": "7f99c80595bdcf07a7479cfe94c994dd8d29ea13b5712a7fb720c04cd3781dc4",
+        "retained_rows": 4096,
+        "retained_multiset_sha256": "7f99c80595bdcf07a7479cfe94c994dd8d29ea13b5712a7fb720c04cd3781dc4",
+        "missing": 0,
+        "matches_oracle": true,
+        "attempted_batch_rows": [
+          1024,
+          1024
+        ],
+        "uid_first_last": [
+          [
+            0,
+            1023
+          ],
+          [
+            0,
+            1023
+          ]
+        ],
+        "text_batch_sha256": "a4befc6df67715f41e65347667c4b5a9bf51d0eeac4d2d13e2853013cb5c5f65",
+        "same_text_batch": true,
+        "same_uids_on_retry": true,
+        "checkpoints_cleaned": true
+      }
+    }
+  },
+  "recipes": {
+    "matched": {
+      "cpus": 8,
+      "input_rows": 32768,
+      "input_sha256": "ff628ad6d0a49f21dc71e4c9691b12f9710528c2991453887fad2bc573178f2d",
+      "expected_rows": 8192,
+      "expected_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+      "revisions": {
+        "before": "12ddb99836523565b89d68eea3ff7531c3ae2d72",
+        "after": "e4f5ca6f060cf3c9005a7b926f1184d946dbd326"
+      },
+      "standalone": {
+        "before": [
+          {
+            "status": "ok",
+            "seconds": 11.495180499972776,
+            "minhash_stage_seconds": [
+              1.903792381286621
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+            "checkpoint_files_after_export": 0
+          },
+          {
+            "status": "ok",
+            "seconds": 12.397297899937257,
+            "minhash_stage_seconds": [
+              1.956841230392456
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+            "checkpoint_files_after_export": 0
+          },
+          {
+            "status": "ok",
+            "seconds": 12.568734099855646,
+            "minhash_stage_seconds": [
+              1.9182205200195312
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+            "checkpoint_files_after_export": 0
+          }
+        ],
+        "after": [
+          {
+            "status": "ok",
+            "seconds": 11.874903599964455,
+            "minhash_stage_seconds": [
+              2.214665412902832
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+            "checkpoint_files_after_export": 0
+          },
+          {
+            "status": "ok",
+            "seconds": 11.781475199852139,
+            "minhash_stage_seconds": [
+              2.2955546379089355
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+            "checkpoint_files_after_export": 0
+          },
+          {
+            "status": "ok",
+            "seconds": 12.634158900007606,
+            "minhash_stage_seconds": [
+              2.1848952770233154
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+            "checkpoint_files_after_export": 0
+          }
+        ]
+      },
+      "chained": {
+        "before": [
+          {
+            "status": "ok",
+            "seconds": 14.834050300065428,
+            "minhash_stage_seconds": [
+              1.965278148651123,
+              2.9395899772644043
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+            "checkpoint_files_after_export": 0
+          },
+          {
+            "status": "ok",
+            "seconds": 14.584433200070634,
+            "minhash_stage_seconds": [
+              1.9871752262115479,
+              2.7430953979492188
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+            "checkpoint_files_after_export": 0
+          },
+          {
+            "status": "ok",
+            "seconds": 15.976327399956062,
+            "minhash_stage_seconds": [
+              1.927278995513916,
+              3.082204580307007
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+            "checkpoint_files_after_export": 0
+          }
+        ],
+        "after": [
+          {
+            "status": "ok",
+            "seconds": 14.697273599915206,
+            "minhash_stage_seconds": [
+              2.2566323280334473,
+              2.6605377197265625
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+            "checkpoint_files_after_export": 0
+          },
+          {
+            "status": "ok",
+            "seconds": 15.03189400001429,
+            "minhash_stage_seconds": [
+              2.216233968734741,
+              3.328558921813965
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+            "checkpoint_files_after_export": 0
+          },
+          {
+            "status": "ok",
+            "seconds": 14.807780799921602,
+            "minhash_stage_seconds": [
+              2.261129140853882,
+              2.9854865074157715
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+            "checkpoint_files_after_export": 0
+          }
+        ]
+      },
+      "standalone_median_seconds": {
+        "before": 12.397297899937257,
+        "after": 11.874903599964455
+      },
+      "chained_median_candidate_seconds": 14.807780799921602,
+      "attachment_bytes": 0,
+      "summary": {
+        "standalone": {
+          "median_wall_seconds": [
+            12.397297899937257,
+            11.874903599964455
+          ],
+          "wall_change_pct": -4.213775487120031,
+          "median_sum_of_minhash_stages_seconds": [
+            1.9182205200195312,
+            2.214665412902832
+          ],
+          "pair_wall_deltas_seconds": [
+            0.3797230999916792,
+            -0.6158227000851184,
+            0.06542480015195906
+          ]
+        },
+        "chained": {
+          "median_wall_seconds": [
+            14.834050300065428,
+            14.807780799921602
+          ],
+          "wall_change_pct": -0.17708919420146296,
+          "median_sum_of_minhash_stages_seconds": [
+            4.904868125915527,
+            5.246615648269653
+          ],
+          "pair_wall_deltas_seconds": [
+            -0.1367767001502216,
+            0.44746079994365573,
+            -1.1685466000344604
+          ]
+        }
+      }
+    },
+    "wide": {
+      "cpus": 8,
+      "attachment_bytes": 4096,
+      "input_rows": 32768,
+      "input_sha256": "d06064132df58ece10bc6c400fb1674e8694fd5ef9d1423044a758dadabc137a",
+      "expected_rows": 8192,
+      "expected_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+      "revisions": {
+        "before": "12ddb99836523565b89d68eea3ff7531c3ae2d72",
+        "after": "573bfa3a9ca8aa5adec89b391d36ca61efd78fff"
+      },
+      "standalone": {
+        "before": [
+          {
+            "status": "ok",
+            "seconds": 14.7737411998678,
+            "minhash_stage_seconds": [
+              3.0371298789978027
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "checkpoint_files_after_export": 0
+          },
+          {
+            "status": "ok",
+            "seconds": 14.401605699909851,
+            "minhash_stage_seconds": [
+              3.0393619537353516
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "checkpoint_files_after_export": 0
+          },
+          {
+            "status": "ok",
+            "seconds": 14.458080699900165,
+            "minhash_stage_seconds": [
+              2.839048147201538
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "checkpoint_files_after_export": 0
+          }
+        ],
+        "after": [
+          {
+            "status": "ok",
+            "seconds": 15.758066999958828,
+            "minhash_stage_seconds": [
+              2.8006224632263184
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "checkpoint_files_after_export": 0
+          },
+          {
+            "status": "ok",
+            "seconds": 14.867578099947423,
+            "minhash_stage_seconds": [
+              2.6987714767456055
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "checkpoint_files_after_export": 0
+          },
+          {
+            "status": "ok",
+            "seconds": 13.646165400044993,
+            "minhash_stage_seconds": [
+              2.626004457473755
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "checkpoint_files_after_export": 0
+          }
+        ]
+      },
+      "chained": {
+        "before": [],
+        "after": []
+      },
+      "standalone_median_seconds": {
+        "before": 14.458080699900165,
+        "after": 14.867578099947423
+      },
+      "summary": {
+        "standalone": {
+          "median_wall_seconds": [
+            14.458080699900165,
+            14.867578099947423
+          ],
+          "wall_change_pct": 2.8323081641817405,
+          "median_sum_of_minhash_stages_seconds": [
+            3.0371298789978027,
+            2.6987714767456055
+          ],
+          "pair_wall_deltas_seconds": [
+            0.9843258000910282,
+            0.4659724000375718,
+            -0.8119152998551726
+          ]
+        }
+      }
+    }
+  },
+  "native_tests": {
+    "one_node": 4,
+    "two_nodes_on_one_windows_host": 4
+  }
+}

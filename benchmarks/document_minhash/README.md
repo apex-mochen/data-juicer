@@ -1596,3 +1596,48 @@ All nine successful sessions matched the checksum of the full-record oracle and 
 An exploratory implementation used an adaptive hash actor pool. Two chained sessions completed. In the third, the Windows Raylet aborted while serializing an invalid UTF-8 byte in a worker exit detail. The reported comparison uses the fixed-size hash actor pool. The data records the exploratory failure separately from the final pairs.
 
 [Complete-record checksums, timings, and native test results](results-ray-cpp-minhash-run-isolation.json)
+
+
+### Replay committed UIDs after a native hash task retry
+
+The run-isolation head `12ddb99` submits bands with UIDs assigned in the same Ray actor task. A retry after submission can allocate new UIDs while the original bands remain in the union-find input. The [follow-up](https://github.com/apex-mochen/data-juicer/commit/656dd778b83e6e2248cb159e575aca95efc405c4) changes the checkpoint order. It commits UIDs before submitting any bands, reads only text and UID for native hashing, and accepts noncontiguous UIDs in the C++ batch kernel. The scalar start-UID call remains covered by the native tests.
+
+Run the fault script from each checkout with the corresponding native extension built. It uses the same Parquet fixture and fails the same 1,024-row text batch after its first band submission. The full export is compared with the exact-copy oracle.
+
+```bash
+# From the run-isolation checkout
+python ../benchmarks-checkout/benchmarks/document_minhash/replay_ray_cpp_minhash_task_retry.py ./retry-base --expect loss
+
+# From the committed-UID checkout
+python ../benchmarks-checkout/benchmarks/document_minhash/replay_ray_cpp_minhash_task_retry.py ./retry-committed --expect preserve
+```
+
+| 16,384 input rows | Run isolation | Committed UIDs |
+| --- | ---: | ---: |
+| Failed batch UID range before retry | 0–1,023 | 0–1,023 |
+| Replayed batch UID range | 1,024–2,047 | 0–1,023 |
+| Retained full records | 3,840 | 4,096 |
+| Missing expected records | 256 | 0 |
+
+For the no-fault comparisons, run the public recipe benchmark with the isolated runs checkout as `--before` and the committed-UID checkout as `--after`. The second command adds a deterministic 4 KiB attachment to each unique record.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_cpp_minhash_isolation.py \
+  --before ../cpp-minhash-isolated-runs --after ../cpp-minhash-committed-uids \
+  --output ./cpp-minhash-uid-replay --documents 8192 --pairs 3 --cpus 8
+
+python benchmarks/document_minhash/benchmark_ray_cpp_minhash_isolation.py \
+  --before ../cpp-minhash-isolated-runs --after ../cpp-minhash-committed-uids \
+  --output ./cpp-minhash-uid-replay-wide --documents 8192 --pairs 3 --cpus 8 \
+  --attachment-bytes 4096 --standalone-only
+```
+
+| 32,768-row recipe | Run isolation median | Committed UIDs median |
+| --- | ---: | ---: |
+| One stage, text | 12.397 s | 11.875 s |
+| Two stages, text | 14.834 s | 14.808 s |
+| One stage, 4 KiB attachments | 14.458 s | 14.868 s |
+
+All 18 sessions matched their full-record oracle and removed the checkpoint files after export. Both arms used the same one-node, eight-CPU Ray configuration. The observed differences varied across pairs. Four focused native tests passed on one node and on two Ray nodes on the same Windows host. The test-only updates after the benchmarks leave the operator and native kernel identical to the timed revisions.
+
+[Matched retry, paired timings, and checksums](results-ray-cpp-minhash-committed-uids.json)
