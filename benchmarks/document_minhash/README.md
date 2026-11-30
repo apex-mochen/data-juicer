@@ -2248,3 +2248,36 @@ python benchmarks/document_minhash/benchmark_standalone_minhash_trace.py `
 ```
 
 To measure the complete improvement from the earlier scan, use the same command with the earlier integrated checkout as `--before`. For the independent comparisons use 8,192 documents, eight separated copies, and the default operator without UIDs. [Per-run timings, memory and export fingerprints](results-standalone-minhash-join-targets.json)
+
+
+### Keep singleton rows outside the collision forest
+
+After clustering, every ID missing from the union-find parent map is a singleton. The survivor scan reads the existing parent map to keep singletons and roots. It resolves the parent chain only when collecting a trace row within the trace budget. The UID scan records representative positions for collision groups, and the positional variant collects survivors and traces in one pass.
+
+The CLI comparisons use two Windows CPU workers, three alternating A/B pairs, complete duplicate tracing and separate Parquet reader caches. Operator caching is disabled. The integrated comparison adds the survivor selection change to the [earlier integrated checkout](https://github.com/apex-mochen/data-juicer/commit/96331d9bd2bd58e1e969a72a14e00fa8dcba6178). The [candidate integration](https://github.com/apex-mochen/data-juicer/commit/6c80b5ed69293183b8e8abcf3a9b8daa218071b5) retains the earlier batched hashing and collision paths. The independent comparison starts from [the prior #1309 head](https://github.com/apex-mochen/data-juicer/commit/40964bac437a797390d57c67b89b74c2544f16d0) and uses [the new PR head](https://github.com/apex-mochen/data-juicer/commit/9aa3c3e41f2ef3bdd40861a55012905bb7482b09).
+
+| CLI workload | Median CLI wall time | Median trace sampling and selection | Median peak process-tree RSS |
+| --- | ---: | ---: | ---: |
+| 97,032 source rows, UID operator with integrated optimizations | 16.350 → 15.705 s | 0.120 → 0.108 s | 947 → 947 MiB |
+| 1,500,000 separated copies, positional operator with integrated optimizations | 40.389 → 40.561 s | 0.661 → 0.488 s | 2,337 → 2,337 MiB |
+| 65,536 source rows, positional operator with #1309 alone | 22.512 → 22.586 s | 0.131 → 0.116 s | 1,536 → 1,532 MiB |
+
+All 18 CLI exports match their respective workload's retained records and full trace byte for byte. The separate selection probe uses one prehashed Arrow table with 1,048,576 rows and 8,192 two-row collision groups, one at the start of every 128 rows. The UID order makes each duplicate appear before its group's representative. Each comparison uses three alternating pairs in separate Windows Python processes. The probe timer and RSS window start as clustering finishes and end when `process()` returns. The oracle checks retained IDs in order and every emitted trace pair.
+
+| Prehashed selection probe | Median selection time | Median process peak RSS during selection |
+| --- | ---: | ---: |
+| UID, trace limit 16 | 0.940 → 0.820 s | 541 → 420 MiB |
+| Positional, trace limit 16 | 0.828 → 0.767 s | 411 → 373 MiB |
+| UID, retention only | 0.884 → 0.825 s | 512 → 427 MiB |
+
+```powershell
+python benchmarks/document_minhash/benchmark_standalone_minhash_trace.py `
+  --before ../standalone-coalesce-targets --after ../standalone-sparse-survivors `
+  --source ./multilingual.parquet --output ./sparse-survivors-source `
+  --documents 97032 --copies 1 --order source --with-uid --workers 2 --pairs 3 --fresh-reader-cache
+python benchmarks/document_minhash/probe_standalone_minhash_sparse_selection.py `
+  --before ../standalone-streamed-trace --after ../standalone-sparse-selection `
+  --output ./sparse-selection-probe --variant uid --trace-limit 16
+```
+
+For the positional CLI stress case use 50,000 documents, 30 separated copies and the standard operator. The independent comparison keeps 65,536 source rows and the standard operator. The other probe modes use `--variant positional --trace-limit 16` and `--variant uid --trace-limit 0`. The standalone test runner passed all six trace cases, and the targeted and integrated suites passed 45 and 69 cases. [Per-run timings and output checks](results-standalone-minhash-sparse-selection.json)
