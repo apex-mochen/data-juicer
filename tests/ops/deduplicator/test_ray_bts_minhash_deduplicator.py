@@ -479,6 +479,67 @@ class RayBTSMinhashStorageTest(unittest.TestCase):
     def test_gpu_hash_task_retry_reuses_uids_from_the_checkpoint(self):
         self._assert_hash_task_retry_reuses_uids(use_cuda=True)
 
+    @TEST_TAG("ray")
+    def test_task_retry_in_second_run_preserves_the_first_lazy_result(self):
+        import ray
+
+        if not ray.is_initialized():
+            ray.init("auto", ignore_reinit_error=True)
+
+        @ray.remote(num_cpus=0)
+        class Attempts:
+            def __init__(self):
+                self.records = []
+
+            def record(self, task_id, uids):
+                self.records.append((task_id, list(uids)))
+                return len(self.records) == 1
+
+            def history(self):
+                return self.records
+
+        attempts = Attempts.remote()
+
+        class RetryInSecondRun(RayBTSMinhashDeduplicator):
+            fail_after_bands = False
+
+            def _get_map_batches_kwargs(self):
+                return super()._get_map_batches_kwargs() | {"max_retries": 1, "retry_exceptions": True}
+
+            def calc_minhash(self, text_list, uid_list):
+                super().calc_minhash(text_list, uid_list)
+                if self.fail_after_bands:
+                    task_id = ray.get_runtime_context().get_task_id()
+                    if ray.get(attempts.record.remote(task_id, uid_list)):
+                        raise RuntimeError("second run stopped after committing bands")
+
+        a = {"text": "abcdefghij", "payload": 1}
+        b = {"text": "klmnopqrst", "payload": 2}
+        c = {"text": "uvwxabcdef", "payload": 3}
+        d = {"text": "ghijklmnop", "payload": 4}
+        try:
+            with TemporaryDirectory(dir=self.checkpoint_parent) as work_dir:
+                op = RetryInSecondRun(
+                    work_dir=work_dir,
+                    tokenization="character",
+                    window_size=3,
+                    num_permutations=16,
+                    num_bands=4,
+                    num_rows_per_band=4,
+                    union_find_parallel_num=1,
+                )
+                first = op.run(ray.data.from_items([a, a, b], override_num_blocks=1))
+                op.fail_after_bands = True
+                second = op.run(ray.data.from_items([c, d, d], override_num_blocks=1))
+                history = ray.get(attempts.history.remote())
+                failed_task, first_uids = history[0]
+                self.assertTrue(first_uids)
+                self.assertEqual([uids for task_id, uids in history if task_id == failed_task], [first_uids] * 2)
+                self.assertCountEqual(second.take_all(), [c, d])
+                self.assertCountEqual(first.take_all(), [a, b])
+        finally:
+            ray.kill(attempts)
+
     def _assert_hash_task_retry_reuses_uids(self, use_cuda):
         import ray
 
