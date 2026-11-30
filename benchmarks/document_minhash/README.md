@@ -2103,3 +2103,36 @@ python benchmarks/document_minhash/benchmark_standalone_minhash_trace.py `
 For the standalone confirmation, use `7bde1d7` and `40964ba` as the control and candidate, respectively. Run `--documents 16384 --copies 4 --workers 2 --pairs 1` with a fresh output directory. That pair took 22.664 → 22.320 s. Trace-phase peak RSS was 933 → 889 MiB, and whole-job peak RSS was 1,496 → 1,519 MiB. The outputs contained 16,004 identical retained records and trace pairs.
 
 The [three-patch checkout](https://github.com/apex-mochen/data-juicer/commit/ecbcd7a40b21aa2ef8326036bdb73c9445179777) also integrates #1310. The merge resolved the overlapping collision and trace preparation code, and all 63 focused tests passed on that checkout. [Measurements and export audit](results-standalone-minhash-streamed-trace.json)
+
+### Reuse collision edges for consecutive identical signatures
+
+Each band entry leads to the first row with the corresponding key. After a row has joined the components for every key in its signature, a consecutive row with the same signature can join the preceding row once. Its per-band joins would connect those same components. The comparator remembers one signature across Arrow read batches. Distinct signatures perform their original per-band lookups.
+
+The control combines the published batched hash, streamed trace, and band table changes at `ecbcd7a`. The candidate adds consecutive-signature reuse at `7e9f58e`. Both run the normal CLI with the character shingle, permutation and trace settings from [#879](https://github.com/datajuicer/data-juicer/issues/879), two local CPU workers, and operator caching disabled. The fixtures repeat public multilingual texts. The stress workload matches the issue's record count. The issue's input distribution and 64-worker runtime remain specific to the reported job.
+
+| Workload, three A/B pairs each | Median CLI time | Median collision scan | Median process-tree peak RSS |
+| --- | ---: | ---: | ---: |
+| 196,608 rows, four adjacent copies and descending UIDs | 12.874 → 12.038 s | 1.367 → 0.589 s | 935 → 938 MiB |
+| 65,536 rows, four separated copies | 12.248 → 12.238 s | 0.371 → 0.371 s | 904 → 904 MiB |
+| 1,500,000 rows, thirty adjacent copies | 28.032 → 20.966 s | 11.162 → 4.580 s | 2,358 → 2,357 MiB |
+
+All adjacent pairs were faster end to end. On the stress workload, median throughput increased by 33.7% and collision-scan time fell by 59.0%. The two arms of each workload produced byte-identical retained and trace files. The stress workload retained 46,952 rows and traced 46,952 groups. A separate pilot on the same Parquet file ran before the three paired measurements.
+
+```powershell
+python benchmarks/document_minhash/benchmark_standalone_minhash_trace.py `
+  --before ../standalone-stream-all --after ../standalone-adjacent-integrated `
+  --source ./multilingual.parquet --output ./adjacent-uid `
+  --documents 49152 --copies 4 --with-uid --workers 2 --pairs 3
+python benchmarks/document_minhash/benchmark_standalone_minhash_trace.py `
+  --before ../standalone-stream-all --after ../standalone-adjacent-integrated `
+  --source ./multilingual.parquet --output ./separated `
+  --documents 16384 --copies 4 --order separated --workers 2 --pairs 3
+python benchmarks/document_minhash/benchmark_standalone_minhash_trace.py `
+  --before ../standalone-stream-all --after ../standalone-adjacent-integrated `
+  --source ./multilingual.parquet --output ./adjacent-1500000 `
+  --documents 50000 --copies 30 --workers 2 --pairs 3
+```
+
+Run the standalone #1310 comparison from checkouts `48b523e` and `3e9ffca` with `--documents 8192 --copies 8 --workers 2 --pairs 1` and a fresh output directory. This pair exported 8,100 byte-identical retained rows and trace pairs. The collision scan took 0.981 → 0.748 s, and end-to-end time was 23.061 → 23.162 s. This job used the earlier per-row hash mapping and materialized traces on both sides.
+
+The regression exercises identical signatures spanning a batch boundary, transitive collisions through another band, empty signatures, and sparse descending UIDs. Twenty-one targeted tests passed on #1310 and 64 on the combined checkout. [Per-run timings and output audit](results-standalone-minhash-adjacent-bands.json)

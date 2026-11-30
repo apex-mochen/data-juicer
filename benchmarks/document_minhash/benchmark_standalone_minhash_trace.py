@@ -13,7 +13,7 @@ import pyarrow.parquet as pq
 from benchmark_multilingual import digest, prepare, read_corpora, run
 
 
-def input_for_benchmark(path, output, documents, copies, with_uid, payload_bytes=0):
+def input_for_benchmark(path, output, documents, copies, with_uid, payload_bytes=0, order="adjacent"):
     source = pq.read_table(path, columns=["id", "domain", "text"])
     positions = []
     seen = set()
@@ -26,7 +26,8 @@ def input_for_benchmark(path, output, documents, copies, with_uid, payload_bytes
             break
     if len(positions) != documents:
         raise ValueError(f"Found {len(positions)} distinct texts, expected {documents}")
-    rows = source.take(pa.array(np.repeat(positions, copies)))
+    row_positions = np.repeat(positions, copies) if order == "adjacent" else np.tile(positions, copies)
+    rows = source.take(pa.array(row_positions))
     if payload_bytes:
         payload = pa.array([key.ljust(payload_bytes, "_") for key in rows["id"].to_pylist()])
         rows = rows.append_column("raw_metadata", payload)
@@ -49,7 +50,9 @@ def main(args):
         corpus_dir = output / "corpus"
         corpus_dir.mkdir()
         corpus, _ = prepare(corpus_dir, raw, divisor=1)
-    row_count = input_for_benchmark(corpus, source, args.documents, args.copies, args.with_uid, args.payload_bytes)
+    row_count = input_for_benchmark(
+        corpus, source, args.documents, args.copies, args.with_uid, args.payload_bytes, args.order
+    )
     operator = "document_minhash_deduplicator_with_uid" if args.with_uid else "document_minhash_deduplicator"
     checkouts = {"before": args.before}
     if args.after:
@@ -60,6 +63,7 @@ def main(args):
         "source_sha256": digest(corpus)["sha256"],
         "documents": args.documents,
         "copies": args.copies,
+        "order": args.order,
         "input_rows": row_count,
         "workers": args.workers,
         "payload_bytes_per_row": args.payload_bytes,
@@ -138,6 +142,7 @@ if __name__ == "__main__":
     parser.add_argument("--with-uid", action="store_true")
     parser.add_argument("--use-cache", action="store_true")
     parser.add_argument("--payload-bytes", type=int, default=0)
+    parser.add_argument("--order", choices=("adjacent", "separated"), default="adjacent")
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--pairs", type=int, default=3)
     args = parser.parse_args()
