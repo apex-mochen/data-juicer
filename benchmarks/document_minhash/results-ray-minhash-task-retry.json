@@ -1,0 +1,120 @@
+{
+  "injected_retry": {
+    "input_rows": 16384,
+    "input_sha256": "cf74bafc53b206dca581acbd3d01a6434f540dd405d5feee25101c30544f86ed",
+    "expected_rows": 4096,
+    "expected_sha256": "7f99c80595bdcf07a7479cfe94c994dd8d29ea13b5712a7fb720c04cd3781dc4",
+    "runs": {
+      "before": {
+        "batch_sizes": [
+          1024,
+          1024
+        ],
+        "same_uids_on_retry": false,
+        "revision": "0bb106602bd621e4f84f280580a5a494ca407bc6",
+        "seconds": 11.568937599891797,
+        "retained_rows": 3840,
+        "missing_ids": 256,
+        "matches_oracle": false,
+        "retained_sha256": "8b47265e7d47423590db9b650e15b16734f22b94373fed88f3561c2f5c6b7be6"
+      },
+      "after": {
+        "batch_sizes": [
+          1024,
+          1024
+        ],
+        "same_uids_on_retry": true,
+        "revision": "34c532537e10dcb05dd107d0392f255d0eb26fe9",
+        "seconds": 10.527719000121579,
+        "retained_rows": 4096,
+        "missing_ids": 0,
+        "matches_oracle": true,
+        "retained_sha256": "7f99c80595bdcf07a7479cfe94c994dd8d29ea13b5712a7fb720c04cd3781dc4"
+      }
+    }
+  },
+  "normal_recipe": {
+    "input_sha256": "d9ca9b342ea0eea147f69611235192848d2e641c8b29c72f20931ef090ac29f4",
+    "input_rows": 35195,
+    "read_blocks": 16,
+    "tokenization": "space",
+    "object_store_mib": 512,
+    "band_layout": null,
+    "revisions": {
+      "before": "0bb106602bd621e4f84f280580a5a494ca407bc6",
+      "after": "34c532537e10dcb05dd107d0392f255d0eb26fe9"
+    },
+    "runs": {
+      "before": [
+        {
+          "seconds": 18.234181999927387,
+          "minhash_seconds": 6.362508296966553,
+          "peak_rss_mib": 4128.74609375,
+          "missed_samples": 0,
+          "retained_rows": 17503,
+          "retained_multiset_sha256": "c84cd00f94d417e743b838f79230d966b97dc70d8d5f029a8b6de2bc829c4c42",
+          "retained_in_read_order_sha256": "f2fdbf5c913b0d97f3d84bea2722c6608300664a51fe847e0c7ea337fe1f00e4"
+        },
+        {
+          "seconds": 18.796026000054553,
+          "minhash_seconds": 6.785038232803345,
+          "peak_rss_mib": 4244.34765625,
+          "missed_samples": 0,
+          "retained_rows": 17503,
+          "retained_multiset_sha256": "c84cd00f94d417e743b838f79230d966b97dc70d8d5f029a8b6de2bc829c4c42",
+          "retained_in_read_order_sha256": "f2fdbf5c913b0d97f3d84bea2722c6608300664a51fe847e0c7ea337fe1f00e4"
+        },
+        {
+          "seconds": 18.85296030016616,
+          "minhash_seconds": 6.773833274841309,
+          "peak_rss_mib": 4230.27734375,
+          "missed_samples": 0,
+          "retained_rows": 17503,
+          "retained_multiset_sha256": "c84cd00f94d417e743b838f79230d966b97dc70d8d5f029a8b6de2bc829c4c42",
+          "retained_in_read_order_sha256": "f2fdbf5c913b0d97f3d84bea2722c6608300664a51fe847e0c7ea337fe1f00e4"
+        }
+      ],
+      "after": [
+        {
+          "seconds": 19.015960700111464,
+          "minhash_seconds": 8.90124249458313,
+          "peak_rss_mib": 4200.7578125,
+          "missed_samples": 0,
+          "retained_rows": 17503,
+          "retained_multiset_sha256": "c84cd00f94d417e743b838f79230d966b97dc70d8d5f029a8b6de2bc829c4c42",
+          "retained_in_read_order_sha256": "f2fdbf5c913b0d97f3d84bea2722c6608300664a51fe847e0c7ea337fe1f00e4"
+        },
+        {
+          "seconds": 19.378451599972323,
+          "minhash_seconds": 8.978199481964111,
+          "peak_rss_mib": 4140.4765625,
+          "missed_samples": 1,
+          "retained_rows": 17503,
+          "retained_multiset_sha256": "c84cd00f94d417e743b838f79230d966b97dc70d8d5f029a8b6de2bc829c4c42",
+          "retained_in_read_order_sha256": "f2fdbf5c913b0d97f3d84bea2722c6608300664a51fe847e0c7ea337fe1f00e4"
+        },
+        {
+          "seconds": 20.187860099831596,
+          "minhash_seconds": 9.33269214630127,
+          "peak_rss_mib": 4140.55859375,
+          "missed_samples": 1,
+          "retained_rows": 17503,
+          "retained_multiset_sha256": "c84cd00f94d417e743b838f79230d966b97dc70d8d5f029a8b6de2bc829c4c42",
+          "retained_in_read_order_sha256": "f2fdbf5c913b0d97f3d84bea2722c6608300664a51fe847e0c7ea337fe1f00e4"
+        }
+      ]
+    },
+    "medians": {
+      "before": {
+        "seconds": 18.796026000054553,
+        "minhash_seconds": 6.773833274841309,
+        "peak_rss_mib": 4230.27734375
+      },
+      "after": {
+        "seconds": 19.378451599972323,
+        "minhash_seconds": 8.978199481964111,
+        "peak_rss_mib": 4140.55859375
+      }
+    }
+  }
+}

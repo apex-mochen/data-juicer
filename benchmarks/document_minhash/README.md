@@ -1185,3 +1185,29 @@ Both previous-operator retries reused all four actors and failed with `TypeError
 | Provided | `TypeError` | 4,096 records, 11.507 s | 4,096 records, 8.837 s |
 
 [Session records and digests](results-ray-minhash-runtime-fallback.json)
+
+### Replay Ray MinHash task retries with committed UIDs
+
+Use main `0bb1066` and the retry patch `34c5325` in separate checkouts. The measured CPU runs used Windows, Python 3.12.14, and Ray 2.52.0.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_minhash_task_retry.py \
+  --before ../retry-main --after ../retry-patch --output ./ray-minhash-task-retry
+```
+
+Reuse the earlier mixed short and long Parquet file and the public recipe runner for the normal-path comparison.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_bts_recipe.py \
+  --before ../retry-main --after ../retry-patch \
+  --input ./ray-word-mixed-fixture/space-mixed.parquet --output ./ray-minhash-retry-normal \
+  --tokenization space --object-store-mib 512 --pairs 3
+```
+
+The fault test explicitly enables a Ray task retry after a 1,024-row hashing task has sent bands. On 16,384 input rows, main reallocated the task’s UIDs and silently lost 256 of 4,096 exact-copy groups. The patch reused the exact same UIDs and exported all 4,096 expected records.
+
+The ordinary CPU Ray recipe processed 35,195 mixed-length records in three alternating pairs. Every export contained the same 17,503 complete records in the same observed Parquet read order. Median complete session time changed from 18.796 s to 19.378 s (+3.1%), including startup and shutdown. The MinHash stage, including intermediate I/O, changed from 6.774 s to 8.978 s. Median sampled process-tree peak was 4230.3 MiB and 4140.6 MiB, with 2 missed samples across all six sessions.
+
+The performance replay uses the original test revision. The subsequent fixture change places temporary test checkpoints under the shared repository checkout for multi-container CI. Measurements cover CPU execution. Native cuDF execution remains to be validated.
+
+[Per-run results and checksums](results-ray-minhash-task-retry.json)
