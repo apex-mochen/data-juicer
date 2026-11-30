@@ -1679,3 +1679,52 @@ python ../benchmarks-checkout/benchmarks/document_minhash/benchmark_native_minha
 The focused tests passed on one Ray node and two Ray nodes on the same Windows host. The regression covers irregular bucket order, sparse slots, large integer UIDs, the empty table schema, and the number of actor resolutions.
 
 [Paired recipes, correctness counts, and RPC samples](results-ray-cpp-minhash-ordered-filter.json)
+
+
+### Verify native MinHash run isolation, retry, and filtering together
+
+The integration checkout combines run isolation from #1303, the committed-UID follow-up, and the packed partition bitmaps from #1304. The filter uses the union-find handles belonging to its run. The two independent PRs overlap in the filter implementation and tests. [Integration commit](https://github.com/apex-mochen/data-juicer/commit/01e43ba5f1db14c730c1718bd0be4fac54cbb52f)
+
+The fault fixture contains 2,048 distinct documents. Each uses two whitespace variants with two copies per variant. The first native MinHash stage retains 4,096 variants. Data-Juicer's whitespace mapper makes the variants identical within each document, so the final exact-copy oracle has 2,048 records. The harness retries the same 1,024-row hash batch after its bands are sent, permutes rows at the second checkpoint read, and exports the first stage again after the second stage finishes.
+
+Run each command from its own checkout with that revision's native extensions built.
+
+```bash
+# Run isolation, 12ddb99
+python ../benchmarks-checkout/benchmarks/document_minhash/replay_native_minhash_integrated.py ./native-legacy --expect legacy
+
+# Run isolation plus committed UIDs, 656dd77
+python ../benchmarks-checkout/benchmarks/document_minhash/replay_native_minhash_integrated.py ./native-committed --expect uid_only
+
+# Integrated code, 01e43ba
+python ../benchmarks-checkout/benchmarks/document_minhash/replay_native_minhash_integrated.py ./native-combined --expect integrated
+```
+
+| Code under test | Reused all 1,024 UIDs | Late first-stage export | Second-stage export | Missing final records |
+| --- | --- | ---: | ---: | ---: |
+| Run isolation | No | 4,096 correct | 1,536 | 884 |
+| Run isolation and committed UIDs | Yes | 4,096 correct | 2,048 | 496 |
+| All three changes | Yes | 4,096 correct | 2,048 correct | 0 |
+
+In the public Ray recipe benchmark, all twelve no-fault runs read the same 32,768 wide records and exported all 8,192 expected complete records. The wall clock includes Ray startup and shutdown. Use `--before` with the run-isolation checkout for the first comparison and the committed-UID checkout for the second.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_cpp_minhash_isolation.py \
+  --before ../cpp-minhash-isolated-runs --after ../native-minhash-integrated \
+  --output ./native-integration-wide --documents 8192 --pairs 3 --cpus 8 \
+  --attachment-bytes 4096 --chained-only
+
+python benchmarks/document_minhash/benchmark_ray_cpp_minhash_isolation.py \
+  --before ../cpp-minhash-committed-uids --after ../native-minhash-integrated \
+  --output ./native-integration-bitmap --documents 8192 --pairs 3 --cpus 8 \
+  --attachment-bytes 4096 --chained-only
+```
+
+| Comparison | Baseline median | Integrated median | Paired wall-time changes |
+| --- | ---: | ---: | --- |
+| Add committed UIDs and packed bitmaps to #1303 | 16.754 s | 17.472 s | +0.903, +1.087, +0.718 s |
+| Add packed bitmaps with committed UIDs in both arms | 17.551 s | 17.775 s | +1.341, −0.051, −2.354 s |
+
+The combined changes increased median full-session wall time by 4.3% relative to #1303 in the first comparison. With committed UIDs in both arms, adding the bitmap filter produced changes in both directions across the pairs. The integrated branch passed five native tests on one Ray node and five on two Ray nodes on the same Windows host.
+
+[Fault counts, input checksums, phase timings, and paired results](results-ray-cpp-minhash-integrated.json)

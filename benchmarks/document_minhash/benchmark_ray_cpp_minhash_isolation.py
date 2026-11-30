@@ -180,7 +180,9 @@ def main(args):
         "standalone": {"before": [], "after": []},
         "chained": {"before": [], "after": []},
     }
-    modes = [("standalone", False)]
+    modes = []
+    if not args.chained_only:
+        modes.append(("standalone", False))
     if not args.standalone_only:
         modes.append(("chained", True))
     for mode, chained in modes:
@@ -200,9 +202,10 @@ def main(args):
                     raise RuntimeError(f"Candidate hit an actor name collision. See {work}.")
                 print(mode, pair, arm, json.dumps(result), flush=True)
                 report[mode][arm].append(result)
-    report["standalone_median_seconds"] = {
-        arm: median(run["seconds"] for run in report["standalone"][arm]) for arm in arms
-    }
+    if report["standalone"]["after"]:
+        report["standalone_median_seconds"] = {
+            arm: median(run["seconds"] for run in report["standalone"][arm]) for arm in arms
+        }
     if report["chained"]["after"]:
         report["chained_median_candidate_seconds"] = median(run["seconds"] for run in report["chained"]["after"])
     (args.output / "benchmark.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
@@ -216,7 +219,9 @@ if __name__ == "__main__":
     parser.add_argument("--pairs", type=int, default=3)
     parser.add_argument("--cpus", type=int, default=8)
     parser.add_argument("--attachment-bytes", type=int, default=0)
-    parser.add_argument("--standalone-only", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--standalone-only", action="store_true")
+    mode.add_argument("--chained-only", action="store_true")
     parser.add_argument("--shuffle-checkpoint-rows", action="store_true")
     parser.add_argument(
         "--extra-pythonpath",
