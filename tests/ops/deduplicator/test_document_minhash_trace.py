@@ -3,6 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+import pyarrow as pa
 from datasets import Dataset
 
 from data_juicer.core.data.dj_dataset import NestedDataset
@@ -59,6 +60,27 @@ class DocumentMinhashTraceTest(unittest.TestCase):
         self.assertEqual(list(limited_output["id"]), [2, 4, 5])
         self.assertEqual(list(limited_trace), [2])
         self.assertEqual([row["id"] for row in limited_trace[2]], [2, 0])
+
+    def test_uid_trace_resolves_sampled_unsigned_representatives(self):
+        offset = 1 << 63
+        uids = pa.array([offset + value for value in (10, 2, 3, 11, 12, 4, 1)], type=pa.uint64())
+        dataset = NestedDataset(
+            Dataset(
+                pa.table(
+                    {
+                        "id": list(range(len(uids))),
+                        HashKeys.minhash: [[band] for band in (b"a", b"b", b"a", b"b", b"c", b"c", b"d")],
+                        HashKeys.uid: uids,
+                    }
+                )
+            )
+        )
+        op = DocumentMinhashDeduplicatorWithUid(num_permutations=4, num_bands=1, num_rows_per_band=4)
+        retained, limited = op.process(dataset, show_num=2)
+        _, complete = op.process(dataset, show_num=3)
+        self.assertEqual(list(retained["id"]), [1, 2, 5, 6])
+        self.assertEqual([[row["id"] for row in rows] for rows in limited.values()], [[2, 0], [1, 3]])
+        self.assertEqual([[row["id"] for row in rows] for rows in complete.values()], [[2, 0], [1, 3], [5, 4]])
 
     def test_survivor_selection_leaves_singletons_outside_union_find(self):
         dataset = indexed_dataset()
