@@ -341,10 +341,15 @@ class DocumentMinhashDeduplicator(Deduplicator):
                     if row_id != previous_row_id:
                         union_find.union(row_id, previous_row_id)
                 else:
+                    last_joined = row_id
                     for band_hash, table in zip(hashes, tables):
                         first = table.setdefault(band_hash, row_id)
-                        if first != row_id:
+                        # Several bands can point to the same earlier row.
+                        # Keep every band lookup and link that row only once
+                        # while it remains the most recent collision target.
+                        if first != row_id and first != last_joined:
                             union_find.union(row_id, first)
+                            last_joined = first
                 previous_hashes = signature
                 previous_row_id = row_id
 
