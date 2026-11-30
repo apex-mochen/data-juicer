@@ -2073,3 +2073,33 @@ python benchmarks/document_minhash/benchmark_standalone_minhash_signature_cache.
 ```
 
 [Per-run timings, cache layouts, and output audit](results-standalone-minhash-signature-cache.json)
+
+### Stream standalone MinHash duplicate traces
+
+A standard duplicate trace exports one pair per sampled group. The streamed path reads only the two rows used by each pair and serializes up to 128 pairs per JSONL write. Direct `process()` callers still receive the sampled groups. The trace writer publishes the file after all batches have been written.
+
+The comparison uses a [control](https://github.com/apex-mochen/data-juicer/commit/0c5ba78ed8880aa51ebfa1f68b3a2bfa71f9643b) combining #1283 and the earlier #1309 head, and the [same checkout with streaming](https://github.com/apex-mochen/data-juicer/commit/5661cf765804bd92db38bb1eaf16aaa467c099fe). The wide workload uses 6,144 source documents copied eight times consecutively with an 8 KiB ASCII metadata field. Each run starts with its own Arrow cache directory. The UID workload uses 49,152 source documents copied four times with sparse descending UIDs and disables operator caching. Both cases run the public standalone CLI with two workers, three alternating A/B pairs, and full trace export on the pinned multilingual corpus.
+
+Time runs from startup through shutdown. The trace phase starts when the collision scan reports its group count and ends when retained dataset export begins. Its peak RSS sums sampled process-tree working sets across selection, trace materialization, and trace writing.
+
+| Workload | Median CLI wall time | Median peak process-tree RSS | Median trace-phase peak RSS | Retained rows / pairs |
+| --- | ---: | ---: | ---: | ---: |
+| 49,152 rows with an 8 KiB metadata field | 8.194 → 7.490 s | 2,283 → 1,122 MiB | 2,283 → 823 MiB | 6,101 / 6,101 |
+| 196,608 rows with descending UIDs | 14.648 → 13.071 s | 956 → 936 MiB | 956 → 779 MiB | 46,174 / 46,174 |
+
+Median throughput increased 9.4% and 12.1% respectively. The wide workload's median trace phase took 1.187 → 0.697 s. Both exports were byte-identical in every pair. The earlier wide pilot shared the Arrow signature cache across runs. The table uses the rerun with six separate cache directories.
+
+```powershell
+python benchmarks/document_minhash/benchmark_standalone_minhash_trace.py `
+  --before ../standalone-stream-control --after ../standalone-stream-candidate `
+  --source ./multilingual.parquet --output ./stream-wide `
+  --documents 6144 --copies 8 --payload-bytes 8192 --use-cache --workers 2 --pairs 3
+python benchmarks/document_minhash/benchmark_standalone_minhash_trace.py `
+  --before ../standalone-stream-control --after ../standalone-stream-candidate `
+  --source ./multilingual.parquet --output ./stream-uid `
+  --documents 49152 --copies 4 --with-uid --workers 2 --pairs 3
+```
+
+For the standalone confirmation, use `7bde1d7` and `40964ba` as the control and candidate, respectively. Run `--documents 16384 --copies 4 --workers 2 --pairs 1` with a fresh output directory. That pair took 22.664 → 22.320 s. Trace-phase peak RSS was 933 → 889 MiB, and whole-job peak RSS was 1,496 → 1,519 MiB. The outputs contained 16,004 identical retained records and trace pairs.
+
+The [three-patch checkout](https://github.com/apex-mochen/data-juicer/commit/ecbcd7a40b21aa2ef8326036bdb73c9445179777) also integrates #1310. The merge resolved the overlapping collision and trace preparation code, and all 63 focused tests passed on that checkout. [Measurements and export audit](results-standalone-minhash-streamed-trace.json)

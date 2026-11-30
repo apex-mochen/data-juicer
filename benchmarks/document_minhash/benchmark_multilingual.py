@@ -104,6 +104,8 @@ def run(
     tokenization="character",
     operator="document_minhash_deduplicator",
     trace_num=10**12,
+    measure_trace_rss=False,
+    cache_directory=None,
 ):
     job.mkdir()
     destination = job / "retained.jsonl"
@@ -143,11 +145,12 @@ def run(
     environment = {
         **os.environ,
         "PYTHONPATH": os.pathsep.join(str(path) for path in [*extra_pythonpath, checkout]),
-        "HF_DATASETS_CACHE": str(job.parent / "reader-cache"),
+        "HF_DATASETS_CACHE": str(cache_directory or job.parent / "reader-cache"),
     }
     log_path = job / "cli.log"
     peak = 0
     missed_samples = 0
+    rss_samples = []
     command = [sys.executable, "tools/process_data.py", "--config", str(recipe)]
     with log_path.open("wb") as log:
         started = perf_counter()
@@ -169,11 +172,13 @@ def run(
                 sleep(0.05)
                 continue
             peak = max(peak, rss)
+            if measure_trace_rss:
+                rss_samples.append((datetime.now(), rss))
             sleep(0.05)
         seconds = perf_counter() - started
         if child.returncode:
             raise RuntimeError(f"{job.name} exited {child.returncode}. See {log_path}.")
-    return {
+    result = {
         "seconds": seconds,
         "rows_per_second": row_count / seconds,
         "peak_process_tree_rss_mib": peak / 2**20,
@@ -182,6 +187,17 @@ def run(
         "retained": digest(destination),
         "trace": digest(job / f"trace/duplicate-{operator}.jsonl"),
     }
+    if measure_trace_rss:
+        lines = log_path.read_text(encoding="utf-8", errors="replace").splitlines()
+        clustered = next(
+            line[:23] for line in lines if "clusters that includes multiple near-duplicate samples" in line
+        )
+        export = next(line[:23] for line in lines if "Exporting dataset to disk..." in line)
+        start, end = map(datetime.fromisoformat, (clustered, export))
+        phase = [rss for timestamp, rss in rss_samples if start <= timestamp < end]
+        result["peak_trace_rss_mib"] = max(phase) / 2**20 if phase else None
+        result["after_collision_through_trace_seconds"] = (end - start).total_seconds()
+    return result
 
 
 def benchmark(args):

@@ -13,7 +13,7 @@ import pyarrow.parquet as pq
 from benchmark_multilingual import digest, prepare, read_corpora, run
 
 
-def input_for_benchmark(path, output, documents, copies, with_uid):
+def input_for_benchmark(path, output, documents, copies, with_uid, payload_bytes=0):
     source = pq.read_table(path, columns=["id", "domain", "text"])
     positions = []
     seen = set()
@@ -27,6 +27,9 @@ def input_for_benchmark(path, output, documents, copies, with_uid):
     if len(positions) != documents:
         raise ValueError(f"Found {len(positions)} distinct texts, expected {documents}")
     rows = source.take(pa.array(np.repeat(positions, copies)))
+    if payload_bytes:
+        payload = pa.array([key.ljust(payload_bytes, "_") for key in rows["id"].to_pylist()])
+        rows = rows.append_column("raw_metadata", payload)
     if with_uid:
         # A descending, sparse UID namespace puts cluster representatives
         # after their earlier copies and exercises int64 values above 2**32.
@@ -46,7 +49,7 @@ def main(args):
         corpus_dir = output / "corpus"
         corpus_dir.mkdir()
         corpus, _ = prepare(corpus_dir, raw, divisor=1)
-    row_count = input_for_benchmark(corpus, source, args.documents, args.copies, args.with_uid)
+    row_count = input_for_benchmark(corpus, source, args.documents, args.copies, args.with_uid, args.payload_bytes)
     operator = "document_minhash_deduplicator_with_uid" if args.with_uid else "document_minhash_deduplicator"
     checkouts = {"before": args.before}
     if args.after:
@@ -59,6 +62,8 @@ def main(args):
         "copies": args.copies,
         "input_rows": row_count,
         "workers": args.workers,
+        "payload_bytes_per_row": args.payload_bytes,
+        "use_cache": args.use_cache,
         "revisions": {
             arm: subprocess.check_output(["git", "-C", str(checkout), "rev-parse", "HEAD"], text=True).strip()
             for arm, checkout in checkouts.items()
@@ -68,8 +73,18 @@ def main(args):
     fingerprints = None
     for pair in range(args.pairs):
         for arm in checkouts if pair % 2 == 0 else reversed(checkouts):
+            job = output / f"pair-{pair}-{arm}"
             result = run(
-                checkouts[arm], source, output / f"pair-{pair}-{arm}", args.workers, row_count, [], operator=operator
+                checkouts[arm],
+                source,
+                job,
+                args.workers,
+                row_count,
+                [],
+                operator=operator,
+                use_cache=args.use_cache,
+                measure_trace_rss=True,
+                cache_directory=job / "reader-cache" if args.use_cache else None,
             )
             lines = (
                 (output / f"pair-{pair}-{arm}" / "cli.log").read_text(encoding="utf-8", errors="replace").splitlines()
@@ -101,9 +116,12 @@ def main(args):
         "trace_sampling_and_selection_seconds",
         "trace_and_cleanup_seconds",
         "dataset_export_seconds",
+        "peak_trace_rss_mib",
+        "after_collision_through_trace_seconds",
     )
     report["medians"] = {
-        arm: {key: median(run[key] for run in runs) for key in keys} for arm, runs in report["runs"].items()
+        arm: {key: median(run[key] for run in runs) for key in keys if all(run[key] is not None for run in runs)}
+        for arm, runs in report["runs"].items()
     }
     (output / "benchmark.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print("medians", report["medians"], flush=True)
@@ -118,11 +136,15 @@ if __name__ == "__main__":
     parser.add_argument("--documents", type=int, default=16384)
     parser.add_argument("--copies", type=int, default=4)
     parser.add_argument("--with-uid", action="store_true")
+    parser.add_argument("--use-cache", action="store_true")
+    parser.add_argument("--payload-bytes", type=int, default=0)
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--pairs", type=int, default=3)
     args = parser.parse_args()
     if min(args.documents, args.copies, args.workers, args.pairs) < 1:
         parser.error("Document, copy, worker, and pair counts must be positive")
+    if args.payload_bytes < 0:
+        parser.error("Payload bytes must be nonnegative")
     raw_sources = (args.qqp, args.gsm8k, args.paws_x)
     if args.source is None and not all(raw_sources):
         parser.error("Provide --source or the three inputs --qqp, --gsm8k, and --paws-x")
