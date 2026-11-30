@@ -32,6 +32,7 @@ MAX_HASH = np.uint64((1 << 32) - 1)
 _MINHASH_PERMUTATION_BLOCK_BYTES = 8 * 1024 * 1024
 _MINHASH_COLLISION_BATCH_ROWS = 10000
 _MINHASH_MIN_ARROW_CHUNK_ROWS = 32
+_MINHASH_BINARY_OFFSET_LIMIT = np.iinfo(np.int32).max
 
 
 def sha1_hash32(data):
@@ -360,7 +361,13 @@ class DocumentMinhashDeduplicator(Deduplicator):
         for band in tqdm(range(self.num_bands), dynamic_ncols=True, desc="Checking MinHash bands..."):
             # Hold one band's dictionary at a time. Band order can change
             # the union sequence, but each component still keeps its minimum.
-            encoded = pc.dictionary_encode(pc.list_element(minhashes, band).combine_chunks(), null_encoding="encode")
+            values = pc.list_element(minhashes, band)
+            # A single band's values can exceed the binary offset range even
+            # when every input chunk fits. Widen offsets before combining it.
+            if values.nbytes > _MINHASH_BINARY_OFFSET_LIMIT:
+                values = values.cast(pa.large_binary())
+            encoded = pc.dictionary_encode(values.combine_chunks(), null_encoding="encode")
+            del values
             distinct = len(encoded.dictionary)
             codes = encoded.indices.to_numpy()
             del encoded
