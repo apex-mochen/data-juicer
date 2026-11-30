@@ -154,7 +154,7 @@ def main(args):
         race_cache = args.output / f"concurrent-{pair}-cache"
         with ThreadPoolExecutor(max_workers=2) as executor:
             pending = {
-                label: executor.submit(run_job, label, "candidate", "normalized", race_cache)
+                label: executor.submit(run_job, label, args.concurrent_checkout, "normalized", race_cache)
                 for label in (f"concurrent-{pair}-first", f"concurrent-{pair}-second")
             }
             for label, future in pending.items():
@@ -192,6 +192,7 @@ if __name__ == "__main__":
     parser.add_argument("--documents", type=int, default=4096)
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--concurrent-pairs", type=int, default=3)
+    parser.add_argument("--concurrent-checkout", choices=("candidate", "combined"), default="candidate")
     options = parser.parse_args()
     if min(options.documents, options.workers, options.concurrent_pairs) < 1:
         parser.error("Provide positive document, worker, and concurrent pair counts")
