@@ -103,6 +103,7 @@ def run(
     use_cache=False,
     tokenization="character",
     operator="document_minhash_deduplicator",
+    trace_num=10**12,
 ):
     job.mkdir()
     destination = job / "retained.jsonl"
@@ -121,7 +122,7 @@ def run(
                 "use_cache": use_cache,
                 "cache_compress": None,
                 "open_tracer": True,
-                "trace_num": 10**12,
+                "trace_num": trace_num,
                 "process": [
                     {
                         operator: {

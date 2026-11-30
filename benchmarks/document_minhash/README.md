@@ -2047,3 +2047,29 @@ To audit the group count with complete tracing, run the 196,608-row `--with-uid`
 The control logged 101,100 groups on this workload. The candidate logged 46,174, matching the 46,174 distinct representatives independently counted in both trace files. The retained and trace exports matched byte for byte. This count audit ran one pair. Its sampled peak RSS was 1,005.4 → 934.4 MiB and wall time was 13.055 → 13.979 seconds.
 
 [Per-run timings, memory samples summarized by phase, and group count audit](results-standalone-minhash-band-lifetime.json)
+
+### Validate the standalone MinHash changes on Ubuntu
+
+[The Ubuntu workflow template](standalone-minhash-linux.yml) pins the original #1283, #1309, and #1310 comparison checkouts. It runs the integrated unit tests, verifies the three raw data digests, and exports JSON metrics for the three public CLI comparisons. It uploads the measurement summaries only. The workflow uses `ubuntu-24.04` and needs the normal GitHub Actions permission to create or update workflow files. The attempted fork push was rejected because the credential lacked `workflow` scope. YAML parsing and shell syntax checks passed locally.
+
+### Cache MinHash signatures without copying other columns
+
+This comparison starts from the [#1283 control](https://github.com/apex-mochen/data-juicer/commit/1de35016e731c62790dfd1572c9691324db7b038) after merging the upstream CPU model cleanup change. Both versions batch signatures and keep the existing sampling and cluster algorithms. The [candidate](https://github.com/apex-mochen/data-juicer/commit/38cdda45e5918b1eaef3aee86167cbd45c1d2ba3) projects the text column for hashing, writes only the signatures to the Arrow cache and appends that column using the existing input buffers. It uses this path for uncompressed, cache-enabled, disk-backed datasets with the default format and physical row ordering, where the original Arrow buffers exceed the size of the raw band signatures. Other inputs continue through the original batch map.
+
+Use the first 16,384 records from the pinned multilingual corpus. The wide case appends a deterministic 16 KiB ASCII metadata field per record. The narrow case uses the source columns. Both arms export the retained rows and a trace capped at 32 groups. Each cold run uses separate directories, then the warm run starts a fresh CLI process with the same dataset cache and a different work directory. The runner checks output and trace fingerprints and reads the Arrow cache schemas and file sizes.
+
+| Input | Median cold CLI | Median warm CLI | Median cold peak RSS | Signature cache size |
+| --- | ---: | ---: | ---: | ---: |
+| 16 KiB passthrough field | 8.856 → 8.597 s | 5.109 → 5.130 s | 1,518.8 → 1,251.9 MiB | 289.72 → 17.53 MB |
+| Source columns | 7.164 → 6.962 s | 3.932 → 3.908 s | 901.2 → 901.2 MiB | 21.21 → 21.21 MB |
+
+Each cell compares three alternating A/B pairs with two workers on Windows. Both cases produced 15,928 retained rows and 32 trace records. The complete retained data and trace JSONL were byte-identical across all twelve sessions per case. The wide case used 94.0% less signature cache space and 17.6% less cold peak RSS, with 3.0% higher median cold throughput. Its warm median was 0.4% slower. Both narrow arms used the same cache schema. The standalone CI runner collected and passed the 14 hash-streaming tests.
+
+```powershell
+python benchmarks/document_minhash/benchmark_standalone_minhash_signature_cache.py `
+  --source ./multilingual.parquet --output ./minhash-signature-cache `
+  --before ../standalone-signature-cache-control --after ../standalone-signature-columns `
+  --rows 16384 --payload-bytes 16384 --workers 2 --pairs 3
+```
+
+[Per-run timings, cache layouts, and output audit](results-standalone-minhash-signature-cache.json)

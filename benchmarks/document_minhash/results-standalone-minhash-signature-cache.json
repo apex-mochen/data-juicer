@@ -1,0 +1,1012 @@
+{
+  "source_sha256": "5e48b32f3e70f21c021340d06ce8fdb40079026bb0786ca19ae125f298b56acb",
+  "rows": 16384,
+  "workers": 2,
+  "trace_budget": 32,
+  "revisions": {
+    "before": "1de35016e731c62790dfd1572c9691324db7b038",
+    "after": "38cdda45e5918b1eaef3aee86167cbd45c1d2ba3"
+  },
+  "workloads": {
+    "wide": {
+      "input_sha256": "6d09014ed32c695def6b7bd18d2637060cdc23c2ffcef7bc048031f4097197c9",
+      "payload_bytes_per_row": 16384,
+      "runs": {
+        "before": [
+          {
+            "pair": 0,
+            "cache_state": "cold",
+            "seconds": 8.856226400006562,
+            "rows_per_second": 1849.9978726817394,
+            "peak_process_tree_rss_mib": 1516.59765625,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 3.293,
+            "clustering_and_sampling_seconds": 0.059,
+            "trace_and_cleanup_seconds": 0.011,
+            "dataset_export_seconds": 1.313,
+            "retained": {
+              "sha256": "b3995dcdadf379b6b922144559e6c3ad1460a6ac1d14929436cea39a52b28171",
+              "lines": 15928,
+              "bytes": 265260013
+            },
+            "trace": {
+              "sha256": "c576c3bb98619408f892b4a4b0ad32343397e90d8e88cac0be0c929d889c9408",
+              "lines": 32,
+              "bytes": 1066903
+            },
+            "cache_bytes": 289719280,
+            "cache_schemas": [
+              [
+                "id",
+                "domain",
+                "text",
+                "raw_metadata",
+                "__dj__minhash"
+              ],
+              [
+                "id",
+                "domain",
+                "text",
+                "raw_metadata",
+                "__dj__minhash"
+              ]
+            ],
+            "dataset_load_seconds": 1.484
+          },
+          {
+            "pair": 0,
+            "cache_state": "warm",
+            "seconds": 5.109084700001404,
+            "rows_per_second": 3206.836637489196,
+            "peak_process_tree_rss_mib": 696.5234375,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 0.03,
+            "clustering_and_sampling_seconds": 0.061,
+            "trace_and_cleanup_seconds": 0.012,
+            "dataset_export_seconds": 1.228,
+            "retained": {
+              "sha256": "b3995dcdadf379b6b922144559e6c3ad1460a6ac1d14929436cea39a52b28171",
+              "lines": 15928,
+              "bytes": 265260013
+            },
+            "trace": {
+              "sha256": "c576c3bb98619408f892b4a4b0ad32343397e90d8e88cac0be0c929d889c9408",
+              "lines": 32,
+              "bytes": 1066903
+            },
+            "cache_bytes": 289719280,
+            "cache_schemas": [
+              [
+                "id",
+                "domain",
+                "text",
+                "raw_metadata",
+                "__dj__minhash"
+              ],
+              [
+                "id",
+                "domain",
+                "text",
+                "raw_metadata",
+                "__dj__minhash"
+              ]
+            ],
+            "dataset_load_seconds": 1.093
+          },
+          {
+            "pair": 1,
+            "cache_state": "cold",
+            "seconds": 8.560299900127575,
+            "rows_per_second": 1913.9516361752499,
+            "peak_process_tree_rss_mib": 1518.77734375,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 3.215,
+            "clustering_and_sampling_seconds": 0.062,
+            "trace_and_cleanup_seconds": 0.014,
+            "dataset_export_seconds": 1.284,
+            "retained": {
+              "sha256": "b3995dcdadf379b6b922144559e6c3ad1460a6ac1d14929436cea39a52b28171",
+              "lines": 15928,
+              "bytes": 265260013
+            },
+            "trace": {
+              "sha256": "c576c3bb98619408f892b4a4b0ad32343397e90d8e88cac0be0c929d889c9408",
+              "lines": 32,
+              "bytes": 1066903
+            },
+            "cache_bytes": 289719280,
+            "cache_schemas": [
+              [
+                "id",
+                "domain",
+                "text",
+                "raw_metadata",
+                "__dj__minhash"
+              ],
+              [
+                "id",
+                "domain",
+                "text",
+                "raw_metadata",
+                "__dj__minhash"
+              ]
+            ],
+            "dataset_load_seconds": 1.261
+          },
+          {
+            "pair": 1,
+            "cache_state": "warm",
+            "seconds": 5.051413899986073,
+            "rows_per_second": 3243.448334345592,
+            "peak_process_tree_rss_mib": 697.03515625,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 0.029,
+            "clustering_and_sampling_seconds": 0.062,
+            "trace_and_cleanup_seconds": 0.012,
+            "dataset_export_seconds": 1.218,
+            "retained": {
+              "sha256": "b3995dcdadf379b6b922144559e6c3ad1460a6ac1d14929436cea39a52b28171",
+              "lines": 15928,
+              "bytes": 265260013
+            },
+            "trace": {
+              "sha256": "c576c3bb98619408f892b4a4b0ad32343397e90d8e88cac0be0c929d889c9408",
+              "lines": 32,
+              "bytes": 1066903
+            },
+            "cache_bytes": 289719280,
+            "cache_schemas": [
+              [
+                "id",
+                "domain",
+                "text",
+                "raw_metadata",
+                "__dj__minhash"
+              ],
+              [
+                "id",
+                "domain",
+                "text",
+                "raw_metadata",
+                "__dj__minhash"
+              ]
+            ],
+            "dataset_load_seconds": 1.087
+          },
+          {
+            "pair": 2,
+            "cache_state": "cold",
+            "seconds": 9.502954200142995,
+            "rows_per_second": 1724.0954396847944,
+            "peak_process_tree_rss_mib": 1519.796875,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 3.252,
+            "clustering_and_sampling_seconds": 0.066,
+            "trace_and_cleanup_seconds": 0.012,
+            "dataset_export_seconds": 1.378,
+            "retained": {
+              "sha256": "b3995dcdadf379b6b922144559e6c3ad1460a6ac1d14929436cea39a52b28171",
+              "lines": 15928,
+              "bytes": 265260013
+            },
+            "trace": {
+              "sha256": "c576c3bb98619408f892b4a4b0ad32343397e90d8e88cac0be0c929d889c9408",
+              "lines": 32,
+              "bytes": 1066903
+            },
+            "cache_bytes": 289719280,
+            "cache_schemas": [
+              [
+                "id",
+                "domain",
+                "text",
+                "raw_metadata",
+                "__dj__minhash"
+              ],
+              [
+                "id",
+                "domain",
+                "text",
+                "raw_metadata",
+                "__dj__minhash"
+              ]
+            ],
+            "dataset_load_seconds": 2.123
+          },
+          {
+            "pair": 2,
+            "cache_state": "warm",
+            "seconds": 5.151667699916288,
+            "rows_per_second": 3180.3293524281917,
+            "peak_process_tree_rss_mib": 696.921875,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 0.029,
+            "clustering_and_sampling_seconds": 0.058,
+            "trace_and_cleanup_seconds": 0.012,
+            "dataset_export_seconds": 1.286,
+            "retained": {
+              "sha256": "b3995dcdadf379b6b922144559e6c3ad1460a6ac1d14929436cea39a52b28171",
+              "lines": 15928,
+              "bytes": 265260013
+            },
+            "trace": {
+              "sha256": "c576c3bb98619408f892b4a4b0ad32343397e90d8e88cac0be0c929d889c9408",
+              "lines": 32,
+              "bytes": 1066903
+            },
+            "cache_bytes": 289719280,
+            "cache_schemas": [
+              [
+                "id",
+                "domain",
+                "text",
+                "raw_metadata",
+                "__dj__minhash"
+              ],
+              [
+                "id",
+                "domain",
+                "text",
+                "raw_metadata",
+                "__dj__minhash"
+              ]
+            ],
+            "dataset_load_seconds": 1.062
+          }
+        ],
+        "after": [
+          {
+            "pair": 0,
+            "cache_state": "cold",
+            "seconds": 8.862370500108227,
+            "rows_per_second": 1848.7153070163247,
+            "peak_process_tree_rss_mib": 1251.3359375,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 3.154,
+            "clustering_and_sampling_seconds": 0.059,
+            "trace_and_cleanup_seconds": 0.015,
+            "dataset_export_seconds": 1.322,
+            "retained": {
+              "sha256": "b3995dcdadf379b6b922144559e6c3ad1460a6ac1d14929436cea39a52b28171",
+              "lines": 15928,
+              "bytes": 265260013
+            },
+            "trace": {
+              "sha256": "c576c3bb98619408f892b4a4b0ad32343397e90d8e88cac0be0c929d889c9408",
+              "lines": 32,
+              "bytes": 1066903
+            },
+            "cache_bytes": 17527584,
+            "cache_schemas": [
+              [
+                "__dj__minhash"
+              ],
+              [
+                "__dj__minhash"
+              ]
+            ],
+            "dataset_load_seconds": 1.579
+          },
+          {
+            "pair": 0,
+            "cache_state": "warm",
+            "seconds": 5.130412200000137,
+            "rows_per_second": 3193.5055822609265,
+            "peak_process_tree_rss_mib": 679.4453125,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 0.013,
+            "clustering_and_sampling_seconds": 0.057,
+            "trace_and_cleanup_seconds": 0.014,
+            "dataset_export_seconds": 1.257,
+            "retained": {
+              "sha256": "b3995dcdadf379b6b922144559e6c3ad1460a6ac1d14929436cea39a52b28171",
+              "lines": 15928,
+              "bytes": 265260013
+            },
+            "trace": {
+              "sha256": "c576c3bb98619408f892b4a4b0ad32343397e90d8e88cac0be0c929d889c9408",
+              "lines": 32,
+              "bytes": 1066903
+            },
+            "cache_bytes": 17527584,
+            "cache_schemas": [
+              [
+                "__dj__minhash"
+              ],
+              [
+                "__dj__minhash"
+              ]
+            ],
+            "dataset_load_seconds": 1.083
+          },
+          {
+            "pair": 1,
+            "cache_state": "cold",
+            "seconds": 8.597451800014824,
+            "rows_per_second": 1905.6809367598607,
+            "peak_process_tree_rss_mib": 1251.91015625,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 3.213,
+            "clustering_and_sampling_seconds": 0.062,
+            "trace_and_cleanup_seconds": 0.012,
+            "dataset_export_seconds": 1.322,
+            "retained": {
+              "sha256": "b3995dcdadf379b6b922144559e6c3ad1460a6ac1d14929436cea39a52b28171",
+              "lines": 15928,
+              "bytes": 265260013
+            },
+            "trace": {
+              "sha256": "c576c3bb98619408f892b4a4b0ad32343397e90d8e88cac0be0c929d889c9408",
+              "lines": 32,
+              "bytes": 1066903
+            },
+            "cache_bytes": 17527584,
+            "cache_schemas": [
+              [
+                "__dj__minhash"
+              ],
+              [
+                "__dj__minhash"
+              ]
+            ],
+            "dataset_load_seconds": 1.267
+          },
+          {
+            "pair": 1,
+            "cache_state": "warm",
+            "seconds": 6.039571900153533,
+            "rows_per_second": 2712.775056057119,
+            "peak_process_tree_rss_mib": 678.96484375,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 0.013,
+            "clustering_and_sampling_seconds": 0.061,
+            "trace_and_cleanup_seconds": 0.013,
+            "dataset_export_seconds": 1.277,
+            "retained": {
+              "sha256": "b3995dcdadf379b6b922144559e6c3ad1460a6ac1d14929436cea39a52b28171",
+              "lines": 15928,
+              "bytes": 265260013
+            },
+            "trace": {
+              "sha256": "c576c3bb98619408f892b4a4b0ad32343397e90d8e88cac0be0c929d889c9408",
+              "lines": 32,
+              "bytes": 1066903
+            },
+            "cache_bytes": 17527584,
+            "cache_schemas": [
+              [
+                "__dj__minhash"
+              ],
+              [
+                "__dj__minhash"
+              ]
+            ],
+            "dataset_load_seconds": 1.992
+          },
+          {
+            "pair": 2,
+            "cache_state": "cold",
+            "seconds": 8.42698340001516,
+            "rows_per_second": 1944.2307196155773,
+            "peak_process_tree_rss_mib": 1252.25,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 3.095,
+            "clustering_and_sampling_seconds": 0.06,
+            "trace_and_cleanup_seconds": 0.013,
+            "dataset_export_seconds": 1.269,
+            "retained": {
+              "sha256": "b3995dcdadf379b6b922144559e6c3ad1460a6ac1d14929436cea39a52b28171",
+              "lines": 15928,
+              "bytes": 265260013
+            },
+            "trace": {
+              "sha256": "c576c3bb98619408f892b4a4b0ad32343397e90d8e88cac0be0c929d889c9408",
+              "lines": 32,
+              "bytes": 1066903
+            },
+            "cache_bytes": 17527584,
+            "cache_schemas": [
+              [
+                "__dj__minhash"
+              ],
+              [
+                "__dj__minhash"
+              ]
+            ],
+            "dataset_load_seconds": 1.273
+          },
+          {
+            "pair": 2,
+            "cache_state": "warm",
+            "seconds": 5.080765800084919,
+            "rows_per_second": 3224.710731544871,
+            "peak_process_tree_rss_mib": 679.609375,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 0.012,
+            "clustering_and_sampling_seconds": 0.055,
+            "trace_and_cleanup_seconds": 0.012,
+            "dataset_export_seconds": 1.283,
+            "retained": {
+              "sha256": "b3995dcdadf379b6b922144559e6c3ad1460a6ac1d14929436cea39a52b28171",
+              "lines": 15928,
+              "bytes": 265260013
+            },
+            "trace": {
+              "sha256": "c576c3bb98619408f892b4a4b0ad32343397e90d8e88cac0be0c929d889c9408",
+              "lines": 32,
+              "bytes": 1066903
+            },
+            "cache_bytes": 17527584,
+            "cache_schemas": [
+              [
+                "__dj__minhash"
+              ],
+              [
+                "__dj__minhash"
+              ]
+            ],
+            "dataset_load_seconds": 1.06
+          }
+        ]
+      },
+      "cold_medians": {
+        "before": {
+          "seconds": 8.856226400006562,
+          "rows_per_second": 1849.9978726817394,
+          "peak_process_tree_rss_mib": 1518.77734375,
+          "before_clustering_seconds": 3.252,
+          "dataset_load_seconds": 1.484,
+          "cache_bytes": 289719280
+        },
+        "after": {
+          "seconds": 8.597451800014824,
+          "rows_per_second": 1905.6809367598607,
+          "peak_process_tree_rss_mib": 1251.91015625,
+          "before_clustering_seconds": 3.154,
+          "dataset_load_seconds": 1.273,
+          "cache_bytes": 17527584
+        }
+      },
+      "warm_medians": {
+        "before": {
+          "seconds": 5.109084700001404,
+          "rows_per_second": 3206.836637489196,
+          "peak_process_tree_rss_mib": 696.921875,
+          "before_clustering_seconds": 0.029,
+          "dataset_load_seconds": 1.087,
+          "cache_bytes": 289719280
+        },
+        "after": {
+          "seconds": 5.130412200000137,
+          "rows_per_second": 3193.5055822609265,
+          "peak_process_tree_rss_mib": 679.4453125,
+          "before_clustering_seconds": 0.013,
+          "dataset_load_seconds": 1.083,
+          "cache_bytes": 17527584
+        }
+      },
+      "audit": {
+        "full_sessions_export_verified": 12,
+        "cold_pairs": 3,
+        "warm_pairs": 3,
+        "retained_sha256": "b3995dcdadf379b6b922144559e6c3ad1460a6ac1d14929436cea39a52b28171",
+        "trace_sha256": "c576c3bb98619408f892b4a4b0ad32343397e90d8e88cac0be0c929d889c9408"
+      }
+    },
+    "narrow": {
+      "input_sha256": "9983a3865654041d11da7de22cea7b32be77f5cf6744d03b935d99acae8c6f66",
+      "payload_bytes_per_row": 0,
+      "runs": {
+        "before": [
+          {
+            "pair": 0,
+            "cache_state": "cold",
+            "seconds": 7.164041999960318,
+            "rows_per_second": 2286.977100370259,
+            "peak_process_tree_rss_mib": 902.08984375,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 3.044,
+            "clustering_and_sampling_seconds": 0.058,
+            "trace_and_cleanup_seconds": 0.006,
+            "dataset_export_seconds": 0.097,
+            "retained": {
+              "sha256": "364f5bdb1a4606aa39615d5417a670cef6b7d20ccede8e890adb36f145a5fae7",
+              "lines": 15928,
+              "bytes": 3977101
+            },
+            "trace": {
+              "sha256": "80f2dc70d5810b13bf8dd85d7c8993b7bd43639d25103a513f7a3b315b193fa6",
+              "lines": 32,
+              "bytes": 17175
+            },
+            "cache_bytes": 21208864,
+            "cache_schemas": [
+              [
+                "id",
+                "domain",
+                "text",
+                "__dj__minhash"
+              ],
+              [
+                "id",
+                "domain",
+                "text",
+                "__dj__minhash"
+              ]
+            ],
+            "dataset_load_seconds": 1.268
+          },
+          {
+            "pair": 0,
+            "cache_state": "warm",
+            "seconds": 5.055797499837354,
+            "rows_per_second": 3240.63612130966,
+            "peak_process_tree_rss_mib": 426.64453125,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 0.011,
+            "clustering_and_sampling_seconds": 0.055,
+            "trace_and_cleanup_seconds": 0.007,
+            "dataset_export_seconds": 0.096,
+            "retained": {
+              "sha256": "364f5bdb1a4606aa39615d5417a670cef6b7d20ccede8e890adb36f145a5fae7",
+              "lines": 15928,
+              "bytes": 3977101
+            },
+            "trace": {
+              "sha256": "80f2dc70d5810b13bf8dd85d7c8993b7bd43639d25103a513f7a3b315b193fa6",
+              "lines": 32,
+              "bytes": 17175
+            },
+            "cache_bytes": 21208864,
+            "cache_schemas": [
+              [
+                "id",
+                "domain",
+                "text",
+                "__dj__minhash"
+              ],
+              [
+                "id",
+                "domain",
+                "text",
+                "__dj__minhash"
+              ]
+            ],
+            "dataset_load_seconds": 2.277
+          },
+          {
+            "pair": 1,
+            "cache_state": "cold",
+            "seconds": 7.888457299908623,
+            "rows_per_second": 2076.958697639117,
+            "peak_process_tree_rss_mib": 901.23828125,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 3.119,
+            "clustering_and_sampling_seconds": 0.057,
+            "trace_and_cleanup_seconds": 0.007,
+            "dataset_export_seconds": 0.135,
+            "retained": {
+              "sha256": "364f5bdb1a4606aa39615d5417a670cef6b7d20ccede8e890adb36f145a5fae7",
+              "lines": 15928,
+              "bytes": 3977101
+            },
+            "trace": {
+              "sha256": "80f2dc70d5810b13bf8dd85d7c8993b7bd43639d25103a513f7a3b315b193fa6",
+              "lines": 32,
+              "bytes": 17175
+            },
+            "cache_bytes": 21208864,
+            "cache_schemas": [
+              [
+                "id",
+                "domain",
+                "text",
+                "__dj__minhash"
+              ],
+              [
+                "id",
+                "domain",
+                "text",
+                "__dj__minhash"
+              ]
+            ],
+            "dataset_load_seconds": 1.907
+          },
+          {
+            "pair": 1,
+            "cache_state": "warm",
+            "seconds": 3.900374000193551,
+            "rows_per_second": 4200.62281186034,
+            "peak_process_tree_rss_mib": 425.91796875,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 0.011,
+            "clustering_and_sampling_seconds": 0.063,
+            "trace_and_cleanup_seconds": 0.007,
+            "dataset_export_seconds": 0.103,
+            "retained": {
+              "sha256": "364f5bdb1a4606aa39615d5417a670cef6b7d20ccede8e890adb36f145a5fae7",
+              "lines": 15928,
+              "bytes": 3977101
+            },
+            "trace": {
+              "sha256": "80f2dc70d5810b13bf8dd85d7c8993b7bd43639d25103a513f7a3b315b193fa6",
+              "lines": 32,
+              "bytes": 17175
+            },
+            "cache_bytes": 21208864,
+            "cache_schemas": [
+              [
+                "id",
+                "domain",
+                "text",
+                "__dj__minhash"
+              ],
+              [
+                "id",
+                "domain",
+                "text",
+                "__dj__minhash"
+              ]
+            ],
+            "dataset_load_seconds": 1.074
+          },
+          {
+            "pair": 2,
+            "cache_state": "cold",
+            "seconds": 7.0475689000450075,
+            "rows_per_second": 2324.773298760565,
+            "peak_process_tree_rss_mib": 900.44921875,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 3.065,
+            "clustering_and_sampling_seconds": 0.056,
+            "trace_and_cleanup_seconds": 0.006,
+            "dataset_export_seconds": 0.137,
+            "retained": {
+              "sha256": "364f5bdb1a4606aa39615d5417a670cef6b7d20ccede8e890adb36f145a5fae7",
+              "lines": 15928,
+              "bytes": 3977101
+            },
+            "trace": {
+              "sha256": "80f2dc70d5810b13bf8dd85d7c8993b7bd43639d25103a513f7a3b315b193fa6",
+              "lines": 32,
+              "bytes": 17175
+            },
+            "cache_bytes": 21208864,
+            "cache_schemas": [
+              [
+                "id",
+                "domain",
+                "text",
+                "__dj__minhash"
+              ],
+              [
+                "id",
+                "domain",
+                "text",
+                "__dj__minhash"
+              ]
+            ],
+            "dataset_load_seconds": 1.145
+          },
+          {
+            "pair": 2,
+            "cache_state": "warm",
+            "seconds": 3.932485199999064,
+            "rows_per_second": 4166.322100844499,
+            "peak_process_tree_rss_mib": 425.66796875,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 0.012,
+            "clustering_and_sampling_seconds": 0.06,
+            "trace_and_cleanup_seconds": 0.006,
+            "dataset_export_seconds": 0.099,
+            "retained": {
+              "sha256": "364f5bdb1a4606aa39615d5417a670cef6b7d20ccede8e890adb36f145a5fae7",
+              "lines": 15928,
+              "bytes": 3977101
+            },
+            "trace": {
+              "sha256": "80f2dc70d5810b13bf8dd85d7c8993b7bd43639d25103a513f7a3b315b193fa6",
+              "lines": 32,
+              "bytes": 17175
+            },
+            "cache_bytes": 21208864,
+            "cache_schemas": [
+              [
+                "id",
+                "domain",
+                "text",
+                "__dj__minhash"
+              ],
+              [
+                "id",
+                "domain",
+                "text",
+                "__dj__minhash"
+              ]
+            ],
+            "dataset_load_seconds": 1.093
+          }
+        ],
+        "after": [
+          {
+            "pair": 0,
+            "cache_state": "cold",
+            "seconds": 6.9623223000671715,
+            "rows_per_second": 2353.2377982332027,
+            "peak_process_tree_rss_mib": 901.19140625,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 3.027,
+            "clustering_and_sampling_seconds": 0.057,
+            "trace_and_cleanup_seconds": 0.006,
+            "dataset_export_seconds": 0.109,
+            "retained": {
+              "sha256": "364f5bdb1a4606aa39615d5417a670cef6b7d20ccede8e890adb36f145a5fae7",
+              "lines": 15928,
+              "bytes": 3977101
+            },
+            "trace": {
+              "sha256": "80f2dc70d5810b13bf8dd85d7c8993b7bd43639d25103a513f7a3b315b193fa6",
+              "lines": 32,
+              "bytes": 17175
+            },
+            "cache_bytes": 21208864,
+            "cache_schemas": [
+              [
+                "id",
+                "domain",
+                "text",
+                "__dj__minhash"
+              ],
+              [
+                "id",
+                "domain",
+                "text",
+                "__dj__minhash"
+              ]
+            ],
+            "dataset_load_seconds": 1.078
+          },
+          {
+            "pair": 0,
+            "cache_state": "warm",
+            "seconds": 3.892720300005749,
+            "rows_per_second": 4208.881896799984,
+            "peak_process_tree_rss_mib": 427.3828125,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 0.01,
+            "clustering_and_sampling_seconds": 0.059,
+            "trace_and_cleanup_seconds": 0.007,
+            "dataset_export_seconds": 0.105,
+            "retained": {
+              "sha256": "364f5bdb1a4606aa39615d5417a670cef6b7d20ccede8e890adb36f145a5fae7",
+              "lines": 15928,
+              "bytes": 3977101
+            },
+            "trace": {
+              "sha256": "80f2dc70d5810b13bf8dd85d7c8993b7bd43639d25103a513f7a3b315b193fa6",
+              "lines": 32,
+              "bytes": 17175
+            },
+            "cache_bytes": 21208864,
+            "cache_schemas": [
+              [
+                "id",
+                "domain",
+                "text",
+                "__dj__minhash"
+              ],
+              [
+                "id",
+                "domain",
+                "text",
+                "__dj__minhash"
+              ]
+            ],
+            "dataset_load_seconds": 1.061
+          },
+          {
+            "pair": 1,
+            "cache_state": "cold",
+            "seconds": 7.039216000121087,
+            "rows_per_second": 2327.5319296521325,
+            "peak_process_tree_rss_mib": 901.5703125,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 3.086,
+            "clustering_and_sampling_seconds": 0.057,
+            "trace_and_cleanup_seconds": 0.007,
+            "dataset_export_seconds": 0.106,
+            "retained": {
+              "sha256": "364f5bdb1a4606aa39615d5417a670cef6b7d20ccede8e890adb36f145a5fae7",
+              "lines": 15928,
+              "bytes": 3977101
+            },
+            "trace": {
+              "sha256": "80f2dc70d5810b13bf8dd85d7c8993b7bd43639d25103a513f7a3b315b193fa6",
+              "lines": 32,
+              "bytes": 17175
+            },
+            "cache_bytes": 21208864,
+            "cache_schemas": [
+              [
+                "id",
+                "domain",
+                "text",
+                "__dj__minhash"
+              ],
+              [
+                "id",
+                "domain",
+                "text",
+                "__dj__minhash"
+              ]
+            ],
+            "dataset_load_seconds": 1.116
+          },
+          {
+            "pair": 1,
+            "cache_state": "warm",
+            "seconds": 3.907914699986577,
+            "rows_per_second": 4192.517303424324,
+            "peak_process_tree_rss_mib": 426.625,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 0.012,
+            "clustering_and_sampling_seconds": 0.06,
+            "trace_and_cleanup_seconds": 0.007,
+            "dataset_export_seconds": 0.111,
+            "retained": {
+              "sha256": "364f5bdb1a4606aa39615d5417a670cef6b7d20ccede8e890adb36f145a5fae7",
+              "lines": 15928,
+              "bytes": 3977101
+            },
+            "trace": {
+              "sha256": "80f2dc70d5810b13bf8dd85d7c8993b7bd43639d25103a513f7a3b315b193fa6",
+              "lines": 32,
+              "bytes": 17175
+            },
+            "cache_bytes": 21208864,
+            "cache_schemas": [
+              [
+                "id",
+                "domain",
+                "text",
+                "__dj__minhash"
+              ],
+              [
+                "id",
+                "domain",
+                "text",
+                "__dj__minhash"
+              ]
+            ],
+            "dataset_load_seconds": 1.084
+          },
+          {
+            "pair": 2,
+            "cache_state": "cold",
+            "seconds": 6.700981499860063,
+            "rows_per_second": 2445.014957934468,
+            "peak_process_tree_rss_mib": 899.578125,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 3.063,
+            "clustering_and_sampling_seconds": 0.059,
+            "trace_and_cleanup_seconds": 0.006,
+            "dataset_export_seconds": 0.103,
+            "retained": {
+              "sha256": "364f5bdb1a4606aa39615d5417a670cef6b7d20ccede8e890adb36f145a5fae7",
+              "lines": 15928,
+              "bytes": 3977101
+            },
+            "trace": {
+              "sha256": "80f2dc70d5810b13bf8dd85d7c8993b7bd43639d25103a513f7a3b315b193fa6",
+              "lines": 32,
+              "bytes": 17175
+            },
+            "cache_bytes": 21208864,
+            "cache_schemas": [
+              [
+                "id",
+                "domain",
+                "text",
+                "__dj__minhash"
+              ],
+              [
+                "id",
+                "domain",
+                "text",
+                "__dj__minhash"
+              ]
+            ],
+            "dataset_load_seconds": 0.807
+          },
+          {
+            "pair": 2,
+            "cache_state": "warm",
+            "seconds": 4.33455690019764,
+            "rows_per_second": 3779.855790854412,
+            "peak_process_tree_rss_mib": 427.1953125,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 0.011,
+            "clustering_and_sampling_seconds": 0.056,
+            "trace_and_cleanup_seconds": 0.006,
+            "dataset_export_seconds": 0.1,
+            "retained": {
+              "sha256": "364f5bdb1a4606aa39615d5417a670cef6b7d20ccede8e890adb36f145a5fae7",
+              "lines": 15928,
+              "bytes": 3977101
+            },
+            "trace": {
+              "sha256": "80f2dc70d5810b13bf8dd85d7c8993b7bd43639d25103a513f7a3b315b193fa6",
+              "lines": 32,
+              "bytes": 17175
+            },
+            "cache_bytes": 21208864,
+            "cache_schemas": [
+              [
+                "id",
+                "domain",
+                "text",
+                "__dj__minhash"
+              ],
+              [
+                "id",
+                "domain",
+                "text",
+                "__dj__minhash"
+              ]
+            ],
+            "dataset_load_seconds": 1.461
+          }
+        ]
+      },
+      "cold_medians": {
+        "before": {
+          "seconds": 7.164041999960318,
+          "rows_per_second": 2286.977100370259,
+          "peak_process_tree_rss_mib": 901.23828125,
+          "before_clustering_seconds": 3.065,
+          "dataset_load_seconds": 1.268,
+          "cache_bytes": 21208864
+        },
+        "after": {
+          "seconds": 6.9623223000671715,
+          "rows_per_second": 2353.2377982332027,
+          "peak_process_tree_rss_mib": 901.19140625,
+          "before_clustering_seconds": 3.063,
+          "dataset_load_seconds": 1.078,
+          "cache_bytes": 21208864
+        }
+      },
+      "warm_medians": {
+        "before": {
+          "seconds": 3.932485199999064,
+          "rows_per_second": 4166.322100844499,
+          "peak_process_tree_rss_mib": 425.91796875,
+          "before_clustering_seconds": 0.011,
+          "dataset_load_seconds": 1.093,
+          "cache_bytes": 21208864
+        },
+        "after": {
+          "seconds": 3.907914699986577,
+          "rows_per_second": 4192.517303424324,
+          "peak_process_tree_rss_mib": 427.1953125,
+          "before_clustering_seconds": 0.011,
+          "dataset_load_seconds": 1.084,
+          "cache_bytes": 21208864
+        }
+      },
+      "audit": {
+        "full_sessions_export_verified": 12,
+        "cold_pairs": 3,
+        "warm_pairs": 3,
+        "retained_sha256": "364f5bdb1a4606aa39615d5417a670cef6b7d20ccede8e890adb36f145a5fae7",
+        "trace_sha256": "80f2dc70d5810b13bf8dd85d7c8993b7bd43639d25103a513f7a3b315b193fa6"
+      }
+    }
+  },
+  "environment": {
+    "platform": "Windows 11",
+    "python": "3.12.14",
+    "pyarrow": "26.0.1",
+    "datasets": "4.8.4"
+  }
+}

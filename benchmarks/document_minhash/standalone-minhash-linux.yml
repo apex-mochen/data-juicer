@@ -1,0 +1,130 @@
+name: Standalone MinHash Linux validation
+
+on:
+  push:
+    branches: [bench/standalone-minhash-linux]
+
+permissions:
+  contents: read
+
+jobs:
+  standalone-minhash:
+    if: github.repository == 'apex-mochen/data-juicer'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CUDA_VISIBLE_DEVICES: ''
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          path: candidate
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 641edff1fcc7c3ea5601b6a8e5e06080a4c98a0d
+          persist-credentials: false
+          path: batched-control
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 7bde1d7ea73cf3e0422d329461e04e461222d038
+          persist-credentials: false
+          path: trace-control
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: dbff2b3bea7a96c33ab2de163f89c269deab060b
+          persist-credentials: false
+          path: upstream-control
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 126532dea5ff3263de35815d0902c3ebe58846ec
+          sparse-checkout: benchmarks/document_minhash
+          persist-credentials: false
+          path: reproduction
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+
+      - name: Install standalone runtime dependencies
+        run: |
+          python - <<'PY'
+          import subprocess
+          import sys
+          import tomllib
+          from pathlib import Path
+
+          project = tomllib.loads(Path('candidate/pyproject.toml').read_text(encoding='utf-8'))
+          core = project['project']['dependencies']
+          subprocess.run([
+              sys.executable, '-m', 'pip', 'install', *core,
+              'datasets==4.8.4', 'pyarrow==26.0.1', 'fsspec==2026.2.0', 'numpy==2.2.6',
+              'scipy==1.14.1', 'pytest', 'coverage',
+          ], check=True)
+          PY
+          python -m pip check
+          python -c 'import datasets, platform, pyarrow; print(platform.platform(), platform.python_version(), datasets.__version__, pyarrow.__version__)'
+
+      - name: Run standalone MinHash regressions
+        working-directory: candidate
+        env:
+          PYTHONPATH: .
+        run: |
+          python -m pytest -q \
+            tests/ops/deduplicator/test_document_minhash_deduplicator.py \
+            tests/ops/deduplicator/test_document_minhash_trace.py \
+            tests/ops/deduplicator/test_minhash_streaming_shingles.py
+
+      - name: Download and verify the pinned public corpus
+        run: |
+          mkdir -p "$RUNNER_TEMP/minhash/input" "$RUNNER_TEMP/minhash/reports"
+          cd "$RUNNER_TEMP/minhash/input"
+          curl --fail --silent --show-error --location --retry 3 --max-time 120 \
+            'https://huggingface.co/datasets/nyu-mll/glue/resolve/bcdcba79d07bc864c1c254ccfcedcce55bcc9a8c/qqp/validation-00000-of-00001.parquet' -o qqp.parquet
+          curl --fail --silent --show-error --location --retry 3 --max-time 120 \
+            'https://raw.githubusercontent.com/openai/grade-school-math/3101c7d5072418e28b9008a6636bde82a006892c/grade_school_math/data/train.jsonl' -o gsm8k.jsonl
+          curl --fail --silent --show-error --location --retry 3 --max-time 120 \
+            'https://huggingface.co/datasets/google-research-datasets/paws-x/resolve/4cd8187c404bda33cb1f62b49b001115862acf37/zh/train-00000-of-00001.parquet' -o paws-zh.parquet
+          sha256sum -c <<'CHECKSUMS'
+          efd86a539c412d74874ee451573d7bd142f56c47fe36de033b9f367d8bb0fa71  qqp.parquet
+          17f347dc51477c50d4efb83959dbb7c56297aba886e5544ee2aaed3024813465  gsm8k.jsonl
+          87aa77e8c763193c40b7ddf38c0cad5b35550f5186e5922bd2a6c631bc73ce0e  paws-zh.parquet
+          CHECKSUMS
+          export PYTHONPATH="$GITHUB_WORKSPACE/reproduction/benchmarks/document_minhash"
+          python - <<'PY'
+          from pathlib import Path
+          from benchmark_multilingual import prepare, read_corpora
+
+          _, summary = prepare(Path.cwd(), read_corpora(Path('qqp.parquet'), Path('gsm8k.jsonl'), Path('paws-zh.parquet')), 1)
+          if summary['rows'] != 97032:
+              raise ValueError(summary)
+          print(summary)
+          PY
+
+      - name: Compare the public CLI on all three patches
+        run: |
+          bench=reproduction/benchmarks/document_minhash
+          data="$RUNNER_TEMP/minhash/input/input.parquet"
+          out="$RUNNER_TEMP/minhash"
+          python "$bench/benchmark_standalone_minhash_trace.py" --source "$data" \
+            --before upstream-control --after trace-control --output "$out/trace" \
+            --documents 16384 --copies 4 --workers 2 --pairs 2
+          cp "$out/trace/benchmark.json" "$out/reports/1309-trace.json"
+          python "$bench/benchmark_standalone_minhash_trace.py" --source "$data" \
+            --before trace-control --after batched-control --output "$out/batch" \
+            --documents 49152 --copies 1 --workers 2 --pairs 2
+          cp "$out/batch/benchmark.json" "$out/reports/1283-batch.json"
+          python "$bench/benchmark_standalone_minhash_chain.py" --source "$data" \
+            --before batched-control --after candidate --output "$out/chain" \
+            --rows 65536 --workers 2 --pairs 2
+          cp "$out/chain/benchmark.json" "$out/reports/1310-chain.json"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: standalone-minhash-linux-report
+          path: ${{ runner.temp }}/minhash/reports/*.json
+          if-no-files-found: ignore
+          retention-days: 30
