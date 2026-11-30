@@ -1879,3 +1879,41 @@ Median throughput rose by 18.3%. Paired wall-time changes were −2.869, −2.96
 [The Ubuntu workflow source](native-minhash-linux.yml) builds both extensions from source, runs the nine native tests on one Ray node and on two nodes on the same host, then replays the committed batch and reorders the second checkpoint. It uses GitHub-hosted Ubuntu 24.04, Python 3.12, Ray 2.52.0, and PyArrow 26.0.1. The test checks the number of live Ray nodes before running each suite.
 
 The fork's [Linux validation branch](https://github.com/apex-mochen/data-juicer/tree/bench/native-minhash-linux) starts at the verified integration commit. To trigger the job, place the workflow at `.github/workflows/native-minhash-linux.yml` on that branch. The job uses read-only repository access and fetches the replay script from the pinned benchmark revision. The existing upstream `Testing` workflow remains separately gated.
+
+### Keep decoded text bounded during batch hashing
+
+The original [exact-text PR head](https://github.com/apex-mochen/data-juicer/commit/ccd2ee82cac7e587f87891ca49ff7faa2ccbd38d) materializes all texts in each Arrow batch before shingling. Two probes store row offsets by Python text hash and check the original text for equality before linking UIDs. The [row-by-row variant](https://github.com/apex-mochen/data-juicer/commit/5cd489a902da25f7eb7ce02bebd097ed2424cd90) decodes one scalar at a time. The [64-row variant](https://github.com/apex-mochen/data-juicer/commit/b00ecbcdff50e3f094a2dc37a506f815c7dcdcce) decodes a small Arrow slice at a time and compares candidate copies inside the decoded slice when possible. Both leave the complete Arrow input and native shingle workspaces in place.
+
+The calculator probe uses FineWeb documents extended by repeating their own text to exercise long rows, with median UTF-8 lengths of about 60 KiB and 55 KiB in the two fixtures. It runs real native hashing in a separate Windows Python process and captures the arguments passed to a mocked Ray actor. Sampled RSS is reported as the peak during the call minus the process working set immediately before the call. The values below are medians of three runs. All runs matched the upstream anchor-band digest. On the adjacent-copy input both variants submitted 1,280 band pairs and 480 links, matching the original PR head.
+
+| Calculator workload | Upstream peak RSS increase (MiB) | Original PR head (MiB) | Row-by-row (MiB) | 64-row blocks (MiB) |
+| --- | ---: | ---: | ---: | ---: |
+| 640 unique long texts | 187.5 | 195.8 | 187.4 | 187.8 |
+| 640 rows, 160 long texts with adjacent copies | 374.3 | 95.5 | 95.4 | 95.5 |
+
+For the public recipe comparison, each layout uses the same 8,192 unextended FineWeb records as the earlier placement experiment. Each candidate has three fresh A/B pairs using the original PR head as its control. Full-session time includes Ray startup, Parquet input and export, hashing, checkpointing, and shutdown.
+
+| FineWeb layout | Row-by-row throughput change | 64-row throughput change | 64-row median full session |
+| --- | ---: | ---: | ---: |
+| 25% adjacent copies | -2.9% | +0.4% | 12.423 → 12.370 s |
+| 75% adjacent copies | -0.1% | -0.3% | 10.359 → 10.392 s |
+| 75% separated copies | +0.1% | -1.0% | 11.700 → 11.817 s |
+
+All 36 exports kept exactly one source record per independently reconstructed native band component, with zero missing or extra representatives. The tests force equal fingerprints for distinct texts and place duplicate rows across Arrow chunks and decoding slices. Each variant passed three native tests on one Ray node and on two Ray nodes on the same Windows host. The PR follow-up uses the 64-row variant.
+
+Build the native extensions in each checkout. Prepare the pinned FineWeb source snapshot with the earlier duplicate-placement benchmark. Then run either variant with the calculator probe and the same public recipe. Use the directories for upstream `48d5eae`, original PR head `ccd2ee8`, and one of the two decoding candidates.
+
+```bash
+python benchmarks/document_minhash/benchmark_native_minhash_long_rss.py \
+  --input ./fineweb-minhash-sample.parquet --output ./native-minhash-decode-rss \
+  --upstream ../data-juicer-main --current ../native-minhash-pr --candidate ../native-minhash-block \
+  --deps ./native-dll-loader --pairs 3
+
+python benchmarks/document_minhash/benchmark_native_minhash_duplicate_placement.py \
+  --input ./fineweb-minhash-sample.parquet --output ./native-minhash-decode-placement \
+  --before ../native-minhash-pr --after ../native-minhash-block --cpus 8 --pairs 3
+```
+
+Run the earlier placement verifier from upstream `48d5eae` on the resulting `benchmark.json` to check connected components.
+
+[Row-by-row results](results-ray-cpp-minhash-bounded-text.json) · [64-row results](results-ray-cpp-minhash-block-decode.json)
