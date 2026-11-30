@@ -116,6 +116,16 @@ class DocumentMinhashDeduplicatorTest(DataJuicerTestCaseBase):
         scan.assert_not_called()
         self.assertEqual(list(retained["id"]), [0, 1, *range(3, len(signatures))])
 
+    def test_arrow_band_scan_falls_back_for_fragmented_signatures(self):
+        signatures = pa.chunked_array([[[b"a", b"b"]] * 8 for _ in range(1250)], type=pa.list_(pa.binary()))
+        dataset = Dataset.from_dict({HashKeys.minhash: signatures, "id": list(range(len(signatures)))})
+        self.assertEqual(dataset.data.column(HashKeys.minhash).num_chunks, 1250)
+        op = DocumentMinhashDeduplicator(num_permutations=2, num_bands=2, num_rows_per_band=1)
+        with patch.object(op, "_cluster_arrow_minhashes", wraps=op._cluster_arrow_minhashes) as scan:
+            retained, _ = op.process(dataset)
+        scan.assert_not_called()
+        self.assertEqual(list(retained["id"]), [0])
+
     def test_english_deduplication(self):
         ds_list = [
             {

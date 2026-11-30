@@ -31,6 +31,7 @@ MERSENNE_PRIME = np.uint64((1 << 61) - 1)
 MAX_HASH = np.uint64((1 << 32) - 1)
 _MINHASH_PERMUTATION_BLOCK_BYTES = 8 * 1024 * 1024
 _MINHASH_COLLISION_BATCH_ROWS = 10000
+_MINHASH_MIN_ARROW_CHUNK_ROWS = 32
 
 
 def sha1_hash32(data):
@@ -340,6 +341,8 @@ class DocumentMinhashDeduplicator(Deduplicator):
             if (
                 pa.types.is_list(column.type)
                 and pa.types.is_binary(column.type.value_type)
+                # Repeated kernel calls dominate on fragmented row-wise output.
+                and len(column) >= _MINHASH_MIN_ARROW_CHUNK_ROWS * column.num_chunks
                 and not column.null_count
                 and (uid_column is None or (pa.types.is_integer(uid_column.type) and not uid_column.null_count))
             ):
