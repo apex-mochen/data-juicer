@@ -1,6 +1,8 @@
 import os
 import time
+from copy import copy
 from typing import List, Optional, Union
+from uuid import uuid4
 
 import numpy as np
 import pyarrow as pa
@@ -971,6 +973,13 @@ class RayBTSMinhashDeduplicator(Deduplicator):
         return samples.select(columns_to_keep).filter(mask)
 
     def run(self, dataset, **kwargs):
+        # A result can be consumed after another call to run(). Its filter must
+        # keep the actors that merged its own input, including their state.
+        execution = copy(self)
+        execution._actors_initialized = False
+        return execution._run(dataset)
+
+    def _run(self, dataset):
         # Ignore additional parameters like exporter, tracer, etc.
         # Initialize actors lazily - now cluster has had time to autoscale
         self._ensure_actors()
@@ -992,9 +1001,9 @@ class RayBTSMinhashDeduplicator(Deduplicator):
             self.calc_minhash(table[self.text_key], table[HashKeys.uid].to_pylist())
             return table.select([HashKeys.uid])
 
-        # Commit the UIDs before sending any bands. A failed hashing task can
-        # then replay the same IDs even if its first attempt sent some bands.
-        tmp_dir = os.path.join(self.work_dir, ".tmp", ray.get_runtime_context().get_job_id())
+        # Each invocation gets its own checkpoint, and its hash task attempts
+        # reuse the UIDs committed there before any bands are submitted.
+        tmp_dir = os.path.join(self.work_dir, ".tmp", ray.get_runtime_context().get_job_id(), uuid4().hex)
         use_cuda = self.use_cuda()
         if use_cuda:
             logger.info("Using GPU for MinHash computation")
@@ -1086,7 +1095,7 @@ class RayBTSMinhashDeduplicatorWithUid(RayBTSMinhashDeduplicator):
         this deduplicator to the combined dataset, duplicates will be resolved in favor of the entries from A.
     """
 
-    def run(self, dataset, **kwargs):
+    def _run(self, dataset):
         # Ignore additional parameters like exporter, tracer, etc.
         # Initialize actors lazily - now cluster has had time to autoscale
         self._ensure_actors()
