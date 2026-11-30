@@ -1572,3 +1572,27 @@ Zstandard reduced temporary checkpoint bytes by 48.0% and 18.5%. The median thro
 All 12 exports matched the earlier complete-record multiset checksums. The wide workload produced five observed Parquet read orders across six runs, and the mixed workload produced one. In the injected retry, both revisions reused all 1,024 UIDs and matched the 4,096-record oracle. The candidate passed 23 focused regression tests on Windows.
 
 [Codec screen, paired Ray sessions, phase timings, and retry results](results-ray-minhash-zstd-checkpoint-codec.json)
+
+
+### Replay native C++ MinHash with isolated runs
+
+Compare upstream `48d5eae` with [`12ddb99`](https://github.com/apex-mochen/data-juicer/commit/12ddb99836523565b89d68eea3ff7531c3ae2d72). The public Ray recipe reads and exports Parquet. The single-stage arm runs C++ MinHash and then whitespace normalization. The chained arm runs the same stages and then a second C++ MinHash. Both use the same 32,768 input rows with four copies of each original. The oracle contains 8,192 full normalized records.
+
+Build the repository's `minhash` and `tokenize` native extensions for your Python and make them importable from both tested checkouts. Install the standard Ray recipe dependencies and `bitarray`. These runs used Windows 11, Python 3.12.14, Ray 2.52.0, PyArrow 26.0.1, and the same MinGW-w64/OpenMP binaries in both checkouts. Each recipe session used eight Ray CPU slots, two union-find actors, and a 256 MiB object store.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_cpp_minhash_isolation.py \
+  --before ../data-juicer-main --after ../cpp-minhash-isolated-runs \
+  --output ./cpp-minhash-isolation --documents 8192 --pairs 3 --cpus 8
+```
+
+| Recipe | Upstream | Isolated runs |
+| --- | --- | --- |
+| Single MinHash, median wall time | 12.069 s, 2,715 input rows/s | 12.356 s, 2,652 input rows/s |
+| Chained MinHash, successful exports | 0/3 (duplicate actor name) | 3/3 (14.658 s, median) |
+
+All nine successful sessions matched the checksum of the full-record oracle and cleaned up their Parquet checkpoints. The single-stage MinHash phase medians were 1.944 s and 1.899 s, while end-to-end time increased 2.4%. The wall clock includes Ray startup, the public executor, export, and shutdown. The candidate also passed the native multi-threaded kernel test and the repeated-invocation regression on one Ray node and on two Ray nodes on the same host.
+
+An exploratory implementation used an adaptive hash actor pool. Two chained sessions completed. In the third, the Windows Raylet aborted while serializing an invalid UTF-8 byte in a worker exit detail. The reported comparison uses the fixed-size hash actor pool. The data records the exploratory failure separately from the final pairs.
+
+[Complete-record checksums, timings, and native test results](results-ray-cpp-minhash-run-isolation.json)

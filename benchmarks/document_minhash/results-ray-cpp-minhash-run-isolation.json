@@ -1,0 +1,165 @@
+{
+  "cpus": 8,
+  "input_rows": 32768,
+  "expected_rows": 8192,
+  "expected_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+  "revisions": {
+    "before": "48d5eaeda6588d0cab45ece7764cd0004ded5e66",
+    "after": "12ddb99836523565b89d68eea3ff7531c3ae2d72"
+  },
+  "standalone": {
+    "before": [
+      {
+        "status": "ok",
+        "seconds": 10.846065500052646,
+        "minhash_stage_seconds": [
+          1.9534826278686523
+        ],
+        "retained_rows": 8192,
+        "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+        "checkpoint_files_after_export": 0
+      },
+      {
+        "status": "ok",
+        "seconds": 12.241716899909079,
+        "minhash_stage_seconds": [
+          1.9443387985229492
+        ],
+        "retained_rows": 8192,
+        "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+        "checkpoint_files_after_export": 0
+      },
+      {
+        "status": "ok",
+        "seconds": 12.068872000090778,
+        "minhash_stage_seconds": [
+          1.9314374923706055
+        ],
+        "retained_rows": 8192,
+        "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+        "checkpoint_files_after_export": 0
+      }
+    ],
+    "after": [
+      {
+        "status": "ok",
+        "seconds": 12.19879290019162,
+        "minhash_stage_seconds": [
+          1.8659100532531738
+        ],
+        "retained_rows": 8192,
+        "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+        "checkpoint_files_after_export": 0
+      },
+      {
+        "status": "ok",
+        "seconds": 12.391534499824047,
+        "minhash_stage_seconds": [
+          2.080702543258667
+        ],
+        "retained_rows": 8192,
+        "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+        "checkpoint_files_after_export": 0
+      },
+      {
+        "status": "ok",
+        "seconds": 12.356232899939641,
+        "minhash_stage_seconds": [
+          1.8987712860107422
+        ],
+        "retained_rows": 8192,
+        "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+        "checkpoint_files_after_export": 0
+      }
+    ]
+  },
+  "chained": {
+    "before": [
+      {
+        "status": "actor_name_collision",
+        "seconds_to_failure": 6.146805200027302
+      },
+      {
+        "status": "actor_name_collision",
+        "seconds_to_failure": 5.997433700133115
+      },
+      {
+        "status": "actor_name_collision",
+        "seconds_to_failure": 5.992595400195569
+      }
+    ],
+    "after": [
+      {
+        "status": "ok",
+        "seconds": 14.658058299915865,
+        "minhash_stage_seconds": [
+          1.9902162551879883,
+          2.7827110290527344
+        ],
+        "retained_rows": 8192,
+        "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+        "checkpoint_files_after_export": 0
+      },
+      {
+        "status": "ok",
+        "seconds": 14.821325300028548,
+        "minhash_stage_seconds": [
+          1.9606354236602783,
+          2.7080490589141846
+        ],
+        "retained_rows": 8192,
+        "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+        "checkpoint_files_after_export": 0
+      },
+      {
+        "status": "ok",
+        "seconds": 14.572778000030667,
+        "minhash_stage_seconds": [
+          2.064500331878662,
+          2.7811269760131836
+        ],
+        "retained_rows": 8192,
+        "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+        "checkpoint_files_after_export": 0
+      }
+    ]
+  },
+  "standalone_median_seconds": {
+    "before": 12.068872000090778,
+    "after": 12.356232899939641
+  },
+  "chained_median_candidate_seconds": 14.658058299915865,
+  "input_sha256": "ff628ad6d0a49f21dc71e4c9691b12f9710528c2991453887fad2bc573178f2d",
+  "environment": {
+    "os": "Windows 11",
+    "python": "3.12.14",
+    "ray": "2.52.0",
+    "pyarrow": "26.0.1",
+    "cpp_toolchain": "MinGW-w64 GCC 16.2.0 with OpenMP",
+    "cython": "3.3.2",
+    "pybind11": "3.1.0",
+    "bitarray": "3.12.4",
+    "recipe_ray_nodes": 1,
+    "object_store_mib": 256,
+    "union_find_partitions": 2
+  },
+  "native_tests": {
+    "baseline": {
+      "actor_collision_regression": "failed on a duplicate actor name"
+    },
+    "candidate_single_node": {
+      "passed": 2,
+      "cpu_slots": 8
+    },
+    "candidate_two_nodes_on_one_host": {
+      "passed": 2,
+      "cpu_slots_per_node": 2
+    }
+  },
+  "exploratory_adaptive_pool": {
+    "revision": "62756c8f594337c1827707b01997c20a31c6750d",
+    "completed_chained_runs": 2,
+    "attempted_chained_runs": 3,
+    "failure": "A MinHash MapWorker was exiting after both MinHash stages completed. The Windows Raylet aborted while serializing an invalid UTF-8 byte in the worker exit detail."
+  }
+}
