@@ -1267,3 +1267,36 @@ python -m pytest -q tests/ops/deduplicator/test_ray_bts_minhash_deduplicator.py 
 ```
 
 [Per-session times and checksums](results-ray-minhash-combined-guards.json)
+
+### Run CPU band columns with isolated checkpoints and task retries
+
+Compare the integration revision `8bf2b80` above with `cd1aa2a`, which adds the columnar CPU band transport from #1297. Both revisions retain the per-invocation checkpoint directories, committed UIDs and 1,024-row CPU checkpoint groups. Use the same Parquet files from the earlier wide-band and mixed-length recipes.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_bts_recipe.py \
+  --before ../checkpoint-and-retry --after ../checkpoint-band-columns \
+  --input ./bts-wide-band-recipe/input.parquet --output ./guarded-band-wide \
+  --read-blocks 16 --band-layout 64 4 --object-store-mib 512 --spill-stats --pairs 3
+
+python benchmarks/document_minhash/benchmark_ray_bts_recipe.py \
+  --before ../checkpoint-and-retry --after ../checkpoint-band-columns \
+  --input ./ray-word-mixed-fixture/space-mixed.parquet --output ./guarded-band-mixed \
+  --read-blocks 16 --tokenization space --object-store-mib 512 --spill-stats --pairs 3
+
+python benchmarks/document_minhash/benchmark_ray_minhash_task_retry.py \
+  --before ../checkpoint-and-retry --after ../checkpoint-band-columns \
+  --output ./guarded-band-fault
+```
+
+The measured sessions use four Ray CPUs and four union-find actors for the public recipes. The spill probe uses grpcio 1.78.0 in both arms. If it is installed outside the benchmark environment, pass its directory to `--extra-pythonpath` for both recipe commands. The end-to-end timers include startup and shutdown.
+
+| Input | Median wall time | Input throughput | MinHash time | Median peak process-tree RSS | Median spilled / restored |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 74,463 rows, 64 bands, 4 KiB attachments | 31.997 → 29.071 s | 2,327 → 2,561 rows/s | 17.932 → 14.153 s | 7,055 → 7,175 MiB | 671 / 288 → 644 / 377 MiB |
+| 35,195 rows, mixed short and long documents | 15.773 → 16.049 s | 2,231 → 2,193 rows/s | 6.607 → 6.531 s | 4,359 → 4,371 MiB | 0 / 0 → 0 / 0 MiB |
+
+The wide case was faster in all three pairs, by 1.83 to 3.58 s. Its highest sampled process-tree RSS was 7,340 MiB before and 7,524 MiB after. The mixed case was faster in two pairs and slower in one. Each workload matched its earlier input checksum and complete-record output checksum in all six runs. The wide workload retained 24,489 records, including the full attachments, with five distinct Parquet read orders across the six runs. The mixed workload retained 17,503 records with one observed read order. One mixed session hit an occupied Ray runtime environment agent port before Data-Juicer began processing. The replay retained the completed pair and reran the missing session with the same settings.
+
+The separate 16,384-row fault replay injects a task failure after its 1,024 rows have submitted bands. Both revisions reused the original UIDs and exported all 4,096 expected records.
+
+[Paired measurements and fault replay](results-ray-minhash-checkpoint-band-columns.json)
