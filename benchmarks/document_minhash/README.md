@@ -2310,3 +2310,27 @@ python benchmarks/document_minhash/benchmark_standalone_minhash_signature_cache.
 ```
 
 For the unmodified source order use 97,032 rows, one copy and `--order source`. Run `audit_standalone_minhash_signatures.py` on both integrated checkouts with the 196,608-row separated fixture. The focused suite passed 30 direct tests on each of Datasets 4.7.0 and 4.8.4. Datasets 4.8.4 also passed 70 integrated tests and 18 standalone runner cases. [Per-run timings, signature audit and cache manifests](results-standalone-minhash-arrow-writer.json)
+
+### Compare the three public standalone MinHash PRs with main
+
+The [integration commit](https://github.com/apex-mochen/data-juicer/commit/02b735ab8ab42c0d1adb4105817e89da1fbca4e5) contains the public heads of [#1283](https://github.com/datajuicer/data-juicer/pull/1283), [#1309](https://github.com/datajuicer/data-juicer/pull/1309), and [#1310](https://github.com/datajuicer/data-juicer/pull/1310). Its tree matches the earlier tested integration. The control is [upstream main at dbff2b3](https://github.com/datajuicer/data-juicer/commit/dbff2b3bea7a96c33ab2de163f89c269deab060b).
+
+Both versions ran the UID operator through the normal CLI with sparse descending UIDs, the pinned QQP / GSM8K / Chinese PAWS-X corpus, complete duplicate tracing, two Windows CPU workers, disabled operator caching, and a fresh Parquet reader cache per process. The run uses Python 3.12.14, Datasets 4.8.4 and PyArrow 26.0.1. The clock starts at CLI launch and ends at process exit after both JSONL exports. RSS is the sampled sum for the process tree.
+
+| Input | Complete pairs | CLI wall time | Input rows/s | Trace sampling and survivor selection | Peak process-tree RSS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 4,096 source rows | 3 | 23.826 → 6.119 s | 172 → 669 (3.89×) | 17.077 → 0.006 s | 926 → 893 MiB |
+| 16,384 source rows | 1 | 312.661 → 7.662 s | 52 → 2,138 (40.81×) | 302.021 → 0.020 s | 1,045 → 900 MiB |
+
+The first row uses medians of alternating A/B pairs. The second uses the first complete pair. An additional integrated run took about 7.50 s and matched the outputs. The second 16,384-row control was stopped to bound total run time. Every completed run matched its workload's retained records and full trace byte for byte, including 4,075 retained rows and 21 trace records on the small input, and 15,928 retained rows and 391 trace records on the larger input.
+
+In a separate 97,032-row attempt, the upstream control completed hashing and clustering. It was still in trace sampling and survivor selection 609.398 seconds after clustering and was stopped after 641.892 seconds of total CLI time. The stopped run provides a lower bound on baseline time and has no verified export. On this execution path, Datasets projects the UID column again for each scalar access. The integration scans UIDs in batches and reads trace payloads in groups. The table measures the combined effect of all three PRs.
+
+```powershell
+python benchmarks/document_minhash/benchmark_standalone_minhash_trace.py `
+  --before ../standalone-main --after ../standalone-public-heads `
+  --source ./multilingual.parquet --output ./standalone-public-heads-4096 `
+  --documents 4096 --copies 1 --order source --with-uid --workers 2 --pairs 3 --fresh-reader-cache
+```
+
+For the complete larger pair, use `--documents 16384 --pairs 1` and a fresh output directory. The integration passed 73 directed tests across the MinHash operators and tracer. [Complete runs and stopped control observation](results-standalone-minhash-public-heads.json)
