@@ -18,6 +18,7 @@ from data_juicer.ops.deduplicator.ray_bts_minhash_deduplicator import (
     EdgeBuffer,
     RayBTSMinhashDeduplicator,
     RayBTSMinhashDeduplicatorWithUid,
+    _minhash_values_from_tokens,
     _group_edges_by_destination,
     _hash_pair_dtype,
     _parent_to_arrays,
@@ -180,6 +181,44 @@ class RayBTSMinhashStorageTest(unittest.TestCase):
         keys, uids = actual[operator.empty_hash_table_id]
         self.assertEqual(keys.tobytes(), operator.empty_hash_value * 2049)
         np.testing.assert_array_equal(uids, np.arange(2049))
+
+    def test_cpu_minhash_reuses_normalized_text_without_changing_band_messages(self):
+        op = RayBTSMinhashDeduplicator(
+            tokenization="character",
+            window_size=3,
+            ignore_pattern=r"[!?]",
+            num_permutations=16,
+            num_bands=4,
+            num_rows_per_band=4,
+        )
+        op.union_find_parallel_num = 1
+        op.empty_hash_value = bytes(4) + np.full(4, np.iinfo(np.uint32).max, dtype=np.uint32).tobytes()
+        op.empty_hash_table_id = 0
+        oversized = "a" * 2048
+        texts = pa.array(["Doc!abcde", "later text", "DOCabcde", "?", "", oversized, oversized])
+        module = "data_juicer.ops.deduplicator.ray_bts_minhash_deduplicator"
+
+        def capture(cache_bytes):
+            messages = []
+
+            def receive(keys, uids):
+                messages.extend(zip(keys.view(f"V{keys.itemsize}").tolist(), uids.tolist()))
+
+            op.union_find_list = [SimpleNamespace(add_hash_pair_columns=SimpleNamespace(remote=receive))]
+            with (
+                patch(f"{module}._MINHASH_SIGNATURE_CACHE_BYTES", cache_bytes),
+                patch(f"{module}._minhash_values_from_tokens", wraps=_minhash_values_from_tokens) as compute,
+                patch("ray.get"),
+            ):
+                op.calc_minhash(texts, range(len(texts)))
+            return messages, compute.call_count
+
+        uncached, baseline_calls = capture(0)
+        cached, cached_calls = capture(1024)
+        self.assertEqual(baseline_calls, 5)
+        self.assertEqual(cached_calls, 4)
+        self.assertEqual(cached, uncached)
+        self.assertEqual(len(cached), 22)
 
     def test_compact_edge_layout_and_partitioning(self):
         self.assertEqual(EDGE_DTYPE.itemsize, 16)
