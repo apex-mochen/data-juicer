@@ -1384,3 +1384,36 @@ Both repeated workloads contain 67,608 rows after the first occurrence of their 
 The initial automatic-UID pilot on the original input returned 33,305 records in both arms and selected 13 different representative IDs in each direction. Rerunning upstream at the same revision selected 58 different representative IDs in each direction. Common IDs retained identical records. These pilot sessions are excluded from the timing table. The fixed-UID control holds representative identity and order constant.
 
 [Per-run measurements, output digests and the automatic-UID control](results-ray-minhash-exact-signature-cache.json)
+
+### Combine the exact signature cache with columnar bands and checkpoint guards
+
+Use integration baseline `290b3c8`, which combines #1297, #1299 and #1301, and candidate `23dcf5e`, which adds the cache from #1302. Run the same grouped and wide Parquet inputs prepared above. The grouped recipe uses 128 permutations. The wide recipe uses 64 bands of four rows each and 4 KiB attachments.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_bts_recipe.py \
+  --before ../checkpoint-band-columns --after ../cache-columnar-checkpoints \
+  --input ./minhash-grouped-copy-input.parquet --output ./integrated-cache-grouped \
+  --read-blocks 16 --object-store-mib 256 --spill-stats --pairs 3
+
+python benchmarks/document_minhash/benchmark_ray_bts_recipe.py \
+  --before ../checkpoint-band-columns --after ../cache-columnar-checkpoints \
+  --input ./bts-wide-band-recipe/input.parquet --output ./integrated-cache-wide \
+  --read-blocks 16 --band-layout 64 4 --object-store-mib 512 --spill-stats --pairs 3
+
+python benchmarks/document_minhash/benchmark_ray_minhash_task_retry.py \
+  --before ../checkpoint-band-columns --after ../cache-columnar-checkpoints \
+  --output ./integrated-cache-fault
+```
+
+Use the same CPU and spill-probe environment as the earlier guarded band-column comparison.
+
+| Workload | Median session | Median MinHash | Input throughput | Median peak process-tree RSS |
+| --- | ---: | ---: | ---: | ---: |
+| 100,914 grouped rows | 22.755 → 16.086 s | 14.083 → 6.705 s | 4,435 → 6,273 rows/s | 3,999 → 4,025 MiB |
+| 74,463 shuffled wide rows | 28.060 → 27.880 s | 14.013 → 13.933 s | 2,654 → 2,671 rows/s | 7,103 → 7,115 MiB |
+
+Grouped throughput rose 41.5%, with all three alternating pairs faster by 5.95 to 7.23 s. The wide workload was effectively flat. Its two faster pairs gained 0.34 and 0.54 s, and the other took 0.41 s longer. Median wide spill moved from 630 to 607 MiB and restore from 328 to 331 MiB.
+
+Each grouped export matched the earlier 33,306-record oracle, with one observed Parquet read order across all runs. Each wide export matched the earlier 24,489-record oracle, including its full attachments. There were four observed wide read orders across all six runs. In the injected-failure replay, both revisions reused the UIDs for the failed 1,024-row task and exported all 4,096 expected records from 16,384 inputs.
+
+[Paired recipe measurements and fault results](results-ray-minhash-integrated-exact-cache.json)
