@@ -1522,3 +1522,53 @@ The uncompressed setting changed end-to-end throughput by −1.1% on wide rows a
 All 12 complete exports matched their earlier checksums, with 24,489 wide records and 17,503 mixed records. Both injected failures replayed the same 1,024 UIDs and retained the 4,096-record oracle.
 
 [Checkpoint sizes, stage timings and output checksums](results-ray-minhash-checkpoint-codec.json)
+
+
+### Screen compressed CPU UID checkpoints and replay Zstandard
+
+A single-file PyArrow screen writes each fixture with Snappy, LZ4, Zstandard level 1, and no compression. Each write is followed by a projected read of text and UID and a full record read. The reads run immediately after the write with the filesystem cache available. The probe rotates codec order across four repetitions and checks both read results against the Arrow input.
+
+```bash
+python benchmarks/document_minhash/benchmark_uid_checkpoint_codecs.py \
+  --wide ./bts-wide-band-recipe/input.parquet \
+  --mixed ./ray-word-mixed-fixture/space-mixed.parquet \
+  --output ./uid-codec-screen
+```
+
+| Codec | Wide size | Wide write + reads | Mixed size | Mixed write + reads |
+| --- | ---: | ---: | ---: | ---: |
+| Snappy | 293.52 MiB | 0.42 s | 24.31 MiB | 0.18 s |
+| LZ4 | 295.02 MiB | 0.44 s | 25.16 MiB | 0.18 s |
+| Zstandard level 1 | 152.49 MiB | 0.58 s | 19.82 MiB | 0.22 s |
+| Uncompressed | 300.31 MiB | 0.33 s | 41.34 MiB | 0.10 s |
+
+The [Zstandard candidate](https://github.com/apex-mochen/data-juicer/commit/cc736017f3303afb8c53f1f64f987977a25905ad) changes the CPU UID checkpoint writer on top of `cb7c495`. It keeps the same projected CPU read, full filtering read, and 1,024-row group setting. Use the same four Ray CPU slots, spill-probe environment, and fixture hashes as in the previous comparison.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_bts_recipe.py \
+  --before ../retry-cb7c495 --after ../zstd-uid-checkpoint \
+  --input ./bts-wide-band-recipe/input.parquet --output ./zstd-checkpoint-wide \
+  --read-blocks 16 --band-layout 64 4 --object-store-mib 512 \
+  --checkpoint-stats --spill-stats --pairs 3
+
+python benchmarks/document_minhash/benchmark_ray_bts_recipe.py \
+  --before ../retry-cb7c495 --after ../zstd-uid-checkpoint \
+  --input ./ray-word-mixed-fixture/space-mixed.parquet --output ./zstd-checkpoint-mixed \
+  --read-blocks 16 --tokenization space --object-store-mib 512 \
+  --checkpoint-stats --spill-stats --pairs 3
+
+python benchmarks/document_minhash/benchmark_ray_minhash_task_retry.py \
+  --before ../retry-cb7c495 --after ../zstd-uid-checkpoint \
+  --output ./zstd-checkpoint-fault
+```
+
+| Input | Median full session | Input throughput | Median checkpoint size | Median sampled peak RSS |
+| --- | ---: | ---: | ---: | ---: |
+| 74,463 wide rows, 64 bands | 31.726 → 31.456 s | 2,347 → 2,367 rows/s | 293.93 → 152.78 MiB | 6,965 → 7,128 MiB |
+| 35,195 mixed-length rows | 15.868 → 15.804 s | 2,218 → 2,227 rows/s | 24.31 → 19.82 MiB | 4,408 → 4,361 MiB |
+
+Zstandard reduced temporary checkpoint bytes by 48.0% and 18.5%. The median throughput changed by +0.9% and +0.4%. Each recipe had one slower Zstandard session in its three pairs. The wide workload's median spill and restore moved from 633 and 290 MiB to 667 and 372 MiB. The mixed runs recorded no spill. #1301 retains Snappy as the default. Zstandard level 1 remains a measured option for workloads constrained by checkpoint disk space.
+
+All 12 exports matched the earlier complete-record multiset checksums. The wide workload produced five observed Parquet read orders across six runs, and the mixed workload produced one. In the injected retry, both revisions reused all 1,024 UIDs and matched the 4,096-record oracle. The candidate passed 23 focused regression tests on Windows.
+
+[Codec screen, paired Ray sessions, phase timings, and retry results](results-ray-minhash-zstd-checkpoint-codec.json)
