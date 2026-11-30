@@ -108,6 +108,7 @@ def run(
     measure_trace_rss=False,
     cache_directory=None,
     read_stage_times=stage_times,
+    pipeline=None,
 ):
     job.mkdir()
     destination = job / "retained.jsonl"
@@ -134,7 +135,7 @@ def run(
                 "cache_compress": None,
                 "open_tracer": True,
                 "trace_num": trace_num,
-                "process": [{operator: operator_args}],
+                "process": [{operator: operator_args}] if pipeline is None else pipeline,
             },
             indent=2,
         )
@@ -185,7 +186,11 @@ def run(
         "missed_rss_samples": missed_samples,
         **read_stage_times(log_path),
         "retained": digest(destination),
-        "trace": digest(job / f"trace/duplicate-{operator}.jsonl"),
+        "trace": (
+            digest(job / f"trace/duplicate-{operator}.jsonl")
+            if pipeline is None
+            else {name: digest(job / f"trace/duplicate-{name}.jsonl") for item in pipeline for name in item}
+        ),
     }
     if measure_trace_rss:
         lines = log_path.read_text(encoding="utf-8", errors="replace").splitlines()

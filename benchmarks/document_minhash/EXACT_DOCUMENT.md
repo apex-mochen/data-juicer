@@ -30,3 +30,25 @@ The benchmark ran three alternating pairs at each workload size. Across all 18 c
 Across the three cold wide pairs, the hash cache occupied 840,268,864 bytes per control and 1,778,512 bytes per candidate. All three second sessions on the candidate reused their two original hash files. The control wrote two more hash files in each second session. The second-session timings reflect that observed cache behavior. [Raw timings and output checksums](results-exact-document-projected.json)
 
 The standalone runner passed seven exact-document tests on Datasets 4.8.4. The exact and MinHash document suites passed 17 tests on Datasets 4.7.0. The [compatibility checkout](https://github.com/apex-mochen/data-juicer/commit/7f9b555be977a2e93e3871640a1fd8b6dab66b20) passed 43 tests with both [#1227](https://github.com/datajuicer/data-juicer/pull/1227) and [#1283](https://github.com/datajuicer/data-juicer/pull/1283) applied. The hash hook merges cleanly with #1283. For #1227, the integration resolves the overlapping base method while carrying its single-worker option into both exact hashing paths.
+
+## Shared cold cache and pipeline compatibility
+
+Two standalone CLI jobs sharing an empty reader cache exposed a Windows write race on the original PR head. Both attempted to publish the same projected Arrow shard. One exited with WinError 183 followed by WinError 1224 while the other held the shard open. The follow-up locks the cache key across the shard check and publication. It derives the key from the projected dataset fingerprint and canonical normalization settings, so independently launched jobs agree on the key.
+
+Use the same multilingual Parquet input as above and run:
+
+```powershell
+python benchmarks/document_minhash/verify_exact_document_workflow.py `
+  --before ../data-juicer-main --after ../data-juicer-exact-projected `
+  --combined ../data-juicer-exact-and-minhash `
+  --source ./multilingual.parquet --output ./exact-shared-cache-workflow `
+  --documents 4096 --workers 2 --concurrent-pairs 3
+```
+
+The fixture has 8,194 rows, including two rows that exact deduplication merges only when normalization is enabled. Each job chains exact document deduplication and MinHash. It compares the retained JSONL and both trace JSONL files against upstream with the same settings.
+
+- Ten serial sessions covered the original path, upgrade, two normalization settings, switch back to the prior settings, rollback to main, and the integrated #1227 / #1283 path. Each mode retained the same records in the same order across checkouts. The literal and normalized modes retained 4,080 and 4,079 rows respectively. Each session emitted 319 exact trace groups and 18 MinHash trace groups.
+- All six concurrent jobs in three independently initialized cold cache directories completed. The two jobs in each pair shared one set of two projected shards. All 16 sessions produced byte-identical retained and trace JSONL within their mode.
+- The new cache key created two projected shards on the first upgraded run of the original 49,152-row wide fixture. The previous two shards kept their paths, sizes, and modification times. The next run reused the new shards and took 5.725 s. Both new sessions matched the prior retained and trace exports byte for byte.
+
+The final branch passed eight exact tests in the standalone runner on Datasets 4.8.4 and 18 exact and MinHash tests on 4.7.0. The [combined checkout](https://github.com/apex-mochen/data-juicer/commit/f80590ce966a6eb3a655671b99664ba1ec841cc3) passed 44 focused tests. [Session results, cache manifests and checksums](results-exact-document-workflow.json)
