@@ -1975,3 +1975,42 @@ python benchmarks/document_minhash/benchmark_standalone_minhash_trace.py \
 ```
 
 Use the candidate checkout as `--before` and omit `--after` for the single-arm 196,608-row reproduction, with `--documents 49152 --pairs 1` and a fresh output directory. Use the pinned inputs in [Prepare inputs](#prepare-inputs) and set thread counts as in the preceding benchmark. [Measurements, baseline cutoff, and UID audits](results-standalone-minhash-uid-scan.json)
+
+### Combine batched signatures and duplicate tracing
+
+The control is the [#1309 head](https://github.com/apex-mochen/data-juicer/commit/7bde1d7ea73cf3e0422d329461e04e461222d038). The [integration checkout](https://github.com/apex-mochen/data-juicer/commit/641edff1fcc7c3ea5601b6a8e5e06080a4c98a0d) adds the [#1283 head](https://github.com/apex-mochen/data-juicer/commit/3873de7455fec21f702ce61712cb9aeac3563e50) to that same trace implementation. This compares the incremental effect of batched signature mapping when trace reads and the UID scan are already batched.
+
+Use the corpus from [Prepare inputs](#prepare-inputs) as `multilingual.parquet`. The measurements used Python 3.12.14, PyArrow 26.0.1, Hugging Face Datasets 4.8.4, and two CPU workers on Windows. Both arms ran the public CLI with tracing enabled and Data-Juicer caches disabled. The timer includes process startup, loading, hashing, clustering, both exports, and shutdown. Peak RSS sums the working sets of the CLI and its descendants sampled every 50 ms.
+
+| Input | Median full-session time | Median input throughput | Median peak RSS | Retained / trace rows |
+| --- | ---: | ---: | ---: | ---: |
+| 196,608 rows, four adjacent copies and sparse descending UIDs | 74.246 → 13.368 s | 2,648 → 14,707 rows/s | 3,037 → 963 MiB | 46,174 / 46,174 |
+| 49,152 rows, one copy without UIDs | 18.207 → 10.574 s | 2,700 → 4,648 rows/s | 1,387 → 912 MiB | 46,174 / 2,158 |
+
+Each workload ran three alternating A/B pairs. Within each workload, both exports matched byte for byte across all six runs. The output audit checked retained input order, trace membership, and minimum UID behavior on the repeated input. Twenty-seven targeted tests passed on the integration checkout. Two earlier four-worker control runs failed during hashing. The first reported a full temporary drive. After moving temporary files, the second reported an unexpected worker exit. The timing table uses only the complete two-worker runs.
+
+On the repeated input, the median processing time before clustering was 50.914 → 6.584 s. Collision scanning was 11.458 → 1.358 s and trace sampling and survivor selection took 5.451 → 0.617 s. The clustering algorithm and trace code were identical in both arms. The layout probe measured one Arrow chunk per row with scalar mapping and one per 128 rows with batch mapping, with identical values and logical buffer sizes. Repacking 65,536 precomputed rows into 512 chunks reduced median `process()` time from 1.697 to 0.626 s. The probe isolates a contribution from Arrow fragmentation. It uses a smaller in-memory dataset to control the layout, so its timing does not allocate the entire on-disk CLI gain to that factor.
+
+```powershell
+$env:TEMP = (New-Item -ItemType Directory -Force ./minhash-tmp).FullName
+$env:TMP = $env:TEMP
+$env:TMPDIR = $env:TEMP
+python benchmarks/document_minhash/benchmark_standalone_minhash_trace.py `
+  --before ../standalone-trace-uid-scan --after ../standalone-hash-and-trace `
+  --source ./multilingual.parquet --output ./standalone-combined-uid `
+  --with-uid --documents 49152 --copies 4 --workers 2 --pairs 3
+python benchmarks/document_minhash/benchmark_standalone_minhash_trace.py `
+  --before ../standalone-trace-uid-scan --after ../standalone-hash-and-trace `
+  --source ./multilingual.parquet --output ./standalone-combined-one-copy `
+  --documents 49152 --copies 1 --workers 2 --pairs 3
+```
+
+Run the layout probe with the integration checkout on `PYTHONPATH`. It first compares the Arrow tables produced by both mapping paths. It then feeds the same precomputed values to `process()` in one-row and 128-row Arrow chunks. Repacking happens before timing, and each run checks the retained rows and trace UID order.
+
+```powershell
+$env:PYTHONPATH = (Resolve-Path ../standalone-hash-and-trace).Path
+python benchmarks/document_minhash/probe_standalone_minhash_arrow_layout.py `
+  --input ./standalone-combined-uid/input.parquet --output ./standalone-layout.json --rows 65536
+```
+
+[Per-run timings, input digests, and output audit](results-standalone-minhash-hash-and-trace.json)
