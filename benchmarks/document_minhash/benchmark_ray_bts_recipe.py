@@ -20,6 +20,7 @@ from benchmark_multilingual import digest
 
 
 SPILL_MARKER = "Ray recipe object-store counters = "
+CHECKPOINT_MARKER = "Ray recipe UID checkpoint = "
 
 
 def document_lines(rows):
@@ -47,7 +48,7 @@ def write_input(reference, destination, copies, empty_count, attachment_bytes):
     return len(rows), sorted(document_lines(expected))
 
 
-def worker(recipe, object_store_mib, spill_stats):
+def worker(recipe, object_store_mib, spill_stats, checkpoint_stats=False):
     import ray
 
     context = ray.init(
@@ -60,8 +61,33 @@ def worker(recipe, object_store_mib, spill_stats):
     )
     try:
         ray.data.DataContext.get_current().execution_options.preserve_order = True
+        checkpoints = []
+        if checkpoint_stats:
+            read_parquet = ray.data.read_parquet
+
+            def observe_checkpoint(path, *args, **kwargs):
+                if isinstance(path, (str, Path)) and ".tmp" in Path(path).parts:
+                    files = list(Path(path).rglob("*.parquet"))
+                    metadata = [pq.ParquetFile(file).metadata for file in files]
+                    group_rows = [file.row_group(i).num_rows for file in metadata for i in range(file.num_row_groups)]
+                    checkpoints.append(
+                        {
+                            "files": len(files),
+                            "bytes": sum(file.stat().st_size for file in files),
+                            "row_groups": len(group_rows),
+                            "median_rows_per_group": median(group_rows) if group_rows else 0,
+                            "max_rows_per_group": max(group_rows, default=0),
+                        }
+                    )
+                return read_parquet(path, *args, **kwargs)
+
+            ray.data.read_parquet = observe_checkpoint
         sys.argv = ["tools/process_data.py", "--config", str(recipe)]
         runpy.run_path(sys.argv[0], run_name="__main__")
+        if checkpoint_stats:
+            if len(checkpoints) != 1 or checkpoints[0]["files"] == 0:
+                raise RuntimeError(f"Expected one completed UID checkpoint, saw {checkpoints}")
+            print(CHECKPOINT_MARKER + json.dumps(checkpoints[0]), flush=True)
         if spill_stats:
             from ray._private.internal_api import get_memory_info_reply, get_state_from_address
 
@@ -116,6 +142,8 @@ def run(args, checkout, job, source, expected):
     command = [sys.executable, __file__, "--worker", str(recipe), "--object-store-mib", str(args.object_store_mib)]
     if args.spill_stats:
         command.append("--spill-stats")
+    if getattr(args, "checkpoint_stats", False):
+        command.append("--checkpoint-stats")
     log = job / "recipe.log"
     peak = 0
     failed_samples = 0
@@ -160,6 +188,13 @@ def run(args, checkout, job, source, expected):
         if statistics is None:
             raise RuntimeError(f"Missing Ray object-store counters. See {log}.")
         result["object_store"] = json.loads(statistics)
+    if getattr(args, "checkpoint_stats", False):
+        statistics = next(
+            (s.split(CHECKPOINT_MARKER, 1)[1] for s in messages.splitlines() if CHECKPOINT_MARKER in s), None
+        )
+        if statistics is None:
+            raise RuntimeError(f"Missing UID checkpoint statistics. See {log}.")
+        result["checkpoint"] = json.loads(statistics)
     return result
 
 
@@ -240,10 +275,13 @@ if __name__ == "__main__":
     parser.add_argument("--band-layout", type=int, nargs=2, metavar=("BANDS", "ROWS_PER_BAND"))
     parser.add_argument("--attachment-bytes", type=int, default=0, help="attach a fixed-width ASCII field")
     parser.add_argument("--spill-stats", action="store_true", help="record Ray's spill and restore counters")
+    parser.add_argument(
+        "--checkpoint-stats", action="store_true", help="record the temporary UID checkpoint file count and size"
+    )
     parser.add_argument("--extra-pythonpath", type=lambda path: Path(path).resolve(), action="append", default=[])
     args = parser.parse_args()
     if args.worker:
-        worker(args.worker, args.object_store_mib, args.spill_stats)
+        worker(args.worker, args.object_store_mib, args.spill_stats, args.checkpoint_stats)
     else:
         if any(getattr(args, name) is None for name in ("before", "after", "output")) or not (
             args.reference or args.input

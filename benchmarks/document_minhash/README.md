@@ -1211,3 +1211,35 @@ The ordinary CPU Ray recipe processed 35,195 mixed-length records in three alter
 The performance replay uses the original test revision. The subsequent fixture change places temporary test checkpoints under the shared repository checkout for multi-container CI. Measurements cover CPU execution. Native cuDF execution remains to be validated.
 
 [Per-run results and checksums](results-ray-minhash-task-retry.json)
+
+### Compare Ray UID checkpoint row groups and write bundling
+
+Use the original retry draft `4b71603`, the write-bundling experiment `cd1ba58`, and the row-group-only experiment `5738e8e`. The runs used Windows, Python 3.12.14, and Ray 2.52.0. Reuse the mixed-length fixture and the wide 256-permutation recipe above.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_bts_recipe.py \
+  --before ../retry-draft --after ../retry-row-groups \
+  --input ./ray-word-mixed-fixture/space-mixed.parquet --output ./uid-row-groups-mixed \
+  --tokenization space --object-store-mib 512 --checkpoint-stats --pairs 3
+
+python benchmarks/document_minhash/benchmark_ray_bts_recipe.py \
+  --before ../retry-draft --after ../retry-row-groups \
+  --input ./bts-wide-band-recipe/input.parquet --output ./uid-row-groups-wide \
+  --band-layout 64 4 --object-store-mib 512 --checkpoint-stats --spill-stats --pairs 2
+```
+
+Repeat with `--after ../retry-bundling` and new output directories. The first uninstrumented mixed-length bundling run omits `--checkpoint-stats`. Its upstream main control uses `--before ../retry-main` and includes `--checkpoint-stats`. Use the task-retry command above for the two fault replays.
+
+Compare `min_rows_per_file=1024`, which changes Ray write bundling and Arrow row-group sizing, with `row_group_size=1024`, which changes the Arrow row groups within each existing write task. Every arm keeps the committed-UID design except the upstream main control. The table reports medians of three alternating pairs on the mixed-length fixture and two pairs on the wide fixture.
+
+| Workload and change | Full session (s) | MinHash stage (s) | Peak process-tree RSS (MiB) | Checkpoint files | Spilled (MiB) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 35,195 rows, draft → write bundling | 18.797 → 15.720 | 8.774 → 6.602 | 4,262.7 → 4,405.2 | — | — |
+| 35,195 rows, main → write bundling | 17.635 → 16.039 | 6.479 → 6.712 | 4,100.1 → 4,328.7 | 3 → 3 | — |
+| 74,463 rows, draft → write bundling | 31.264 → 32.422 | 17.395 → 17.644 | 6,951.5 → 7,834.2 | 24 → 24 | 635.9 → 1,216.3 |
+| 35,195 rows, draft → row groups only | 18.826 → 15.670 | 8.614 → 6.439 | 4,196.1 → 4,429.1 | 3 → 3 | — |
+| 74,463 rows, draft → row groups only | 31.249 → 31.588 | 17.650 → 17.571 | 6,957.7 → 6,779.1 | 24 → 24 | 628.7 → 606.2 |
+
+The row-group-only mixed replay changed the checkpoint from 140 → 36 row groups with median sizes of 256 → 1,024 rows. All mixed exports matched 17,503 complete records and read order. Every wide export matched the same 24,489 complete records as a multiset. The wide sessions produced 6 distinct ordered digests. Both layout changes also preserved the retried task’s UIDs and all 4,096 expected fault-fixture records.
+
+[Paired and injected-failure records](results-ray-minhash-checkpoint-layout.json)
