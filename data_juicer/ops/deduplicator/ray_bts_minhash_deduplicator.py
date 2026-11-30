@@ -1043,7 +1043,7 @@ class RayBTSMinhashDeduplicator(Deduplicator):
         if use_cuda:
             checkpoint.write_parquet(tmp_dir)
         else:
-            checkpoint.write_parquet(tmp_dir, row_group_size=1024)
+            checkpoint.write_parquet(tmp_dir, row_group_size=1024, compression="NONE")
         new_dataset = ray.data.read_parquet(tmp_dir)
         hash_input = new_dataset.select_columns([self.text_key, HashKeys.uid])
         if use_cuda:
