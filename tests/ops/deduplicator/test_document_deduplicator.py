@@ -1,13 +1,131 @@
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
+from datasets import ClassLabel, Features, Value
 from data_juicer.core.data import NestedDataset as Dataset
+from data_juicer.ops.base_op import Deduplicator
+from data_juicer.ops.deduplicator import document_deduplicator
 
 from data_juicer.ops.deduplicator.document_deduplicator import \
     DocumentDeduplicator
+from data_juicer.utils.cache_utils import DatasetCacheControl
+from data_juicer.utils.constant import Fields, HashKeys
 from data_juicer.utils.unittest_utils import DataJuicerTestCaseBase
 
 
 class DocumentDeduplicatorTest(DataJuicerTestCaseBase):
+    def test_projected_hashes_preserve_rows_and_features(self):
+        dataset = Dataset.from_dict(
+            {"text": [" Cats 123!", "公式。", "cats 456?", ""], "label": [1, 0, 0, 1]},
+            features=Features({"text": Value("large_string"), "label": ClassLabel(names=["math", "other"])}),
+            split="train",
+        )
+        op = DocumentDeduplicator(lowercase=True, ignore_non_character=True, batch_size=2, skip_op_error=True)
+        with patch.object(op, "runtime_np", return_value=None):
+            with patch.object(DocumentDeduplicator, "_map_hashes", Deduplicator._map_hashes):
+                expected = op.run(dataset, reduce=False)
+            actual = op.run(dataset, reduce=False)
+
+        self.assertEqual(actual.features, expected.features)
+        self.assertEqual(actual.split, expected.split)
+        self.assertEqual(actual.format, expected.format)
+        self.assertEqual(actual.to_list(), expected.to_list())
+        self.assertEqual(actual[HashKeys.hash][0], actual[HashKeys.hash][2])
+        self.assertEqual(
+            actual.data.column("label").chunk(0).buffers()[1].address,
+            dataset.data.column("label").chunk(0).buffers()[1].address,
+        )
+
+    def test_projected_hashing_defers_to_existing_row_mapping(self):
+        op = DocumentDeduplicator()
+        dataset = Dataset.from_dict({"text": ["one", "two"], "id": [1, 2]})
+        variants = (
+            dataset.select([1, 0]),
+            dataset.with_format("numpy"),
+            dataset.add_column(HashKeys.hash, ["given", "given"]),
+            Dataset.from_dict({"text": ["one", None]}),
+        )
+        for fallback in variants:
+            with self.subTest(format=fallback.format, columns=fallback.column_names):
+                with patch.object(Deduplicator, "_map_hashes", return_value=fallback) as map_rows:
+                    self.assertIs(op._map_hashes(fallback), fallback)
+                    map_rows.assert_called_once_with(fallback)
+
+    def test_failed_batch_retries_with_sample_level_error_handling(self):
+        dataset = Dataset.from_dict(
+            {
+                "text": ["one", "broken", "two"],
+                "id": [1, 2, 3],
+                Fields.source_file: ["input"] * 3,
+                Fields.stats: [{"score": 1}] * 3,
+            }
+        )
+        op = DocumentDeduplicator(skip_op_error=True)
+        original_hash = document_deduplicator._hash_document
+
+        def fail_one_hash(text, *args):
+            if text == "broken":
+                raise ValueError("test digest error")
+            return original_hash(text, *args)
+
+        with (
+            patch.object(op, "runtime_np", return_value=None),
+            patch.object(document_deduplicator, "_hash_document", fail_one_hash),
+        ):
+            actual = op.run(dataset, reduce=False)
+
+        self.assertEqual(actual["id"][:], [1, 3])
+        self.assertEqual(actual["text"][:], ["one", "two"])
+
+    def test_projected_cache_reuses_each_normalization_mode(self):
+        with DatasetCacheControl(on=True), tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "input"
+            rows = {"text": [" Cat 12!", "cat 34?"], "label": [1, 2]}
+            Dataset.from_dict(rows).save_to_disk(source)
+            dataset = Dataset.load_from_disk(source)
+
+            def map_texts(normalize):
+                op = DocumentDeduplicator(lowercase=normalize, ignore_non_character=normalize)
+                with patch.object(op, "runtime_np", return_value=None):
+                    return op.run(dataset, reduce=False)
+
+            def cache_files(dataset):
+                return {
+                    path.name: path.stat().st_mtime_ns
+                    for entry in dataset.cache_files
+                    if (path := Path(entry["filename"])).name.startswith("cache-")
+                }
+
+            literal = map_texts(False)
+            normalized = map_texts(True)
+            initial = cache_files(normalized)
+            replay = map_texts(True)
+            self.assertTrue(initial)
+            self.assertEqual(initial, cache_files(replay))
+            self.assertTrue(cache_files(literal).keys().isdisjoint(initial))
+            literal_first, literal_second = literal[HashKeys.hash][:]
+            normalized_first, normalized_second = normalized[HashKeys.hash][:]
+            self.assertNotEqual(literal_first, literal_second)
+            self.assertEqual(normalized_first, normalized_second)
+            self.assertEqual(normalized.to_list(), replay.to_list())
+
+    def test_trace_limit_keeps_largest_groups_and_breaks_ties_by_first_row(self):
+        hashes = ["first", "singleton", "tied", "largest", "tied", "first", "largest", "largest"]
+        dataset = Dataset.from_dict({HashKeys.hash: hashes, "id": list(range(len(hashes)))})
+        op = DocumentDeduplicator()
+
+        retained, pairs = op.process(dataset, show_num=2)
+        self.assertEqual(retained["id"][:], [0, 1, 2, 3])
+        self.assertEqual(
+            {value: [row["id"] for row in rows] for value, rows in pairs.items()},
+            {"largest": [3, 6], "first": [0, 5]},
+        )
+
+        untraced, pairs = op.process(dataset, show_num=0)
+        self.assertEqual(untraced.to_list(), retained.to_list())
+        self.assertEqual(pairs, {})
 
     def _run_doc_dedup(self, dataset: Dataset, target_list, op, show_num=0):
         dataset = dataset.map(op.compute_hash)
