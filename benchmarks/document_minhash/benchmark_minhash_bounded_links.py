@@ -66,6 +66,7 @@ def benchmark(args):
             ).total_seconds()
             result["collision_groups"] = clusters
             result["scan"] = scanned
+            result["windowed_band_encoding"] = "Checking MinHash bands in windows" in log
             if scanned != ("row" if arm == "row_scan" else "arrow"):
                 raise ValueError(f"Unexpected scan for {job.name}: {scanned}")
             fingerprint = result["retained"], result["trace"], clusters

@@ -1,0 +1,360 @@
+{
+  "execution": {
+    "os": "Windows 11",
+    "workers": 2,
+    "datasets": "4.8.4",
+    "python": "3.12.14",
+    "pyarrow": "26.0.1",
+    "numpy": "2.2.6",
+    "psutil": "7.2.2",
+    "reader_cache": "Existing Arrow reader cache, verified unchanged during each comparison",
+    "operator_cache": "Disabled"
+  },
+  "standalone_candidate": "3cd04287b76012052f7d6e421afbeed2ddbe91cc",
+  "workloads": {
+    "repeated_1500000": {
+      "input_rows": 1500000,
+      "input_sha256": "1f158901fb2b347d6f6224016a374306816d6af4d724b82570eda911f7916d99",
+      "workers": 2,
+      "trace_budget": 319,
+      "revisions": {
+        "before": "b82a3106c587a8155c95a92bd7e2a3a407eb3224",
+        "after": "41b8e19666bd1b470c4998df76fad196174ab7b8",
+        "row_scan": "d42893cf83eee0e6ad5367d6b29252e1290e2076"
+      },
+      "runs": {
+        "before": [
+          {
+            "seconds": 34.607028800062835,
+            "rows_per_second": 43343.796101827626,
+            "peak_process_tree_rss_mib": 2387.609375,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 24.086,
+            "clustering_and_sampling_seconds": 6.049,
+            "trace_and_cleanup_seconds": 0.042,
+            "dataset_export_seconds": 0.453,
+            "retained": {
+              "sha256": "8bc7d4a01d244a0506e86ac9c31854dad22394409892d82c03e22a868e49c442",
+              "lines": 46952,
+              "bytes": 13257247
+            },
+            "trace": {
+              "sha256": "9207c5c4bc26a421ee03b6ea66d32cc9bf81ec7c35ca1047ac56977310d25d2b",
+              "lines": 319,
+              "bytes": 174625
+            },
+            "peak_collision_scan_rss_mib": 2387.1796875,
+            "peak_trace_rss_mib": 2387.609375,
+            "after_collision_through_trace_seconds": 2.027,
+            "collision_scan_seconds": 4.064,
+            "collision_groups": 46952,
+            "scan": "arrow",
+            "windowed_band_encoding": false
+          },
+          {
+            "seconds": 34.545942599885166,
+            "rows_per_second": 43420.439192328944,
+            "peak_process_tree_rss_mib": 2388.9375,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 24.065,
+            "clustering_and_sampling_seconds": 5.965,
+            "trace_and_cleanup_seconds": 0.042,
+            "dataset_export_seconds": 0.427,
+            "retained": {
+              "sha256": "8bc7d4a01d244a0506e86ac9c31854dad22394409892d82c03e22a868e49c442",
+              "lines": 46952,
+              "bytes": 13257247
+            },
+            "trace": {
+              "sha256": "9207c5c4bc26a421ee03b6ea66d32cc9bf81ec7c35ca1047ac56977310d25d2b",
+              "lines": 319,
+              "bytes": 174625
+            },
+            "peak_collision_scan_rss_mib": 2388.9375,
+            "peak_trace_rss_mib": 2386.10546875,
+            "after_collision_through_trace_seconds": 2.001,
+            "collision_scan_seconds": 4.006,
+            "collision_groups": 46952,
+            "scan": "arrow",
+            "windowed_band_encoding": false
+          }
+        ],
+        "after": [
+          {
+            "seconds": 35.3213460999541,
+            "rows_per_second": 42467.2376798785,
+            "peak_process_tree_rss_mib": 2333.99609375,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 24.156,
+            "clustering_and_sampling_seconds": 6.296,
+            "trace_and_cleanup_seconds": 0.044,
+            "dataset_export_seconds": 0.436,
+            "retained": {
+              "sha256": "8bc7d4a01d244a0506e86ac9c31854dad22394409892d82c03e22a868e49c442",
+              "lines": 46952,
+              "bytes": 13257247
+            },
+            "trace": {
+              "sha256": "9207c5c4bc26a421ee03b6ea66d32cc9bf81ec7c35ca1047ac56977310d25d2b",
+              "lines": 319,
+              "bytes": 174625
+            },
+            "peak_collision_scan_rss_mib": 2326.72265625,
+            "peak_trace_rss_mib": 2333.99609375,
+            "after_collision_through_trace_seconds": 1.958,
+            "collision_scan_seconds": 4.382,
+            "collision_groups": 46952,
+            "scan": "arrow",
+            "windowed_band_encoding": true
+          },
+          {
+            "seconds": 34.527930800104514,
+            "rows_per_second": 43443.08984758101,
+            "peak_process_tree_rss_mib": 2336.21484375,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 23.796,
+            "clustering_and_sampling_seconds": 6.277,
+            "trace_and_cleanup_seconds": 0.041,
+            "dataset_export_seconds": 0.428,
+            "retained": {
+              "sha256": "8bc7d4a01d244a0506e86ac9c31854dad22394409892d82c03e22a868e49c442",
+              "lines": 46952,
+              "bytes": 13257247
+            },
+            "trace": {
+              "sha256": "9207c5c4bc26a421ee03b6ea66d32cc9bf81ec7c35ca1047ac56977310d25d2b",
+              "lines": 319,
+              "bytes": 174625
+            },
+            "peak_collision_scan_rss_mib": 2327.21875,
+            "peak_trace_rss_mib": 2336.21484375,
+            "after_collision_through_trace_seconds": 1.938,
+            "collision_scan_seconds": 4.38,
+            "collision_groups": 46952,
+            "scan": "arrow",
+            "windowed_band_encoding": true
+          }
+        ],
+        "row_scan": [
+          {
+            "seconds": 41.36586320004426,
+            "rows_per_second": 36261.78408863459,
+            "peak_process_tree_rss_mib": 2349.5625,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 24.37,
+            "clustering_and_sampling_seconds": 12.527,
+            "trace_and_cleanup_seconds": 0.054,
+            "dataset_export_seconds": 0.414,
+            "retained": {
+              "sha256": "8bc7d4a01d244a0506e86ac9c31854dad22394409892d82c03e22a868e49c442",
+              "lines": 46952,
+              "bytes": 13257247
+            },
+            "trace": {
+              "sha256": "9207c5c4bc26a421ee03b6ea66d32cc9bf81ec7c35ca1047ac56977310d25d2b",
+              "lines": 319,
+              "bytes": 174625
+            },
+            "peak_collision_scan_rss_mib": 2349.5625,
+            "peak_trace_rss_mib": 2296.0546875,
+            "after_collision_through_trace_seconds": 2.009,
+            "collision_scan_seconds": 10.572,
+            "collision_groups": 46952,
+            "scan": "row",
+            "windowed_band_encoding": false
+          },
+          {
+            "seconds": 41.50548609998077,
+            "rows_per_second": 36139.80080577095,
+            "peak_process_tree_rss_mib": 2350.515625,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 24.323,
+            "clustering_and_sampling_seconds": 12.368,
+            "trace_and_cleanup_seconds": 0.044,
+            "dataset_export_seconds": 0.423,
+            "retained": {
+              "sha256": "8bc7d4a01d244a0506e86ac9c31854dad22394409892d82c03e22a868e49c442",
+              "lines": 46952,
+              "bytes": 13257247
+            },
+            "trace": {
+              "sha256": "9207c5c4bc26a421ee03b6ea66d32cc9bf81ec7c35ca1047ac56977310d25d2b",
+              "lines": 319,
+              "bytes": 174625
+            },
+            "peak_collision_scan_rss_mib": 2350.515625,
+            "peak_trace_rss_mib": 2297.01171875,
+            "after_collision_through_trace_seconds": 1.966,
+            "collision_scan_seconds": 10.446,
+            "collision_groups": 46952,
+            "scan": "row",
+            "windowed_band_encoding": false
+          }
+        ]
+      },
+      "medians": {
+        "before": {
+          "seconds": 34.576485699974,
+          "rows_per_second": 43382.11764707828,
+          "collision_scan_seconds": 4.035,
+          "peak_collision_scan_rss_mib": 2388.05859375,
+          "peak_process_tree_rss_mib": 2388.2734375
+        },
+        "after": {
+          "seconds": 34.924638450029306,
+          "rows_per_second": 42955.16376372975,
+          "collision_scan_seconds": 4.381,
+          "peak_collision_scan_rss_mib": 2326.970703125,
+          "peak_process_tree_rss_mib": 2335.10546875
+        },
+        "row_scan": {
+          "seconds": 41.435674650012515,
+          "rows_per_second": 36200.792447202766,
+          "collision_scan_seconds": 10.509,
+          "peak_collision_scan_rss_mib": 2350.0390625,
+          "peak_process_tree_rss_mib": 2350.0390625
+        }
+      }
+    },
+    "source_97032": {
+      "input_rows": 97032,
+      "input_sha256": "95c9b33a953a0ba1df04566e560971a9a6b678b2d6a8b07ce62817af515f9594",
+      "workers": 2,
+      "trace_budget": 319,
+      "revisions": {
+        "before": "b82a3106c587a8155c95a92bd7e2a3a407eb3224",
+        "after": "41b8e19666bd1b470c4998df76fad196174ab7b8"
+      },
+      "runs": {
+        "before": [
+          {
+            "seconds": 14.891344600124285,
+            "rows_per_second": 6515.99990501799,
+            "peak_process_tree_rss_mib": 924.58984375,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 10.266,
+            "clustering_and_sampling_seconds": 0.351,
+            "trace_and_cleanup_seconds": 0.013,
+            "dataset_export_seconds": 0.608,
+            "retained": {
+              "sha256": "d837c15b8babb6e1fef75365ae970a1dfd19d380d662f77da895502e269c4613",
+              "lines": 85180,
+              "bytes": 23953659
+            },
+            "trace": {
+              "sha256": "6d4fc6e9b8dc2fef55e7a82a1e4dac3e45618ebe1d1cac9c64c8b4a5cb77e2f1",
+              "lines": 319,
+              "bytes": 194410
+            },
+            "peak_collision_scan_rss_mib": 539.04296875,
+            "peak_trace_rss_mib": 543.09375,
+            "after_collision_through_trace_seconds": 0.121,
+            "collision_scan_seconds": 0.243,
+            "collision_groups": 6892,
+            "scan": "arrow",
+            "windowed_band_encoding": false
+          },
+          {
+            "seconds": 15.143797799944878,
+            "rows_per_second": 6407.375566012456,
+            "peak_process_tree_rss_mib": 918.76953125,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 10.463,
+            "clustering_and_sampling_seconds": 0.35,
+            "trace_and_cleanup_seconds": 0.016,
+            "dataset_export_seconds": 0.642,
+            "retained": {
+              "sha256": "d837c15b8babb6e1fef75365ae970a1dfd19d380d662f77da895502e269c4613",
+              "lines": 85180,
+              "bytes": 23953659
+            },
+            "trace": {
+              "sha256": "6d4fc6e9b8dc2fef55e7a82a1e4dac3e45618ebe1d1cac9c64c8b4a5cb77e2f1",
+              "lines": 319,
+              "bytes": 194410
+            },
+            "peak_collision_scan_rss_mib": 538.63671875,
+            "peak_trace_rss_mib": 543.92578125,
+            "after_collision_through_trace_seconds": 0.133,
+            "collision_scan_seconds": 0.233,
+            "collision_groups": 6892,
+            "scan": "arrow",
+            "windowed_band_encoding": false
+          }
+        ],
+        "after": [
+          {
+            "seconds": 15.201133799972013,
+            "rows_per_second": 6383.208073609526,
+            "peak_process_tree_rss_mib": 922.6484375,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 10.236,
+            "clustering_and_sampling_seconds": 0.361,
+            "trace_and_cleanup_seconds": 0.015,
+            "dataset_export_seconds": 0.649,
+            "retained": {
+              "sha256": "d837c15b8babb6e1fef75365ae970a1dfd19d380d662f77da895502e269c4613",
+              "lines": 85180,
+              "bytes": 23953659
+            },
+            "trace": {
+              "sha256": "6d4fc6e9b8dc2fef55e7a82a1e4dac3e45618ebe1d1cac9c64c8b4a5cb77e2f1",
+              "lines": 319,
+              "bytes": 194410
+            },
+            "peak_collision_scan_rss_mib": 539.265625,
+            "peak_trace_rss_mib": 543.7890625,
+            "after_collision_through_trace_seconds": 0.132,
+            "collision_scan_seconds": 0.244,
+            "collision_groups": 6892,
+            "scan": "arrow",
+            "windowed_band_encoding": false
+          },
+          {
+            "seconds": 15.135546199977398,
+            "rows_per_second": 6410.868740247041,
+            "peak_process_tree_rss_mib": 920.640625,
+            "missed_rss_samples": 0,
+            "before_clustering_seconds": 10.253,
+            "clustering_and_sampling_seconds": 0.368,
+            "trace_and_cleanup_seconds": 0.016,
+            "dataset_export_seconds": 0.606,
+            "retained": {
+              "sha256": "d837c15b8babb6e1fef75365ae970a1dfd19d380d662f77da895502e269c4613",
+              "lines": 85180,
+              "bytes": 23953659
+            },
+            "trace": {
+              "sha256": "6d4fc6e9b8dc2fef55e7a82a1e4dac3e45618ebe1d1cac9c64c8b4a5cb77e2f1",
+              "lines": 319,
+              "bytes": 194410
+            },
+            "peak_collision_scan_rss_mib": 539.1328125,
+            "peak_trace_rss_mib": 542.49609375,
+            "after_collision_through_trace_seconds": 0.137,
+            "collision_scan_seconds": 0.247,
+            "collision_groups": 6892,
+            "scan": "arrow",
+            "windowed_band_encoding": false
+          }
+        ]
+      },
+      "medians": {
+        "before": {
+          "seconds": 15.017571200034581,
+          "rows_per_second": 6461.687735515223,
+          "collision_scan_seconds": 0.238,
+          "peak_collision_scan_rss_mib": 538.83984375,
+          "peak_process_tree_rss_mib": 921.6796875
+        },
+        "after": {
+          "seconds": 15.168339999974705,
+          "rows_per_second": 6397.038406928284,
+          "collision_scan_seconds": 0.2455,
+          "peak_collision_scan_rss_mib": 539.19921875,
+          "peak_process_tree_rss_mib": 921.64453125
+        }
+      }
+    }
+  }
+}
