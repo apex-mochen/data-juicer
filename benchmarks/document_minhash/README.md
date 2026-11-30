@@ -2334,3 +2334,19 @@ python benchmarks/document_minhash/benchmark_standalone_minhash_trace.py `
 ```
 
 For the complete larger pair, use `--documents 16384 --pairs 1` and a fresh output directory. The integration passed 73 directed tests across the MinHash operators and tracer. [Complete runs and stopped control observation](results-standalone-minhash-public-heads.json)
+
+### Measure one-pass serialization of standalone MinHash bands
+
+The [experimental patch](https://github.com/apex-mochen/data-juicer/commit/d693d5263f7dd5df491c43b853b2e12710f137b4) serializes the contiguous prefix of the permutation vector directly in the Arrow mapper. This avoids building one bytes object per band and joining them. The row mapper retains its original output path. The dedicated test checks an unused permutation at the end of the vector, lowercase normalization, an ignored pattern and non-ASCII text.
+
+The control is the [current Arrow-writer integration](https://github.com/apex-mochen/data-juicer/commit/4bb8e58422d653c2fbc6f9f3da04995412fc4973). Each workload has three alternating CLI pairs using the same two-worker configuration and UID recipe as the prior comparison. The largest measurement overlapped in part with the separate 16,384-row baseline job.
+
+| Workload | Median CLI wall time | Median rows/s change | Median processing start to clustering | Median peak process-tree RSS |
+| --- | ---: | ---: | ---: | ---: |
+| 97,032 source rows | 16.344 → 16.181 s | +1.0% | 10.596 → 10.108 s | 943 → 942 MiB |
+| 196,608 separated rows | 11.804 → 11.501 s | +2.6% | 6.359 → 6.134 s | 1,021 → 1,026 MiB |
+| 1,500,000 separated rows | 43.372 → 45.333 s | -4.3% | 24.237 → 24.560 s | 2,380 → 2,379 MiB |
+
+All 18 CLI runs matched their workload's retained and trace JSONL digests. The experiment passed 74 focused tests on Datasets 4.8.4, along with all 19 streaming-signature cases in the standalone runner. The direct operator suites on Datasets 4.7.0 passed 29 tests. The smaller workload gains varied by pair, and the largest workload had lower median throughput. The code stays on the benchmark branch.
+
+Use the previous CLI reproduction command with the control and experimental checkouts. The three profiles use `--documents 97032 --copies 1 --order source`, `--documents 24576 --copies 8 --order separated`, and `--documents 50000 --copies 30 --order separated` respectively. [Per-run timing and output audit](results-standalone-minhash-packed-signatures.json)
