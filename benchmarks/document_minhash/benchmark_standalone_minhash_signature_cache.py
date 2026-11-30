@@ -43,6 +43,34 @@ def load_seconds(job):
     return (datetime.fromisoformat(ready) - datetime.fromisoformat(start)).total_seconds()
 
 
+def verify_cross_version_cache(args, root, source, expected):
+    def snapshot(directory):
+        entries = signature_cache(directory)
+        return {
+            name: {**entry, "modified_ns": (directory / name).stat().st_mtime_ns} for name, entry in entries.items()
+        }
+
+    comparisons = []
+    for cold, warm in (("before", "after"), ("after", "before")):
+        directory = root / f"cross-version-{cold}-to-{warm}"
+        directory.mkdir()
+        jobs = []
+        for arm in (cold, warm):
+            measurement = run(
+                getattr(args, arm), source, directory / arm, args.workers, args.rows, [], use_cache=True, trace_num=32
+            )
+            if (measurement["retained"], measurement["trace"]) != expected:
+                raise ValueError(f"Output changed on the cross-version cache replay in {directory}")
+            jobs.append(measurement)
+            current = snapshot(directory)
+            if arm == cold:
+                original = current
+            elif original != current:
+                raise ValueError(f"The {warm} checkout replaced the signature cache in {directory}")
+        comparisons.append({"cold_checkout": cold, "warm_checkout": warm, "runs": jobs, "cache_files": original})
+    return comparisons
+
+
 def measure(args, label, payload_bytes):
     root = args.output / label
     root.mkdir()
@@ -93,6 +121,11 @@ def measure(args, label, payload_bytes):
         "input_sha256": digest(source)["sha256"],
         "payload_bytes_per_row": payload_bytes,
         "runs": runs,
+        **(
+            {"cross_version_cache": verify_cross_version_cache(args, root, source, hashes)}
+            if args.verify_cross_version_cache
+            else {}
+        ),
         **{
             f"{state}_medians": {
                 arm: {key: median(run[key] for run in samples if run["cache_state"] == state) for key in metrics}
@@ -111,6 +144,7 @@ if __name__ == "__main__":
     parser.add_argument("--payload-bytes", type=int, default=16384)
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--pairs", type=int, default=3)
+    parser.add_argument("--verify-cross-version-cache", action="store_true")
     settings = parser.parse_args()
     if min(settings.rows, settings.payload_bytes, settings.workers, settings.pairs) < 1:
         parser.error("Rows, payload size, workers, and pairs must be positive")

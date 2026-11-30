@@ -2281,3 +2281,32 @@ python benchmarks/document_minhash/probe_standalone_minhash_sparse_selection.py 
 ```
 
 For the positional CLI stress case use 50,000 documents, 30 separated copies and the standard operator. The independent comparison keeps 65,536 source rows and the standard operator. The other probe modes use `--variant positional --trace-limit 16` and `--variant uid --trace-limit 0`. The standalone test runner passed all six trace cases, and the targeted and integrated suites passed 45 and 69 cases. [Per-run timings and output checks](results-standalone-minhash-sparse-selection.json)
+
+
+### Write standalone MinHash band lists directly to Arrow
+
+The Arrow mapper packs each row's band signature into contiguous bytes. It constructs the existing `list<binary>` column from those bytes and offsets. The batch and worker caches can pass a packed signature to the writer without recreating each band's Python bytes object. Other input columns retain their Arrow values. The public map result uses Python access with the same feature types and fingerprint.
+
+Compare the [prior integrated writer](https://github.com/apex-mochen/data-juicer/commit/6c80b5ed69293183b8e8abcf3a9b8daa218071b5) and the [Arrow writer](https://github.com/apex-mochen/data-juicer/commit/4bb8e58422d653c2fbc6f9f3da04995412fc4973) with the same hash and reduction algorithms. Both run the normal CLI with two Windows CPU workers, descending UIDs, disabled operator caching and full duplicate traces. Each workload has three alternating pairs, and every run receives a separate Parquet reader cache.
+
+| CLI workload | Median wall time | Throughput change | Median processing start to clustering | Median peak process-tree RSS |
+| --- | ---: | ---: | ---: | ---: |
+| 1,500,000 rows in separated copies | 45.138 → 43.348 s | +4.1% | 26.094 → 24.048 s | 2,380 → 2,379 MiB |
+| 97,032 original source rows | 15.824 → 15.739 s | +0.5% | 10.635 → 10.613 s | 946 → 943 MiB |
+
+Each comparison matched the retained and duplicate-trace JSONL files byte for byte. The separate signature audit hashed every band in UID order for 196,608 rows and matched both digests.
+
+The cache replay compares the [previous #1283 head](https://github.com/apex-mochen/data-juicer/commit/44de5b28da9903c96e887f7c61d103dbed3d4376) and [its Arrow writer follow-up](https://github.com/apex-mochen/data-juicer/commit/cdd3e997eab6b315853b5318b362274ce7677466) directly. Each 16,384-row fixture tests both upgrade and rollback. A fresh CLI process reads the other revision's cache. The narrow and 16 KiB metadata fixtures preserved the signature cache paths, stored sizes, schemas and modification times in both directions. Retained records and trace exports matched. Each cold and warm timing in the cache report represents one run.
+
+```powershell
+python benchmarks/document_minhash/benchmark_standalone_minhash_trace.py `
+  --before ../standalone-sparse-survivors --after ../standalone-arrow-writer `
+  --source ./multilingual.parquet --output ./arrow-writer-separated `
+  --documents 50000 --copies 30 --order separated --with-uid --workers 2 --pairs 3 --fresh-reader-cache
+python benchmarks/document_minhash/benchmark_standalone_minhash_signature_cache.py `
+  --before ../standalone-cross-batch-cache --after ../standalone-arrow-writer-pr `
+  --source ./multilingual.parquet --output ./arrow-writer-cache `
+  --rows 16384 --workers 2 --pairs 1 --verify-cross-version-cache
+```
+
+For the unmodified source order use 97,032 rows, one copy and `--order source`. Run `audit_standalone_minhash_signatures.py` on both integrated checkouts with the 196,608-row separated fixture. The focused suite passed 30 direct tests on each of Datasets 4.7.0 and 4.8.4. Datasets 4.8.4 also passed 70 integrated tests and 18 standalone runner cases. [Per-run timings, signature audit and cache manifests](results-standalone-minhash-arrow-writer.json)
