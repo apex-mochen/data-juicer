@@ -1873,3 +1873,9 @@ python benchmarks/document_minhash/benchmark_ray_cpp_minhash_isolation.py \
 Median throughput rose by 18.3%. Paired wall-time changes were −2.869, −2.969, and −2.045 s. All six runs exported the same 2,048 complete records. One earlier control attempt stopped in the Windows Ray object-store startup check before executing the recipe. The recorded timing matrix used fresh sessions after that failure.
 
 [Per-run timings, input digests, and retry audit](results-ray-cpp-minhash-review-integration.json)
+
+### Run the focused native MinHash checks on Ubuntu
+
+[The Ubuntu workflow source](native-minhash-linux.yml) builds both extensions from source, runs the nine native tests on one Ray node and on two nodes on the same host, then replays the committed batch and reorders the second checkpoint. It uses GitHub-hosted Ubuntu 24.04, Python 3.12, Ray 2.52.0, and PyArrow 26.0.1. The test checks the number of live Ray nodes before running each suite.
+
+The fork's [Linux validation branch](https://github.com/apex-mochen/data-juicer/tree/bench/native-minhash-linux) starts at the verified integration commit. To trigger the job, place the workflow at `.github/workflows/native-minhash-linux.yml` on that branch. The job uses read-only repository access and fetches the replay script from the pinned benchmark revision. The existing upstream `Testing` workflow remains separately gated.

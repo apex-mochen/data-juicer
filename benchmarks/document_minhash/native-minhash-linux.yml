@@ -1,0 +1,84 @@
+name: Native MinHash Linux validation
+
+on:
+  push:
+    branches: [bench/native-minhash-linux]
+    paths:
+      - '.github/workflows/native-minhash-linux.yml'
+      - 'data_juicer/ops/deduplicator/**'
+      - 'tests/ops/deduplicator/**'
+
+permissions:
+  contents: read
+
+jobs:
+  native-minhash:
+    if: github.repository == 'apex-mochen/data-juicer'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    env:
+      RAY_DEDUP_LOGS: "0"
+      RAY_DATA_DISABLE_PROGRESS_BARS: "1"
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 32487230b4e2a0498167374eb68232c485c3c438
+          path: reproduction
+          sparse-checkout: benchmarks/document_minhash
+          persist-credentials: false
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+
+      - name: Build and import the native operators
+        run: |
+          python -m pip install -e . 'ray[data,default]==2.52.0' 'pandas<3' 'pyarrow==26.0.1' bitarray pytest psutil
+          python -c 'import platform, ray, pyarrow; from data_juicer.ops.deduplicator import minhash, tokenize; print(platform.platform(), platform.python_version(), ray.__version__, pyarrow.__version__, minhash.__file__, tokenize.__file__)'
+          g++ --version | head -1
+
+      - name: Run native tests with one Ray node and with two Ray nodes
+        run: |
+          for nodes in 1 2; do
+            VALIDATION_RAY_NODES="$nodes" python - <<'PY'
+          import os
+
+          import pytest
+          import ray
+          from ray.cluster_utils import Cluster
+
+          nodes = int(os.environ["VALIDATION_RAY_NODES"])
+          cluster = None
+          try:
+              if nodes == 1:
+                  ray.init(address="local", num_cpus=8, num_gpus=0, object_store_memory=256 << 20,
+                           include_dashboard=False, logging_level="ERROR")
+              else:
+                  cluster = Cluster()
+                  for _ in range(nodes):
+                      cluster.add_node(num_cpus=6, object_store_memory=256 << 20, include_dashboard=False)
+                  ray.init(address=cluster.address, logging_level="ERROR")
+              alive = sum(node["Alive"] for node in ray.nodes())
+              assert alive == nodes, alive
+              print(f"Ray topology: {alive} node(s), logical CPU slots: {ray.cluster_resources()['CPU']}", flush=True)
+              raise SystemExit(pytest.main([
+                  "-q", "--tb=short",
+                  "tests/ops/deduplicator/test_ray_bts_minhash_cpp_deduplicator.py",
+                  "tests/ops/deduplicator/test_ray_bts_minhash_cpp_deduplicator_exact_text_batches.py",
+              ]))
+          finally:
+              ray.shutdown()
+              if cluster is not None:
+                  cluster.shutdown()
+          PY
+          done
+
+      - name: Replay a committed batch and reorder the second checkpoint
+        run: |
+          python reproduction/benchmarks/document_minhash/replay_native_minhash_integrated.py \
+            "$RUNNER_TEMP/native-minhash-replay" --expect integrated
