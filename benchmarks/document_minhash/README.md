@@ -1835,3 +1835,41 @@ python ../benchmarks-checkout/benchmarks/document_minhash/verify_native_minhash_
 ```
 
 [Per-run data, input fingerprints, and component audit](results-ray-cpp-minhash-fineweb-placement.json)
+
+### Verify the combined native MinHash changes
+
+The fork's [integration branch](https://github.com/apex-mochen/data-juicer/tree/69899f1f126d769b777bff6c4d2292a2ea28fe48) combines run isolation, checkpoint UID replay, partition bitmaps, normalized shingle generation, and batch-local exact-text reuse. Both arms use the same native code build, checkpoint UID replay, and ordered bitmap filtering. The control includes the shingle fixes at commit `0c0521c`. The candidate additionally submits band keys once per exact text in each batch and passes the actual committed anchor UIDs to the native hasher.
+
+Run the existing fault replay from each code checkout with native extensions built. It feeds 8,192 rows into the first MinHash stage, normalizes the 4,096 remaining variants, retries a 1,024-row batch after sending the second stage's bands, and permutes the second checkpoint rows before filtering. Export the first stage again after the second completes.
+
+```bash
+# From the control checkout at 0c0521c
+python ../benchmarks-checkout/benchmarks/document_minhash/replay_native_minhash_integrated.py \
+  ./native-review-fault-control --expect integrated
+
+# From the candidate checkout at 69899f1
+python ../benchmarks-checkout/benchmarks/document_minhash/replay_native_minhash_integrated.py \
+  ./native-review-fault-candidate --expect integrated
+```
+
+Both arms reused all 1,024 UIDs on retry, exported the expected 4,096 first-stage records and 2,048 final records, and cleaned the temporary checkpoints. The second-stage band-pair count, including replay, went from 40,960 to 20,480. The candidate passed nine native tests on one Ray node and on two Ray nodes on the same Windows host.
+
+The public two-stage Ray recipe uses 24,576 generated records with 4 KiB attachments and 64 bands. Three alternating baseline/candidate pairs use eight local Ray CPU slots and a 256 MiB object store. Full-session time includes startup, reading, both MinHash stages, checkpointing, export, and shutdown.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_cpp_minhash_isolation.py \
+  --before ../native-review-control --after ../native-review-integration \
+  --output ./native-review-rich --documents 2048 --copies 8 --hot-copies 8192 \
+  --bands 64 --attachment-bytes 4096 --pairs 3 --cpus 8 --chained-only
+```
+
+| Metric | Control | Candidate |
+| --- | ---: | ---: |
+| Median full-session time | 18.543 s | 15.674 s |
+| Median input rows/s | 1,325 | 1,568 |
+| Median first-stage band pairs | 1,572,864 | 131,584 |
+| Median second-stage band pairs | 131,072 | 131,072 |
+
+Median throughput rose by 18.3%. Paired wall-time changes were −2.869, −2.969, and −2.045 s. All six runs exported the same 2,048 complete records. One earlier control attempt stopped in the Windows Ray object-store startup check before executing the recipe. The recorded timing matrix used fresh sessions after that failure.
+
+[Per-run timings, input digests, and retry audit](results-ray-cpp-minhash-review-integration.json)

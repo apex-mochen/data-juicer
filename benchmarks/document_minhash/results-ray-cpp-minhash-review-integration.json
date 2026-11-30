@@ -1,0 +1,352 @@
+{
+  "environment": {
+    "os": "Windows 11",
+    "python": "3.12.14",
+    "ray": "2.52.0",
+    "pyarrow": "26.0.1",
+    "native_toolchain": "MinGW-w64 GCC 16.2.0 with OpenMP",
+    "benchmark_ray_cpu_slots": 8,
+    "benchmark_object_store_mib": 256,
+    "fault_injection_ray_cpu_slots": 8,
+    "unit_ray_cpu_slots": {
+      "single_node": 8,
+      "two_nodes_same_host": 12
+    }
+  },
+  "upstream_main": "48d5eaeda6588d0cab45ece7764cd0004ded5e66",
+  "series_base": "01e43ba5f1db14c730c1718bd0be4fac54cbb52f",
+  "pr_heads": {
+    "1303": "12ddb99836523565b89d68eea3ff7531c3ae2d72",
+    "1304": "1a0fdf3bfef8f3ee8fe3fed287633600250638aa",
+    "1305": "e0997937ae2607a09db333800e2b9aa4be401c15",
+    "1306": "ccd2ee82cac7e587f87891ca49ff7faa2ccbd38d"
+  },
+  "revisions": {
+    "control": "0c0521c0d16dfe43c8a35e7369838f1244be510a",
+    "candidate": "69899f1f126d769b777bff6c4d2292a2ea28fe48"
+  },
+  "fault_replay": {
+    "control": {
+      "input_rows": 8192,
+      "input_sha256": "a9b96991b01c4d5ae866845cd7f00d136bb07421ef2b39c0df75f28640c05426",
+      "second_stage_input_rows": 4096,
+      "retry_text_batch_sha256": "702741b40fffddc965c0bf1312eb72df7ad35b7ae54acfc9592339035b73e0ab",
+      "retried_batch_rows": [
+        1024,
+        1024
+      ],
+      "retry_reused_all_uids": true,
+      "checkpoint_files_cleaned": true,
+      "stage_one_materialized_after_stage_two": {
+        "exported_rows": 4096,
+        "matches_oracle": true,
+        "missing_full_records": 0,
+        "extra_duplicate_rows": 0,
+        "retained_multiset_sha256": "cd31a60b96f186f8694cad7b21ab2eefeaf74c986f92cc4d2256f34ead595b93",
+        "expected_multiset_sha256": "cd31a60b96f186f8694cad7b21ab2eefeaf74c986f92cc4d2256f34ead595b93"
+      },
+      "stage_two_after_retry_and_permutation": {
+        "exported_rows": 2048,
+        "matches_oracle": true,
+        "missing_full_records": 0,
+        "extra_duplicate_rows": 0,
+        "retained_multiset_sha256": "7a549a1b33791ff6a016903cfd2301092b2998d7ed72c26db477df810afa6ca5",
+        "expected_multiset_sha256": "7a549a1b33791ff6a016903cfd2301092b2998d7ed72c26db477df810afa6ca5"
+      },
+      "phase_measurements": {
+        "band_pairs": [
+          65536,
+          40960
+        ],
+        "merge_seconds": [
+          0.10777425765991211,
+          0.09011101722717285
+        ],
+        "minhash_seconds": [
+          1.8754537105560303,
+          2.199333429336548
+        ]
+      }
+    },
+    "candidate": {
+      "input_rows": 8192,
+      "input_sha256": "a9b96991b01c4d5ae866845cd7f00d136bb07421ef2b39c0df75f28640c05426",
+      "second_stage_input_rows": 4096,
+      "retry_text_batch_sha256": "702741b40fffddc965c0bf1312eb72df7ad35b7ae54acfc9592339035b73e0ab",
+      "retried_batch_rows": [
+        1024,
+        1024
+      ],
+      "retry_reused_all_uids": true,
+      "checkpoint_files_cleaned": true,
+      "stage_one_materialized_after_stage_two": {
+        "exported_rows": 4096,
+        "matches_oracle": true,
+        "missing_full_records": 0,
+        "extra_duplicate_rows": 0,
+        "retained_multiset_sha256": "cd31a60b96f186f8694cad7b21ab2eefeaf74c986f92cc4d2256f34ead595b93",
+        "expected_multiset_sha256": "cd31a60b96f186f8694cad7b21ab2eefeaf74c986f92cc4d2256f34ead595b93"
+      },
+      "stage_two_after_retry_and_permutation": {
+        "exported_rows": 2048,
+        "matches_oracle": true,
+        "missing_full_records": 0,
+        "extra_duplicate_rows": 0,
+        "retained_multiset_sha256": "7a549a1b33791ff6a016903cfd2301092b2998d7ed72c26db477df810afa6ca5",
+        "expected_multiset_sha256": "7a549a1b33791ff6a016903cfd2301092b2998d7ed72c26db477df810afa6ca5"
+      },
+      "phase_measurements": {
+        "band_pairs": [
+          32768,
+          20480
+        ],
+        "merge_seconds": [
+          0.07653665542602539,
+          0.10553622245788574
+        ],
+        "minhash_seconds": [
+          1.8088626861572266,
+          2.334808826446533
+        ]
+      }
+    }
+  },
+  "tests": {
+    "single_node": 9,
+    "two_nodes_same_host": 9
+  },
+  "public_chained_recipe": {
+    "cpus": 8,
+    "attachment_bytes": 4096,
+    "shuffle_checkpoint_rows": false,
+    "input_rows": 24576,
+    "copies_per_group": 8,
+    "extra_copies_of_first_group": 8192,
+    "bands": 64,
+    "input_sha256": "8a86617d0e2f7446ffeebae2c3f465042750f5bd26d0e82c650bfc7e43f13dda",
+    "expected_rows": 2048,
+    "expected_multiset_sha256": "2010b3efa08daafa927f049ca32d23bff7e3c39ee6e4ca541d7ec1e3b95f4b6f",
+    "revisions": {
+      "before": "0c0521c0d16dfe43c8a35e7369838f1244be510a",
+      "after": "69899f1f126d769b777bff6c4d2292a2ea28fe48"
+    },
+    "standalone": {
+      "before": [],
+      "after": []
+    },
+    "chained": {
+      "before": [
+        {
+          "status": "ok",
+          "seconds": 18.543323300080374,
+          "minhash_stage_seconds": [
+            2.8839879035949707,
+            8.156012058258057
+          ],
+          "retained_rows": 2048,
+          "retained_multiset_sha256": "2010b3efa08daafa927f049ca32d23bff7e3c39ee6e4ca541d7ec1e3b95f4b6f",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0,
+          "band_pairs": [
+            1572864,
+            131072
+          ],
+          "merge_seconds": [
+            0.7035584449768066,
+            0.07808804512023926
+          ],
+          "minhash_seconds": [
+            2.8839879035949707,
+            8.156012058258057
+          ],
+          "rows_per_second": 1325.3287774955354
+        },
+        {
+          "status": "ok",
+          "seconds": 19.124948699958622,
+          "minhash_stage_seconds": [
+            3.664994716644287,
+            6.867817640304565
+          ],
+          "retained_rows": 2048,
+          "retained_multiset_sha256": "2010b3efa08daafa927f049ca32d23bff7e3c39ee6e4ca541d7ec1e3b95f4b6f",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0,
+          "band_pairs": [
+            1572864,
+            131072
+          ],
+          "merge_seconds": [
+            0.8844547271728516,
+            0.1384432315826416
+          ],
+          "minhash_seconds": [
+            3.664994716644287,
+            6.867817640304565
+          ],
+          "rows_per_second": 1285.0230547312879
+        },
+        {
+          "status": "ok",
+          "seconds": 17.093658100115135,
+          "minhash_stage_seconds": [
+            3.1187400817871094,
+            6.415344476699829
+          ],
+          "retained_rows": 2048,
+          "retained_multiset_sha256": "2010b3efa08daafa927f049ca32d23bff7e3c39ee6e4ca541d7ec1e3b95f4b6f",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0,
+          "band_pairs": [
+            1572864,
+            131072
+          ],
+          "merge_seconds": [
+            0.6505115032196045,
+            0.11426043510437012
+          ],
+          "minhash_seconds": [
+            3.1187400817871094,
+            6.415344476699829
+          ],
+          "rows_per_second": 1437.7261938937731
+        }
+      ],
+      "after": [
+        {
+          "status": "ok",
+          "seconds": 15.674464199924842,
+          "minhash_stage_seconds": [
+            2.2459497451782227,
+            6.2043328285217285
+          ],
+          "retained_rows": 2048,
+          "retained_multiset_sha256": "2010b3efa08daafa927f049ca32d23bff7e3c39ee6e4ca541d7ec1e3b95f4b6f",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0,
+          "band_pairs": [
+            131584,
+            131072
+          ],
+          "merge_seconds": [
+            0.17866110801696777,
+            0.10607314109802246
+          ],
+          "minhash_seconds": [
+            2.2459497451782227,
+            6.2043328285217285
+          ],
+          "rows_per_second": 1567.90048364893
+        },
+        {
+          "status": "ok",
+          "seconds": 16.15642650006339,
+          "minhash_stage_seconds": [
+            2.4568557739257812,
+            6.2605061531066895
+          ],
+          "retained_rows": 2048,
+          "retained_multiset_sha256": "2010b3efa08daafa927f049ca32d23bff7e3c39ee6e4ca541d7ec1e3b95f4b6f",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0,
+          "band_pairs": [
+            131584,
+            131072
+          ],
+          "merge_seconds": [
+            0.17911839485168457,
+            0.4107992649078369
+          ],
+          "minhash_seconds": [
+            2.4568557739257812,
+            6.2605061531066895
+          ],
+          "rows_per_second": 1521.1284500259742
+        },
+        {
+          "status": "ok",
+          "seconds": 15.04841489996761,
+          "minhash_stage_seconds": [
+            2.1621575355529785,
+            6.06877064704895
+          ],
+          "retained_rows": 2048,
+          "retained_multiset_sha256": "2010b3efa08daafa927f049ca32d23bff7e3c39ee6e4ca541d7ec1e3b95f4b6f",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0,
+          "band_pairs": [
+            131584,
+            131072
+          ],
+          "merge_seconds": [
+            0.1754133701324463,
+            0.10202407836914062
+          ],
+          "minhash_seconds": [
+            2.1621575355529785,
+            6.06877064704895
+          ],
+          "rows_per_second": 1633.1288154510476
+        }
+      ]
+    },
+    "chained_median_candidate_seconds": 15.674464199924842,
+    "summary": {
+      "before": {
+        "median_wall_seconds": 18.543323300080374,
+        "median_rows_per_second": 1325.3287774955354,
+        "median_minhash_seconds_by_stage": [
+          3.1187400817871094,
+          6.867817640304565
+        ],
+        "median_merge_seconds_by_stage": [
+          0.7035584449768066,
+          0.11426043510437012
+        ],
+        "median_band_pairs_by_stage": [
+          1572864,
+          131072
+        ]
+      },
+      "after": {
+        "median_wall_seconds": 15.674464199924842,
+        "median_rows_per_second": 1567.90048364893,
+        "median_minhash_seconds_by_stage": [
+          2.2459497451782227,
+          6.2043328285217285
+        ],
+        "median_merge_seconds_by_stage": [
+          0.17866110801696777,
+          0.10607314109802246
+        ],
+        "median_band_pairs_by_stage": [
+          131584,
+          131072
+        ]
+      }
+    },
+    "throughput_change_pct": 18.302757042051155,
+    "paired_wall_deltas_seconds": [
+      -2.8688591001555324,
+      -2.968522199895233,
+      -2.0452432001475245
+    ]
+  },
+  "excluded_startup_attempt": {
+    "arm": "control",
+    "reason": "Windows raylet stopped during the local plasma connection check, before the recipe began.",
+    "raylet_message": "Debug check failed: plasma::VerifyFlatbuffer(request, input, input_size)"
+  }
+}
