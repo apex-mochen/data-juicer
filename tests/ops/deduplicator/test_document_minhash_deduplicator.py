@@ -126,6 +126,13 @@ class DocumentMinhashDeduplicatorTest(DataJuicerTestCaseBase):
         scan.assert_not_called()
         self.assertEqual(list(retained["id"]), [0])
 
+    def test_arrow_band_scan_widens_binary_offsets_before_compacting(self):
+        signatures = pa.chunked_array([[[b"aa"], [b"bb"]], [[b"aa"], [b"cc"]]], type=pa.list_(pa.binary()))
+        op = DocumentMinhashDeduplicator(num_permutations=1, num_bands=1, num_rows_per_band=1)
+        with patch(f"{op.__module__}._MINHASH_BINARY_OFFSET_LIMIT", 8):
+            forest = op._cluster_minhashes(signatures)
+        self.assertEqual(forest.parent, {0: 0, 2: 0})
+
     def test_english_deduplication(self):
         ds_list = [
             {
