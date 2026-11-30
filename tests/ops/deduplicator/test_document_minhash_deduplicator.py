@@ -133,6 +133,16 @@ class DocumentMinhashDeduplicatorTest(DataJuicerTestCaseBase):
             forest = op._cluster_minhashes(signatures)
         self.assertEqual(forest.parent, {0: 0, 2: 0})
 
+    def test_arrow_band_scan_respects_a_projected_dataset_format(self):
+        dataset = Dataset.from_dict(
+            {HashKeys.minhash: [[b"a", b"b"]] * 10000, "id": list(range(10000))}
+        ).with_format(None, columns=["id"])
+        op = DocumentMinhashDeduplicator(num_permutations=2, num_bands=2, num_rows_per_band=1)
+        with patch.object(op, "_cluster_arrow_minhashes", wraps=op._cluster_arrow_minhashes) as scan:
+            with self.assertRaises(TypeError):
+                op.process(dataset)
+        scan.assert_not_called()
+
     def test_english_deduplication(self):
         ds_list = [
             {

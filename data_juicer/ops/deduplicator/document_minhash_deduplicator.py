@@ -599,6 +599,7 @@ class DocumentMinhashDeduplicator(Deduplicator):
             and _MINHASH_COLLISION_BATCH_ROWS <= len(dataset) <= np.iinfo(np.int32).max
             and dataset._indices is None
             and dataset.format["type"] is None
+            and dataset.format["columns"] == dataset.column_names
         ):
             column = dataset.data.column(HashKeys.minhash)
             uid_column = dataset.data.column(HashKeys.uid) if with_uid else None
