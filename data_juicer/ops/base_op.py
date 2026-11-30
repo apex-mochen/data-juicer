@@ -978,6 +978,7 @@ class Filter(OP):
 
 class Deduplicator(OP):
     _supported_exec_modes = ("default",)
+    _inline_single_cpu_hash = False
 
     def __init__(self, *args, **kwargs):
         """
@@ -1030,9 +1031,18 @@ class Deduplicator(OP):
         """
         raise NotImplementedError
 
+    def _hash_execution_options(self, dataset):
+        num_proc = self.runtime_np()
+        use_cuda = self.use_cuda()
+        if self._inline_single_cpu_hash and num_proc == 1 and not use_cuda and not dataset.cache_files:
+            # Avoid transferring the in-memory Arrow table to a single worker.
+            num_proc = None
+        return num_proc, use_cuda
+
     def _map_hashes(self, dataset):
+        num_proc, use_cuda = self._hash_execution_options(dataset)
         return dataset.map(
-            self.compute_hash, num_proc=self.runtime_np(), with_rank=self.use_cuda(), desc=self._name + "_compute_hash"
+            self.compute_hash, num_proc=num_proc, with_rank=use_cuda, desc=self._name + "_compute_hash"
         )
 
     def run(self, dataset, *, exporter=None, tracer=None, reduce=True):

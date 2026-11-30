@@ -42,6 +42,8 @@ class DocumentDeduplicator(Deduplicator):
     parameter is set, the operator also returns a specified number of duplicate pairs for
     inspection."""
 
+    _inline_single_cpu_hash = True
+
     def __init__(self, lowercase: bool = False, ignore_non_character: bool = False, *args, **kwargs):
         """
         Initialization method.
@@ -102,13 +104,14 @@ class DocumentDeduplicator(Deduplicator):
             return super()._map_hashes(dataset)
 
         projected = dataset.select_columns([self.text_key])
+        num_proc, _ = self._hash_execution_options(projected)
         hashes = projected.map(
             _hash_text_batch,
             input_columns=[self.text_key],
             remove_columns=[self.text_key],
             batched=True,
             batch_size=self.batch_size,
-            num_proc=self.runtime_np(),
+            num_proc=num_proc,
             fn_kwargs={"lowercase": self.lowercase, "remove_pattern": self.remove_non_character_regex},
             desc=self._name + "_compute_hash",
         )

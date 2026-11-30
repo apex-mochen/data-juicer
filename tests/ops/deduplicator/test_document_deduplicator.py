@@ -46,6 +46,30 @@ class DocumentDeduplicatorTest(DataJuicerTestCaseBase):
                     map_rows.assert_called_once_with(fallback)
 
 
+    def test_run_hashes_in_memory_dataset_inline_with_one_worker(self):
+        dataset = Dataset.from_dict({
+            'id': [7, 3, 5, 2, 9, 1],
+            'text': ['gamma', 'alpha', ' gamma ', 'beta', 'alpha', 'beta'],
+        })
+        op = DocumentDeduplicator(accelerator='cpu', auto_op_parallelism=False, num_proc=1)
+        self.assertEqual(dataset.cache_files, [])
+
+        map_options = []
+        original_map = Dataset.map
+
+        def record_map(projected, *args, **kwargs):
+            map_options.append(kwargs)
+            return original_map(projected, *args, **kwargs)
+
+        # Observe the projected map while still executing real hashing and reduction.
+        with patch.object(Dataset, 'map', record_map):
+            result = op.run(dataset)
+
+        self.assertEqual(len(map_options), 1)
+        self.assertIsNone(map_options[0]['num_proc'])
+        self.assertEqual(list(result['id']), [7, 3, 2])
+        self.assertEqual(list(result['text']), ['gamma', 'alpha', 'beta'])
+
     def _run_doc_dedup(self, dataset: Dataset, target_list, op, show_num=0):
         dataset = dataset.map(op.compute_hash)
         dataset, dup_pairs = op.process(dataset, show_num=show_num)
