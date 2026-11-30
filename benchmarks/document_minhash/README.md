@@ -1641,3 +1641,41 @@ python benchmarks/document_minhash/benchmark_ray_cpp_minhash_isolation.py \
 All 18 sessions matched their full-record oracle and removed the checkpoint files after export. Both arms used the same one-node, eight-CPU Ray configuration. The observed differences varied across pairs. Four focused native tests passed on one node and on two Ray nodes on the same Windows host. The test-only updates after the benchmarks leave the operator and native kernel identical to the timed revisions.
 
 [Matched retry, paired timings, and checksums](results-ray-cpp-minhash-committed-uids.json)
+
+
+### Filter native MinHash by UID across reordered checkpoint rows
+
+The native filter previously packed each consecutive bucket run and applied the returned bitmap bits in input order. Bitmap selection emits the bits in slot order. The mismatch can drop the wrong records when Ray delivers an out-of-order batch. The [candidate](https://github.com/apex-mochen/data-juicer/commit/1a0fdf3bfef8f3ee8fe3fed287633600250638aa) requests duplicate bitmaps once per touched union-find partition and checks each row's own UID bit. A stored 2,048-slot duplicate bitmap uses 256 bytes of payload.
+
+These comparisons use the public Ray executor with the Windows native extensions, eight Ray CPU slots, two union-find partitions, a 256 MiB object store, and 32,768 inputs. Use the upstream `48d5eae` checkout and the candidate checkout.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_cpp_minhash_isolation.py \
+  --before ../data-juicer-main --after ../native-bitmap-filter \
+  --output ./native-bitmap-wide --documents 8192 --pairs 3 --cpus 8 \
+  --attachment-bytes 4096 --standalone-only
+
+python benchmarks/document_minhash/benchmark_ray_cpp_minhash_isolation.py \
+  --before ../data-juicer-main --after ../native-bitmap-filter \
+  --output ./native-bitmap-shuffled --documents 8192 --pairs 3 --cpus 8 \
+  --shuffle-checkpoint-rows --standalone-only
+```
+
+The wide recipe carries a 4 KiB attachment per record. Across all three pairs, wall time dropped by 0.66–0.69 s. The median fell from 13.504 to 12.848 s and input throughput rose from 2,427 to 2,551 rows/s (+5.1%). The logged plan that includes the checkpoint scan, MinHash filter, and normalization moved from 3.41 to 3.06 s. All six exports matched the complete-record oracle.
+
+The second recipe deliberately permutes rows within each checkpoint read batch. Each upstream run still exported 8,192 rows. It lost 2,445–2,471 distinct expected records and exported the same number of extra duplicate rows. All three candidate exports matched the full oracle. Use this replay to check correctness under a controlled block layout. Its timings are included in the raw data.
+
+For a filter-only comparison, run the same probe from each native checkout. It sends actual Ray RPCs to four union-find actors, checks output order, and measures five warm calls on each 8,192-row batch.
+
+```bash
+python ../benchmarks-checkout/benchmarks/document_minhash/benchmark_native_minhash_filter_rpc.py ./bitmap-rpc.json
+```
+
+| Filter batch | Actor resolutions per call | Median filter call |
+| --- | ---: | ---: |
+| 4 buckets, 2,048 rows per bucket | 4 → 4 | 1.90 → 1.28 ms |
+| 256 buckets, 32 rows per bucket | 256 → 4 | 64.03 → 1.52 ms |
+
+The focused tests passed on one Ray node and two Ray nodes on the same Windows host. The regression covers irregular bucket order, sparse slots, large integer UIDs, the empty table schema, and the number of actor resolutions.
+
+[Paired recipes, correctness counts, and RPC samples](results-ray-cpp-minhash-ordered-filter.json)

@@ -12,6 +12,7 @@ from pathlib import Path
 from statistics import median
 from time import perf_counter
 
+import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
 from benchmark_multilingual import digest
@@ -19,7 +20,7 @@ from benchmark_ray_bts_recipe import checksum, document_lines
 from benchmark_ray_minhash_checkpoints import make_input
 
 
-def worker(recipe_path, cpus):
+def worker(recipe_path, cpus, shuffle_checkpoint_rows=False):
     import ray
 
     from data_juicer.ops.deduplicator import minhash, tokenize
@@ -34,13 +35,28 @@ def worker(recipe_path, cpus):
         logging_level="ERROR",
     )
     try:
+        if shuffle_checkpoint_rows:
+            read_parquet = ray.data.read_parquet
+
+            def shuffle_rows(table):
+                indices = np.random.default_rng(42).permutation(len(table))
+                return table.take(pa.array(indices))
+
+            def read_with_permuted_checkpoint(paths, *args, **kwargs):
+                dataset = read_parquet(paths, *args, **kwargs)
+                if isinstance(paths, (str, Path)) and ".tmp" in Path(paths).parts:
+                    return dataset.map_batches(shuffle_rows, batch_format="pyarrow")
+                return dataset
+
+            ray.data.read_parquet = read_with_permuted_checkpoint
+
         sys.argv = ["tools/process_data.py", "--config", str(recipe_path)]
         runpy.run_path(sys.argv[0], run_name="__main__")
     finally:
         ray.shutdown()
 
 
-def run_recipe(args, checkout, work, source, expected, chained):
+def run_recipe(args, checkout, work, source, expected, chained, allow_wrong_rows=False):
     work.mkdir()
     output = work / "retained.parquet"
     recipe = work / "recipe.yaml"
@@ -85,6 +101,8 @@ def run_recipe(args, checkout, work, source, expected, chained):
         "--cpus",
         str(args.cpus),
     ]
+    if args.shuffle_checkpoint_rows:
+        command.append("--shuffle-checkpoint-rows")
     log_path = work / "recipe.log"
     with log_path.open("wb") as log:
         start = perf_counter()
@@ -106,7 +124,8 @@ def run_recipe(args, checkout, work, source, expected, chained):
 
     rows = pq.read_table(output).to_pylist()
     lines = sorted(document_lines(rows))
-    assert lines == expected, f"Full-record mismatch in {work}"
+    if not allow_wrong_rows:
+        assert lines == expected, f"Full-record mismatch in {work}"
     assert not list((work / "work").glob("**/.tmp/**/*.parquet")), f"Checkpoint left in {work}"
     hash_times = [float(value) for value in re.findall(r"MinHash time = ([\d.]+)", messages)]
     assert len(hash_times) == (2 if chained else 1), hash_times
@@ -116,6 +135,9 @@ def run_recipe(args, checkout, work, source, expected, chained):
         "minhash_stage_seconds": hash_times,
         "retained_rows": len(rows),
         "retained_multiset_sha256": checksum(lines),
+        "matches_full_record_oracle": lines == expected,
+        "missing_full_records": len(set(expected) - set(lines)),
+        "extra_duplicate_rows": len(lines) - len(set(lines)),
         "checkpoint_files_after_export": 0,
     }
 
@@ -146,6 +168,7 @@ def main(args):
     report = {
         "cpus": args.cpus,
         "attachment_bytes": args.attachment_bytes,
+        "shuffle_checkpoint_rows": args.shuffle_checkpoint_rows,
         "input_rows": args.documents * 4,
         "input_sha256": digest(source)["sha256"],
         "expected_rows": len(expected),
@@ -164,7 +187,15 @@ def main(args):
         for pair in range(args.pairs):
             for arm in arms if pair % 2 == 0 else reversed(arms):
                 work = args.output / f"{mode}-{pair}-{arm}"
-                result = run_recipe(args, arms[arm], work, source, expected, chained)
+                result = run_recipe(
+                    args,
+                    arms[arm],
+                    work,
+                    source,
+                    expected,
+                    chained,
+                    allow_wrong_rows=args.shuffle_checkpoint_rows and arm == "before",
+                )
                 if result["status"] != "ok" and arm == "after":
                     raise RuntimeError(f"Candidate hit an actor name collision. See {work}.")
                 print(mode, pair, arm, json.dumps(result), flush=True)
@@ -186,6 +217,7 @@ if __name__ == "__main__":
     parser.add_argument("--cpus", type=int, default=8)
     parser.add_argument("--attachment-bytes", type=int, default=0)
     parser.add_argument("--standalone-only", action="store_true")
+    parser.add_argument("--shuffle-checkpoint-rows", action="store_true")
     parser.add_argument(
         "--extra-pythonpath",
         type=lambda value: Path(value).resolve(),
@@ -196,7 +228,7 @@ if __name__ == "__main__":
     if options.attachment_bytes < 0 or options.attachment_bytes % 2:
         parser.error("--attachment-bytes must be a nonnegative even integer")
     if options.worker:
-        worker(options.worker, options.cpus)
+        worker(options.worker, options.cpus, options.shuffle_checkpoint_rows)
     elif all((options.before, options.after, options.output)) and min(options.documents, options.pairs) > 0:
         main(options)
     else:

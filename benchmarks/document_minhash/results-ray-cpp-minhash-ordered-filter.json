@@ -1,0 +1,358 @@
+{
+  "environment": {
+    "os": "Windows 11",
+    "python": "3.12.14",
+    "ray": "2.52.0",
+    "pyarrow": "26.0.1",
+    "native_toolchain": "MinGW-w64 GCC 16.2.0 with OpenMP",
+    "recipe_ray_cpu_slots": 8,
+    "recipe_object_store_mib": 256,
+    "recipe_union_find_partitions": 2
+  },
+  "recipes": {
+    "wide": {
+      "cpus": 8,
+      "attachment_bytes": 4096,
+      "shuffle_checkpoint_rows": false,
+      "input_rows": 32768,
+      "input_sha256": "d06064132df58ece10bc6c400fb1674e8694fd5ef9d1423044a758dadabc137a",
+      "expected_rows": 8192,
+      "expected_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+      "revisions": {
+        "before": "48d5eaeda6588d0cab45ece7764cd0004ded5e66",
+        "after": "1a0fdf3bfef8f3ee8fe3fed287633600250638aa"
+      },
+      "standalone": {
+        "before": [
+          {
+            "status": "ok",
+            "seconds": 13.497162399813533,
+            "minhash_stage_seconds": [
+              2.971057415008545
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0,
+            "filter_plan_seconds": 3.45
+          },
+          {
+            "status": "ok",
+            "seconds": 13.55381519999355,
+            "minhash_stage_seconds": [
+              2.9840667247772217
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0,
+            "filter_plan_seconds": 3.41
+          },
+          {
+            "status": "ok",
+            "seconds": 13.503693399950862,
+            "minhash_stage_seconds": [
+              3.0816521644592285
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0,
+            "filter_plan_seconds": 3.22
+          }
+        ],
+        "after": [
+          {
+            "status": "ok",
+            "seconds": 12.804445100016892,
+            "minhash_stage_seconds": [
+              2.724996566772461
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0,
+            "filter_plan_seconds": 3.32
+          },
+          {
+            "status": "ok",
+            "seconds": 12.875070399837568,
+            "minhash_stage_seconds": [
+              2.5739998817443848
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0,
+            "filter_plan_seconds": 3.01
+          },
+          {
+            "status": "ok",
+            "seconds": 12.847563199931756,
+            "minhash_stage_seconds": [
+              3.0079195499420166
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0,
+            "filter_plan_seconds": 3.06
+          }
+        ]
+      },
+      "chained": {
+        "before": [],
+        "after": []
+      },
+      "standalone_median_seconds": {
+        "before": 13.503693399950862,
+        "after": 12.847563199931756
+      },
+      "summary": {
+        "before": {
+          "median_wall_seconds": 13.503693399950862,
+          "input_rows_per_second": 2426.5953787220346,
+          "median_filter_plan_seconds": 3.41,
+          "missing_full_records": [
+            0,
+            0,
+            0
+          ]
+        },
+        "after": {
+          "median_wall_seconds": 12.847563199931756,
+          "input_rows_per_second": 2550.5225769330373,
+          "median_filter_plan_seconds": 3.06,
+          "missing_full_records": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    },
+    "shuffle": {
+      "cpus": 8,
+      "attachment_bytes": 0,
+      "shuffle_checkpoint_rows": true,
+      "input_rows": 32768,
+      "input_sha256": "ff628ad6d0a49f21dc71e4c9691b12f9710528c2991453887fad2bc573178f2d",
+      "expected_rows": 8192,
+      "expected_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+      "revisions": {
+        "before": "48d5eaeda6588d0cab45ece7764cd0004ded5e66",
+        "after": "1a0fdf3bfef8f3ee8fe3fed287633600250638aa"
+      },
+      "standalone": {
+        "before": [
+          {
+            "status": "ok",
+            "seconds": 12.497442600084469,
+            "minhash_stage_seconds": [
+              1.9712207317352295
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "8c4d75d03e578006e84c51bceb4b846424672a0777f4dae7931d79fdba6c601c",
+            "matches_full_record_oracle": false,
+            "missing_full_records": 2458,
+            "extra_duplicate_rows": 2458,
+            "checkpoint_files_after_export": 0,
+            "filter_plan_seconds": 3.24
+          },
+          {
+            "status": "ok",
+            "seconds": 12.218527300050482,
+            "minhash_stage_seconds": [
+              1.8770575523376465
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "f70b70ab85dc736690a52c9803ab796451dff050633a40a539f69d874e048bde",
+            "matches_full_record_oracle": false,
+            "missing_full_records": 2445,
+            "extra_duplicate_rows": 2445,
+            "checkpoint_files_after_export": 0,
+            "filter_plan_seconds": 3.23
+          },
+          {
+            "status": "ok",
+            "seconds": 12.644339499995112,
+            "minhash_stage_seconds": [
+              1.9001150131225586
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "2017d02d77af89ad9af847b7f61f1ad69606f972e0e4f7ff18d31476f407e70d",
+            "matches_full_record_oracle": false,
+            "missing_full_records": 2471,
+            "extra_duplicate_rows": 2471,
+            "checkpoint_files_after_export": 0,
+            "filter_plan_seconds": 3.25
+          }
+        ],
+        "after": [
+          {
+            "status": "ok",
+            "seconds": 11.553963199956343,
+            "minhash_stage_seconds": [
+              2.0931262969970703
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0,
+            "filter_plan_seconds": 2.25
+          },
+          {
+            "status": "ok",
+            "seconds": 11.803458800073713,
+            "minhash_stage_seconds": [
+              1.9208288192749023
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0,
+            "filter_plan_seconds": 2.39
+          },
+          {
+            "status": "ok",
+            "seconds": 11.438636200036854,
+            "minhash_stage_seconds": [
+              1.983161211013794
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0,
+            "filter_plan_seconds": 2.28
+          }
+        ]
+      },
+      "chained": {
+        "before": [],
+        "after": []
+      },
+      "standalone_median_seconds": {
+        "before": 12.497442600084469,
+        "after": 11.553963199956343
+      },
+      "summary": {
+        "before": {
+          "median_wall_seconds": 12.497442600084469,
+          "input_rows_per_second": 2621.97643538515,
+          "median_filter_plan_seconds": 3.24,
+          "missing_full_records": [
+            2458,
+            2445,
+            2471
+          ]
+        },
+        "after": {
+          "median_wall_seconds": 11.553963199956343,
+          "input_rows_per_second": 2836.0831199569525,
+          "median_filter_plan_seconds": 2.28,
+          "missing_full_records": [
+            0,
+            0,
+            0
+          ]
+        }
+      }
+    }
+  },
+  "filter_rpc_probe": {
+    "before": {
+      "rows": 8192,
+      "partitions": 4,
+      "scenarios": {
+        "dense": {
+          "uid_buckets": 4,
+          "rows_per_bucket": 2048,
+          "actor_resolutions_per_call": 4,
+          "retained_rows": 4096,
+          "retained_order_sha256": "3a565a7a6a18fd266b08c90aa172450f6042337081b6e4d0a90f4a055a1d976f",
+          "seconds": [
+            0.003046100027859211,
+            0.002109900116920471,
+            0.0018205998931080103,
+            0.00190069992095232,
+            0.0017043999396264553
+          ],
+          "median_seconds": 0.00190069992095232
+        },
+        "sparse": {
+          "uid_buckets": 256,
+          "rows_per_bucket": 32,
+          "actor_resolutions_per_call": 256,
+          "retained_rows": 4096,
+          "retained_order_sha256": "3a565a7a6a18fd266b08c90aa172450f6042337081b6e4d0a90f4a055a1d976f",
+          "seconds": [
+            0.07869759993627667,
+            0.06402589986100793,
+            0.05490230000577867,
+            0.07139190007001162,
+            0.05598349985666573
+          ],
+          "median_seconds": 0.06402589986100793
+        }
+      }
+    },
+    "after": {
+      "rows": 8192,
+      "partitions": 4,
+      "scenarios": {
+        "dense": {
+          "uid_buckets": 4,
+          "rows_per_bucket": 2048,
+          "actor_resolutions_per_call": 4,
+          "retained_rows": 4096,
+          "retained_order_sha256": "3a565a7a6a18fd266b08c90aa172450f6042337081b6e4d0a90f4a055a1d976f",
+          "seconds": [
+            0.0015664000529795885,
+            0.0012226998805999756,
+            0.0012799000833183527,
+            0.001510400092229247,
+            0.0011624000035226345
+          ],
+          "median_seconds": 0.0012799000833183527
+        },
+        "sparse": {
+          "uid_buckets": 256,
+          "rows_per_bucket": 32,
+          "actor_resolutions_per_call": 4,
+          "retained_rows": 4096,
+          "retained_order_sha256": "3a565a7a6a18fd266b08c90aa172450f6042337081b6e4d0a90f4a055a1d976f",
+          "seconds": [
+            0.001440300140529871,
+            0.0015502998139709234,
+            0.0015240998473018408,
+            0.0013856000732630491,
+            0.0016159000806510448
+          ],
+          "median_seconds": 0.0015240998473018408
+        }
+      }
+    }
+  },
+  "native_tests": {
+    "single_ray_node": 2,
+    "two_ray_nodes_same_host": 2
+  }
+}
