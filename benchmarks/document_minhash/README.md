@@ -1337,3 +1337,50 @@ The wide workload was slower by 1.05 to 2.19 s in each of three alternating pair
 All 12 recipe exports matched the earlier complete-record checksums, with 24,489 wide records and 17,503 mixed records. Both replay arms also reused the original UIDs after a 1,024-row task failed and retained all 4,096 expected records. The experiment passed 24 focused tests locally. The PR keeps the existing stable sort because the full wide recipe regressed.
 
 [Per-run stage times, memory and checksums](results-ray-minhash-band-partition-scan.json)
+
+### Reuse exact normalized text signatures within a Ray batch
+
+Compare upstream `7994f38` with `d8a2024`. The CPU batch reuses the MinHash result for exactly equal text after the operator's lowercase and ignore-pattern steps. A batch can retain up to 4 MiB of text and signature objects, excluding dictionary storage. After the budget is exhausted, other texts are still hashed and checked. Every input UID still submits its own bands.
+
+The shuffled fixture is the 100,914-row public recipe input prepared above. To evaluate duplicate locality, sort that same table by ID and write Parquet with the original row-group size. The sorted file has the same records and makes the three copies of each document adjacent.
+
+```python
+import pyarrow.parquet as pq
+
+table = pq.read_table("bts-band-columns-public-recipe/input.parquet")
+pq.write_table(table.sort_by("id"), "minhash-grouped-copy-input.parquet", row_group_size=1024)
+```
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_bts_recipe.py \
+  --before ../main-7994f38 --after ../exact-signature-cache \
+  --input ./bts-band-columns-public-recipe/input.parquet \
+  --output ./exact-signature-shuffled --read-blocks 16 --object-store-mib 256 --pairs 3
+
+python benchmarks/document_minhash/benchmark_ray_bts_recipe.py \
+  --before ../main-7994f38 --after ../exact-signature-cache \
+  --input ./minhash-grouped-copy-input.parquet \
+  --output ./exact-signature-grouped --read-blocks 16 --object-store-mib 256 --pairs 3
+
+python benchmarks/document_minhash/benchmark_ray_permutation.py \
+  --before ../main-7994f38 --after ../exact-signature-cache \
+  --input ./contamination-run/input.parquet --expected-export ./short-text-retained.jsonl \
+  --output ./exact-signature-stable-uid --read-blocks 16 --union-find-actors 4 \
+  --object-store-mib 256 --profile-cpu-batches --pairs 3
+```
+
+All inputs use character MinHash with 128 permutations, four Ray CPUs and four union-find actors. Wall time covers input, hashing, merge, filtering, export and Ray startup and shutdown. The public recipe assigns its own UIDs and exports Parquet. The low-repeat probe assigns UIDs by input row position and compares the ordered JSONL export against the earlier 33,305-record checksum.
+
+| Workload | Median wall time | Median MinHash time | Input throughput | Median peak process-tree RSS |
+| --- | ---: | ---: | ---: | ---: |
+| 100,914 rows, copies shuffled | 20.114 → 19.579 s | 10.478 → 10.092 s | 5,017 → 5,154 rows/s | 4,098 → 4,103 MiB |
+| 100,914 rows, copies grouped by ID | 21.414 → 15.150 s | 12.233 → 6.207 s | 4,713 → 6,661 rows/s | 4,055 → 4,075 MiB |
+| 35,189 original rows, fixed UIDs | 11.838 → 11.602 s | 4.607 → 4.468 s | 2,973 → 3,033 rows/s | 3,728 → 3,740 MiB |
+
+Each recipe used three alternating pairs. The candidate was faster in all nine pairs. The grouped workload had the largest gain, 41.3% higher throughput, with paired wall-time gains of 6.20 to 6.34 s. The shuffled workload gained 2.7% and the original workload gained 2.0%. The original workload's median summed MinHash-worker CPU time was effectively flat at 8.297 and 8.328 s.
+
+Both repeated workloads contain 67,608 rows after the first occurrence of their lowercase text. All twelve Parquet exports matched the earlier independent 33,306-record multiset. The grouped exports shared one read-order digest. The shuffled exports had five digests. The original input contains 342 repeat rows by the same exact-text count. All six fixed-UID exports matched the earlier ordered JSONL checksum byte for byte.
+
+The initial automatic-UID pilot on the original input returned 33,305 records in both arms and selected 13 different representative IDs in each direction. Rerunning upstream at the same revision selected 58 different representative IDs in each direction. Common IDs retained identical records. These pilot sessions are excluded from the timing table. The fixed-UID control holds representative identity and order constant.
+
+[Per-run measurements, output digests and the automatic-UID control](results-ray-minhash-exact-signature-cache.json)
