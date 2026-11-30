@@ -2136,3 +2136,35 @@ python benchmarks/document_minhash/benchmark_standalone_minhash_trace.py `
 Run the standalone #1310 comparison from checkouts `48b523e` and `3e9ffca` with `--documents 8192 --copies 8 --workers 2 --pairs 1` and a fresh output directory. This pair exported 8,100 byte-identical retained rows and trace pairs. The collision scan took 0.981 → 0.748 s, and end-to-end time was 23.061 → 23.162 s. This job used the earlier per-row hash mapping and materialized traces on both sides.
 
 The regression exercises identical signatures spanning a batch boundary, transitive collisions through another band, empty signatures, and sparse descending UIDs. Twenty-one targeted tests passed on #1310 and 64 on the combined checkout. [Per-run timings and output audit](results-standalone-minhash-adjacent-bands.json)
+
+
+### Reuse MinHash signatures across batches in a worker
+
+Exact texts can repeat far apart when several versions of a corpus are concatenated or when ingestion order interleaves sources. The standalone hash map samples up to 4,096 rows and 16 MiB of source text on large, physically ordered text columns. It enables a cache when the sample contains repeats in different batches of the same contiguous shard. Scalar sampling avoids Arrow's full-column concatenation during chunked `take()`. Each worker stores the exact text as the key and a packed band signature as the value, retaining admitted entries for the life of that shard. The 128 MiB estimated entry budget is divided by the configured worker count. The cache lives only for the map and preserves disk cache fingerprints and trace semantics. [Arrow 26.0.1 take implementation](https://github.com/apache/arrow/blob/apache-arrow-26.0.1/cpp/src/arrow/compute/kernels/vector_selection_take_internal.cc#L504-L530)
+
+The [control](https://github.com/apex-mochen/data-juicer/commit/7e9f58e820fa048078a9992a2bcc0862b5bf879f) and [candidate](https://github.com/apex-mochen/data-juicer/commit/2b1bdd1c864d1fa726b356a1d93a798cc531351b) both include the previous hash, band scan and trace changes. Each test uses the pinned QQP, GSM8K and Chinese PAWS-X source mixture, sparse descending UIDs, two CPU workers, the normal standalone CLI and complete trace export. The persisted operator cache is disabled, and runs within a workload share the Parquet reader cache. Wall time covers startup through shutdown. Peak RSS is the sampled sum across the process tree. Multiple pairs alternate the run order. The one-pair runs and the quoted peak RSS values are local Windows observations.
+
+| Input | A/B pairs | CLI wall time | Throughput in rows/s | Peak process-tree RSS | Retained rows / traces |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 196,608 rows, eight separated copies | 3 | 26.801 → 13.440 s | 7,336 → 14,629 (+99.4%) | 937 → 1,015 MiB | 23,737 / 23,737 |
+| 196,608 rows, eight adjacent copies | 3 | 9.092 → 9.433 s | 21,625 → 20,843 (-3.6%) | 940 → 949 MiB | 23,737 / 23,737 |
+| 49,152 rows, one copy | 3 | 10.695 → 10.524 s | 4,596 → 4,671 (+1.6%) | 901 → 909 MiB | 46,174 / 2,158 |
+| 49,152 rows, two copies split across workers | 1 | 11.463 → 10.978 s | 4,288 → 4,477 (+4.4%) | 920 → 909 MiB | 23,737 / 23,737 |
+| 1,500,000 rows, thirty separated copies | 1 | 173.669 → 50.247 s | 8,637 → 29,852 (+245.6%) | 2,361 → 2,351 MiB | 46,952 / 46,952 |
+
+On 196,608 separated rows, time from the start of operator processing to clustering fell from 19.845 to 6.576 s. Collision-scan time was 1.598 and 1.608 s. The adjacent and distinct layouts are controls. The workload with two copies assigns one copy to each worker so neither sees a local repeat. It checks the shard-aware sampling in the public CLI.
+
+The 50,000 distinct texts in the stress fixture would require an estimated 70.1 MiB per shard, above its 64 MiB entry budget. An earlier LRU prototype took 168.157 s against 170.921 s in one pair. Its recurring sweeps continually evicted the signatures that the next sweep would need. Retaining admitted entries gives subsequent sweeps hits even when the full working set does not fit. Reuse is limited to admitted entries if the set of hot inputs shifts within a shard.
+
+Both exports matched byte for byte within every workload. A separate hash-map audit compared every band in input UID order across all 196,608 separated rows. The signature digests matched. The focused test suites passed 29 cases on the PR head and 67 on the combined checkout. The standalone runner collected and passed all 17 streaming-shingle cases.
+
+```powershell
+python benchmarks/document_minhash/benchmark_standalone_minhash_trace.py `
+  --before ../standalone-adjacent-integrated --after ../standalone-cross-batch-integrated `
+  --source ./multilingual.parquet --output ./cross-batch-separated `
+  --documents 24576 --copies 8 --order separated --with-uid --workers 2 --pairs 3
+python benchmarks/document_minhash/audit_standalone_minhash_signatures.py `
+  --checkout ../standalone-cross-batch-integrated --source ./cross-batch-separated/input.parquet
+```
+
+Use `--order adjacent` with the other arguments unchanged for the adjacent control. Use 49,152 documents and one copy for the distinct control. Use 24,576 documents, two separated copies and one pair for the cross-worker control. The stress case uses 50,000 documents, 30 separated copies and one pair. Run the signature audit on both checkouts and compare the emitted digest. [Per-run timings, memory and output fingerprints](results-standalone-minhash-cross-batch-cache.json)
