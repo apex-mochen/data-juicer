@@ -248,7 +248,7 @@ class RayBTSMinhashCppDeduplicatorTest(unittest.TestCase):
             for mode, text, width, expected in cases:
                 with self.subTest(mode=mode):
                     calculator = module.MinhashCalculator(
-                        num_hash_aggregators_per_node=1,
+                        hash_aggregators_by_node={"test-node": [Mock()]},
                         num_permutation=16,
                         num_bands=4,
                         num_rows_per_band=4,
@@ -262,7 +262,7 @@ class RayBTSMinhashCppDeduplicatorTest(unittest.TestCase):
                     )
                     self.assertCountEqual(calculator._text_shingles(text), expected)
             calculator = module.MinhashCalculator(
-                num_hash_aggregators_per_node=1,
+                hash_aggregators_by_node={"test-node": [Mock()]},
                 num_permutation=16,
                 num_bands=4,
                 num_rows_per_band=4,

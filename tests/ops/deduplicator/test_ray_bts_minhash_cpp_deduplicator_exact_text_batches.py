@@ -16,11 +16,12 @@ class RayBTSMinhashCppExactTextBatchTest(unittest.TestCase):
         texts = ["abcdef gh", "other words", "abcdef gh", "distinct text", "other words"]
         runtime = Mock()
         runtime.get_runtime_context.return_value.get_node_id.return_value = "test-worker"
+        aggregator = Mock()
         uids = [4096, 9, 4098, 62, (1 << 62) + 7]
         with patch.object(module, "ray", runtime):
-            calculator = module.MinhashCalculator(1, 16, 4, 4, 2, "text", "character", 3)
+            calculator = module.MinhashCalculator({"test-worker": [aggregator]}, 16, 4, 4, 2, "text", "character", 3)
             calculator.calc_minhash(pa.array(texts), uids)
-        actual_bands, links = runtime.get_actor.return_value.set_hash_pairs.remote.call_args.args
+        actual_bands, links = aggregator.set_hash_pairs.remote.call_args.args
         tokens = [calculator._text_shingles(text) for text in texts]
         reference = calc_minhash_batch_c(
             tokens,
