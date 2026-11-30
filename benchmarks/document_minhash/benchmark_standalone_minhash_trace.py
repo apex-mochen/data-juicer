@@ -72,6 +72,7 @@ def main(args):
         "order": args.order,
         "input_rows": row_count,
         "workers": args.workers,
+        "trace_budget": args.trace_num,
         "payload_bytes_per_row": args.payload_bytes,
         "use_cache": args.use_cache,
         "isolated_reader_cache": isolated_reader_cache,
@@ -94,6 +95,7 @@ def main(args):
                 [],
                 operator=operator,
                 use_cache=args.use_cache,
+                trace_num=args.trace_num,
                 measure_trace_rss=True,
                 cache_directory=job / "reader-cache" if isolated_reader_cache else None,
             )
@@ -153,9 +155,10 @@ if __name__ == "__main__":
     parser.add_argument("--fresh-reader-cache", action="store_true")
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--pairs", type=int, default=3)
+    parser.add_argument("--trace-num", type=int, default=10**12)
     args = parser.parse_args()
-    if min(args.documents, args.copies, args.workers, args.pairs) < 1:
-        parser.error("Document, copy, worker, and pair counts must be positive")
+    if min(args.documents, args.copies, args.workers, args.pairs, args.trace_num) < 1:
+        parser.error("Document, copy, worker, pair, and trace counts must be positive")
     if args.payload_bytes < 0:
         parser.error("Payload bytes must be nonnegative")
     if args.order == "source" and args.copies != 1:
