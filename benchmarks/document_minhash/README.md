@@ -1804,3 +1804,34 @@ python ../benchmarks-checkout/benchmarks/document_minhash/benchmark_native_minha
 ```
 
 [Input checksums, per-run timings, complete-record validation, and serialized argument counts](results-ray-cpp-minhash-exact-text-batches.json)
+
+### Measure batch-local reuse on FineWeb
+
+This follow-up to [Data-Juicer #1306](https://github.com/datajuicer/data-juicer/pull/1306) uses documents streamed from a pinned [FineWeb shard](https://huggingface.co/datasets/HuggingFaceFW/fineweb/tree/9bb295ddab0e05d785b879661af7260fed5140fc/sample/10BT). It selects the first 6,144 distinct nonblank texts with at least 128 characters after trimming. Each recipe reads 8,192 records. Exact copies of the original records are placed deliberately to control repeat rate and layout. The 75%-repeat inputs have the same record multiset. One places four copies of each source next to one another, and the other separates them with 2,047 other records.
+
+The public Ray recipe uses 32 bands with four rows per band, two reducer partitions, and eight CPU slots on a single host. Each workload has three alternating baseline/candidate pairs. Wall time includes startup, read, MinHash, checkpointing, export, and shutdown.
+
+| Exact repeats and input layout | Median full session | Input rows/s | Throughput change | Band pairs |
+| --- | ---: | ---: | ---: | ---: |
+| 25% adjacent | 12.991 → 12.383 s | 631 → 662 | +4.9% | 262,144 → 196,704 |
+| 75% adjacent | 12.357 → 10.581 s | 663 → 774 | +16.8% | 262,144 → 65,792 |
+| 75% separated | 11.955 → 12.104 s | 685 → 677 | −1.2% | 262,144 → 262,144 |
+
+All six adjacent-copy pairs ran faster. Two of the three separated-copy pairs ran slower. Duplicate placement determines how many copies land inside the same hashing batch and can share its signatures.
+
+The verification script calls the baseline native hasher and reconstructs its band-connected components using a separate local union-find. All 18 exports kept exactly one known record per matching component, with zero missing components or extra representatives. Repeated sessions in both arms could choose different source IDs within a near-duplicate component. The report records complete export hashes and the number of components whose representatives varied within each arm. The native regression tests exercise the minimum-UID choice with fixed UIDs.
+
+Build the native extensions in both code checkouts. Run the first command from the benchmark checkout. If the local source snapshot is absent, the script streams its selected records from the pinned shard before timing starts. Run the second command from the baseline code checkout.
+
+```bash
+python benchmarks/document_minhash/benchmark_native_minhash_duplicate_placement.py \
+  --before ../data-juicer-main --after ../native-exact-text-batches \
+  --input ./fineweb-minhash-sample.parquet --output ./fineweb-placement \
+  --cpus 8 --pairs 3
+
+python ../benchmarks-checkout/benchmarks/document_minhash/verify_native_minhash_duplicate_placement.py \
+  ../benchmarks-checkout/fineweb-placement/benchmark.json \
+  ../benchmarks-checkout/fineweb-placement/group-verification.json
+```
+
+[Per-run data, input fingerprints, and component audit](results-ray-cpp-minhash-fineweb-placement.json)
