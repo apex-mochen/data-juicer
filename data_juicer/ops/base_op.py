@@ -1030,18 +1030,25 @@ class Deduplicator(OP):
         """
         raise NotImplementedError
 
-    def run(self, dataset, *, exporter=None, tracer=None, reduce=True):
-        dataset = super(Deduplicator, self).run(dataset)
-        new_dataset = dataset.map(
+    def _map_hashes(self, dataset):
+        return dataset.map(
             self.compute_hash, num_proc=self.runtime_np(), with_rank=self.use_cuda(), desc=self._name + "_compute_hash"
         )
+
+    def run(self, dataset, *, exporter=None, tracer=None, reduce=True):
+        dataset = super(Deduplicator, self).run(dataset)
+        new_dataset = self._map_hashes(dataset)
         if reduce:
-            show_num = tracer.show_num if tracer else 0
-            new_dataset, dup_pairs = self.process(new_dataset, show_num)
-            if tracer:
-                tracer.trace_deduplicator(self._name, dup_pairs)
+            new_dataset = self._reduce(new_dataset, tracer)
         free_models()
         return new_dataset
+
+    def _reduce(self, dataset, tracer):
+        show_num = tracer.show_num if tracer else 0
+        dataset, dup_pairs = self.process(dataset, show_num)
+        if tracer:
+            tracer.trace_deduplicator(self._name, dup_pairs)
+        return dataset
 
 
 class Selector(OP):

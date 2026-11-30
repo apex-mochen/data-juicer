@@ -3,18 +3,25 @@
 # --------------------------------------------------------
 
 import hashlib
+import random
 import struct
+import sys
+from itertools import islice
 from typing import Optional
 
 import numpy as np
+import pyarrow as pa
 import regex
+from datasets import concatenate_datasets
 from loguru import logger
 from pydantic import Field, PositiveInt
 from tqdm import tqdm
 from typing_extensions import Annotated
 
+from data_juicer.utils import cache_utils
 from data_juicer.utils.common_utils import iter_column
 from data_juicer.utils.constant import HashKeys
+from data_juicer.utils.fingerprint_utils import generate_fingerprint
 from data_juicer.utils.lazy_loader import LazyLoader
 from data_juicer.utils.model_utils import prepare_sentencepiece_model
 
@@ -28,6 +35,125 @@ OP_NAME = "document_minhash_deduplicator"
 MERSENNE_PRIME = np.uint64((1 << 61) - 1)
 MAX_HASH = np.uint64((1 << 32) - 1)
 _MINHASH_PERMUTATION_BLOCK_BYTES = 8 * 1024 * 1024
+_MINHASH_BATCH_ROWS = 128
+_MINHASH_CACHE_BYTES = 128 * 1024 * 1024
+_MINHASH_CACHE_SAMPLE_ROWS = 4096
+_MINHASH_CACHE_SAMPLE_BYTES = 16 * 1024 * 1024
+
+
+class _RetryMinhashByRow(Exception):
+    """Use the existing single-row error handling for a failed batch."""
+
+
+class _MinhashSignatureCache:
+    """Bound the retained exact texts and packed signatures in a map worker."""
+
+    def __init__(self, budget, signature_bytes):
+        self.budget = budget
+        # Include room for the Python bytes header and the dictionary entry.
+        self.entry_overhead = sys.getsizeof(b"") + signature_bytes + 192
+        self.retained_bytes = 0
+        self.entries = {}
+
+    def get(self, text):
+        return self.entries.get(text)
+
+    def add(self, text, signature):
+        size = sys.getsizeof(text) + self.entry_overhead
+        # Keep admitted entries until this shard finishes. Evicting on every
+        # miss would discard all reuse when repeated sweeps exceed the budget.
+        if self.retained_bytes + size > self.budget:
+            return
+        self.entries[text] = signature
+        self.retained_bytes += size
+
+
+def _has_cross_batch_repeats(column, batch_size, num_proc):
+    sample_count = _MINHASH_CACHE_SAMPLE_ROWS
+    if len(column) < 4 * sample_count:
+        return False
+    if not (pa.types.is_string(column.type) or pa.types.is_large_string(column.type)):
+        return False
+    # Dataset.map uses contiguous shards. Repeats across shards cannot share
+    # a worker's cache, and each shard starts a new sequence of batches.
+    shard_size, larger_shards = divmod(len(column), min(num_proc, len(column)))
+    if shard_size + bool(larger_shards) <= batch_size:
+        return False
+    larger_end = larger_shards * (shard_size + 1)
+    positions = sorted(random.Random(0).sample(range(len(column)), sample_count))
+    batches = {}
+    repeated = 0
+    sampled_bytes = 0
+    # Reading individual scalars avoids concatenating the chunked text column.
+    for position in positions:
+        value = column[position]
+        if not value.is_valid:
+            continue
+        sampled_bytes += value.as_buffer().size
+        if sampled_bytes > _MINHASH_CACHE_SAMPLE_BYTES:
+            return False
+        text = value.as_py()
+        if position < larger_end:
+            shard, offset = divmod(position, shard_size + 1)
+        else:
+            shard, offset = divmod(position - larger_end, shard_size)
+            shard += larger_shards
+        batch = offset // batch_size
+        if batches.setdefault((shard, text), batch) != batch:
+            repeated += 1
+            if repeated >= sample_count // 100:
+                return True
+    return False
+
+
+def _hash_minhash_batch(samples, operator):
+    hashes = []
+    signatures = {}
+    try:
+        for text in samples[operator.text_key]:
+            if text not in signatures:
+                signatures[text] = operator._text_minhash(text)
+            hashes.append(signatures[text])
+    except Exception as error:
+        if not operator.skip_op_error:
+            raise
+        raise _RetryMinhashByRow from error
+    return {HashKeys.minhash: hashes}
+
+
+def _hash_minhash_arrow_batch(samples, operator, band_bytes, signature_only, worker_cache=None):
+    """Write the existing list-of-binary schema from contiguous band bytes."""
+    rows = []
+    signatures = {}
+    signature_bytes = operator.num_bands * band_bytes
+    try:
+        for text in samples[operator.text_key].to_pylist():
+            packed = signatures.get(text)
+            if packed is None:
+                packed = worker_cache.get(text) if worker_cache is not None else None
+                if packed is None:
+                    packed = b"".join(operator._text_minhash(text))
+                    if len(packed) != signature_bytes:
+                        raise _RetryMinhashByRow("Unexpected band signature width")
+                    if worker_cache is not None:
+                        worker_cache.add(text, packed)
+                signatures[text] = packed
+            rows.append(packed)
+    except Exception as error:
+        if not operator.skip_op_error:
+            raise
+        raise _RetryMinhashByRow from error
+
+    band_count = len(rows) * operator.num_bands
+    band_offsets = np.arange(band_count + 1, dtype=np.int32) * band_bytes
+    bands = pa.Array.from_buffers(
+        pa.binary(), band_count, [None, pa.py_buffer(band_offsets), pa.py_buffer(b"".join(rows))]
+    )
+    row_offsets = np.arange(len(rows) + 1, dtype=np.int32) * operator.num_bands
+    column = pa.ListArray.from_arrays(pa.array(row_offsets), bands)
+    if signature_only:
+        return pa.table({HashKeys.minhash: column})
+    return samples.append_column(HashKeys.minhash, column)
 
 
 def sha1_hash32(data):
@@ -112,6 +238,27 @@ def optimal_param(
     return opt
 
 
+def _iter_trace_rows(dataset, row_indices_by_group):
+    from datasets import Dataset
+
+    from data_juicer.core.data.dj_dataset import NestedDataset, nested_obj_factory
+
+    # Custom formats or dataset subclasses can define different behavior
+    # for a single row and a batch. Keep their existing row reads.
+    requested = ((group, index) for group, indices in row_indices_by_group.items() for index in indices)
+    if type(dataset) not in (Dataset, NestedDataset) or dataset.format["type"] is not None:
+        for group, index in requested:
+            yield group, dataset[index]
+        return
+
+    while batch := list(islice(requested, 256)):
+        groups, indices = zip(*batch)
+        rows = dataset.__getitems__(list(indices))
+        if type(dataset) is NestedDataset:
+            rows = nested_obj_factory(rows)
+        yield from zip(groups, rows, strict=True)
+
+
 @OPERATORS.register_module(OP_NAME)
 class DocumentMinhashDeduplicator(Deduplicator):
     """Deduplicates samples at the document level using MinHash LSH.
@@ -131,6 +278,10 @@ class DocumentMinhashDeduplicator(Deduplicator):
     - Shingle hashes are folded in bounded blocks instead of materializing every shingle
       and every hash. Shingle hash and permutation buffers are bounded by the block
       size. Tokenization may still materialize all tokens for a document."""
+
+    # The checkpoint configuration mirrors the initialized parameters and
+    # includes the job's work directory.
+    _NON_FINGERPRINT_ATTRS = Deduplicator._NON_FINGERPRINT_ATTRS | {"hash_tables", "_op_cfg"}
 
     def __init__(
         self,
@@ -294,8 +445,10 @@ class DocumentMinhashDeduplicator(Deduplicator):
         if HashKeys.minhash in sample:
             return sample
 
-        text = sample[self.text_key]
+        sample[HashKeys.minhash] = self._text_minhash(sample[self.text_key])
+        return sample
 
+    def _text_minhash(self, text):
         if self.lowercase:
             text = text.lower()
         if self.ignore_pattern:
@@ -317,8 +470,99 @@ class DocumentMinhashDeduplicator(Deduplicator):
         if block:
             self._fold_minhash_block(block, hash_values)
 
-        sample[HashKeys.minhash] = [bytes(hash_values[start:end].byteswap().data) for start, end in self.hash_ranges]
-        return sample
+        return [bytes(hash_values[start:end].byteswap().data) for start, end in self.hash_ranges]
+
+    def _map_hashes(self, dataset):
+        from data_juicer.core.data.dj_dataset import NestedDataset
+
+        # Custom formats, text lookup and overrides rely on the row callback.
+        dataset_format = dataset.format
+        if (
+            type(self) not in (DocumentMinhashDeduplicator, DocumentMinhashDeduplicatorWithUid)
+            or self.is_batched_op()
+            or not self.batch_size
+            or self.batch_size < 0
+            or self.use_cuda()
+            or dataset_format["type"] not in (None, "python")
+            or dataset_format["columns"] != dataset.column_names
+            or "." in self.text_key
+            or self.text_key not in dataset.column_names
+            or HashKeys.minhash in dataset.column_names
+        ):
+            return super()._map_hashes(dataset)
+        map_options = {
+            "batched": True,
+            "batch_size": min(self.batch_size, _MINHASH_BATCH_ROWS),
+            "num_proc": self.runtime_np(),
+        }
+        hash_input = dataset
+        band_bytes = self.num_rows_per_band * np.dtype(np.uint64).itemsize
+        signature_bytes = self.num_bands * band_bytes
+        use_arrow = (
+            type(dataset) is NestedDataset
+            and len(dataset) > 0
+            and dataset_format["type"] is None
+            and not dataset_format["format_kwargs"]
+            and dataset._indices is None
+            and not dataset.list_indexes()
+            and signature_bytes * map_options["batch_size"] <= np.iinfo(np.int32).max
+        )
+        if (
+            type(dataset) is NestedDataset
+            and len(dataset) > 0
+            and len(dataset.column_names) > 1
+            and dataset_format["type"] is None
+            and dataset._indices is None
+            and dataset.cache_files
+            and not dataset.need_to_cleanup_caches
+            and not cache_utils.CACHE_COMPRESS
+            and not dataset.list_indexes()
+            and dataset.data.nbytes > len(dataset) * signature_bytes
+        ):
+            # Map only the column needed by the hash worker and store only
+            # signatures in its Arrow files. The other columns stay mapped
+            # to the original dataset.
+            hash_input = dataset.select_columns([self.text_key])
+            map_options["remove_columns"] = [self.text_key]
+        worker_cache = None
+        num_proc = map_options["num_proc"] or 1
+        if (
+            use_arrow
+            and num_proc > 0
+            and _has_cross_batch_repeats(dataset.data.column(self.text_key), map_options["batch_size"], num_proc)
+        ):
+            worker_cache = _MinhashSignatureCache(_MINHASH_CACHE_BYTES // num_proc, signature_bytes)
+        # Fingerprint the signature transform directly. Serializing the worker's
+        # kwargs also hashes execution-only state such as the job work directory.
+        fingerprint = generate_fingerprint(hash_input, self._text_minhash, **map_options)
+        mapper = _hash_minhash_batch
+        map_input = hash_input
+        fn_kwargs = {"operator": self}
+        if use_arrow:
+            mapper = _hash_minhash_arrow_batch
+            map_input = hash_input.with_format("arrow")
+            fn_kwargs.update(band_bytes=band_bytes, signature_only=hash_input is not dataset, worker_cache=worker_cache)
+        try:
+            mapped = map_input.map(
+                mapper,
+                fn_kwargs=fn_kwargs,
+                new_fingerprint=fingerprint,
+                desc=self._name + "_compute_hash",
+                **map_options,
+            )
+        except _RetryMinhashByRow:
+            return super()._map_hashes(dataset)
+        if use_arrow:
+            # The Arrow format is temporary. Keep the logical map fingerprint
+            # after restoring Python access, as Datasets does in transmit_format.
+            mapped_fingerprint = mapped._fingerprint
+            mapped.set_format(output_all_columns=dataset_format["output_all_columns"])
+            mapped._fingerprint = mapped_fingerprint
+        if hash_input is dataset:
+            return mapped
+        info = dataset.info.copy()
+        info.features.update(mapped.features)
+        return NestedDataset(concatenate_datasets([dataset, mapped], info=info, split=dataset.split, axis=1))
 
     def _cluster_minhashes(self, minhashes, uids=None):
         # The band tables are only needed while finding collision edges.
@@ -368,13 +612,44 @@ class DocumentMinhashDeduplicator(Deduplicator):
             open.
         :return: deduplicated dataset and the sampled duplicate pairs.
         """
+        retained, trace_source, trace_indices = self._process_trace_indices(dataset, show_num)
+        duplicate_groups = {group: [] for group in trace_indices}
+        if duplicate_groups:
+            for group, row in _iter_trace_rows(trace_source, trace_indices):
+                duplicate_groups[group].append(row)
+        return retained, duplicate_groups
+
+    def _reduce(self, dataset, tracer):
+        if tracer is None:
+            return super()._reduce(dataset, tracer)
+
+        from datasets import Dataset
+
+        from data_juicer.core.data.dj_dataset import NestedDataset
+        from data_juicer.core.tracer.tracer import Tracer
+
+        if (
+            type(self) not in (DocumentMinhashDeduplicator, DocumentMinhashDeduplicatorWithUid)
+            or type(tracer) is not Tracer
+            or type(dataset) not in (Dataset, NestedDataset)
+            or dataset.format["type"] is not None
+        ):
+            return super()._reduce(dataset, tracer)
+
+        show_num = tracer.show_num if tracer.should_trace_op(self._name) else 0
+        retained, trace_source, trace_indices = self._process_trace_indices(dataset, show_num, first_pair_only=True)
+        rows = (row for _, row in _iter_trace_rows(trace_source, trace_indices))
+        tracer.trace_duplicate_pairs(self._name, zip(rows, rows, strict=True), len(trace_indices))
+        return retained
+
+    def _process_trace_indices(self, dataset, show_num, first_pair_only=False):
         # no need to deduplicate because too few samples
         if len(dataset) <= 1:
             # Keep the early return consistent with the main path: the bytes
             # minhash column must not be exported.
             if HashKeys.minhash in dataset.column_names:
                 dataset = dataset.remove_columns([HashKeys.minhash])
-            return dataset, {}
+            return dataset, dataset, {}
 
         minhashes = dataset[HashKeys.minhash]
         # remove bytes minhash column otherwise unexpected error would occur
@@ -387,28 +662,23 @@ class DocumentMinhashDeduplicator(Deduplicator):
         logger.info(f"Start clustering for {len(dataset)} samples...")
         union_find = self._cluster_minhashes(minhashes)
 
-        # record the duplicate sample pairs
-        dup_pairs = {}
-        if show_num > 0:
-            for i in range(len(dataset)):
+        # The forest contains only rows that participated in a collision.
+        # A missing entry is a singleton and can be kept without inserting it.
+        parents = union_find.parent
+        trace_indices = {}
+        keep_indices = []
+        for i in range(len(dataset)):
+            if parents.get(i, i) == i:
+                keep_indices.append(i)
+            elif len(trace_indices) < show_num:
                 cluster_idx = union_find.find(i)
-                if cluster_idx != i:
-                    if cluster_idx not in dup_pairs:
-                        dup_pairs[cluster_idx] = [
-                            dataset[cluster_idx],
-                            dataset[i],
-                        ]
-                    else:
-                        dup_pairs[cluster_idx].append(dataset[i])
-                if len(dup_pairs) >= show_num:
-                    break
+                indices = trace_indices.setdefault(cluster_idx, [cluster_idx])
+                if not first_pair_only or len(indices) == 1:
+                    indices.append(i)
+        retained = dataset.select(keep_indices)
+        logger.info(f"Keep {len(retained)} samples after MinHash dedup.")
 
-        # Keep roots only. `select` avoids a Python UDF call for every row.
-        keep_indices = [index for index in range(len(dataset)) if union_find.find(index) == index]
-        dataset = dataset.select(keep_indices)
-        logger.info(f"Keep {len(dataset)} samples after MinHash dedup.")
-
-        return dataset, dup_pairs
+        return retained, dataset, trace_indices
 
 
 @OPERATORS.register_module(f"{OP_NAME}_with_uid")
@@ -426,22 +696,14 @@ class DocumentMinhashDeduplicatorWithUid(DocumentMinhashDeduplicator):
     this deduplicator to the combined dataset, duplicates will be resolved in favor of the entries from A.
     """
 
-    def process(self, dataset, show_num=0):
-        """
-        For doc-level, dataset --> dataset.
-
-        :param dataset: input dataset
-        :param show_num: number of traced samples used when tracer is
-            open.
-        :return: deduplicated dataset and the sampled duplicate pairs.
-        """
+    def _process_trace_indices(self, dataset, show_num, first_pair_only=False):
         # no need to deduplicate because too few samples
         if len(dataset) <= 1:
             # Keep the early return consistent with the main path: the bytes
             # minhash column must not be exported.
             if HashKeys.minhash in dataset.column_names:
                 dataset = dataset.remove_columns([HashKeys.minhash])
-            return dataset, {}
+            return dataset, dataset, {}
 
         minhashes = dataset[HashKeys.minhash]
         # remove bytes minhash column otherwise unexpected error would occur
@@ -455,28 +717,31 @@ class DocumentMinhashDeduplicatorWithUid(DocumentMinhashDeduplicator):
         logger.info(f"Start clustering for {len(dataset)} samples...")
         union_find = self._cluster_minhashes(minhashes, uids)
 
-        # record the duplicate sample pairs
-        dup_pairs = {}
+        parents = union_find.parent
+        trace_indices = {}
         if show_num > 0:
-            uid2idx = {uid: idx for idx, uid in enumerate(iter_column(dataset, HashKeys.uid))}
-            for i in range(len(dataset)):
-                uid = uids[i]
-                cluster_uid = union_find.find(uid)
-                cluster_idx = uid2idx[cluster_uid]
-                if cluster_uid != uid and cluster_idx not in dup_pairs:
-                    dup_pairs[cluster_idx] = [
-                        dataset[cluster_idx],
-                        dataset[i],
-                    ]
-                if len(dup_pairs) >= show_num:
-                    break
+            # Representatives may occur later in input order than the first
+            # duplicate sampled for their group. Resolve their rows after the scan.
+            first_duplicate = {}
+            representative_rows = {}
+            keep_indices = []
+            for idx, uid in enumerate(iter_column(dataset, HashKeys.uid)):
+                parent = parents.get(uid)
+                if parent is None or uid == parent:
+                    keep_indices.append(idx)
+                    # A singleton cannot be the representative of a traced pair.
+                    if parent is not None:
+                        representative_rows[uid] = idx
+                elif len(first_duplicate) < show_num:
+                    first_duplicate.setdefault(union_find.find(uid), idx)
+            for root, duplicate_idx in first_duplicate.items():
+                root_idx = representative_rows[root]
+                trace_indices[root_idx] = [root_idx, duplicate_idx]
+        else:
+            keep_indices = [
+                idx for idx, uid in enumerate(iter_column(dataset, HashKeys.uid)) if parents.get(uid, uid) == uid
+            ]
+        retained = dataset.select(keep_indices)
+        logger.info(f"Keep {len(retained)} samples after MinHash dedup.")
 
-        # Keep the minimum UID in each component, in input row order. Read
-        # only the UID column: filtering full rows also decodes text/media.
-        keep_indices = [
-            idx for idx, uid in enumerate(iter_column(dataset, HashKeys.uid)) if union_find.find(uid) == uid
-        ]
-        dataset = dataset.select(keep_indices)
-        logger.info(f"Keep {len(dataset)} samples after MinHash dedup.")
-
-        return dataset, dup_pairs
+        return retained, dataset, trace_indices
