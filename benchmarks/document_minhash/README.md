@@ -1300,3 +1300,40 @@ The wide case was faster in all three pairs, by 1.83 to 3.58 s. Its highest samp
 The separate 16,384-row fault replay injects a task failure after its 1,024 rows have submitted bands. Both revisions reused the original UIDs and exported all 4,096 expected records.
 
 [Paired measurements and fault replay](results-ray-minhash-checkpoint-band-columns.json)
+
+### Compare direct partition scans with stable sorting for CPU bands
+
+The baseline `290b3c8` uses the columnar band transport from #1297, plus checkpoint isolation and committed UIDs. The experiment `794d19c` computes owner IDs directly from the band words. Up to four partitions use an ordered scan per partition. Larger configurations still use a stable sort.
+
+```bash
+for partitions in 1 4 8; do
+  python benchmarks/document_minhash/benchmark_ray_bts_band_memory.py \
+    --before ../checkpoint-band-columns --after ../band-partition-scan \
+    --output "./band-scan-${partitions}" --partitions "$partitions" \
+    --rows 4096 65536 --pairs 3
+done
+```
+
+The local producer probe uses prepared 256-permutation signatures and 64 bands. The probe retains the emitted columns to verify exact key and UID order for every partition. Its timer and peak working set cover signature packing and routing. Ray transport and actor-side merges are outside this probe.
+
+| Input rows | Partitions | Producer median time | Median peak above starting RSS |
+| ---: | ---: | ---: | ---: |
+| 4,096 | 1 | 22.81 → 21.57 ms | 27.32 → 24.52 MiB |
+| 65,536 | 1 | 376.46 → 357.38 ms | 403.66 → 387.83 MiB |
+| 4,096 | 4 | 26.74 → 19.25 ms | 19.18 → 16.96 MiB |
+| 65,536 | 4 | 507.53 → 320.00 ms | 296.97 → 256.79 MiB |
+| 4,096 | 8 | 29.96 → 30.24 ms | 18.25 → 16.99 MiB |
+| 65,536 | 8 | 587.71 → 551.09 ms | 279.42 → 263.24 MiB |
+
+All pairs matched the ordered key and UID digests for each partition. Use the previous wide, mixed, and injected-task-retry commands with `290b3c8` as the baseline and `794d19c` as the candidate, with fresh output directories.
+
+| Public CPU recipe | Full session median | Input throughput | Median peak process-tree RSS | Maximum sampled process-tree RSS | Median object-store spill |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 74,463 wide records | 27.939 → 28.988 s | 2,665 → 2,569 rows/s | 7,167 → 7,056 MiB | 7,240 → 7,338 MiB | 616 → 673 MiB |
+| 35,195 mixed-length records | 15.524 → 15.512 s | 2,267 → 2,269 rows/s | 4,375 → 4,309 MiB | 4,379 → 4,429 MiB | 0 → 0 MiB |
+
+The wide workload was slower by 1.05 to 2.19 s in each of three alternating pairs. Ray's median logged checkpoint write changed from 2.58 to 2.72 s, the checkpoint read and hash tasks from 11.54 to 11.93 s, and the retained-row read and filter from 2.83 to 3.18 s. Those stage timings include scheduling and I/O. They show where extra elapsed time appeared, while the probe measures only CPU packing and routing.
+
+All 12 recipe exports matched the earlier complete-record checksums, with 24,489 wide records and 17,503 mixed records. Both replay arms also reused the original UIDs after a 1,024-row task failed and retained all 4,096 expected records. The experiment passed 24 focused tests locally. The PR keeps the existing stable sort because the full wide recipe regressed.
+
+[Per-run stage times, memory and checksums](results-ray-minhash-band-partition-scan.json)
