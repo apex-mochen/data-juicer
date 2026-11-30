@@ -132,7 +132,7 @@ def _hash_minhash_arrow_batch(samples, operator, band_bytes, signature_only, wor
             if packed is None:
                 packed = worker_cache.get(text) if worker_cache is not None else None
                 if packed is None:
-                    packed = b"".join(operator._text_minhash(text))
+                    packed = operator._packed_text_minhash(text)
                     if len(packed) != signature_bytes:
                         raise _RetryMinhashByRow("Unexpected band signature width")
                     if worker_cache is not None:
@@ -449,6 +449,15 @@ class DocumentMinhashDeduplicator(Deduplicator):
         return sample
 
     def _text_minhash(self, text):
+        hash_values = self._minhash_values(text)
+        return [bytes(hash_values[start:end].byteswap().data) for start, end in self.hash_ranges]
+
+    def _packed_text_minhash(self, text):
+        # Bands occupy the contiguous prefix. Any unused permutations are omitted.
+        band_end = self.num_bands * self.num_rows_per_band
+        return self._minhash_values(text)[:band_end].byteswap().tobytes()
+
+    def _minhash_values(self, text):
         if self.lowercase:
             text = text.lower()
         if self.ignore_pattern:
@@ -470,7 +479,7 @@ class DocumentMinhashDeduplicator(Deduplicator):
         if block:
             self._fold_minhash_block(block, hash_values)
 
-        return [bytes(hash_values[start:end].byteswap().data) for start, end in self.hash_ranges]
+        return hash_values
 
     def _map_hashes(self, dataset):
         from data_juicer.core.data.dj_dataset import NestedDataset

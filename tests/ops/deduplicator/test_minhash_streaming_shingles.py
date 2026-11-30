@@ -236,13 +236,29 @@ class DocumentMinhashStreamingShinglesTest(DataJuicerTestCaseBase):
         actual = op.run(dataset, reduce=False)
         self.assertEqual(actual.to_list(), expected.to_list())
 
+    def test_arrow_hashes_omit_unused_permutations(self):
+        texts = ["", "Drop 公式 Example", "ABCD", "Drop 公式 Example"]
+        dataset = NestedDataset.from_dict({"text": texts})
+        op = DocumentMinhashDeduplicator(
+            tokenization="character",
+            num_permutations=7,
+            num_bands=2,
+            num_rows_per_band=3,
+            lowercase=True,
+            ignore_pattern="drop",
+            auto_op_parallelism=False,
+        )
+        with patch.object(op, "runtime_np", return_value=None):
+            actual = op.run(dataset, reduce=False)
+        self.assertEqual(list(actual[HashKeys.minhash]), [reference_minhash(op, text) for text in texts])
+
     def test_cross_batch_cache_reuses_signatures_in_hash_mapping(self):
         texts = [f"第 {index} 个不同文本" for index in range(32)]
         dataset = NestedDataset.from_dict({"text": texts * 512})
         op = self._make_op("character", auto_op_parallelism=False, batch_size=128)
         expected = [reference_minhash(op, text) for text in texts]
         hashed = []
-        original_minhash = DocumentMinhashDeduplicator._text_minhash
+        original_minhash = DocumentMinhashDeduplicator._packed_text_minhash
 
         def record_signature(operator, text):
             hashed.append(text)
@@ -250,7 +266,7 @@ class DocumentMinhashStreamingShinglesTest(DataJuicerTestCaseBase):
 
         with (
             patch.object(op, "runtime_np", return_value=None),
-            patch.object(DocumentMinhashDeduplicator, "_text_minhash", record_signature),
+            patch.object(DocumentMinhashDeduplicator, "_packed_text_minhash", record_signature),
         ):
             result = op.run(dataset, reduce=False)
         self.assertEqual(hashed, texts)
