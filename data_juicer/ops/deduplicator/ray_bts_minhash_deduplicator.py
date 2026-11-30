@@ -1030,7 +1030,11 @@ class RayBTSMinhashDeduplicator(Deduplicator):
                 logger.info(f"Using default batch size of {batch_size}")
 
         map_args = self._get_map_batches_kwargs()
-        dataset.map_batches(assign_uid, **map_args).write_parquet(tmp_dir)
+        checkpoint = dataset.map_batches(assign_uid, **map_args)
+        if use_cuda:
+            checkpoint.write_parquet(tmp_dir)
+        else:
+            checkpoint.write_parquet(tmp_dir, min_rows_per_file=1024)
         new_dataset = ray.data.read_parquet(tmp_dir)
         hash_input = new_dataset.select_columns([self.text_key, HashKeys.uid])
         if use_cuda:
