@@ -92,7 +92,18 @@ def stage_times(log_path):
     }
 
 
-def run(checkout, source, job, workers, row_count, extra_pythonpath, *, use_cache=False, tokenization="character"):
+def run(
+    checkout,
+    source,
+    job,
+    workers,
+    row_count,
+    extra_pythonpath,
+    *,
+    use_cache=False,
+    tokenization="character",
+    operator="document_minhash_deduplicator",
+):
     job.mkdir()
     destination = job / "retained.jsonl"
     recipe = job.with_suffix(".yaml")
@@ -113,7 +124,7 @@ def run(checkout, source, job, workers, row_count, extra_pythonpath, *, use_cach
                 "trace_num": 10**12,
                 "process": [
                     {
-                        "document_minhash_deduplicator": {
+                        operator: {
                             "tokenization": tokenization,
                             "window_size": 10,
                             "num_permutations": 128,
@@ -168,7 +179,7 @@ def run(checkout, source, job, workers, row_count, extra_pythonpath, *, use_cach
         "missed_rss_samples": missed_samples,
         **stage_times(log_path),
         "retained": digest(destination),
-        "trace": digest(job / "trace/duplicate-document_minhash_deduplicator.jsonl"),
+        "trace": digest(job / f"trace/duplicate-{operator}.jsonl"),
     }
 
 

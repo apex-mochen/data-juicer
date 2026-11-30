@@ -1945,3 +1945,33 @@ python benchmarks/document_minhash/benchmark_standalone_minhash_trace.py \
 Use `--copies 1 --output ./standalone-trace-one-copy` for the companion workload.
 
 [Per-run measurements and source fingerprints](results-standalone-minhash-trace.json)
+
+### Reuse the UID scan for trace selection and survivor filtering
+
+This experiment extends the single-column survivor path from [Data-Juicer #1238](https://github.com/datajuicer/data-juicer/pull/1238). The [original #1309 head](https://github.com/apex-mochen/data-juicer/commit/ebfa20fa283a093158f324fcd9c24738c4db7a78) batches duplicate record reads. Under UID tracing it scans the UID column to make a row map, indexes it once per input row to pick trace groups, and scans it again to select survivors. In the measured Hugging Face dataset path, each scalar lookup constructs a projected view of the UID column.
+
+The [candidate](https://github.com/apex-mochen/data-juicer/commit/7bde1d7ea73cf3e0422d329461e04e461222d038) shares one batched UID scan between trace planning and survivor selection. It records each sampled group's first duplicate and maps the group's minimum UID to its input row. It resolves trace rows after scanning, so it can sample a group before its representative appears.
+
+Both fixtures use four adjacent copies per source from QQP, GSM8K, and Chinese PAWS-X. They assign unique descending, sparse 64-bit UIDs above 2⁶². Both arms use four workers, character shingles with window size 10, 128 permutations, threshold 0.7, disabled caches, and tracing. Full-session time includes startup, hashing, clustering, trace materialization, and JSONL export.
+
+For **196,608 rows**, the control was stopped after **975 s**. A stack snapshot showed it still performing a scalar UID lookup at zero-based row index **3,941** after clustering. The candidate read the exact same input and completed in **55.543 s**, with **5.598 s** spent on trace sampling and survivor selection. The control time is a lower bound from a stopped run. The candidate exported **46,174** rows in input order, and every traced representative had a smaller UID than its paired duplicate.
+
+The **8,192-row** workload completed three alternating A/B pairs. Its exported datasets and trace files matched byte for byte.
+
+| Metric | Original #1309 head | One UID scan |
+| --- | ---: | ---: |
+| Median full-session time | 78.514 s | 6.961 s |
+| Median input throughput | 104 rows/s | 1,177 rows/s |
+| Median collision scan | 0.076 s | 0.074 s |
+| Median trace sampling and survivor selection | 70.961 s | 0.047 s |
+
+The paired throughput change was +1027.8% at the median, with wall-time changes of -73.472, -71.553, -69.286 s. The UID audit confirmed 2,043 trace pairs with smaller representative UIDs. Fourteen standalone MinHash tests passed.
+
+```bash
+python benchmarks/document_minhash/benchmark_standalone_minhash_trace.py \
+  --before ../standalone-trace-batched --after ../standalone-trace-uid-scan \
+  --qqp qqp-validation.parquet --gsm8k train.jsonl --paws-x paws-x-zh-train.parquet \
+  --output ./standalone-uid-trace --with-uid --documents 2048 --copies 4 --workers 4 --pairs 3
+```
+
+Use the candidate checkout as `--before` and omit `--after` for the single-arm 196,608-row reproduction, with `--documents 49152 --pairs 1` and a fresh output directory. Use the pinned inputs in [Prepare inputs](#prepare-inputs) and set thread counts as in the preceding benchmark. [Measurements, baseline cutoff, and UID audits](results-standalone-minhash-uid-scan.json)

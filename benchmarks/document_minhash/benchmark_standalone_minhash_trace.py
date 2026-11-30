@@ -13,7 +13,7 @@ import pyarrow.parquet as pq
 from benchmark_multilingual import digest, prepare, read_corpora, run
 
 
-def input_for_benchmark(path, output, documents, copies):
+def input_for_benchmark(path, output, documents, copies, with_uid):
     source = pq.read_table(path, columns=["id", "domain", "text"])
     positions = []
     seen = set()
@@ -27,6 +27,11 @@ def input_for_benchmark(path, output, documents, copies):
     if len(positions) != documents:
         raise ValueError(f"Found {len(positions)} distinct texts, expected {documents}")
     rows = source.take(pa.array(np.repeat(positions, copies)))
+    if with_uid:
+        # A descending, sparse UID namespace puts cluster representatives
+        # after their earlier copies and exercises int64 values above 2**32.
+        uids = (1 << 62) + np.arange(len(rows) - 1, -1, -1, dtype=np.int64) * 131071
+        rows = rows.append_column("__dj__uid", pa.array(uids))
     pq.write_table(rows, output, row_group_size=4096)
     return rows.num_rows
 
@@ -41,11 +46,13 @@ def main(args):
         corpus_dir = output / "corpus"
         corpus_dir.mkdir()
         corpus, _ = prepare(corpus_dir, raw, divisor=1)
-    row_count = input_for_benchmark(corpus, source, args.documents, args.copies)
+    row_count = input_for_benchmark(corpus, source, args.documents, args.copies, args.with_uid)
+    operator = "document_minhash_deduplicator_with_uid" if args.with_uid else "document_minhash_deduplicator"
     checkouts = {"before": args.before}
     if args.after:
         checkouts["after"] = args.after
     report = {
+        "operator": operator,
         "input_sha256": digest(source)["sha256"],
         "source_sha256": digest(corpus)["sha256"],
         "documents": args.documents,
@@ -61,7 +68,9 @@ def main(args):
     fingerprints = None
     for pair in range(args.pairs):
         for arm in checkouts if pair % 2 == 0 else reversed(checkouts):
-            result = run(checkouts[arm], source, output / f"pair-{pair}-{arm}", args.workers, row_count, [])
+            result = run(
+                checkouts[arm], source, output / f"pair-{pair}-{arm}", args.workers, row_count, [], operator=operator
+            )
             lines = (
                 (output / f"pair-{pair}-{arm}" / "cli.log").read_text(encoding="utf-8", errors="replace").splitlines()
             )
@@ -108,6 +117,7 @@ if __name__ == "__main__":
         )
     parser.add_argument("--documents", type=int, default=16384)
     parser.add_argument("--copies", type=int, default=4)
+    parser.add_argument("--with-uid", action="store_true")
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--pairs", type=int, default=3)
     args = parser.parse_args()
