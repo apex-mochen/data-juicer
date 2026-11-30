@@ -2213,3 +2213,38 @@ python benchmarks/document_minhash/benchmark_standalone_minhash_trace.py `
 ```
 
 Use 24,576 documents, eight copies and `--order adjacent` for the adjacent control. Use 97,032 documents, one copy and `--order source` for the original mixture. [Run timings, peak memory and output fingerprints](results-standalone-minhash-followup.json)
+
+
+### Avoid repeated joins to the same collision target
+
+Once the current row joins an earlier row, the lookup alone suffices when a later band points to the same row. Keep every band lookup and remember the most recent actual join target for the current row. This preserves the lookup entries for new bands. The adjacent-signature shortcut from the earlier #1310 series still applies.
+
+Compare the [earlier scan with the adjacent-signature shortcut](https://github.com/apex-mochen/data-juicer/commit/2b1bdd1c864d1fa726b356a1d93a798cc531351b), the [full-signature cache](https://github.com/apex-mochen/data-juicer/commit/eef264825599e64e124b64b2cdbd6ac7e52cf788) and the [one-target scan](https://github.com/apex-mochen/data-juicer/commit/96331d9bd2bd58e1e969a72a14e00fa8dcba6178) with the same batched hash and trace code. Each workload runs three alternating A/B pairs on Windows with two configured CPU workers, descending UIDs, full duplicate tracing and separate Parquet reader caches. Operator caching is disabled.
+
+| Earlier scan to one-target scan | CLI wall time | Collision scan | Peak process-tree RSS |
+| --- | ---: | ---: | ---: |
+| 1,500,000 rows with separated copies | 50.563 → 44.740 s | 16.413 → 10.574 s | 2,380 → 2,380 MiB |
+
+| Full-signature cache to one-target scan | CLI wall time | Collision scan | Peak process-tree RSS |
+| --- | ---: | ---: | ---: |
+| 1,500,000 rows with separated copies | 45.488 → 46.304 s | 10.897 → 10.652 s | 2,445 → 2,380 MiB |
+| 196,608 rows with adjacent copies | 9.300 → 9.792 s | 0.508 → 0.504 s | 978 → 982 MiB |
+| 97,032 original source rows | 15.739 → 15.891 s | 0.463 → 0.425 s | 947 → 946 MiB |
+
+The independent comparisons below run #1310 directly, with the original per-row hash map and materialized traces. Each uses the [earlier #1310 head](https://github.com/apex-mochen/data-juicer/commit/3e9ffcaecdbc1ca734609da0c2f832c309dc6bd9), two CPU workers and 65,536 rows in eight separated copies. The full-signature-cache comparison uses [its own measured revision](https://github.com/apex-mochen/data-juicer/commit/af83bf6213b6ee3a921893ef563396047c2aeb28). The second uses [the one-target tree](https://github.com/apex-mochen/data-juicer/commit/7a18b7fde6536e9e5ee1fd1416989c4c276749f2). Each comparison has three alternating pairs and builds a fresh Parquet reader cache per run.
+
+| Independent comparison | CLI wall time | Collision scan | Peak process-tree RSS |
+| --- | ---: | ---: | ---: |
+| Earlier #1310 head to full-signature cache | 24.505 → 23.454 s | 1.037 → 0.807 s | 1,523 → 1,540 MiB |
+| Earlier #1310 head to one remembered collision target | 24.505 → 23.276 s | 1.054 → 0.851 s | 1,568 → 1,540 MiB |
+
+The retained JSONL and full trace files match byte for byte across all runs within each workload. The two independent comparisons also share the same input, retained-output and trace digests. The focused regression verifies that a row can reuse a collision target across an intervening new band, link a different component, and later serve as the first row for that new band. All 68 focused integration cases passed.
+
+```powershell
+python benchmarks/document_minhash/benchmark_standalone_minhash_trace.py `
+  --before ../standalone-separated-collisions --after ../standalone-coalesce-targets `
+  --source ./multilingual.parquet --output ./collision-targets-stress `
+  --documents 50000 --copies 30 --order separated --with-uid --workers 2 --pairs 3 --fresh-reader-cache
+```
+
+To measure the complete improvement from the earlier scan, use the same command with the earlier integrated checkout as `--before`. For the independent comparisons use 8,192 documents, eight separated copies, and the default operator without UIDs. [Per-run timings, memory and export fingerprints](results-standalone-minhash-join-targets.json)
