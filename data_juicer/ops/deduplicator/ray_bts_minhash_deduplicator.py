@@ -155,18 +155,21 @@ def _route_band_columns(key_words, uid_array, live_rows, empty_rows, empty_key, 
     """Return fixed-width keys and UIDs in input order for each partition."""
     _, band_count, word_count = key_words.shape
     key_dtype = np.dtype(f"S{word_count * key_words.itemsize}")
-    owners = (key_words[:, :, 1].ravel() % parallel_num).astype(np.intp, copy=False)
-    order = np.argsort(owners, kind="stable")
+    owners = np.remainder(key_words[:, :, 1], parallel_num).ravel()
+    if parallel_num <= 4:
+        # Scan each small partition directly without allocating a full sort index.
+        partition_positions = (np.flatnonzero(owners == owner) for owner in range(parallel_num))
+    else:
+        order = np.argsort(owners, kind="stable")
+        ends = np.cumsum(np.bincount(owners, minlength=parallel_num))
+        partition_positions = (order[start:end] for start, end in zip(np.r_[0, ends[:-1]], ends))
     keys = key_words.reshape(-1, word_count).view(key_dtype).ravel()
     live_rows = np.asarray(live_rows, dtype=np.intp)
     empty_rows = np.asarray(empty_rows, dtype=np.intp)
-    offset = 0
-    for owner, count in enumerate(np.bincount(owners, minlength=parallel_num)):
+    for owner, positions in enumerate(partition_positions):
         include_empty = owner == empty_owner and len(empty_rows) > 0
-        if not count and not include_empty:
+        if not len(positions) and not include_empty:
             continue
-        positions = order[offset : offset + count]
-        offset += count
         rows = live_rows[positions // band_count]
         key_column = keys[positions]
         if include_empty:
