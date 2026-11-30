@@ -9,13 +9,16 @@ from typing import Optional
 
 import numpy as np
 import regex
+from datasets import concatenate_datasets
 from loguru import logger
 from pydantic import Field, PositiveInt
 from tqdm import tqdm
 from typing_extensions import Annotated
 
+from data_juicer.utils import cache_utils
 from data_juicer.utils.common_utils import iter_column
 from data_juicer.utils.constant import HashKeys
+from data_juicer.utils.fingerprint_utils import generate_fingerprint
 from data_juicer.utils.lazy_loader import LazyLoader
 from data_juicer.utils.model_utils import prepare_sentencepiece_model
 
@@ -29,6 +32,26 @@ OP_NAME = "document_minhash_deduplicator"
 MERSENNE_PRIME = np.uint64((1 << 61) - 1)
 MAX_HASH = np.uint64((1 << 32) - 1)
 _MINHASH_PERMUTATION_BLOCK_BYTES = 8 * 1024 * 1024
+_MINHASH_BATCH_ROWS = 128
+
+
+class _RetryMinhashByRow(Exception):
+    """Use the existing single-row error handling for a failed batch."""
+
+
+def _hash_minhash_batch(samples, operator):
+    hashes = []
+    signatures = {}
+    try:
+        for text in samples[operator.text_key]:
+            if text not in signatures:
+                signatures[text] = operator._text_minhash(text)
+            hashes.append(signatures[text])
+    except Exception as error:
+        if not operator.skip_op_error:
+            raise
+        raise _RetryMinhashByRow from error
+    return {HashKeys.minhash: hashes}
 
 
 def sha1_hash32(data):
@@ -157,6 +180,10 @@ class DocumentMinhashDeduplicator(Deduplicator):
     - Shingle hashes are folded in bounded blocks instead of materializing every shingle
       and every hash. Shingle hash and permutation buffers are bounded by the block
       size. Tokenization may still materialize all tokens for a document."""
+
+    # The checkpoint configuration mirrors the initialized parameters and
+    # includes the job's work directory.
+    _NON_FINGERPRINT_ATTRS = Deduplicator._NON_FINGERPRINT_ATTRS | {"hash_tables", "_op_cfg"}
 
     def __init__(
         self,
@@ -321,8 +348,10 @@ class DocumentMinhashDeduplicator(Deduplicator):
         if HashKeys.minhash in sample:
             return sample
 
-        text = sample[self.text_key]
+        sample[HashKeys.minhash] = self._text_minhash(sample[self.text_key])
+        return sample
 
+    def _text_minhash(self, text):
         if self.lowercase:
             text = text.lower()
         if self.ignore_pattern:
@@ -344,8 +373,68 @@ class DocumentMinhashDeduplicator(Deduplicator):
         if block:
             self._fold_minhash_block(block, hash_values)
 
-        sample[HashKeys.minhash] = [bytes(hash_values[start:end].byteswap().data) for start, end in self.hash_ranges]
-        return sample
+        return [bytes(hash_values[start:end].byteswap().data) for start, end in self.hash_ranges]
+
+    def _map_hashes(self, dataset):
+        from data_juicer.core.data.dj_dataset import NestedDataset
+
+        # Custom formats, text lookup and overrides rely on the row callback.
+        dataset_format = dataset.format
+        if (
+            type(self) not in (DocumentMinhashDeduplicator, DocumentMinhashDeduplicatorWithUid)
+            or self.is_batched_op()
+            or not self.batch_size
+            or self.batch_size < 0
+            or self.use_cuda()
+            or dataset_format["type"] not in (None, "python")
+            or dataset_format["columns"] != dataset.column_names
+            or "." in self.text_key
+            or self.text_key not in dataset.column_names
+            or HashKeys.minhash in dataset.column_names
+        ):
+            return super()._map_hashes(dataset)
+        map_options = {
+            "batched": True,
+            "batch_size": min(self.batch_size, _MINHASH_BATCH_ROWS),
+            "num_proc": self.runtime_np(),
+        }
+        hash_input = dataset
+        signature_bytes = self.num_bands * self.num_rows_per_band * np.dtype(np.uint64).itemsize
+        if (
+            type(dataset) is NestedDataset
+            and len(dataset) > 0
+            and len(dataset.column_names) > 1
+            and dataset_format["type"] is None
+            and dataset._indices is None
+            and dataset.cache_files
+            and not dataset.need_to_cleanup_caches
+            and not cache_utils.CACHE_COMPRESS
+            and not dataset.list_indexes()
+            and dataset.data.nbytes > len(dataset) * signature_bytes
+        ):
+            # Map only the column needed by the hash worker and store only
+            # signatures in its Arrow files. The other columns stay mapped
+            # to the original dataset.
+            hash_input = dataset.select_columns([self.text_key])
+            map_options["remove_columns"] = [self.text_key]
+        # Fingerprint the signature transform directly. Serializing the worker's
+        # kwargs also hashes execution-only state such as the job work directory.
+        fingerprint = generate_fingerprint(hash_input, self._text_minhash, **map_options)
+        try:
+            mapped = hash_input.map(
+                _hash_minhash_batch,
+                fn_kwargs={"operator": self},
+                new_fingerprint=fingerprint,
+                desc=self._name + "_compute_hash",
+                **map_options,
+            )
+        except _RetryMinhashByRow:
+            return super()._map_hashes(dataset)
+        if hash_input is dataset:
+            return mapped
+        info = dataset.info.copy()
+        info.features.update(mapped.features)
+        return NestedDataset(concatenate_datasets([dataset, mapped], info=info, split=dataset.split, axis=1))
 
     def _reset_hash_tables(self):
         # each table maps a band hash to the first sample that has it; a
