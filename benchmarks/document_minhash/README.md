@@ -2014,3 +2014,36 @@ python benchmarks/document_minhash/probe_standalone_minhash_arrow_layout.py `
 ```
 
 [Per-run timings, input digests, and output audit](results-standalone-minhash-hash-and-trace.json)
+
+### Release standalone MinHash band tables between operators
+
+The [standalone patch](https://github.com/apex-mochen/data-juicer/commit/48b523e2225164e45a4b7a9d625362fec42bdae9) keeps the band tables inside the collision scan. The executor can retain both operator instances for the lifetime of a recipe, so the first pass's tables are otherwise still alive during the second pass. The shared scan now counts final roots among collision participants. Intermediate parents from transitive merges used to inflate the reported duplicate cluster count.
+
+The chain runs standard document MinHash on `text`, then UID MinHash on the final text segment after the last newline. It uses the first 65,536 rows of the pinned multilingual corpus, two workers, caching disabled, and a trace budget of sixteen groups per operator. Both traces and the retained dataset are exported. The CLI stopwatch includes startup and shutdown. The sampler sums resident and private memory across the process tree about every 50 ms. The second hash phase is the interval from the first retained-row log to the second collision-scan start.
+
+| Metric | Batched hash and trace control | Band tables released after each scan |
+| --- | ---: | ---: |
+| Median full-session wall time | 30.165 s | 30.431 s |
+| Median input throughput | 2,173 rows/s | 2,154 rows/s |
+| Median peak RSS | 1,841.1 MiB | 1,731.0 MiB |
+| Median peak private memory | 1,347.1 MiB | 1,252.8 MiB |
+| Median peak RSS during second collision scan | 1,187.9 MiB | 1,047.5 MiB |
+
+All three paired runs used less peak RSS. The median reduction was 6.0% for the full session and 11.8% during the second collision scan. Median end-to-end time increased by 0.9%. All six runs exported the same 46,373 retained rows and both trace files byte for byte. A separate pair on upstream with scalar tracing took 186.696 → 186.062 seconds and peaked at 3,020.4 → 2,810.0 MiB RSS. Additional upstream repetitions were stopped after the first completed pair. The batched configuration isolates the memory test from the known scalar UID lookup cost.
+
+Set `TEMP`, `TMP`, and `TMPDIR` as in the preceding benchmark. The measured runs set `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, and `MKL_NUM_THREADS` to 1. Use the [batched hash and trace control](https://github.com/apex-mochen/data-juicer/commit/641edff1fcc7c3ea5601b6a8e5e06080a4c98a0d) and the [same checkout with the band-table patch](https://github.com/apex-mochen/data-juicer/commit/8d71982831326f34714a8f73071e555bece16c0e).
+
+```powershell
+python benchmarks/document_minhash/benchmark_standalone_minhash_chain.py `
+  --source ./multilingual.parquet --output ./minhash-band-table-lifetime `
+  --before ../standalone-hash-and-trace --after ../standalone-band-table-lifetime `
+  --rows 65536 --workers 2 --pairs 3
+```
+
+For the independent upstream pair, use `--before` at `dbff2b3`, `--after` at `48b523e`, `--pairs 1`, and a fresh output directory. The scalar UID trace lookup in these checkouts dominated end-to-end time. The integrated comparison uses the same batched lookup in both arms.
+
+To audit the group count with complete tracing, run the 196,608-row `--with-uid` case from the preceding benchmark with the two integration checkouts. Each source has four adjacent copies with unique descending UIDs. Every surviving representative should have a trace record when the trace budget exceeds the number of groups.
+
+The control logged 101,100 groups on this workload. The candidate logged 46,174, matching the 46,174 distinct representatives independently counted in both trace files. The retained and trace exports matched byte for byte. This count audit ran one pair. Its sampled peak RSS was 1,005.4 → 934.4 MiB and wall time was 13.055 → 13.979 seconds.
+
+[Per-run timings, memory samples summarized by phase, and group count audit](results-standalone-minhash-band-lifetime.json)
