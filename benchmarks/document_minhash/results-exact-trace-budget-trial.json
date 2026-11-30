@@ -1,0 +1,354 @@
+{
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.14",
+  "datasets": "4.8.4",
+  "pyarrow": "26.0.1",
+  "revisions": {
+    "before": "0d32a9912fe563c254562fdbce1dfa71e11a718a",
+    "after": "19bd55bfcce99ee668f38102040deb85e71374d1"
+  },
+  "copies": 4,
+  "trace_budget": 319,
+  "workers": 2,
+  "hash_seed": 0,
+  "results": {
+    "source": {
+      "input_rows": 97032,
+      "input_file": {
+        "sha256": "5e48b32f3e70f21c021340d06ce8fdb40079026bb0786ca19ae125f298b56acb",
+        "lines": 61827,
+        "bytes": 12212458
+      },
+      "same_exports_and_hash_cache": true,
+      "warmup": {
+        "seconds": 6.858229200122878,
+        "rows_per_second": 14148.2585618838,
+        "peak_process_tree_rss_mib": 939.9765625,
+        "missed_rss_samples": 0,
+        "processing_and_trace_seconds": 1.924,
+        "dataset_export_seconds": 0.666,
+        "operator_seconds": 1.919,
+        "retained_rows": 94563,
+        "retained": {
+          "sha256": "6e7ca5b728ba4fc07cde3c120a3c64f685dc131278a4b384128386ce835d24ce",
+          "lines": 94563,
+          "bytes": 23647817
+        },
+        "trace": {
+          "sha256": "2db26bcde5e4068ceb637d1397608809a7272376eb78af8687260ea6b0f842af",
+          "lines": 319,
+          "bytes": 180906
+        }
+      },
+      "runs": {
+        "before": [
+          {
+            "seconds": 6.588121799984947,
+            "rows_per_second": 14728.325150306375,
+            "peak_process_tree_rss_mib": 419.2109375,
+            "missed_rss_samples": 0,
+            "processing_and_trace_seconds": 0.205,
+            "dataset_export_seconds": 0.658,
+            "operator_seconds": 0.2,
+            "retained_rows": 94563,
+            "retained": {
+              "sha256": "6e7ca5b728ba4fc07cde3c120a3c64f685dc131278a4b384128386ce835d24ce",
+              "lines": 94563,
+              "bytes": 23647817
+            },
+            "trace": {
+              "sha256": "2db26bcde5e4068ceb637d1397608809a7272376eb78af8687260ea6b0f842af",
+              "lines": 319,
+              "bytes": 180906
+            }
+          },
+          {
+            "seconds": 5.227404700126499,
+            "rows_per_second": 18562.17483939055,
+            "peak_process_tree_rss_mib": 420.62109375,
+            "missed_rss_samples": 0,
+            "processing_and_trace_seconds": 0.202,
+            "dataset_export_seconds": 0.652,
+            "operator_seconds": 0.198,
+            "retained_rows": 94563,
+            "retained": {
+              "sha256": "6e7ca5b728ba4fc07cde3c120a3c64f685dc131278a4b384128386ce835d24ce",
+              "lines": 94563,
+              "bytes": 23647817
+            },
+            "trace": {
+              "sha256": "2db26bcde5e4068ceb637d1397608809a7272376eb78af8687260ea6b0f842af",
+              "lines": 319,
+              "bytes": 180906
+            }
+          },
+          {
+            "seconds": 4.644875299884006,
+            "rows_per_second": 20890.119483384864,
+            "peak_process_tree_rss_mib": 420.28125,
+            "missed_rss_samples": 0,
+            "processing_and_trace_seconds": 0.201,
+            "dataset_export_seconds": 0.623,
+            "operator_seconds": 0.197,
+            "retained_rows": 94563,
+            "retained": {
+              "sha256": "6e7ca5b728ba4fc07cde3c120a3c64f685dc131278a4b384128386ce835d24ce",
+              "lines": 94563,
+              "bytes": 23647817
+            },
+            "trace": {
+              "sha256": "2db26bcde5e4068ceb637d1397608809a7272376eb78af8687260ea6b0f842af",
+              "lines": 319,
+              "bytes": 180906
+            }
+          }
+        ],
+        "after": [
+          {
+            "seconds": 4.442837100010365,
+            "rows_per_second": 21840.098526181304,
+            "peak_process_tree_rss_mib": 395.47265625,
+            "missed_rss_samples": 0,
+            "processing_and_trace_seconds": 0.124,
+            "dataset_export_seconds": 0.665,
+            "operator_seconds": 0.12,
+            "retained_rows": 94563,
+            "retained": {
+              "sha256": "6e7ca5b728ba4fc07cde3c120a3c64f685dc131278a4b384128386ce835d24ce",
+              "lines": 94563,
+              "bytes": 23647817
+            },
+            "trace": {
+              "sha256": "2db26bcde5e4068ceb637d1397608809a7272376eb78af8687260ea6b0f842af",
+              "lines": 319,
+              "bytes": 180906
+            }
+          },
+          {
+            "seconds": 4.395261999918148,
+            "rows_per_second": 22076.49964935128,
+            "peak_process_tree_rss_mib": 394.78515625,
+            "missed_rss_samples": 0,
+            "processing_and_trace_seconds": 0.126,
+            "dataset_export_seconds": 0.625,
+            "operator_seconds": 0.122,
+            "retained_rows": 94563,
+            "retained": {
+              "sha256": "6e7ca5b728ba4fc07cde3c120a3c64f685dc131278a4b384128386ce835d24ce",
+              "lines": 94563,
+              "bytes": 23647817
+            },
+            "trace": {
+              "sha256": "2db26bcde5e4068ceb637d1397608809a7272376eb78af8687260ea6b0f842af",
+              "lines": 319,
+              "bytes": 180906
+            }
+          },
+          {
+            "seconds": 4.640397900016978,
+            "rows_per_second": 20910.275819158735,
+            "peak_process_tree_rss_mib": 396.40625,
+            "missed_rss_samples": 0,
+            "processing_and_trace_seconds": 0.124,
+            "dataset_export_seconds": 0.624,
+            "operator_seconds": 0.119,
+            "retained_rows": 94563,
+            "retained": {
+              "sha256": "6e7ca5b728ba4fc07cde3c120a3c64f685dc131278a4b384128386ce835d24ce",
+              "lines": 94563,
+              "bytes": 23647817
+            },
+            "trace": {
+              "sha256": "2db26bcde5e4068ceb637d1397608809a7272376eb78af8687260ea6b0f842af",
+              "lines": 319,
+              "bytes": 180906
+            }
+          }
+        ]
+      },
+      "median": {
+        "before": {
+          "seconds": 5.227404700126499,
+          "rows_per_second": 18562.17483939055,
+          "operator_seconds": 0.198,
+          "peak_process_tree_rss_mib": 420.28125
+        },
+        "after": {
+          "seconds": 4.442837100010365,
+          "rows_per_second": 21840.098526181304,
+          "operator_seconds": 0.12,
+          "peak_process_tree_rss_mib": 395.47265625
+        }
+      }
+    },
+    "expanded": {
+      "input_rows": 388128,
+      "input_file": {
+        "sha256": "e9bc13262b73849283031b685d8fdf2b6e95173f4b50caf440a01eb27f4ccc86",
+        "lines": 233743,
+        "bytes": 49857374
+      },
+      "same_exports_and_hash_cache": true,
+      "warmup": {
+        "seconds": 10.029569400008768,
+        "rows_per_second": 38698.37123811723,
+        "peak_process_tree_rss_mib": 1014.30078125,
+        "missed_rss_samples": 0,
+        "processing_and_trace_seconds": 2.785,
+        "dataset_export_seconds": 2.457,
+        "operator_seconds": 2.781,
+        "retained_rows": 378252,
+        "retained": {
+          "sha256": "a106c4a9e4ddb8801e06da69cd95182cb5f046b842e1cd9de6b9761f178d1d5b",
+          "lines": 378252,
+          "bytes": 100265048
+        },
+        "trace": {
+          "sha256": "b19a5e7902954f5438bc7256e1c1da175bdc4459a5c415a36e9acbb14f118bdf",
+          "lines": 319,
+          "bytes": 186908
+        }
+      },
+      "runs": {
+        "before": [
+          {
+            "seconds": 6.945914499927312,
+            "rows_per_second": 55878.603170836854,
+            "peak_process_tree_rss_mib": 589.63671875,
+            "missed_rss_samples": 0,
+            "processing_and_trace_seconds": 0.796,
+            "dataset_export_seconds": 2.443,
+            "operator_seconds": 0.793,
+            "retained_rows": 378252,
+            "retained": {
+              "sha256": "a106c4a9e4ddb8801e06da69cd95182cb5f046b842e1cd9de6b9761f178d1d5b",
+              "lines": 378252,
+              "bytes": 100265048
+            },
+            "trace": {
+              "sha256": "b19a5e7902954f5438bc7256e1c1da175bdc4459a5c415a36e9acbb14f118bdf",
+              "lines": 319,
+              "bytes": 186908
+            }
+          },
+          {
+            "seconds": 8.943552400218323,
+            "rows_per_second": 43397.52065303775,
+            "peak_process_tree_rss_mib": 589.25,
+            "missed_rss_samples": 0,
+            "processing_and_trace_seconds": 0.791,
+            "dataset_export_seconds": 2.396,
+            "operator_seconds": 0.787,
+            "retained_rows": 378252,
+            "retained": {
+              "sha256": "a106c4a9e4ddb8801e06da69cd95182cb5f046b842e1cd9de6b9761f178d1d5b",
+              "lines": 378252,
+              "bytes": 100265048
+            },
+            "trace": {
+              "sha256": "b19a5e7902954f5438bc7256e1c1da175bdc4459a5c415a36e9acbb14f118bdf",
+              "lines": 319,
+              "bytes": 186908
+            }
+          },
+          {
+            "seconds": 6.9059498000424355,
+            "rows_per_second": 56201.97239163468,
+            "peak_process_tree_rss_mib": 591.1796875,
+            "missed_rss_samples": 0,
+            "processing_and_trace_seconds": 0.794,
+            "dataset_export_seconds": 2.435,
+            "operator_seconds": 0.79,
+            "retained_rows": 378252,
+            "retained": {
+              "sha256": "a106c4a9e4ddb8801e06da69cd95182cb5f046b842e1cd9de6b9761f178d1d5b",
+              "lines": 378252,
+              "bytes": 100265048
+            },
+            "trace": {
+              "sha256": "b19a5e7902954f5438bc7256e1c1da175bdc4459a5c415a36e9acbb14f118bdf",
+              "lines": 319,
+              "bytes": 186908
+            }
+          }
+        ],
+        "after": [
+          {
+            "seconds": 6.567587099969387,
+            "rows_per_second": 59097.50325226888,
+            "peak_process_tree_rss_mib": 481.078125,
+            "missed_rss_samples": 0,
+            "processing_and_trace_seconds": 0.433,
+            "dataset_export_seconds": 2.451,
+            "operator_seconds": 0.428,
+            "retained_rows": 378252,
+            "retained": {
+              "sha256": "a106c4a9e4ddb8801e06da69cd95182cb5f046b842e1cd9de6b9761f178d1d5b",
+              "lines": 378252,
+              "bytes": 100265048
+            },
+            "trace": {
+              "sha256": "b19a5e7902954f5438bc7256e1c1da175bdc4459a5c415a36e9acbb14f118bdf",
+              "lines": 319,
+              "bytes": 186908
+            }
+          },
+          {
+            "seconds": 6.642907700035721,
+            "rows_per_second": 58427.426290736046,
+            "peak_process_tree_rss_mib": 479.51953125,
+            "missed_rss_samples": 0,
+            "processing_and_trace_seconds": 0.435,
+            "dataset_export_seconds": 2.555,
+            "operator_seconds": 0.432,
+            "retained_rows": 378252,
+            "retained": {
+              "sha256": "a106c4a9e4ddb8801e06da69cd95182cb5f046b842e1cd9de6b9761f178d1d5b",
+              "lines": 378252,
+              "bytes": 100265048
+            },
+            "trace": {
+              "sha256": "b19a5e7902954f5438bc7256e1c1da175bdc4459a5c415a36e9acbb14f118bdf",
+              "lines": 319,
+              "bytes": 186908
+            }
+          },
+          {
+            "seconds": 8.63717700005509,
+            "rows_per_second": 44936.90473143302,
+            "peak_process_tree_rss_mib": 478.3984375,
+            "missed_rss_samples": 0,
+            "processing_and_trace_seconds": 0.437,
+            "dataset_export_seconds": 2.423,
+            "operator_seconds": 0.433,
+            "retained_rows": 378252,
+            "retained": {
+              "sha256": "a106c4a9e4ddb8801e06da69cd95182cb5f046b842e1cd9de6b9761f178d1d5b",
+              "lines": 378252,
+              "bytes": 100265048
+            },
+            "trace": {
+              "sha256": "b19a5e7902954f5438bc7256e1c1da175bdc4459a5c415a36e9acbb14f118bdf",
+              "lines": 319,
+              "bytes": 186908
+            }
+          }
+        ]
+      },
+      "median": {
+        "before": {
+          "seconds": 6.945914499927312,
+          "rows_per_second": 55878.603170836854,
+          "operator_seconds": 0.79,
+          "peak_process_tree_rss_mib": 589.63671875
+        },
+        "after": {
+          "seconds": 6.642907700035721,
+          "rows_per_second": 58427.426290736046,
+          "operator_seconds": 0.432,
+          "peak_process_tree_rss_mib": 479.51953125
+        }
+      }
+    }
+  }
+}

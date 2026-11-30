@@ -30,3 +30,29 @@ The benchmark ran three alternating pairs at each workload size. Across all 18 c
 Across the three cold wide pairs, the hash cache occupied 840,268,864 bytes per control and 1,778,512 bytes per candidate. All three second sessions on the candidate reused their two original hash files. The control wrote two more hash files in each second session. The second-session timings reflect that observed cache behavior. [Raw timings and output checksums](results-exact-document-projected.json)
 
 The standalone runner passed seven exact-document tests on Datasets 4.8.4. The exact and MinHash document suites passed 17 tests on Datasets 4.7.0. The [compatibility checkout](https://github.com/apex-mochen/data-juicer/commit/7f9b555be977a2e93e3871640a1fd8b6dab66b20) passed 43 tests with both [#1227](https://github.com/datajuicer/data-juicer/pull/1227) and [#1283](https://github.com/datajuicer/data-juicer/pull/1283) applied. The hash hook merges cleanly with #1283. For #1227, the integration resolves the overlapping base method while carrying its single-worker option into both exact hashing paths.
+
+## Trace selection with a 319-pair budget
+
+The follow-up compares the previous [#1313 head](https://github.com/datajuicer/data-juicer/pull/1313) (`0d32a99`) with the trace selection patch. It counts occurrences in first-seen order, keeps each group's first row, and selects the largest duplicate groups within the trace budget. The sample for each selected group contains its first two rows. Equal group sizes keep the prior first-seen tie-break at the budget boundary.
+
+The two workloads are the original 97,032-row corpus and a controlled 388,128-row expansion of that corpus. The expansion appends a distinct text suffix to each of three additional copies. This preserves within-copy duplicates while increasing the number of unique texts. It retains 378,252 rows. The original retains 94,563 rows. Both emit 319 trace records.
+
+```powershell
+python benchmarks/document_minhash/benchmark_exact_trace_budget.py `
+  --before ../exact-trace-before --after ../exact-trace-after `
+  --source ./multilingual.parquet --output ./exact-trace-confirmation `
+  --copies 4 --workers 2 --pairs 5 --trace-budget 319
+```
+
+A warmup outside the comparison populates the reader and projected hash caches for each workload. Subsequent alternating pairs run in separate CLI processes and reuse the same caches. The timer covers process launch through reader load, deduplication, tracing, and JSONL export. The operator timer comes from the Data-Juicer log. Peak process-tree RSS is sampled every 50 ms. The benchmark compares hash-shard manifests and verifies byte-identical retained and trace JSONL against the warmup. Trace comparisons use `PYTHONHASHSEED=0`.
+
+| Input | Median CLI time | Median rows/s | Median operator time | Median peak RSS | Slowest CLI |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 97,032 original rows | 4.480 → 4.414 s | 21,657 → 21,983 (+1.5%) | 0.197 → 0.116 s | 420.4 → 395.4 MiB | 6.141 → 5.374 s |
+| 388,128 expanded rows | 7.026 → 6.562 s | 55,241 → 59,144 (+7.1%) | 0.808 → 0.439 s | 590.4 → 480.4 MiB | 8.394 → 8.657 s |
+
+All 20 timed CLI sessions in the confirmation run matched the corresponding warmup exports and reused the populated hash shards. A separate three-pair trial on the expanded input measured a 4.6% median throughput increase and a 110.1 MiB reduction in median peak RSS. The large confirmation workload improved median throughput and had a 0.26 s slower maximum. These measurements cover Windows with warm caches, two CPU workers, Python 3.12.14, Datasets 4.8.4, and PyArrow 26.0.1.
+
+All nine exact-document tests passed with Datasets 4.7.0 and 4.8.4 using the standalone runner. The trace-limit regression covers frequency ranking, first-seen tie-breaking, first-two-row sampling, and retained order with tracing disabled.
+
+[Five-pair confirmation, per-session checksums and timings](results-exact-trace-budget.json) · [Three-pair trial](results-exact-trace-budget-trial.json)
