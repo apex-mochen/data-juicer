@@ -1917,3 +1917,31 @@ python benchmarks/document_minhash/benchmark_native_minhash_duplicate_placement.
 Run the earlier placement verifier from upstream `48d5eae` on the resulting `benchmark.json` to check connected components.
 
 [Row-by-row results](results-ray-cpp-minhash-bounded-text.json) · [64-row results](results-ray-cpp-minhash-block-decode.json)
+
+### Batch duplicate trace reads in standalone MinHash
+
+This benchmark follows the tracing configuration in [Data-Juicer #879](https://github.com/datajuicer/data-juicer/issues/879) and the discussion in [#1221](https://github.com/datajuicer/data-juicer/pull/1221). It uses character windows of 10, 128 permutations, Jaccard threshold 0.7, and a trace budget of 10¹² groups. The executor runs four workers with caches disabled, on one Windows host. The input comes from the same pinned QQP, GSM8K, and Chinese PAWS-X corpus used above. The runner takes the first 16,384 distinct texts after the seeded shuffle. It either places four adjacent copies of each record or keeps one copy.
+
+The benchmark uses three alternating A/B pairs for each workload. Full-session time includes startup, reads, hashing, clustering, trace selection and export, result export, and shutdown. The sampling and selection interval starts after the last band has been merged and ends when the operator logs its retained count.
+
+| Workload | Full-session wall time | Throughput | Collision scan | Trace sampling and selection |
+| --- | ---: | ---: | ---: | ---: |
+| 65,536 rows, four copies per source | 17.030 → 16.211 s | 3,848 → 4,043 rows/s | 0.943 → 0.939 s | 1.367 → 0.413 s |
+| 16,384 rows, one copy per source | 7.884 → 7.937 s | 2,078 → 2,064 rows/s | 0.093 → 0.095 s | 0.052 → 0.039 s |
+
+On the repeated workload, all three full sessions ran faster and the median throughput rose 5.1%. Each result contained 16,004 retained rows and 16,004 written duplicate pairs. With one copy per source, the 324 written near-duplicate pairs represented a much smaller part of the job, and median full-session throughput fell 0.7%. The retained JSONL and duplicate trace JSONL matched byte for byte in every comparison. The eight-worker pilot stopped during Windows multiprocessing before producing results. The paired matrix used four workers in both arms.
+
+The candidate gathers logical row positions before reading them in batches of up to 256. Nested fields, group order, trace limits, and the UID operator's first-pair behavior are covered by the tests. Datasets with a custom format retain scalar reads.
+
+Use the upstream [control](https://github.com/datajuicer/data-juicer/commit/dbff2b3bea7a96c33ab2de163f89c269deab060b) and [candidate](https://github.com/apex-mochen/data-juicer/commit/ebfa20fa283a093158f324fcd9c24738c4db7a78) checkouts. Use the raw sources linked under [Prepare inputs](#prepare-inputs). The measured runs used Python 3.12.14 and set `OMP_NUM_THREADS`, `OPENBLAS_NUM_THREADS`, and `MKL_NUM_THREADS` to 1.
+
+```bash
+python benchmarks/document_minhash/benchmark_standalone_minhash_trace.py \
+  --before ../data-juicer-main --after ../standalone-trace-batched \
+  --qqp qqp-validation.parquet --gsm8k train.jsonl --paws-x paws-x-zh-train.parquet \
+  --output ./standalone-trace-four-copies --documents 16384 --copies 4 --workers 4 --pairs 3
+```
+
+Use `--copies 1 --output ./standalone-trace-one-copy` for the companion workload.
+
+[Per-run measurements and source fingerprints](results-standalone-minhash-trace.json)
