@@ -1243,3 +1243,27 @@ Compare `min_rows_per_file=1024`, which changes Ray write bundling and Arrow row
 The row-group-only mixed replay changed the checkpoint from 140 → 36 row groups with median sizes of 256 → 1,024 rows. All mixed exports matched 17,503 complete records and read order. Every wide export matched the same 24,489 complete records as a multiset. The wide sessions produced 6 distinct ordered digests. Both layout changes also preserved the retried task’s UIDs and all 4,096 expected fault-fixture records.
 
 [Paired and injected-failure records](results-ray-minhash-checkpoint-layout.json)
+
+### Run Ray MinHash checkpoint isolation and task retry together
+
+Compare the checkpoint isolation PR head `da4b7f3` with the integration revision `db6d232`. The latter combines per-invocation actor and checkpoint isolation with task retries that reuse committed UIDs and 1,024-row CPU checkpoint groups.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_minhash_checkpoints.py \
+  --before ../checkpoint-isolation --after ../checkpoint-and-retry \
+  --output ./ray-minhash-checkpoint-and-retry --documents 8192 \
+  --object-store-mib 256 --pairs 3
+```
+
+The public CPU recipe passes 32,768 synthetic input rows through automatic-UID MinHash, whitespace normalization, automatic-UID MinHash, and Parquet export. All six runs matched the same 8,192 complete expected records as a multiset, and the executor removed both stages' checkpoint files. Three alternating pairs on Windows with Ray 2.52.0 measured median complete session times of 14.941 s with isolation and 15.178 s with both changes (+1.6%).
+
+The [integration regression](https://github.com/apex-mochen/data-juicer/blob/8bf2b80128cce508760cb37dc6cb72b27a52f487/tests/ops/deduplicator/test_ray_bts_minhash_deduplicator.py#L483) starts a second run on the same operator before consuming the first result. The second run retries after sending bands. Both outputs match their full-record oracles on the integration branch. The isolation-only control allocated different UIDs to the retry. The retry-only control hit the first run's squeezed union-find state during the second merge. With both changes, the focused suite passed 23 tests, and six isolation and retry cases passed on two local Ray nodes.
+
+With a local Ray cluster running, execute the combined scenario from the integration checkout.
+
+```bash
+python -m pytest -q tests/ops/deduplicator/test_ray_bts_minhash_deduplicator.py \
+  -k task_retry_in_second_run_preserves_the_first_lazy_result
+```
+
+[Per-session times and checksums](results-ray-minhash-combined-guards.json)

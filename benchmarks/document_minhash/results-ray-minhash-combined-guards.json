@@ -1,0 +1,88 @@
+{
+  "input_rows": 32768,
+  "input_sha256": "ff628ad6d0a49f21dc71e4c9691b12f9710528c2991453887fad2bc573178f2d",
+  "expected_records": 8192,
+  "expected_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+  "object_store_mib": 256,
+  "revisions": {
+    "before": "da4b7f3b657e29c1caeec3321ccea6f93dd98438",
+    "after": "db6d232ce81a8be92e8cd18ae8eb59f8bfe8783a"
+  },
+  "runs": {
+    "before": [
+      {
+        "seconds": 14.941490999888629,
+        "minhash_seconds": [
+          3.910490036010742,
+          1.8354954719543457
+        ],
+        "retained_rows": 8192,
+        "unnormalized_rows": 0,
+        "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+        "matches_full_record_oracle": true
+      },
+      {
+        "seconds": 14.645328199956566,
+        "minhash_seconds": [
+          3.8675265312194824,
+          1.6914994716644287
+        ],
+        "retained_rows": 8192,
+        "unnormalized_rows": 0,
+        "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+        "matches_full_record_oracle": true
+      },
+      {
+        "seconds": 16.233166600111872,
+        "minhash_seconds": [
+          4.9895312786102295,
+          1.8267459869384766
+        ],
+        "retained_rows": 8192,
+        "unnormalized_rows": 0,
+        "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+        "matches_full_record_oracle": true
+      }
+    ],
+    "after": [
+      {
+        "seconds": 15.843245500000194,
+        "minhash_seconds": [
+          4.228515863418579,
+          1.8331663608551025
+        ],
+        "retained_rows": 8192,
+        "unnormalized_rows": 0,
+        "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+        "matches_full_record_oracle": true
+      },
+      {
+        "seconds": 15.178113099886104,
+        "minhash_seconds": [
+          4.4413721561431885,
+          1.8062212467193604
+        ],
+        "retained_rows": 8192,
+        "unnormalized_rows": 0,
+        "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+        "matches_full_record_oracle": true
+      },
+      {
+        "seconds": 15.035251300083473,
+        "minhash_seconds": [
+          4.008332014083862,
+          1.817720890045166
+        ],
+        "retained_rows": 8192,
+        "unnormalized_rows": 0,
+        "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+        "matches_full_record_oracle": true
+      }
+    ]
+  },
+  "ray_startup_retries": [],
+  "median_seconds": {
+    "before": 14.941490999888629,
+    "after": 15.178113099886104
+  }
+}
