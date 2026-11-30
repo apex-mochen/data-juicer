@@ -2,6 +2,7 @@ import unittest
 from unittest.mock import patch
 
 from data_juicer.core.data import NestedDataset as Dataset
+from data_juicer.ops.common.helper_func import UnionFind
 
 from data_juicer.ops.deduplicator.document_minhash_deduplicator import (
     DocumentMinhashDeduplicator,
@@ -56,6 +57,27 @@ class DocumentMinhashDeduplicatorTest(DataJuicerTestCaseBase):
                 info.assert_any_call('There are 2 clusters that includes multiple near-duplicate samples.')
                 self.assertEqual(list(retained['text']), retained_texts)
                 self.assertEqual([rows[0]['text'] for rows in groups.values()], representative_texts)
+
+    def test_redundant_band_joins_keep_new_band_entries_and_other_targets(self):
+        signatures = [
+            [b'a', b'b', b'c', b'd'],
+            [b'e', b'f', b'g', b'h'],
+            [b'a', b'i', b'c', b'h'],
+            [b'j', b'i', b'k', b'l'],
+        ]
+        uids = [40, 30, 20, 10]
+        op = DocumentMinhashDeduplicator(num_permutations=4, num_bands=4, num_rows_per_band=1)
+        edges = []
+        original_union = UnionFind.union
+
+        def record(forest, left, right):
+            edges.append((left, right))
+            return original_union(forest, left, right)
+
+        with patch.object(UnionFind, 'union', record):
+            forest = op._cluster_minhashes(signatures, uids)
+        self.assertEqual(edges, [(20, 40), (20, 30), (10, 20)])
+        self.assertEqual([forest.find(uid) for uid in uids], [10] * 4)
 
 
     def test_english_deduplication(self):
