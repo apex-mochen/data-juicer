@@ -2168,3 +2168,48 @@ python benchmarks/document_minhash/audit_standalone_minhash_signatures.py `
 ```
 
 Use `--order adjacent` with the other arguments unchanged for the adjacent control. Use 49,152 documents and one copy for the distinct control. Use 24,576 documents, two separated copies and one pair for the cross-worker control. The stress case uses 50,000 documents, 30 separated copies and one pair. Run the signature audit on both checkouts and compare the emitted digest. [Per-run timings, memory and output fingerprints](results-standalone-minhash-cross-batch-cache.json)
+
+
+### Cross-batch signature reuse with four workers
+
+Keep the original [control](https://github.com/apex-mochen/data-juicer/commit/7e9f58e820fa048078a9992a2bcc0862b5bf879f) and [candidate](https://github.com/apex-mochen/data-juicer/commit/2b1bdd1c864d1fa726b356a1d93a798cc531351b) from the two-worker comparison, and run three alternating A/B pairs with four configured workers. The first two inputs reuse the separated-copy and distinct-text fixtures from the preceding section. The third keeps the full pinned QQP, GSM8K and Chinese PAWS-X mixture in source order, with 2,469 exact repeated rows after first occurrences. It contains no injected repeats. All three inputs use descending UIDs, operator caching disabled and full duplicate tracing.
+
+| Input | Median CLI wall time | Throughput change | Median peak process-tree RSS |
+| --- | ---: | ---: | ---: |
+| 196,608 rows with eight separated copies | 18.292 → 13.461 s | +35.9% | 1,312 → 1,461 MiB |
+| 49,152 distinct texts | 8.554 → 8.520 s | +0.4% | 1,268 → 1,277 MiB |
+| 97,032 original source rows | 11.626 → 12.192 s | -4.6% | 1,304 → 1,316 MiB |
+
+The original source used a separate Parquet reader cache per run. The other two inputs shared a reader cache across the runs of that input. Retained records and trace output matched byte for byte within every workload. These comparisons vary the algorithm at a fixed worker count. The earlier two-worker runs are useful for seeing the scale of the effect under a different configuration.
+
+```powershell
+python benchmarks/document_minhash/benchmark_standalone_minhash_trace.py `
+  --before ../standalone-adjacent-integrated --after ../standalone-cross-batch-integrated `
+  --source ./multilingual.parquet --output ./four-worker-source `
+  --documents 97032 --copies 1 --order source --with-uid --workers 4 --pairs 3 --fresh-reader-cache
+```
+
+For the separated input use 24,576 source documents, eight copies and `--order separated`. For the distinct input use 49,152 documents, one copy and `--order adjacent`. The recorded separated and distinct runs omit `--fresh-reader-cache`. [Run timings, peak memory and output fingerprints](results-standalone-minhash-followup.json)
+
+### Reuse collision edges for separated identical signatures
+
+The collision scan joins each row to the first row of its first band. On a first-band collision it can retain the full signature after joining the remaining bands. When a later row matches every band of that retained signature, the earlier collision already connected those bands to the same first-band component. The later row needs only its first-band join. The scan limits retained signatures to a 64 MiB estimated entry budget and releases them before trace and survivor selection. The existing comparison against the immediately preceding signature handles adjacent repeats.
+
+Both the [control](https://github.com/apex-mochen/data-juicer/commit/2b1bdd1c864d1fa726b356a1d93a798cc531351b) and [candidate](https://github.com/apex-mochen/data-juicer/commit/eef264825599e64e124b64b2cdbd6ac7e52cf788) include the cross-batch hash cache, the batched trace and the earlier collision changes. On Windows, use two configured CPU workers, full tracing, descending UIDs and disabled operator caching. Each arm gets a fresh Parquet reader cache. The three A/B pairs per workload alternate run order.
+
+| Input | Median CLI wall time | Median collision scan | Median peak process-tree RSS |
+| --- | ---: | ---: | ---: |
+| 1,500,000 rows with thirty separated copies | 50.973 → 46.138 s | 16.498 → 10.875 s | 2,380 → 2,445 MiB |
+| 196,608 rows with eight adjacent copies | 9.341 → 9.888 s | 0.513 → 0.505 s | 985 → 983 MiB |
+| 97,032 original source rows | 15.683 → 16.008 s | 0.460 → 0.445 s | 946 → 947 MiB |
+
+All retained exports and full trace exports matched within each workload. The regression checks first-band collisions with different full signatures, nonadjacent matches, transitive connections and smallest-UID representatives. Fifteen focused tests passed on #1310, 68 on the combined checkout, and the standalone runner passed all 13 cases in the MinHash operator suite.
+
+```powershell
+python benchmarks/document_minhash/benchmark_standalone_minhash_trace.py `
+  --before ../standalone-cross-batch-integrated --after ../standalone-separated-collisions `
+  --source ./multilingual.parquet --output ./separated-collision-stress `
+  --documents 50000 --copies 30 --order separated --with-uid --workers 2 --pairs 3 --fresh-reader-cache
+```
+
+Use 24,576 documents, eight copies and `--order adjacent` for the adjacent control. Use 97,032 documents, one copy and `--order source` for the original mixture. [Run timings, peak memory and output fingerprints](results-standalone-minhash-followup.json)

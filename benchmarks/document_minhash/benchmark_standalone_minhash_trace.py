@@ -15,19 +15,24 @@ from benchmark_multilingual import digest, prepare, read_corpora, run
 
 def input_for_benchmark(path, output, documents, copies, with_uid, payload_bytes=0, order="adjacent"):
     source = pq.read_table(path, columns=["id", "domain", "text"])
-    positions = []
-    seen = set()
-    for index, text in enumerate(source["text"].to_pylist()):
-        if not text or text in seen:
-            continue
-        positions.append(index)
-        seen.add(text)
-        if len(positions) == documents:
-            break
-    if len(positions) != documents:
-        raise ValueError(f"Found {len(positions)} distinct texts, expected {documents}")
-    row_positions = np.repeat(positions, copies) if order == "adjacent" else np.tile(positions, copies)
-    rows = source.take(pa.array(row_positions))
+    if order == "source":
+        if documents > source.num_rows:
+            raise ValueError(f"Found {source.num_rows} source rows, expected {documents}")
+        rows = source.slice(0, documents)
+    else:
+        positions = []
+        seen = set()
+        for index, text in enumerate(source["text"].to_pylist()):
+            if not text or text in seen:
+                continue
+            positions.append(index)
+            seen.add(text)
+            if len(positions) == documents:
+                break
+        if len(positions) != documents:
+            raise ValueError(f"Found {len(positions)} distinct texts, expected {documents}")
+        row_positions = np.repeat(positions, copies) if order == "adjacent" else np.tile(positions, copies)
+        rows = source.take(pa.array(row_positions))
     if payload_bytes:
         payload = pa.array([key.ljust(payload_bytes, "_") for key in rows["id"].to_pylist()])
         rows = rows.append_column("raw_metadata", payload)
@@ -57,6 +62,7 @@ def main(args):
     checkouts = {"before": args.before}
     if args.after:
         checkouts["after"] = args.after
+    isolated_reader_cache = args.use_cache or args.fresh_reader_cache
     report = {
         "operator": operator,
         "input_sha256": digest(source)["sha256"],
@@ -68,6 +74,7 @@ def main(args):
         "workers": args.workers,
         "payload_bytes_per_row": args.payload_bytes,
         "use_cache": args.use_cache,
+        "isolated_reader_cache": isolated_reader_cache,
         "revisions": {
             arm: subprocess.check_output(["git", "-C", str(checkout), "rev-parse", "HEAD"], text=True).strip()
             for arm, checkout in checkouts.items()
@@ -88,7 +95,7 @@ def main(args):
                 operator=operator,
                 use_cache=args.use_cache,
                 measure_trace_rss=True,
-                cache_directory=job / "reader-cache" if args.use_cache else None,
+                cache_directory=job / "reader-cache" if isolated_reader_cache else None,
             )
             lines = (
                 (output / f"pair-{pair}-{arm}" / "cli.log").read_text(encoding="utf-8", errors="replace").splitlines()
@@ -142,7 +149,8 @@ if __name__ == "__main__":
     parser.add_argument("--with-uid", action="store_true")
     parser.add_argument("--use-cache", action="store_true")
     parser.add_argument("--payload-bytes", type=int, default=0)
-    parser.add_argument("--order", choices=("adjacent", "separated"), default="adjacent")
+    parser.add_argument("--order", choices=("adjacent", "separated", "source"), default="adjacent")
+    parser.add_argument("--fresh-reader-cache", action="store_true")
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--pairs", type=int, default=3)
     args = parser.parse_args()
@@ -150,6 +158,8 @@ if __name__ == "__main__":
         parser.error("Document, copy, worker, and pair counts must be positive")
     if args.payload_bytes < 0:
         parser.error("Payload bytes must be nonnegative")
+    if args.order == "source" and args.copies != 1:
+        parser.error("Source order requires --copies 1")
     raw_sources = (args.qqp, args.gsm8k, args.paws_x)
     if args.source is None and not all(raw_sources):
         parser.error("Provide --source or the three inputs --qqp, --gsm8k, and --paws-x")
