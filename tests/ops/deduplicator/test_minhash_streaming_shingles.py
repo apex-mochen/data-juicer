@@ -266,6 +266,9 @@ class DocumentMinhashStreamingShinglesTest(DataJuicerTestCaseBase):
         separated = pa.array(texts * 2)
         self.assertTrue(_has_cross_batch_repeats(separated, 128, 1))
         self.assertFalse(_has_cross_batch_repeats(separated, 128, 2))
+        logical_order = pa.array(list(range(len(texts) - 1, -1, -1)) * 2)
+        self.assertTrue(_has_cross_batch_repeats(pa.array(texts), 128, 1, logical_order))
+        self.assertFalse(_has_cross_batch_repeats(pa.array(texts), 128, 2, logical_order))
         chunked = pa.chunked_array([texts[:8192]] * 8 + [[None]], type=pa.large_string())
         self.assertTrue(_has_cross_batch_repeats(chunked, 128, 3))
         module = DocumentMinhashDeduplicator.__module__
@@ -306,6 +309,30 @@ class DocumentMinhashStreamingShinglesTest(DataJuicerTestCaseBase):
         self.assertEqual(mapped.remove_columns(HashKeys.minhash).to_list(), source.to_list())
         self.assertEqual(mapped.data.column(HashKeys.minhash).type, pa.list_(pa.binary()))
         self.assertEqual(list(mapped[HashKeys.minhash]), [reference_minhash(op, text) for text in texts])
+
+    def test_arrow_batches_follow_indexed_row_order(self):
+        source = NestedDataset.from_dict({"text": ["one", "two", "three", "four"], "id": [0, 1, 2, 3]})
+        indexed = source.select([2, 0, 2, 3])
+        for operator in (DocumentMinhashDeduplicator, DocumentMinhashDeduplicatorWithUid):
+            with self.subTest(operator=operator.__name__):
+                op = operator(
+                    window_size=2,
+                    num_permutations=4,
+                    num_bands=4,
+                    num_rows_per_band=1,
+                    batch_size=2,
+                    auto_op_parallelism=False,
+                )
+                with (
+                    patch.object(op, "runtime_np", return_value=None),
+                    patch(DocumentMinhashDeduplicator.__module__ + "._hash_minhash_batch", side_effect=AssertionError),
+                ):
+                    mapped = op.run(indexed, reduce=False)
+                self.assertEqual(mapped.format["type"], indexed.format["type"])
+                self.assertEqual(mapped.remove_columns(HashKeys.minhash).to_list(), indexed.to_list())
+                self.assertEqual(
+                    list(mapped[HashKeys.minhash]), [reference_minhash(op, text) for text in indexed["text"]]
+                )
 
     def test_dotted_text_keys_keep_literal_and_nested_lookup(self):
         dataset = NestedDataset.from_dict({"meta.text": ["literal value"], "meta": [{"text": "nested value"}]})
@@ -399,6 +426,40 @@ class DocumentMinhashStreamingShinglesTest(DataJuicerTestCaseBase):
             self.assertEqual(len(extra_paths), 1)
             with pa.memory_map(extra_paths.pop(), "r") as stream:
                 self.assertEqual(pa.ipc.open_stream(stream).schema.names, [HashKeys.minhash])
+
+    def test_indexed_projection_keeps_payload_buffers_and_reuses_cache(self):
+        if not is_caching_enabled():
+            enable_caching()
+            self.addCleanup(disable_caching)
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "dataset"
+            NestedDataset.from_dict(
+                {"text": ["apple pie", "two pears", "red plum", "green fig"], "payload": ["α" * 4096] * 4},
+                split="train",
+            ).save_to_disk(source)
+            dataset = NestedDataset.load_from_disk(source).select([3, 0, 3])
+            op = self._make_op(auto_op_parallelism=False, batch_size=2)
+            existing = set(source.glob("cache-*.arrow"))
+            mapped = op.run(dataset, reduce=False)
+            self.assertEqual(mapped._indices.column(0).to_pylist(), [3, 0, 3])
+            self.assertEqual(mapped.split, dataset.split)
+            self.assertEqual(mapped.remove_columns(HashKeys.minhash).to_list(), dataset.to_list())
+            self.assertEqual(
+                list(mapped[HashKeys.minhash]), [reference_minhash(op, text) for text in dataset["text"]]
+            )
+            self.assertEqual(
+                mapped.data.column("payload").chunk(0).buffers()[2].address,
+                dataset.data.column("payload").chunk(0).buffers()[2].address,
+            )
+
+            cache = set(source.glob("cache-*.arrow")) - existing
+            self.assertEqual(len(cache), 1)
+            path = next(iter(cache))
+            modified = path.stat().st_mtime_ns
+            with pa.memory_map(str(path), "r") as stream:
+                self.assertEqual(pa.ipc.open_stream(stream).schema.names, [HashKeys.minhash])
+            self.assertEqual(op.run(dataset, reduce=False).to_list(), mapped.to_list())
+            self.assertEqual(path.stat().st_mtime_ns, modified)
 
     def test_invalid_tokenization_raises(self):
         op = self._make_op("space")
