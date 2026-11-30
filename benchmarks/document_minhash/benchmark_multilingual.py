@@ -199,7 +199,10 @@ def run(
         )
         export = next(line[:23] for line in lines if "Exporting dataset to disk..." in line)
         start, end = map(datetime.fromisoformat, (clustered, export))
+        collision_start = datetime.fromisoformat(next(line[:23] for line in lines if "Start clustering for " in line))
+        collision = [rss for timestamp, rss in rss_samples if collision_start <= timestamp < start]
         phase = [rss for timestamp, rss in rss_samples if start <= timestamp < end]
+        result["peak_collision_scan_rss_mib"] = max(collision) / 2**20 if collision else None
         result["peak_trace_rss_mib"] = max(phase) / 2**20 if phase else None
         result["after_collision_through_trace_seconds"] = (end - start).total_seconds()
     return result
