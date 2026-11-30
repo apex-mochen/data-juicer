@@ -1454,3 +1454,36 @@ The 25 cases compare exact band-key bytes and ordered UIDs per partition. They c
 | #1302, `b39d173` | 22 | 3 |
 
 [Chained runs, fault replay and cache matrix](results-ray-minhash-upstream-refresh.json)
+
+### Reuse committed CPU rows after hashing
+
+Compare `cb7c495` with `bf9cd83`. Both write and read the per-invocation Parquet checkpoint before submitting any bands. The candidate keeps the full checkpoint rows from the CPU hash tasks in the Ray object store and feeds those rows to filtering. This trades the baseline's projected hash read and later full filtering read for one full read and materialization.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_minhash_checkpoints.py \
+  --before ../retry-cb7c495 --after ../reuse-committed-rows \
+  --output ./reuse-committed-chained --documents 8192 \
+  --object-store-mib 256 --pairs 3
+
+python benchmarks/document_minhash/benchmark_ray_bts_recipe.py \
+  --before ../retry-cb7c495 --after ../reuse-committed-rows \
+  --input ./bts-wide-band-recipe/input.parquet --output ./reuse-committed-wide \
+  --read-blocks 16 --band-layout 64 4 --object-store-mib 512 --spill-stats --pairs 3
+
+python benchmarks/document_minhash/benchmark_ray_minhash_task_retry.py \
+  --before ../retry-cb7c495 --after ../reuse-committed-rows \
+  --output ./reuse-committed-fault
+```
+
+Use the same CPU and spill-probe environment as the earlier guarded band-column comparison. The wide table includes the original 4 KiB attachments, and the full-run spill and restore counters include all Ray stages. The filtering execution-plan comparison records whether a Parquet scan is scheduled alongside filtering.
+
+| Dataset | Median full session | Median filter-plan elapsed | Median peak process-tree RSS | Median spilled / restored |
+| --- | ---: | ---: | ---: | ---: |
+| 32,768 rows, two chained MinHash stages | 15.137 → 14.954 s | 1.180 → 1.120 s | — | — |
+| 74,463 wide rows, 64 bands | 31.286 → 33.653 s | 3.080 → 1.150 s | 6,966 → 9,163 MiB | 607 / 298 → 1,904 / 1,763 MiB |
+
+Ray's filtering plans used cached input blocks in the candidate in every run. The chained row sums both plans that contain filtering, including the normalization and checkpoint write downstream of the first filter. In the wide recipe, median MinHash time rose from 17.332 to 21.312 s and all three full sessions took 1.84 to 2.87 s longer in their respective pairs. The extra object-store spill and restore outweighed the shorter filtering plan on this workload, so #1301 keeps the projected CPU read.
+
+All six chained runs exported the same 8,192 records, and all six wide runs exported the same 24,489 complete records as a multiset. In the separate fault replay, both revisions reused the UIDs of the failed 1,024-row task and returned all 4,096 expected records. The candidate passed 23 focused tests locally.
+
+[Execution plans, per-run timings and fault replay](results-ray-minhash-reuse-committed-records.json)

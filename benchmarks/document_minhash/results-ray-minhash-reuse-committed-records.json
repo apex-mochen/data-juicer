@@ -1,0 +1,404 @@
+{
+  "environment": {
+    "os": "Windows 11",
+    "python": "3.12.14",
+    "ray": "2.52.0",
+    "numpy": "2.2.6",
+    "pyarrow": "26.0.1",
+    "grpcio_spill_probe": "1.78.0",
+    "ray_cpu_slots": 4,
+    "union_find_actors_public_recipe": 4
+  },
+  "recipes": {
+    "chained": {
+      "input_rows": 32768,
+      "input_sha256": "ff628ad6d0a49f21dc71e4c9691b12f9710528c2991453887fad2bc573178f2d",
+      "expected_records": 8192,
+      "expected_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+      "object_store_mib": 256,
+      "revisions": {
+        "before": "cb7c495cc71302ac9fe51c1d32aaa01826ea8789",
+        "after": "bf9cd831131ab39b3be76a8c617c3d5a2a389768"
+      },
+      "runs": {
+        "before": [
+          {
+            "seconds": 15.137191999936476,
+            "minhash_seconds": [
+              3.9906997680664062,
+              1.9358036518096924
+            ],
+            "retained_rows": 8192,
+            "unnormalized_rows": 0,
+            "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+            "matches_full_record_oracle": true,
+            "filtering_plans": [
+              {
+                "plan": "InputDataBuffer[Input] -> TaskPoolMapOperator[ReadParquet->MapBatches(RayBTSMinhashDeduplicator.filter_with_union_find)] -> TaskPoolMapOperator[MapBatches(process_batched)] -> TaskPoolMapOperator[MapBatches(assign_uid)->Write]",
+                "seconds": 1.06,
+                "reads_parquet": true
+              },
+              {
+                "plan": "InputDataBuffer[Input] -> TaskPoolMapOperator[ReadParquet] -> TaskPoolMapOperator[MapBatches(RayBTSMinhashDeduplicator.filter_with_union_find)]",
+                "seconds": 0.12,
+                "reads_parquet": true
+              }
+            ]
+          },
+          {
+            "seconds": 16.13464540010318,
+            "minhash_seconds": [
+              3.9237990379333496,
+              1.7768239974975586
+            ],
+            "retained_rows": 8192,
+            "unnormalized_rows": 0,
+            "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+            "matches_full_record_oracle": true,
+            "filtering_plans": [
+              {
+                "plan": "InputDataBuffer[Input] -> TaskPoolMapOperator[ReadParquet->MapBatches(RayBTSMinhashDeduplicator.filter_with_union_find)] -> TaskPoolMapOperator[MapBatches(process_batched)] -> TaskPoolMapOperator[MapBatches(assign_uid)->Write]",
+                "seconds": 1.02,
+                "reads_parquet": true
+              },
+              {
+                "plan": "InputDataBuffer[Input] -> TaskPoolMapOperator[ReadParquet] -> TaskPoolMapOperator[MapBatches(RayBTSMinhashDeduplicator.filter_with_union_find)]",
+                "seconds": 0.13,
+                "reads_parquet": true
+              }
+            ]
+          },
+          {
+            "seconds": 15.098665499826893,
+            "minhash_seconds": [
+              4.03434419631958,
+              1.8410019874572754
+            ],
+            "retained_rows": 8192,
+            "unnormalized_rows": 0,
+            "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+            "matches_full_record_oracle": true,
+            "filtering_plans": [
+              {
+                "plan": "InputDataBuffer[Input] -> TaskPoolMapOperator[ReadParquet->MapBatches(RayBTSMinhashDeduplicator.filter_with_union_find)] -> TaskPoolMapOperator[MapBatches(process_batched)] -> TaskPoolMapOperator[MapBatches(assign_uid)->Write]",
+                "seconds": 1.04,
+                "reads_parquet": true
+              },
+              {
+                "plan": "InputDataBuffer[Input] -> TaskPoolMapOperator[ReadParquet] -> TaskPoolMapOperator[MapBatches(RayBTSMinhashDeduplicator.filter_with_union_find)]",
+                "seconds": 0.15,
+                "reads_parquet": true
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "seconds": 15.271120399935171,
+            "minhash_seconds": [
+              4.054506540298462,
+              1.8681981563568115
+            ],
+            "retained_rows": 8192,
+            "unnormalized_rows": 0,
+            "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+            "matches_full_record_oracle": true,
+            "filtering_plans": [
+              {
+                "plan": "InputDataBuffer[Input] -> TaskPoolMapOperator[MapBatches(RayBTSMinhashDeduplicator.filter_with_union_find)] -> TaskPoolMapOperator[MapBatches(process_batched)] -> TaskPoolMapOperator[MapBatches(assign_uid)->Write]",
+                "seconds": 1.05,
+                "reads_parquet": false
+              },
+              {
+                "plan": "InputDataBuffer[Input] -> TaskPoolMapOperator[MapBatches(RayBTSMinhashDeduplicator.filter_with_union_find)]",
+                "seconds": 0.07,
+                "reads_parquet": false
+              }
+            ]
+          },
+          {
+            "seconds": 14.685456299921498,
+            "minhash_seconds": [
+              3.9004435539245605,
+              1.841552734375
+            ],
+            "retained_rows": 8192,
+            "unnormalized_rows": 0,
+            "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+            "matches_full_record_oracle": true,
+            "filtering_plans": [
+              {
+                "plan": "InputDataBuffer[Input] -> TaskPoolMapOperator[MapBatches(RayBTSMinhashDeduplicator.filter_with_union_find)] -> TaskPoolMapOperator[MapBatches(process_batched)] -> TaskPoolMapOperator[MapBatches(assign_uid)->Write]",
+                "seconds": 1.03,
+                "reads_parquet": false
+              },
+              {
+                "plan": "InputDataBuffer[Input] -> TaskPoolMapOperator[MapBatches(RayBTSMinhashDeduplicator.filter_with_union_find)]",
+                "seconds": 0.06,
+                "reads_parquet": false
+              }
+            ]
+          },
+          {
+            "seconds": 14.954005300067365,
+            "minhash_seconds": [
+              3.9740118980407715,
+              1.8576712608337402
+            ],
+            "retained_rows": 8192,
+            "unnormalized_rows": 0,
+            "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+            "matches_full_record_oracle": true,
+            "filtering_plans": [
+              {
+                "plan": "InputDataBuffer[Input] -> TaskPoolMapOperator[MapBatches(RayBTSMinhashDeduplicator.filter_with_union_find)] -> TaskPoolMapOperator[MapBatches(process_batched)] -> TaskPoolMapOperator[MapBatches(assign_uid)->Write]",
+                "seconds": 1.05,
+                "reads_parquet": false
+              },
+              {
+                "plan": "InputDataBuffer[Input] -> TaskPoolMapOperator[MapBatches(RayBTSMinhashDeduplicator.filter_with_union_find)]",
+                "seconds": 0.1,
+                "reads_parquet": false
+              }
+            ]
+          }
+        ]
+      },
+      "ray_startup_retries": [],
+      "median_seconds": {
+        "before": 15.137191999936476,
+        "after": 14.954005300067365
+      },
+      "summary": {
+        "before": {
+          "median_wall_seconds": 15.137191999936476,
+          "input_rows_per_second": 2164.7343840348667,
+          "median_filter_plan_seconds": 1.1800000000000002,
+          "median_minhash_seconds_per_stage": [
+            3.9906997680664062,
+            1.8410019874572754
+          ]
+        },
+        "after": {
+          "median_wall_seconds": 14.954005300067365,
+          "input_rows_per_second": 2191.252399773617,
+          "median_filter_plan_seconds": 1.12,
+          "median_minhash_seconds_per_stage": [
+            3.9740118980407715,
+            1.8576712608337402
+          ]
+        }
+      }
+    },
+    "wide": {
+      "input_sha256": "afa0ae381c6ca8fadc5aab98bb6884c379facd44d2c20a15d801dbf6cb490977",
+      "input_rows": 74463,
+      "read_blocks": 16,
+      "tokenization": "character",
+      "object_store_mib": 512,
+      "band_layout": [
+        64,
+        4
+      ],
+      "revisions": {
+        "before": "cb7c495cc71302ac9fe51c1d32aaa01826ea8789",
+        "after": "bf9cd831131ab39b3be76a8c617c3d5a2a389768"
+      },
+      "runs": {
+        "before": [
+          {
+            "seconds": 31.28585879993625,
+            "minhash_seconds": 17.239917993545532,
+            "peak_rss_mib": 6968.328125,
+            "missed_samples": 0,
+            "retained_rows": 24489,
+            "retained_multiset_sha256": "b79f324239cfd8825764c1ca059e03f336b00b359dd3dd01e01fa178a3e30493",
+            "retained_in_read_order_sha256": "1a172c2b2e60a5a8e22dee137352f55e7c6abcec0300697f9a43bbce9369ee09",
+            "object_store": {
+              "spilled_bytes": 691393866,
+              "restored_bytes": 312072107
+            },
+            "filtering_plans": [
+              {
+                "plan": "InputDataBuffer[Input] -> TaskPoolMapOperator[ReadParquet] -> TaskPoolMapOperator[MapBatches(RayBTSMinhashDeduplicator.filter_with_union_find)]",
+                "seconds": 3.14,
+                "reads_parquet": true
+              }
+            ]
+          },
+          {
+            "seconds": 31.39155639987439,
+            "minhash_seconds": 17.49028468132019,
+            "peak_rss_mib": 6719.796875,
+            "missed_samples": 0,
+            "retained_rows": 24489,
+            "retained_multiset_sha256": "b79f324239cfd8825764c1ca059e03f336b00b359dd3dd01e01fa178a3e30493",
+            "retained_in_read_order_sha256": "2e47c13f0b7cb7f36a7b48c0cded3c08bdf88b47b39d1cb2e6e42fc982448a83",
+            "object_store": {
+              "spilled_bytes": 633122935,
+              "restored_bytes": 284297308
+            },
+            "filtering_plans": [
+              {
+                "plan": "InputDataBuffer[Input] -> TaskPoolMapOperator[ReadParquet] -> TaskPoolMapOperator[MapBatches(RayBTSMinhashDeduplicator.filter_with_union_find)]",
+                "seconds": 3.08,
+                "reads_parquet": true
+              }
+            ]
+          },
+          {
+            "seconds": 31.114020299864933,
+            "minhash_seconds": 17.331945657730103,
+            "peak_rss_mib": 6965.5625,
+            "missed_samples": 0,
+            "retained_rows": 24489,
+            "retained_multiset_sha256": "b79f324239cfd8825764c1ca059e03f336b00b359dd3dd01e01fa178a3e30493",
+            "retained_in_read_order_sha256": "baadca23789a6a6d444c3481c78993b9012903bf8ef4d685d6086f0558592ea6",
+            "object_store": {
+              "spilled_bytes": 636557471,
+              "restored_bytes": 381978093
+            },
+            "filtering_plans": [
+              {
+                "plan": "InputDataBuffer[Input] -> TaskPoolMapOperator[ReadParquet] -> TaskPoolMapOperator[MapBatches(RayBTSMinhashDeduplicator.filter_with_union_find)]",
+                "seconds": 2.88,
+                "reads_parquet": true
+              }
+            ]
+          }
+        ],
+        "after": [
+          {
+            "seconds": 33.65268739988096,
+            "minhash_seconds": 21.312020301818848,
+            "peak_rss_mib": 8927.921875,
+            "missed_samples": 0,
+            "retained_rows": 24489,
+            "retained_multiset_sha256": "b79f324239cfd8825764c1ca059e03f336b00b359dd3dd01e01fa178a3e30493",
+            "retained_in_read_order_sha256": "2e47c13f0b7cb7f36a7b48c0cded3c08bdf88b47b39d1cb2e6e42fc982448a83",
+            "object_store": {
+              "spilled_bytes": 1944058963,
+              "restored_bytes": 1790329586
+            },
+            "filtering_plans": [
+              {
+                "plan": "InputDataBuffer[Input] -> TaskPoolMapOperator[MapBatches(RayBTSMinhashDeduplicator.filter_with_union_find)]",
+                "seconds": 1.23,
+                "reads_parquet": false
+              }
+            ]
+          },
+          {
+            "seconds": 34.2627234000247,
+            "minhash_seconds": 21.86393427848816,
+            "peak_rss_mib": 9222.73828125,
+            "missed_samples": 0,
+            "retained_rows": 24489,
+            "retained_multiset_sha256": "b79f324239cfd8825764c1ca059e03f336b00b359dd3dd01e01fa178a3e30493",
+            "retained_in_read_order_sha256": "20e233a319403cb297a521002c6b2f55a4b2fba13e3bd4a00b5849d4ab2a91ae",
+            "object_store": {
+              "spilled_bytes": 1996144298,
+              "restored_bytes": 1860758659
+            },
+            "filtering_plans": [
+              {
+                "plan": "InputDataBuffer[Input] -> TaskPoolMapOperator[MapBatches(RayBTSMinhashDeduplicator.filter_with_union_find)]",
+                "seconds": 1.15,
+                "reads_parquet": false
+              }
+            ]
+          },
+          {
+            "seconds": 32.95707030012272,
+            "minhash_seconds": 20.92607831954956,
+            "peak_rss_mib": 9162.7421875,
+            "missed_samples": 0,
+            "retained_rows": 24489,
+            "retained_multiset_sha256": "b79f324239cfd8825764c1ca059e03f336b00b359dd3dd01e01fa178a3e30493",
+            "retained_in_read_order_sha256": "b29fa4364d44a31c98f6d8673b925574ecc411db63278d512367ace821729ced",
+            "object_store": {
+              "spilled_bytes": 1996378434,
+              "restored_bytes": 1848143762
+            },
+            "filtering_plans": [
+              {
+                "plan": "InputDataBuffer[Input] -> TaskPoolMapOperator[MapBatches(RayBTSMinhashDeduplicator.filter_with_union_find)]",
+                "seconds": 1.13,
+                "reads_parquet": false
+              }
+            ]
+          }
+        ]
+      },
+      "medians": {
+        "before": {
+          "seconds": 31.28585879993625,
+          "minhash_seconds": 17.331945657730103,
+          "peak_rss_mib": 6965.5625
+        },
+        "after": {
+          "seconds": 33.65268739988096,
+          "minhash_seconds": 21.312020301818848,
+          "peak_rss_mib": 9162.7421875
+        }
+      },
+      "distinct_parquet_read_orders": 5,
+      "summary": {
+        "before": {
+          "median_wall_seconds": 31.28585879993625,
+          "input_rows_per_second": 2380.0848963798217,
+          "median_filter_plan_seconds": 3.08,
+          "median_minhash_seconds": 17.331945657730103,
+          "median_peak_rss_mib": 6965.5625,
+          "max_sampled_peak_rss_mib": 6968.328125,
+          "median_spill_mib": 607.0685110092163,
+          "median_restore_mib": 297.6151533126831
+        },
+        "after": {
+          "median_wall_seconds": 33.65268739988096,
+          "input_rows_per_second": 2212.6910435171785,
+          "median_filter_plan_seconds": 1.15,
+          "median_minhash_seconds": 21.312020301818848,
+          "median_peak_rss_mib": 9162.7421875,
+          "max_sampled_peak_rss_mib": 9222.73828125,
+          "median_spill_mib": 1903.6715488433838,
+          "median_restore_mib": 1762.5272388458252
+        }
+      }
+    }
+  },
+  "task_retry": {
+    "input_rows": 16384,
+    "input_sha256": "cf74bafc53b206dca581acbd3d01a6434f540dd405d5feee25101c30544f86ed",
+    "expected_rows": 4096,
+    "expected_sha256": "7f99c80595bdcf07a7479cfe94c994dd8d29ea13b5712a7fb720c04cd3781dc4",
+    "runs": {
+      "before": {
+        "batch_sizes": [
+          1024,
+          1024
+        ],
+        "same_uids_on_retry": true,
+        "revision": "cb7c495cc71302ac9fe51c1d32aaa01826ea8789",
+        "seconds": 10.730346499942243,
+        "retained_rows": 4096,
+        "missing_ids": 0,
+        "matches_oracle": true,
+        "retained_sha256": "7f99c80595bdcf07a7479cfe94c994dd8d29ea13b5712a7fb720c04cd3781dc4"
+      },
+      "after": {
+        "batch_sizes": [
+          1024,
+          1024
+        ],
+        "same_uids_on_retry": true,
+        "revision": "bf9cd831131ab39b3be76a8c617c3d5a2a389768",
+        "seconds": 10.225985000142828,
+        "retained_rows": 4096,
+        "missing_ids": 0,
+        "matches_oracle": true,
+        "retained_sha256": "7f99c80595bdcf07a7479cfe94c994dd8d29ea13b5712a7fb720c04cd3781dc4"
+      }
+    }
+  }
+}
