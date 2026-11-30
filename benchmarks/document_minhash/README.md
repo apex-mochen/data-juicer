@@ -1487,3 +1487,38 @@ Ray's filtering plans used cached input blocks in the candidate in every run. Th
 All six chained runs exported the same 8,192 records, and all six wide runs exported the same 24,489 complete records as a multiset. In the separate fault replay, both revisions reused the UIDs of the failed 1,024-row task and returned all 4,096 expected records. The candidate passed 23 focused tests locally.
 
 [Execution plans, per-run timings and fault replay](results-ray-minhash-reuse-committed-records.json)
+
+### Compare compression codecs for the CPU UID checkpoint
+
+The baseline `cb7c495` uses the default Snappy codec. The candidate `7473901` writes the CPU UID checkpoint without compression. The recipe, checkpoint directory structure, 1,024-row group setting, UID assignment, projected read, and final export stay the same in both arms. The checkpoint probe captures temporary file sizes before cleanup.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_bts_recipe.py \
+  --before ../retry-cb7c495 --after ../uncompressed-uid-checkpoint \
+  --input ./bts-wide-band-recipe/input.parquet --output ./checkpoint-codec-wide \
+  --read-blocks 16 --band-layout 64 4 --object-store-mib 512 \
+  --checkpoint-stats --spill-stats --pairs 3
+
+python benchmarks/document_minhash/benchmark_ray_bts_recipe.py \
+  --before ../retry-cb7c495 --after ../uncompressed-uid-checkpoint \
+  --input ./ray-word-mixed-fixture/space-mixed.parquet --output ./checkpoint-codec-mixed \
+  --read-blocks 16 --tokenization space --object-store-mib 512 \
+  --checkpoint-stats --spill-stats --pairs 3
+
+python benchmarks/document_minhash/benchmark_ray_minhash_task_retry.py \
+  --before ../retry-cb7c495 --after ../uncompressed-uid-checkpoint \
+  --output ./checkpoint-codec-fault
+```
+
+Use the CPU configuration and gRPC dependency from the earlier guarded band-column replay. Ray's logged write-plan time includes reading source data and assigning UIDs. The projected hash-plan time includes reading text and UID columns, computing MinHash, and submitting bands.
+
+| Input | Median end-to-end time | Median assign-and-write plan | Median projected read-and-hash plan | Median checkpoint size |
+| --- | ---: | ---: | ---: | ---: |
+| 74,463 wide rows, 64 bands | 31.142 → 31.497 s | 2.610 → 2.600 s | 14.400 → 14.430 s | 293.9 → 300.7 MiB |
+| 35,195 mixed-length rows | 16.046 → 15.548 s | 1.210 → 1.100 s | 5.280 → 5.320 s | 24.3 → 41.3 MiB |
+
+The uncompressed setting changed end-to-end throughput by −1.1% on wide rows and +3.2% on mixed-length rows. The checkpoint grew by 2.3% and 70.1% respectively. Each wide run wrote 24 files and 80 row groups. Each mixed run wrote three files and 36 row groups. The projected hash-plan medians were close across arms. The mixed write plan was about 0.11 s faster without compression, but the checkpoint was 17.0 MiB larger. #1301 keeps the default codec.
+
+All 12 complete exports matched their earlier checksums, with 24,489 wide records and 17,503 mixed records. Both injected failures replayed the same 1,024 UIDs and retained the 4,096-record oracle.
+
+[Checkpoint sizes, stage timings and output checksums](results-ray-minhash-checkpoint-codec.json)
