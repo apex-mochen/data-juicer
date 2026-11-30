@@ -999,7 +999,7 @@ class RayBTSMinhashDeduplicator(Deduplicator):
 
         def add_cpu_bands(table: pa.Table) -> pa.Table:
             self.calc_minhash(table[self.text_key], table[HashKeys.uid].to_pylist())
-            return table.select([HashKeys.uid])
+            return table
 
         # Each invocation gets its own checkpoint, and its hash task attempts
         # reuse the UIDs committed there before any bands are submitted.
@@ -1045,8 +1045,8 @@ class RayBTSMinhashDeduplicator(Deduplicator):
         else:
             checkpoint.write_parquet(tmp_dir, row_group_size=1024)
         new_dataset = ray.data.read_parquet(tmp_dir)
-        hash_input = new_dataset.select_columns([self.text_key, HashKeys.uid])
         if use_cuda:
+            hash_input = new_dataset.select_columns([self.text_key, HashKeys.uid])
             hash_input = hash_input.map_batches(
                 GPUMinHashActor,
                 batch_format="pyarrow",
@@ -1059,7 +1059,8 @@ class RayBTSMinhashDeduplicator(Deduplicator):
             hash_input.map_batches(add_gpu_bands, **map_args).materialize()
         else:
             logger.info("Using CPU for MinHash computation")
-            hash_input.map_batches(add_cpu_bands, **map_args).materialize()
+            # Reuse the committed rows that submitted bands when filtering.
+            new_dataset = new_dataset.map_batches(add_cpu_bands, **map_args).materialize()
         end_time = time.time()
         logger.info(f"MinHash time = {end_time - start_time}")
         start_time = time.time()
