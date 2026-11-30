@@ -625,11 +625,12 @@ class DocumentMinhashDeduplicator(Deduplicator):
             # Hold one band's dictionary at a time. Band order can change
             # the union sequence, but each component still keeps its minimum.
             values = pc.list_element(minhashes, band)
-            # A single band's values can exceed the binary offset range even
-            # when every input chunk fits. Widen offsets before combining it.
+            # The encoded dictionary can exceed the binary offset range
+            # even when every input chunk fits.
             if values.nbytes > _MINHASH_BINARY_OFFSET_LIMIT:
                 values = values.cast(pa.large_binary())
-            encoded = pc.dictionary_encode(values.combine_chunks(), null_encoding="encode")
+            # Combine compact codes instead of copying all band payloads.
+            encoded = pc.dictionary_encode(values, null_encoding="encode").combine_chunks()
             del values
             distinct = len(encoded.dictionary)
             codes = encoded.indices.to_numpy()
