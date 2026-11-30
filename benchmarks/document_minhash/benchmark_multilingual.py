@@ -103,13 +103,22 @@ def run(
     use_cache=False,
     tokenization="character",
     operator="document_minhash_deduplicator",
+    operator_args=None,
     trace_num=10**12,
     measure_trace_rss=False,
     cache_directory=None,
+    read_stage_times=stage_times,
 ):
     job.mkdir()
     destination = job / "retained.jsonl"
     recipe = job.with_suffix(".yaml")
+    if operator_args is None:
+        operator_args = {
+            "tokenization": tokenization,
+            "window_size": 10,
+            "num_permutations": 128,
+            "jaccard_threshold": 0.7,
+        }
     recipe.write_text(
         json.dumps(
             {
@@ -125,16 +134,7 @@ def run(
                 "cache_compress": None,
                 "open_tracer": True,
                 "trace_num": trace_num,
-                "process": [
-                    {
-                        operator: {
-                            "tokenization": tokenization,
-                            "window_size": 10,
-                            "num_permutations": 128,
-                            "jaccard_threshold": 0.7,
-                        }
-                    }
-                ],
+                "process": [{operator: operator_args}],
             },
             indent=2,
         )
@@ -183,7 +183,7 @@ def run(
         "rows_per_second": row_count / seconds,
         "peak_process_tree_rss_mib": peak / 2**20,
         "missed_rss_samples": missed_samples,
-        **stage_times(log_path),
+        **read_stage_times(log_path),
         "retained": digest(destination),
         "trace": digest(job / f"trace/duplicate-{operator}.jsonl"),
     }
