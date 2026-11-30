@@ -82,6 +82,7 @@ class DocumentDeduplicator(Deduplicator):
             type(self) is not DocumentDeduplicator
             or type(dataset) is not NestedDataset
             or self.is_batched_op()
+            or self.skip_op_error
             or self.use_cuda()
             or not self.batch_size
             or self.batch_size < 0

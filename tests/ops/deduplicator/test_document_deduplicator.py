@@ -29,6 +29,10 @@ class DocumentDeduplicatorTest(DataJuicerTestCaseBase):
         self.assertEqual(actual.format, expected.format)
         self.assertEqual(actual.to_list(), expected.to_list())
         self.assertEqual(actual[HashKeys.hash][0], actual[HashKeys.hash][2])
+        self.assertEqual(
+            actual.data.column("label").chunk(0).buffers()[1].address,
+            dataset.data.column("label").chunk(0).buffers()[1].address,
+        )
 
     def test_projected_hashing_defers_to_existing_row_mapping(self):
         op = DocumentDeduplicator()
@@ -44,6 +48,11 @@ class DocumentDeduplicatorTest(DataJuicerTestCaseBase):
                 with patch.object(Deduplicator, "_map_hashes", return_value=fallback) as map_rows:
                     self.assertIs(op._map_hashes(fallback), fallback)
                     map_rows.assert_called_once_with(fallback)
+
+        tolerant_op = DocumentDeduplicator(skip_op_error=True)
+        with patch.object(Deduplicator, "_map_hashes", return_value=dataset) as map_rows:
+            self.assertIs(tolerant_op._map_hashes(dataset), dataset)
+            map_rows.assert_called_once_with(dataset)
 
 
     def test_run_hashes_in_memory_dataset_inline_with_one_worker(self):
