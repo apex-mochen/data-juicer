@@ -1417,3 +1417,40 @@ Grouped throughput rose 41.5%, with all three alternating pairs faster by 5.95 t
 Each grouped export matched the earlier 33,306-record oracle, with one observed Parquet read order across all runs. Each wide export matched the earlier 24,489-record oracle, including its full attachments. There were four observed wide read orders across all six runs. In the injected-failure replay, both revisions reused the UIDs for the failed 1,024-row task and exported all 4,096 expected records from 16,384 inputs.
 
 [Paired recipe measurements and fault results](results-ray-minhash-integrated-exact-cache.json)
+
+### Replay committed UIDs after the upstream checkpoint merges
+
+Upstream `48d5eae` includes the stable-UID snapshot reuse from #1292 and per-invocation checkpoints from #1299. Compare it with `cb7c495`, which merges that exact upstream revision into #1301 and retains the automatic-UID task replay changes. The chained recipe passes data through MinHash, whitespace normalization, and a second MinHash before exporting complete records.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_minhash_task_retry.py \
+  --before ../main-48d5eae --after ../retry-cb7c495 \
+  --output ./merged-main-uid-retry
+
+python benchmarks/document_minhash/benchmark_ray_minhash_checkpoints.py \
+  --before ../main-48d5eae --after ../retry-cb7c495 \
+  --output ./merged-main-chained --documents 8192 \
+  --object-store-mib 256 --pairs 3
+```
+
+The runs use four CPU slots on Ray 2.52.0. The fault replay injects a retry after bands are submitted. The chained recipe checks both the complete-record output and removal of temporary checkpoint files by the executor.
+
+On 16,384 inputs, upstream assigned new UIDs to the failed task's 1,024 rows and lost 256 of the expected 4,096 groups. #1301 reused all 1,024 UIDs and returned all 4,096 records. An initial candidate session hit a Windows Ray agent port collision before entering the operator. The reported fault comparison uses the fresh replay of both revisions.
+
+All six chained sessions exported 8,192 complete records from 32,768 inputs and removed their checkpoint files. Across three alternating pairs, the full-session median was 14.944 s on upstream and 15.914 s with #1301 (+6.5% wall time).
+
+The refreshed #1302 checkout `b39d173` was also checked against uncached CPU messages. Run the differential probe from that checkout with its dependencies installed.
+
+```bash
+python ../benchmark-checkout/benchmarks/document_minhash/verify_ray_minhash_exact_cache.py
+```
+
+The 25 cases compare exact band-key bytes and ordered UIDs per partition. They cover character, space and punctuation tokenization, both lowercase settings, ignore-pattern removal, and a budget small enough to fill. A separate oversized-text case exercises the default 4 MiB budget. It recomputes both oversized occurrences and reuses the signature for the smaller repeated text. Every case matched the uncached messages.
+
+| Refreshed PR | Focused local tests | Selected tests on two Ray nodes on one host |
+| --- | ---: | ---: |
+| #1297, `4facc4a` | 22 | 3 |
+| #1301, `cb7c495` | 23 | 4 |
+| #1302, `b39d173` | 22 | 3 |
+
+[Chained runs, fault replay and cache matrix](results-ray-minhash-upstream-refresh.json)

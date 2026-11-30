@@ -1,0 +1,408 @@
+{
+  "chain": {
+    "input_rows": 32768,
+    "input_sha256": "ff628ad6d0a49f21dc71e4c9691b12f9710528c2991453887fad2bc573178f2d",
+    "expected_records": 8192,
+    "expected_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+    "object_store_mib": 256,
+    "revisions": {
+      "before": "48d5eaeda6588d0cab45ece7764cd0004ded5e66",
+      "after": "cb7c495cc71302ac9fe51c1d32aaa01826ea8789"
+    },
+    "runs": {
+      "before": [
+        {
+          "seconds": 16.280388799961656,
+          "minhash_seconds": [
+            3.9805564880371094,
+            1.9080784320831299
+          ],
+          "retained_rows": 8192,
+          "unnormalized_rows": 0,
+          "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+          "matches_full_record_oracle": true
+        },
+        {
+          "seconds": 14.944029599893838,
+          "minhash_seconds": [
+            3.845979690551758,
+            1.8511207103729248
+          ],
+          "retained_rows": 8192,
+          "unnormalized_rows": 0,
+          "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+          "matches_full_record_oracle": true
+        },
+        {
+          "seconds": 14.480812200112268,
+          "minhash_seconds": [
+            3.864288806915283,
+            1.7620713710784912
+          ],
+          "retained_rows": 8192,
+          "unnormalized_rows": 0,
+          "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+          "matches_full_record_oracle": true
+        }
+      ],
+      "after": [
+        {
+          "seconds": 16.145041899988428,
+          "minhash_seconds": [
+            4.016242504119873,
+            1.7929065227508545
+          ],
+          "retained_rows": 8192,
+          "unnormalized_rows": 0,
+          "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+          "matches_full_record_oracle": true
+        },
+        {
+          "seconds": 15.442191199865192,
+          "minhash_seconds": [
+            4.135189056396484,
+            1.8046481609344482
+          ],
+          "retained_rows": 8192,
+          "unnormalized_rows": 0,
+          "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+          "matches_full_record_oracle": true
+        },
+        {
+          "seconds": 15.91350489994511,
+          "minhash_seconds": [
+            3.945763349533081,
+            1.8508155345916748
+          ],
+          "retained_rows": 8192,
+          "unnormalized_rows": 0,
+          "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+          "matches_full_record_oracle": true
+        }
+      ]
+    },
+    "ray_startup_retries": [],
+    "median_seconds": {
+      "before": 14.944029599893838,
+      "after": 15.91350489994511
+    }
+  },
+  "task_retry": {
+    "input_rows": 16384,
+    "input_sha256": "cf74bafc53b206dca581acbd3d01a6434f540dd405d5feee25101c30544f86ed",
+    "expected_rows": 4096,
+    "expected_sha256": "7f99c80595bdcf07a7479cfe94c994dd8d29ea13b5712a7fb720c04cd3781dc4",
+    "runs": {
+      "before": {
+        "batch_sizes": [
+          1024,
+          1024
+        ],
+        "same_uids_on_retry": false,
+        "revision": "48d5eaeda6588d0cab45ece7764cd0004ded5e66",
+        "seconds": 11.722405599895865,
+        "retained_rows": 3840,
+        "missing_ids": 256,
+        "matches_oracle": false,
+        "retained_sha256": "8b47265e7d47423590db9b650e15b16734f22b94373fed88f3561c2f5c6b7be6"
+      },
+      "after": {
+        "batch_sizes": [
+          1024,
+          1024
+        ],
+        "same_uids_on_retry": true,
+        "revision": "cb7c495cc71302ac9fe51c1d32aaa01826ea8789",
+        "seconds": 10.657272899989039,
+        "retained_rows": 4096,
+        "missing_ids": 0,
+        "matches_oracle": true,
+        "retained_sha256": "7f99c80595bdcf07a7479cfe94c994dd8d29ea13b5712a7fb720c04cd3781dc4"
+      }
+    }
+  },
+  "excluded_retry_pilot": "The candidate Ray runtime environment agent hit Windows port bind error 10048 before the operator executed.",
+  "cache_column_comparison": {
+    "matrix": {
+      "cases": [
+        {
+          "tokenization": "character",
+          "lowercase": false,
+          "ignore_pattern": null,
+          "budget_bytes": 512,
+          "text_count": 92,
+          "uncached_hash_calls": 90,
+          "cached_hash_calls": 88,
+          "band_messages": 362,
+          "ordered_message_digest": "d480c9d166e042276daf190275265427ff763f5603726c508d7eda39c7d7d64b"
+        },
+        {
+          "tokenization": "character",
+          "lowercase": false,
+          "ignore_pattern": null,
+          "budget_bytes": 4194304,
+          "text_count": 92,
+          "uncached_hash_calls": 90,
+          "cached_hash_calls": 86,
+          "band_messages": 362,
+          "ordered_message_digest": "d480c9d166e042276daf190275265427ff763f5603726c508d7eda39c7d7d64b"
+        },
+        {
+          "tokenization": "character",
+          "lowercase": false,
+          "ignore_pattern": "\\[[0-9]+\\]",
+          "budget_bytes": 512,
+          "text_count": 92,
+          "uncached_hash_calls": 90,
+          "cached_hash_calls": 88,
+          "band_messages": 362,
+          "ordered_message_digest": "1ebc4948fb0056e2f709fc092de7043411c4b58f9e64f2ec765724ea79678bfe"
+        },
+        {
+          "tokenization": "character",
+          "lowercase": false,
+          "ignore_pattern": "\\[[0-9]+\\]",
+          "budget_bytes": 4194304,
+          "text_count": 92,
+          "uncached_hash_calls": 90,
+          "cached_hash_calls": 86,
+          "band_messages": 362,
+          "ordered_message_digest": "1ebc4948fb0056e2f709fc092de7043411c4b58f9e64f2ec765724ea79678bfe"
+        },
+        {
+          "tokenization": "character",
+          "lowercase": true,
+          "ignore_pattern": null,
+          "budget_bytes": 512,
+          "text_count": 92,
+          "uncached_hash_calls": 90,
+          "cached_hash_calls": 88,
+          "band_messages": 362,
+          "ordered_message_digest": "1ce4359f83ec35bcb01b709809703e940fdef3285096a6f5a8a5e5d7efcf4ee7"
+        },
+        {
+          "tokenization": "character",
+          "lowercase": true,
+          "ignore_pattern": null,
+          "budget_bytes": 4194304,
+          "text_count": 92,
+          "uncached_hash_calls": 90,
+          "cached_hash_calls": 86,
+          "band_messages": 362,
+          "ordered_message_digest": "1ce4359f83ec35bcb01b709809703e940fdef3285096a6f5a8a5e5d7efcf4ee7"
+        },
+        {
+          "tokenization": "character",
+          "lowercase": true,
+          "ignore_pattern": "\\[[0-9]+\\]",
+          "budget_bytes": 512,
+          "text_count": 92,
+          "uncached_hash_calls": 90,
+          "cached_hash_calls": 87,
+          "band_messages": 362,
+          "ordered_message_digest": "be9fe0c5956d53d4743ac892a4dc9271478ea533d534bdfb0e2740f01f3ab656"
+        },
+        {
+          "tokenization": "character",
+          "lowercase": true,
+          "ignore_pattern": "\\[[0-9]+\\]",
+          "budget_bytes": 4194304,
+          "text_count": 92,
+          "uncached_hash_calls": 90,
+          "cached_hash_calls": 85,
+          "band_messages": 362,
+          "ordered_message_digest": "be9fe0c5956d53d4743ac892a4dc9271478ea533d534bdfb0e2740f01f3ab656"
+        },
+        {
+          "tokenization": "space",
+          "lowercase": false,
+          "ignore_pattern": null,
+          "budget_bytes": 512,
+          "text_count": 92,
+          "uncached_hash_calls": 87,
+          "cached_hash_calls": 85,
+          "band_messages": 353,
+          "ordered_message_digest": "b36d75bd94993f12f3d31d52f1c5720b5d99345fe8293d3b8b87203acf9f5189"
+        },
+        {
+          "tokenization": "space",
+          "lowercase": false,
+          "ignore_pattern": null,
+          "budget_bytes": 4194304,
+          "text_count": 92,
+          "uncached_hash_calls": 87,
+          "cached_hash_calls": 85,
+          "band_messages": 353,
+          "ordered_message_digest": "b36d75bd94993f12f3d31d52f1c5720b5d99345fe8293d3b8b87203acf9f5189"
+        },
+        {
+          "tokenization": "space",
+          "lowercase": false,
+          "ignore_pattern": "\\[[0-9]+\\]",
+          "budget_bytes": 512,
+          "text_count": 92,
+          "uncached_hash_calls": 87,
+          "cached_hash_calls": 85,
+          "band_messages": 353,
+          "ordered_message_digest": "f573f0916e837fd76bc7c489576cbdb73527e89a8f7f21f0c03c331728f5701b"
+        },
+        {
+          "tokenization": "space",
+          "lowercase": false,
+          "ignore_pattern": "\\[[0-9]+\\]",
+          "budget_bytes": 4194304,
+          "text_count": 92,
+          "uncached_hash_calls": 87,
+          "cached_hash_calls": 85,
+          "band_messages": 353,
+          "ordered_message_digest": "f573f0916e837fd76bc7c489576cbdb73527e89a8f7f21f0c03c331728f5701b"
+        },
+        {
+          "tokenization": "space",
+          "lowercase": true,
+          "ignore_pattern": null,
+          "budget_bytes": 512,
+          "text_count": 92,
+          "uncached_hash_calls": 87,
+          "cached_hash_calls": 85,
+          "band_messages": 353,
+          "ordered_message_digest": "728b1c6ed167fa67ead5ecb2cde190dc8dd7c51072e19fdd20e3ca73f3846dbb"
+        },
+        {
+          "tokenization": "space",
+          "lowercase": true,
+          "ignore_pattern": null,
+          "budget_bytes": 4194304,
+          "text_count": 92,
+          "uncached_hash_calls": 87,
+          "cached_hash_calls": 85,
+          "band_messages": 353,
+          "ordered_message_digest": "728b1c6ed167fa67ead5ecb2cde190dc8dd7c51072e19fdd20e3ca73f3846dbb"
+        },
+        {
+          "tokenization": "space",
+          "lowercase": true,
+          "ignore_pattern": "\\[[0-9]+\\]",
+          "budget_bytes": 512,
+          "text_count": 92,
+          "uncached_hash_calls": 87,
+          "cached_hash_calls": 84,
+          "band_messages": 353,
+          "ordered_message_digest": "eeba53bc7f6849e1234cb1e3fbdce0670114bb7551ef09f576baa1a5a7887682"
+        },
+        {
+          "tokenization": "space",
+          "lowercase": true,
+          "ignore_pattern": "\\[[0-9]+\\]",
+          "budget_bytes": 4194304,
+          "text_count": 92,
+          "uncached_hash_calls": 87,
+          "cached_hash_calls": 84,
+          "band_messages": 353,
+          "ordered_message_digest": "eeba53bc7f6849e1234cb1e3fbdce0670114bb7551ef09f576baa1a5a7887682"
+        },
+        {
+          "tokenization": "punctuation",
+          "lowercase": false,
+          "ignore_pattern": null,
+          "budget_bytes": 512,
+          "text_count": 92,
+          "uncached_hash_calls": 6,
+          "cached_hash_calls": 6,
+          "band_messages": 110,
+          "ordered_message_digest": "8b093db3155fa680b5d72853750a7b17a3a589896bce14a00f29588ddf9f024a"
+        },
+        {
+          "tokenization": "punctuation",
+          "lowercase": false,
+          "ignore_pattern": null,
+          "budget_bytes": 4194304,
+          "text_count": 92,
+          "uncached_hash_calls": 6,
+          "cached_hash_calls": 4,
+          "band_messages": 110,
+          "ordered_message_digest": "8b093db3155fa680b5d72853750a7b17a3a589896bce14a00f29588ddf9f024a"
+        },
+        {
+          "tokenization": "punctuation",
+          "lowercase": false,
+          "ignore_pattern": "\\[[0-9]+\\]",
+          "budget_bytes": 512,
+          "text_count": 92,
+          "uncached_hash_calls": 4,
+          "cached_hash_calls": 4,
+          "band_messages": 104,
+          "ordered_message_digest": "e7f75b8e1607dd0bba76c1f96bcc6028d4353ccbc8774922dfaf3acb8f672176"
+        },
+        {
+          "tokenization": "punctuation",
+          "lowercase": false,
+          "ignore_pattern": "\\[[0-9]+\\]",
+          "budget_bytes": 4194304,
+          "text_count": 92,
+          "uncached_hash_calls": 4,
+          "cached_hash_calls": 2,
+          "band_messages": 104,
+          "ordered_message_digest": "e7f75b8e1607dd0bba76c1f96bcc6028d4353ccbc8774922dfaf3acb8f672176"
+        },
+        {
+          "tokenization": "punctuation",
+          "lowercase": true,
+          "ignore_pattern": null,
+          "budget_bytes": 512,
+          "text_count": 92,
+          "uncached_hash_calls": 6,
+          "cached_hash_calls": 6,
+          "band_messages": 110,
+          "ordered_message_digest": "3eca11edfb5a58a29ca8bf0095fa6456c3792b0de30e03b194f867da3997c37c"
+        },
+        {
+          "tokenization": "punctuation",
+          "lowercase": true,
+          "ignore_pattern": null,
+          "budget_bytes": 4194304,
+          "text_count": 92,
+          "uncached_hash_calls": 6,
+          "cached_hash_calls": 4,
+          "band_messages": 110,
+          "ordered_message_digest": "3eca11edfb5a58a29ca8bf0095fa6456c3792b0de30e03b194f867da3997c37c"
+        },
+        {
+          "tokenization": "punctuation",
+          "lowercase": true,
+          "ignore_pattern": "\\[[0-9]+\\]",
+          "budget_bytes": 512,
+          "text_count": 92,
+          "uncached_hash_calls": 4,
+          "cached_hash_calls": 4,
+          "band_messages": 104,
+          "ordered_message_digest": "e7f75b8e1607dd0bba76c1f96bcc6028d4353ccbc8774922dfaf3acb8f672176"
+        },
+        {
+          "tokenization": "punctuation",
+          "lowercase": true,
+          "ignore_pattern": "\\[[0-9]+\\]",
+          "budget_bytes": 4194304,
+          "text_count": 92,
+          "uncached_hash_calls": 4,
+          "cached_hash_calls": 2,
+          "band_messages": 104,
+          "ordered_message_digest": "e7f75b8e1607dd0bba76c1f96bcc6028d4353ccbc8774922dfaf3acb8f672176"
+        },
+        {
+          "tokenization": "space",
+          "lowercase": false,
+          "ignore_pattern": null,
+          "budget_bytes": 4194304,
+          "text_count": 4,
+          "uncached_hash_calls": 4,
+          "cached_hash_calls": 3,
+          "band_messages": 16,
+          "ordered_message_digest": "0e79846ed7004f16ab5305794bff323c3bbd86eefa12ccb375d6ae9a0b04f86e"
+        }
+      ],
+      "oversized_text_object_bytes": 11000071
+    },
+    "revision": "b39d17350cfcc01b55be5947ec5b43c4558b5970"
+  }
+}
