@@ -1728,3 +1728,45 @@ python benchmarks/document_minhash/benchmark_ray_cpp_minhash_isolation.py \
 The combined changes increased median full-session wall time by 4.3% relative to #1303 in the first comparison. With committed UIDs in both arms, adding the bitmap filter produced changes in both directions across the pairs. The integrated branch passed five native tests on one Ray node and five on two Ray nodes on the same Windows host.
 
 [Fault counts, input checksums, phase timings, and paired results](results-ray-cpp-minhash-integrated.json)
+
+
+### Verify native MinHash shingle boundaries and normalization
+
+The native token window now includes the final complete window and separates adjacent word tokens. The calculator applies the configured lowercase and ignore pattern before tokenization, and encodes SentencePiece pieces as UTF-8. The character path encodes each Unicode window directly. [Candidate commit](https://github.com/apex-mochen/data-juicer/commit/e0997937ae2607a09db333800e2b9aa4be401c15)
+
+Build the native extensions in both checkouts. The script trains a small SentencePiece word model from synthetic text for the fourth case. Install SentencePiece in the environment used to run the recipes.
+
+```bash
+python benchmarks/document_minhash/replay_native_minhash_shingle_boundaries.py \
+  --before ../data-juicer-main --after ../native-complete-shingles \
+  --output ./native-shingle-boundaries
+```
+
+| Public Ray recipe | Old output | Fixed output |
+| --- | ---: | ---: |
+| Character, 1,024 distinct exact-width groups | 1 retained | 1,024 retained |
+| Character, 1,024 groups that differ in the final window | 512 retained | 1,024 retained |
+| Space, four expected groups | Four rows with one missing group | Four correct groups |
+| Punctuation, four expected groups | Four rows with one missing group | Four correct groups |
+| SentencePiece, three expected groups | Type error when joining pieces | Three correct groups |
+
+The character fixture contains 8,192 rows. The space and punctuation recipes check both ambiguous token boundaries and equivalent text after applying the configured normalization. The validation checks the retained representative of every expected group.
+
+Run the paired character recipe on 32,768 rows with 4 KiB attachments.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_cpp_minhash_isolation.py \
+  --before ../data-juicer-main --after ../native-complete-shingles \
+  --output ./native-shingle-wide --documents 8192 --pairs 3 --cpus 8 \
+  --attachment-bytes 4096 --standalone-only
+```
+
+All six wide exports matched the complete-record oracle. Median full-session time was 13.185 to 12.903 s, or 2,485 to 2,540 input rows/s. The paired changes in wall time were −0.087, −0.702, and +0.150 s. The logged MinHash stage, which includes the checkpoint write, improved from 2.714 to 2.324 s at the median, with all three pairs faster. The wide matrix timed `30bfe21`. The final follow-up handles empty ignore patterns. This recipe uses the default unset pattern.
+
+A separate local probe checks exact equality of the inclusive shingle sets before timing the two character paths. On 8,192 inputs per workload, the median was 60.7 to 31.8 ms for ASCII and 63.2 to 31.9 ms for multilingual text. Run it from the fixed checkout.
+
+```bash
+python ../benchmarks-checkout/benchmarks/document_minhash/benchmark_native_character_shingles.py ./native-shingle-kernel.json
+```
+
+[Boundary results, paired recipe measurements, and equal-shingle-set timings](results-ray-cpp-minhash-complete-shingles.json)
