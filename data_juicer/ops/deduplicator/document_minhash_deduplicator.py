@@ -8,6 +8,8 @@ from itertools import islice
 from typing import Optional
 
 import numpy as np
+import pyarrow as pa
+import pyarrow.compute as pc
 import regex
 from loguru import logger
 from pydantic import Field, PositiveInt
@@ -498,8 +500,22 @@ class DocumentMinhashDeduplicatorWithUid(DocumentMinhashDeduplicator):
         parents = union_find.parent
         trace_indices = {}
         if show_num > 0:
+            from datasets import Dataset
+
+            from data_juicer.core.data.dj_dataset import NestedDataset
+
             # Representatives may occur later in input order than the first
             # duplicate sampled for their group. Resolve their rows after the scan.
+            uid_column = None
+            if (
+                2 * show_num < len(parents)
+                and type(dataset) in (Dataset, NestedDataset)
+                and dataset._indices is None
+                and dataset.format["type"] is None
+            ):
+                column = dataset.data.column(HashKeys.uid)
+                if pa.types.is_integer(column.type):
+                    uid_column = column
             first_duplicate = {}
             representative_rows = {}
             keep_indices = []
@@ -508,10 +524,18 @@ class DocumentMinhashDeduplicatorWithUid(DocumentMinhashDeduplicator):
                 if parent is None or uid == parent:
                     keep_indices.append(idx)
                     # A singleton cannot be the representative of a traced pair.
-                    if parent is not None:
+                    if parent is not None and uid_column is None:
                         representative_rows[uid] = idx
                 elif len(first_duplicate) < show_num:
                     first_duplicate.setdefault(union_find.find(uid), idx)
+            if uid_column is not None and first_duplicate:
+                # Only the sampled roots need positions. Search the narrow
+                # column in Arrow without building a Python map for every root.
+                sampled = pa.array(list(first_duplicate), type=uid_column.type)
+                positions = pc.indices_nonzero(pc.is_in(uid_column, value_set=sampled))
+                representative_rows = dict(
+                    zip(pc.take(uid_column, positions).to_pylist(), positions.to_pylist(), strict=True)
+                )
             for root, duplicate_idx in first_duplicate.items():
                 root_idx = representative_rows[root]
                 trace_indices[root_idx] = [root_idx, duplicate_idx]
