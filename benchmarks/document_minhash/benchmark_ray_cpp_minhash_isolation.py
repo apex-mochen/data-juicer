@@ -64,8 +64,8 @@ def run_recipe(args, checkout, work, source, expected, chained, allow_wrong_rows
         "ray_bts_minhash_cpp_deduplicator": {
             "tokenization": "character",
             "window_size": 6,
-            "num_permutations": 32,
-            "num_bands": 8,
+            "num_permutations": args.bands * 4,
+            "num_bands": args.bands,
             "num_rows_per_band": 4,
             "union_find_parallel_num": 2,
         }
@@ -142,34 +142,43 @@ def run_recipe(args, checkout, work, source, expected, chained, allow_wrong_rows
     }
 
 
-def make_recipe_input(path, documents, attachment_bytes):
+def make_recipe_input(path, documents, attachment_bytes, copies=4, hot_copies=0):
     oracle = make_input(path, documents)
-    if not attachment_bytes:
+    if not attachment_bytes and copies == 4 and not hot_copies:
         return oracle
 
-    attachments = [
-        hashlib.shake_256(f"attachment-{row}".encode("ascii")).hexdigest(attachment_bytes // 2)
-        for row in range(documents)
-    ]
     table = pq.read_table(path)
-    wide = table.append_column("attachment", pa.array([attachments[row] for row in table["id"].to_pylist()]))
-    pq.write_table(wide, path, row_group_size=1024)
-    rows = [json.loads(line) for line in oracle]
-    for row in rows:
-        row["attachment"] = attachments[row["id"]]
-    return sorted(document_lines(rows))
+    if copies != 4 or hot_copies:
+        repeats = np.full(documents, copies, dtype=np.int64)
+        repeats[0] += hot_copies
+        table = table.take(pa.array(np.repeat(np.arange(0, len(table), 4), repeats)))
+    if attachment_bytes:
+        attachments = [
+            hashlib.shake_256(f"attachment-{row}".encode("ascii")).hexdigest(attachment_bytes // 2)
+            for row in range(documents)
+        ]
+        table = table.append_column("attachment", pa.array([attachments[row] for row in table["id"].to_pylist()]))
+        rows = [json.loads(line) for line in oracle]
+        for row in rows:
+            row["attachment"] = attachments[row["id"]]
+        oracle = sorted(document_lines(rows))
+    pq.write_table(table, path, row_group_size=1024)
+    return oracle
 
 
 def main(args):
     args.output.mkdir(parents=True)
     source = args.output / "input.parquet"
-    expected = make_recipe_input(source, args.documents, args.attachment_bytes)
+    expected = make_recipe_input(source, args.documents, args.attachment_bytes, args.copies, args.hot_copies)
     arms = {"before": args.before, "after": args.after}
     report = {
         "cpus": args.cpus,
         "attachment_bytes": args.attachment_bytes,
         "shuffle_checkpoint_rows": args.shuffle_checkpoint_rows,
-        "input_rows": args.documents * 4,
+        "input_rows": args.documents * args.copies + args.hot_copies,
+        "copies_per_group": args.copies,
+        "extra_copies_of_first_group": args.hot_copies,
+        "bands": args.bands,
         "input_sha256": digest(source)["sha256"],
         "expected_rows": len(expected),
         "expected_multiset_sha256": checksum(expected),
@@ -218,6 +227,9 @@ if __name__ == "__main__":
     parser.add_argument("--documents", type=int, default=8192)
     parser.add_argument("--pairs", type=int, default=3)
     parser.add_argument("--cpus", type=int, default=8)
+    parser.add_argument("--copies", type=int, default=4)
+    parser.add_argument("--hot-copies", type=int, default=0)
+    parser.add_argument("--bands", type=int, default=8)
     parser.add_argument("--attachment-bytes", type=int, default=0)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--standalone-only", action="store_true")
@@ -232,6 +244,8 @@ if __name__ == "__main__":
     options = parser.parse_args()
     if options.attachment_bytes < 0 or options.attachment_bytes % 2:
         parser.error("--attachment-bytes must be a nonnegative even integer")
+    if min(options.copies, options.bands) < 1 or options.hot_copies < 0:
+        parser.error("--copies and --bands must be positive, and --hot-copies must be nonnegative")
     if options.worker:
         worker(options.worker, options.cpus, options.shuffle_checkpoint_rows)
     elif all((options.before, options.after, options.output)) and min(options.documents, options.pairs) > 0:

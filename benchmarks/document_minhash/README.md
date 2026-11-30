@@ -1770,3 +1770,37 @@ python ../benchmarks-checkout/benchmarks/document_minhash/benchmark_native_chara
 ```
 
 [Boundary results, paired recipe measurements, and equal-shingle-set timings](results-ray-cpp-minhash-complete-shingles.json)
+
+### Hash repeated native MinHash texts once per batch
+
+The native Ray MinHash calculator hashes each distinct input text once per Arrow batch. Other rows with that exact text contribute a direct link to the first row's UID. The reducer merges those links with the shared-band connections. This preserves the connected components and the minimum-UID representative of each component. [Candidate commit](https://github.com/apex-mochen/data-juicer/commit/2fae67ceec7295959f3466db964205bb1bca60c3)
+
+Build the native extensions in both checkouts. The public Ray recipe benchmarks below use generated Parquet data, eight local Ray CPU slots, and three alternating baseline/candidate pairs per workload. Wall time includes startup, reading, hashing, merging, checkpointing, export, and shutdown.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_cpp_minhash_isolation.py \
+  --before ../data-juicer-main --after ../native-exact-text-batches \
+  --output ./native-batch-hot --documents 2048 --copies 8 --hot-copies 8192 \
+  --bands 64 --pairs 3 --cpus 8 --standalone-only
+
+python benchmarks/document_minhash/benchmark_ray_cpp_minhash_isolation.py \
+  --before ../data-juicer-main --after ../native-exact-text-batches \
+  --output ./native-batch-unique --documents 8192 --copies 1 --bands 8 \
+  --pairs 3 --cpus 8 --attachment-bytes 4096 --standalone-only
+```
+
+| Workload | Median full session | Input rows/s | Median MinHash stage | Median reducer merge | Submitted band pairs |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 24,576 rows, 2,048 distinct texts, 64 bands | 11.653 → 10.531 s | 2,109 → 2,334 | 2.617 → 1.721 s | 0.865 → 0.359 s | 1,572,864 → 131,328 |
+| 8,192 unique texts, 4 KiB attachments, 8 bands | 11.267 → 11.117 s | 727 → 737 | 1.853 → 1.905 s | 0.149 → 0.130 s | 65,536 → 65,536 |
+
+The high-repeat recipe submitted 22,524 direct links alongside the remaining band pairs. End-to-end throughput rose by 10.7% at the median, with paired wall-time changes of −1.841, −0.943, and −1.122 s. The unique-text pairs changed by −0.393, +0.238, and −0.189 s, with variation in both directions. Every run matched its complete-record oracle. Three native regression tests passed on a single Ray node and on two Ray nodes on the same host.
+
+The separate calculator probe captures the submitted arguments after native hashing and measures their protocol-5 pickle sizes. With 4,096 rows and 64 bands, the repeated-text arguments went from 7,849,549 to 1,009,443 bytes (87.1% smaller). The unique-text arguments went from 7,849,549 to 7,849,551 bytes. The probe measures serialized arguments locally. It does not measure Ray network traffic or process memory.
+
+```bash
+# Run separately from the baseline and candidate code checkouts.
+python ../benchmarks-checkout/benchmarks/document_minhash/benchmark_native_minhash_exact_text_payload.py ./payload.json
+```
+
+[Input checksums, per-run timings, complete-record validation, and serialized argument counts](results-ray-cpp-minhash-exact-text-batches.json)

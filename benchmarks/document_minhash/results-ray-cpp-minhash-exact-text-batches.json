@@ -1,0 +1,350 @@
+{
+  "environment": {
+    "os": "Windows 11",
+    "python": "3.12.14",
+    "ray": "2.52.0",
+    "pyarrow": "26.0.1",
+    "native_toolchain": "MinGW-w64 GCC 16.2.0 with OpenMP",
+    "recipe_ray_cpu_slots": 8,
+    "recipe_object_store_mib": 256,
+    "recipe_union_find_partitions": 2
+  },
+  "recipes": {
+    "hot": {
+      "cpus": 8,
+      "attachment_bytes": 0,
+      "shuffle_checkpoint_rows": false,
+      "input_rows": 24576,
+      "copies_per_group": 8,
+      "extra_copies_of_first_group": 8192,
+      "bands": 64,
+      "input_sha256": "9496edda1281924ea69e98f2492107d099b8dd88203ceaa60d676a7ad40e70f6",
+      "expected_rows": 2048,
+      "expected_multiset_sha256": "0bee10f2c19208c05971033bb18b2209875456d2f4149c66142119fe95f40eb8",
+      "revisions": {
+        "before": "48d5eaeda6588d0cab45ece7764cd0004ded5e66",
+        "after": "2fae67ceec7295959f3466db964205bb1bca60c3"
+      },
+      "standalone": {
+        "before": [
+          {
+            "status": "ok",
+            "seconds": 12.168303800048307,
+            "minhash_stage_seconds": [
+              2.853019952774048
+            ],
+            "retained_rows": 2048,
+            "retained_multiset_sha256": "0bee10f2c19208c05971033bb18b2209875456d2f4149c66142119fe95f40eb8",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0,
+            "band_pairs": 1572864,
+            "merge_seconds": 0.8652737140655518,
+            "direct_uid_links": 0
+          },
+          {
+            "status": "ok",
+            "seconds": 11.519825299968943,
+            "minhash_stage_seconds": [
+              2.586057424545288
+            ],
+            "retained_rows": 2048,
+            "retained_multiset_sha256": "0bee10f2c19208c05971033bb18b2209875456d2f4149c66142119fe95f40eb8",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0,
+            "band_pairs": 1572864,
+            "merge_seconds": 0.8961310386657715,
+            "direct_uid_links": 0
+          },
+          {
+            "status": "ok",
+            "seconds": 11.653099999995902,
+            "minhash_stage_seconds": [
+              2.6165075302124023
+            ],
+            "retained_rows": 2048,
+            "retained_multiset_sha256": "0bee10f2c19208c05971033bb18b2209875456d2f4149c66142119fe95f40eb8",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0,
+            "band_pairs": 1572864,
+            "merge_seconds": 0.8482940196990967,
+            "direct_uid_links": 0
+          }
+        ],
+        "after": [
+          {
+            "status": "ok",
+            "seconds": 10.326929799979553,
+            "minhash_stage_seconds": [
+              1.719735860824585
+            ],
+            "retained_rows": 2048,
+            "retained_multiset_sha256": "0bee10f2c19208c05971033bb18b2209875456d2f4149c66142119fe95f40eb8",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0,
+            "band_pairs": 131328,
+            "merge_seconds": 0.35892271995544434,
+            "direct_uid_links": 22524
+          },
+          {
+            "status": "ok",
+            "seconds": 10.576682599959895,
+            "minhash_stage_seconds": [
+              1.8949437141418457
+            ],
+            "retained_rows": 2048,
+            "retained_multiset_sha256": "0bee10f2c19208c05971033bb18b2209875456d2f4149c66142119fe95f40eb8",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0,
+            "band_pairs": 131328,
+            "merge_seconds": 0.417377233505249,
+            "direct_uid_links": 22524
+          },
+          {
+            "status": "ok",
+            "seconds": 10.53095049993135,
+            "minhash_stage_seconds": [
+              1.7206995487213135
+            ],
+            "retained_rows": 2048,
+            "retained_multiset_sha256": "0bee10f2c19208c05971033bb18b2209875456d2f4149c66142119fe95f40eb8",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0,
+            "band_pairs": 131328,
+            "merge_seconds": 0.34197521209716797,
+            "direct_uid_links": 22524
+          }
+        ]
+      },
+      "chained": {
+        "before": [],
+        "after": []
+      },
+      "standalone_median_seconds": {
+        "before": 11.653099999995902,
+        "after": 10.53095049993135
+      },
+      "summary": {
+        "before": {
+          "median_wall_seconds": 11.653099999995902,
+          "rows_per_second": 2108.966712720962,
+          "median_minhash_seconds": 2.6165075302124023,
+          "median_merge_seconds": 0.8652737140655518,
+          "median_band_pairs": 1572864,
+          "median_direct_uid_links": 0
+        },
+        "after": {
+          "median_wall_seconds": 10.53095049993135,
+          "rows_per_second": 2333.6924810500445,
+          "median_minhash_seconds": 1.7206995487213135,
+          "median_merge_seconds": 0.35892271995544434,
+          "median_band_pairs": 131328,
+          "median_direct_uid_links": 22524
+        }
+      },
+      "paired_wall_deltas_seconds": [
+        -1.841374000068754,
+        -0.943142700009048,
+        -1.1221495000645518
+      ]
+    },
+    "unique": {
+      "cpus": 8,
+      "attachment_bytes": 4096,
+      "shuffle_checkpoint_rows": false,
+      "input_rows": 8192,
+      "copies_per_group": 1,
+      "extra_copies_of_first_group": 0,
+      "bands": 8,
+      "input_sha256": "483aebd2f8f34a8cebd085c08c32c3737a115ff53f3e284baf5264acbe858919",
+      "expected_rows": 8192,
+      "expected_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+      "revisions": {
+        "before": "48d5eaeda6588d0cab45ece7764cd0004ded5e66",
+        "after": "2fae67ceec7295959f3466db964205bb1bca60c3"
+      },
+      "standalone": {
+        "before": [
+          {
+            "status": "ok",
+            "seconds": 11.509907600004226,
+            "minhash_stage_seconds": [
+              1.8534817695617676
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0,
+            "band_pairs": 65536,
+            "merge_seconds": 0.14878487586975098,
+            "direct_uid_links": 0
+          },
+          {
+            "status": "ok",
+            "seconds": 11.266834299778566,
+            "minhash_stage_seconds": [
+              1.8680174350738525
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0,
+            "band_pairs": 65536,
+            "merge_seconds": 0.17597436904907227,
+            "direct_uid_links": 0
+          },
+          {
+            "status": "ok",
+            "seconds": 11.106871000025421,
+            "minhash_stage_seconds": [
+              1.8342092037200928
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0,
+            "band_pairs": 65536,
+            "merge_seconds": 0.14651966094970703,
+            "direct_uid_links": 0
+          }
+        ],
+        "after": [
+          {
+            "status": "ok",
+            "seconds": 11.116622700123116,
+            "minhash_stage_seconds": [
+              1.768211841583252
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0,
+            "band_pairs": 65536,
+            "merge_seconds": 0.14484238624572754,
+            "direct_uid_links": 0
+          },
+          {
+            "status": "ok",
+            "seconds": 11.504537100205198,
+            "minhash_stage_seconds": [
+              1.9048357009887695
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0,
+            "band_pairs": 65536,
+            "merge_seconds": 0.12341451644897461,
+            "direct_uid_links": 0
+          },
+          {
+            "status": "ok",
+            "seconds": 10.918157100211829,
+            "minhash_stage_seconds": [
+              1.9406168460845947
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0,
+            "band_pairs": 65536,
+            "merge_seconds": 0.1300365924835205,
+            "direct_uid_links": 0
+          }
+        ]
+      },
+      "chained": {
+        "before": [],
+        "after": []
+      },
+      "standalone_median_seconds": {
+        "before": 11.266834299778566,
+        "after": 11.116622700123116
+      },
+      "summary": {
+        "before": {
+          "median_wall_seconds": 11.266834299778566,
+          "rows_per_second": 727.089773580943,
+          "median_minhash_seconds": 1.8534817695617676,
+          "median_merge_seconds": 0.14878487586975098,
+          "median_band_pairs": 65536,
+          "median_direct_uid_links": 0
+        },
+        "after": {
+          "median_wall_seconds": 11.116622700123116,
+          "rows_per_second": 736.9144587329813,
+          "median_minhash_seconds": 1.9048357009887695,
+          "median_merge_seconds": 0.1300365924835205,
+          "median_band_pairs": 65536,
+          "median_direct_uid_links": 0
+        }
+      },
+      "paired_wall_deltas_seconds": [
+        -0.3932848998811096,
+        0.23770280042663217,
+        -0.18871389981359243
+      ]
+    }
+  },
+  "serialization_probe": {
+    "before": {
+      "repeated": {
+        "rows": 4096,
+        "unique_texts": 512,
+        "band_pairs": 262144,
+        "duplicate_uid_links": 0,
+        "pickle_payload_bytes": 7849549
+      },
+      "unique": {
+        "rows": 4096,
+        "unique_texts": 4096,
+        "band_pairs": 262144,
+        "duplicate_uid_links": 0,
+        "pickle_payload_bytes": 7849549
+      }
+    },
+    "after": {
+      "repeated": {
+        "rows": 4096,
+        "unique_texts": 512,
+        "band_pairs": 32768,
+        "duplicate_uid_links": 3584,
+        "pickle_payload_bytes": 1009443
+      },
+      "unique": {
+        "rows": 4096,
+        "unique_texts": 4096,
+        "band_pairs": 262144,
+        "duplicate_uid_links": 0,
+        "pickle_payload_bytes": 7849551
+      }
+    }
+  },
+  "native_tests": {
+    "single_node": 3,
+    "two_nodes_same_host": 3
+  }
+}
