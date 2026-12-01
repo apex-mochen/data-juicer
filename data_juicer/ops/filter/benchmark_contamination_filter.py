@@ -55,7 +55,7 @@ MIN_SHARED_INDEX_BYTES = 32 * 1024 * 1024
 MIN_SHARED_INDEX_WORKERS = 4
 
 
-class _IncompatibleJsonStats(ValueError):
+class _IncompatibleScores(ValueError):
     """A decoded score needs the standard filter predicate."""
 
 
@@ -1067,7 +1067,7 @@ class BenchmarkContaminationFilter(Filter):
             positions = islice(candidates, tracer.show_num)
         self._collect_rejections(tracer, dataset, positions)
 
-    def _json_rejection_ranks(self, dataset, ratio_key, kept):
+    def _decoded_rejection_ranks(self, dataset, ratio_key, kept):
         count_key = self.contamination_ngram_count_key
         offset = 0
         for batch in self._score_batches(dataset, None):
@@ -1075,7 +1075,7 @@ class BenchmarkContaminationFilter(Filter):
             for index, stats in enumerate(scores, start=offset):
                 ratio = stats.get(ratio_key) if isinstance(stats, dict) else None
                 if type(ratio) not in (int, float):
-                    raise _IncompatibleJsonStats
+                    raise _IncompatibleScores
                 if ratio <= self.threshold:
                     kept.append(index)
                 else:
@@ -1083,11 +1083,11 @@ class BenchmarkContaminationFilter(Filter):
                     yield self._rejection_rank(index, ratio, count if type(count) is int else 0)
             offset += len(scores)
 
-    def _filter_json_stats(self, dataset, ratio_key, tracer):
-        # Existing JSON stats may contain arbitrary metadata. Read their scores
-        # in logical order and select original rows without rewriting those stats.
+    def _filter_decoded_stats(self, dataset, ratio_key, tracer):
+        # Preserve the normal predicate's numeric comparisons and the original
+        # storage types when consuming existing scores in logical row order.
         kept = []
-        ranks = self._json_rejection_ranks(dataset, ratio_key, kept)
+        ranks = self._decoded_rejection_ranks(dataset, ratio_key, kept)
         limit = tracer.show_num if tracer is not None and not tracer.is_collection_complete(self._name) else 0
         try:
             if limit and self.trace_order == "highest_overlap":
@@ -1096,7 +1096,7 @@ class BenchmarkContaminationFilter(Filter):
                 positions = [-index for _, _, index in islice(ranks, limit)]
                 for _ in ranks:
                     pass
-        except _IncompatibleJsonStats:
+        except _IncompatibleScores:
             return None
         # Finish validation before emitting traces. Invalid stats can therefore
         # still use the normal predicate, with its usual error handling.
@@ -1113,11 +1113,12 @@ class BenchmarkContaminationFilter(Filter):
             and set(original_format["columns"]) == set(dataset.column_names)
             and Fields.stats in dataset.column_names
             and type(self.threshold) in (float, int)
-            and not (isinstance(self.threshold, int) and self.threshold > 2**53)
         )
 
     def _can_reduce_columnar(self, dataset, original_format, ratio_key):
-        if not self._can_reduce_scores(dataset, original_format):
+        if not self._can_reduce_scores(dataset, original_format) or (
+            isinstance(self.threshold, int) and self.threshold > 2**53
+        ):
             return False
 
         # The scorer writes a non-null double. Fall back for user-supplied stats
@@ -1132,10 +1133,11 @@ class BenchmarkContaminationFilter(Filter):
         ratio_key = self.contamination_ratio_key
         original_format = dataset.format
         if not self._can_reduce_columnar(dataset, original_format, ratio_key):
-            if isinstance(dataset.features.get(Fields.stats), Json) and self._can_reduce_scores(
+            ranked = tracer is not None and self.trace_order == "highest_overlap"
+            if (ranked or isinstance(dataset.features.get(Fields.stats), Json)) and self._can_reduce_scores(
                 dataset, original_format
             ):
-                filtered = self._filter_json_stats(dataset, ratio_key, tracer)
+                filtered = self._filter_decoded_stats(dataset, ratio_key, tracer)
                 if filtered is not None:
                     return filtered
             if tracer is not None and len(dataset) and self.trace_order == "highest_overlap":
