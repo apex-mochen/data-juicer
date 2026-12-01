@@ -32,3 +32,40 @@ python benchmarks/document_minhash/benchmark_filtered_exact_document.py `
 ```
 
 [Combined CLI measurements and output checksums](results-filtered-exact-integrated.json)
+
+## Reuse indexed hashes across two oversampling seeds
+
+The standalone pipeline uses the built-in random selector to sample 24,576 logical rows
+from 16,384 physical rows. Both seeds select a full cycle and then repeat half of it in
+different order. The source is the pinned QQP, GSM8K, and Chinese PAWS-X mixture.
+Each input row has a 4 KiB payload, and the fixture repeats its text eight times.
+
+The control `881e8c96` and candidate `1cd7d74f` both use the projected text path.
+The CLI can sort the format's full column list during sampling even when the Arrow column
+order stays fixed. Both checkouts accept that complete Python-format list and preserve
+the formatted output columns. The original PR head used the row mapper for this input.
+The candidate additionally hashes each selected physical row once and gives the same
+physical selection the same projected cache identity across seeds.
+
+Three alternating pairs use two CPU workers and a trace limit of 319. A cold run uses seed
+17 and a fresh cache. A reseeded run uses seed 47 and the first run's cache. The CLI
+timings include load, sampling, deduplication, tracing, and export.
+
+| Session | Control median | Candidate median | Throughput change | Exact op median | Peak process-tree RSS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| cold | 6.545 s | 6.374 s | +2.7% | 2.000 → 1.893 s | 1068.9 → 1019.0 MiB |
+| reseeded | 6.274 s | 4.684 s | +33.9% | 1.950 → 0.111 s | 919.1 → 466.3 MiB |
+
+Both checkouts wrote two hash-only Arrow shards for seed 17. Every control replay wrote
+two more shards. Every candidate replay reused the first two paths and modification
+times. The retained row positions independently matched each seed's order. All exports
+and 319 trace records matched the original PR head byte for byte within each seed.
+Ten focused tests passed, including a different physical subset that builds a new cache.
+
+```bash
+python benchmarks/document_minhash/benchmark_reshuffled_exact_document.py \
+  --before ../format-control --after ../physical-hashes --source ./multilingual.parquet \
+  --output ./exact-reshuffle --workers 2 --pairs 3
+```
+
+[Per-run timings, export checksums, and hash shard manifests](results-exact-document-reshuffled.json)
