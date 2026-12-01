@@ -206,3 +206,46 @@ python benchmarks/document_minhash/benchmark_indexed_minhash_collisions.py \
 ```
 
 [Paired timings, dispatch paths, and output checksums](results-minhash-reordered-format.json)
+
+## Stream traces after indexed MinHash clustering
+
+#1309 keeps trace selection separate from collision scanning, so the batching,
+projection, Arrow scan, and trace changes can merge independently. The trace
+reader uses single-row access when the Python format has no visible columns.
+The regression selects only the signature column, which leaves no visible
+columns once the operator removes the signature before tracing.
+
+The control is the complete #1283, #1310, and #1313 stack used above. The
+candidate adds #1309 `40b96f1`. Each budget uses four alternating pairs on the
+same 131,072 input rows. Each fresh process uses the reordered Python format,
+the same reader and signature caches, two workers, and the same Arrow collision
+path. Wall time covers startup, loading, both deduplicators, both trace exports,
+and the final export. The post-clustering timer covers survivor selection, trace
+reading, and trace serialization through the end of the MinHash operator.
+
+| Budget per operator | Actual exact / MinHash trace rows | Post-clustering median | End-to-end median | Input throughput | Peak sampled RSS |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 319 | 319 / 319 | 0.088 → 0.063 s | 4.579 → 3.965 s | +15.5% | 533.0 → 532.3 MiB |
+| 4,096 | 4,096 / 3,346 | 0.433 → 0.180 s | 5.597 → 4.578 s | +22.3% | 541.6 → 537.5 MiB |
+
+Median collision scanning stayed within 0.099–0.103 seconds. At budget 319,
+the slowest full run went from 5.015 to 4.562 seconds. At budget 4,096, it went
+from 6.682 to 4.896 seconds. All 16 measured exports had the same 60,582 ordered
+rows. For each budget, both trace outputs were byte-identical across all runs.
+All four cache shards kept their paths, sizes, and modification times.
+The standalone trace and tracer suites passed 36 tests, and the integrated
+stack passed 88 tests, on each of Datasets 4.7.0 and 4.8.4.
+
+Use the 65,536-document fixture generated in the preceding benchmark. Apply
+#1309 on top of the integrated column-membership checkout for the candidate.
+The script also works with a fresh cache directory. Its warmup populates the
+reader and operator caches before measurements.
+
+```bash
+python benchmarks/document_minhash/benchmark_integrated_minhash_trace.py \
+  --before ../column-membership-stack --after ../streaming-trace-stack \
+  --source ./formatted-collision-scan/65536/input.parquet --cache ./trace-cache \
+  --output ./integrated-trace --budgets 319 4096 --pairs 4
+```
+
+[Individual timings, trace counts, and output checksums](results-integrated-minhash-trace.json)
