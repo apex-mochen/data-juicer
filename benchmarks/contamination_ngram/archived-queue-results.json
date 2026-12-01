@@ -1,0 +1,97 @@
+{
+  "revisions": {
+    "rewrite": "a271b33786d67d533f2cbac7ef8c1f25809b9bf3",
+    "native": "fd5fbfb2eb5d0c1c5f0e89e40c3a606bd71603ba"
+  },
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.14",
+  "dependencies": {
+    "datasets": "4.8.4",
+    "pyarrow": "26.0.1"
+  },
+  "pairs": 4,
+  "source_preparation": {
+    "script": "benchmark_multisuite_review.py",
+    "scorer_revision": "c80a55b6f2cb23d83909953d52f4674da9d5c215",
+    "source_query_sha256": "53793848691fbfb288b7bbe09447b8e5506582b0fd3a154bbdb9e0ef6dded9c3",
+    "source_reference_sha256": "a49e2a021856994c712d2bd577401548289bd3946f55f28edc89355b7b26e1f5"
+  },
+  "all_queues_match_full_sort_oracle": true,
+  "median_wall_seconds": {
+    "rewrite": 1.303552050027065,
+    "native": 1.2098461999557912
+  },
+  "rows": 35189,
+  "threshold": 0.3,
+  "review_budget": 319,
+  "reserved": {
+    "suite_0": 64
+  },
+  "shard_sha256": [
+    "8feb5c3768848d46606b189db3797dd7c6ffc26b42f9ce4d0f27dae7d01fd320",
+    "944906a7a423d9f820b0af6fbfd01435f87830895e7331548722321c53f82b5e",
+    "009aeb144b2a14f3556f14b4604caebab3e97fdc4f79d19e08e9cdbf81ac1783",
+    "e2244bce9104b9f46fcbf462cc21a6e3ac5b4c974d96d4f92c4f152db199ec90"
+  ],
+  "archive_sha256": [
+    "d69f6faed9f2b73f21a2de73801290cadb87ad8c68efe8f77051b6727a6e0697",
+    "39ace509546da3213a98963e0d23faae33759cf3d2f943840ebbf94471b88b6a",
+    "4917e687b2a7ec1a0223786a243547c66a4a3b1240bc36dd952197e6804337e5",
+    "ecf411253690ec7bc7aa731d20612c12f319136e282c4cb86de99c1447acb27a"
+  ],
+  "ordered_queue_id_digest": "dc8dcc235a64cb6827fb3a2408229f09277df1f207acbcefccbe4b0855fda3c8",
+  "trials": [
+    {
+      "mode": "rewrite",
+      "seconds": 1.3061551002319902,
+      "rows_per_sec": 26940.904639693996,
+      "intermediate_parquet_bytes": 8104415
+    },
+    {
+      "mode": "native",
+      "seconds": 1.2118500999640673,
+      "rows_per_sec": 29037.419727937795,
+      "intermediate_parquet_bytes": 0
+    },
+    {
+      "mode": "native",
+      "seconds": 1.2097086000721902,
+      "rows_per_sec": 29088.823538081877,
+      "intermediate_parquet_bytes": 0
+    },
+    {
+      "mode": "rewrite",
+      "seconds": 1.3125468001235276,
+      "rows_per_sec": 26809.710706458816,
+      "intermediate_parquet_bytes": 8104415
+    },
+    {
+      "mode": "rewrite",
+      "seconds": 1.3009489998221397,
+      "rows_per_sec": 27048.715979497192,
+      "intermediate_parquet_bytes": 8104415
+    },
+    {
+      "mode": "native",
+      "seconds": 1.2099837998393923,
+      "rows_per_sec": 29082.207550771196,
+      "intermediate_parquet_bytes": 0
+    },
+    {
+      "mode": "native",
+      "seconds": 1.1787811999674886,
+      "rows_per_sec": 29852.020036432994,
+      "intermediate_parquet_bytes": 0
+    },
+    {
+      "mode": "rewrite",
+      "seconds": 1.2844605999998748,
+      "rows_per_sec": 27395.935694721527,
+      "intermediate_parquet_bytes": 8104415
+    }
+  ],
+  "median_rows_per_sec": {
+    "rewrite": 26994.810309595596,
+    "native": 29085.515544426537
+  }
+}

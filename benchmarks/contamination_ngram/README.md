@@ -1359,3 +1359,64 @@ Both revisions retain every source column in the certified output. The stopwatch
 | Synthetic 16 KiB attachment per row | 3.508 and 3.336 s | 577 and 241 MiB |
 
 Across five alternating pairs, the wide case reduced median wall time by 4.9% and maximum sampled process-tree RSS by 58.2%. All 20 independently published 319-row queues matched in order, scores, payload and certificate metadata. [Exact PR measurements and input digests](late-certify-payload-results.json)
+
+## Review archived Arrow JSON scores directly
+
+This replay starts from four signed score shards with 35,189 rows. It encodes the source score structs as Arrow JSON outside the timed runs. Each timed process verifies the shard manifest and writes a 319-record queue, with 64 slots reserved for `suite_0` and one slot per record ID. The rewrite arm first imports the complete archive into typed Parquet. The direct reader ranks the stored JSON numbers and keeps the selected JSON scores. Timing covers archived review from process launch to exit.
+
+| Archived review | Median wall time | Rows/s | Intermediate scored Parquet per run |
+| --- | ---: | ---: | ---: |
+| Rewrite to typed Parquet | 1.304 s | 26,995 | 8,104,415 bytes |
+| Read Arrow JSON directly | 1.210 s | 29,086 | 0 bytes |
+
+Four alternating pairs ran on Windows with Python 3.12.14, Datasets 4.8.4, and PyArrow 26.0.1. All eight queues matched the full-sort oracle on the 319 complete records, including order and score values. The typed import baseline requires nonempty shards with a consistent score schema. The results cover one corpus, one threshold of 0.3, and one reservation. [Trial results](archived-queue-results.json)
+
+Prepare the pinned mixture under [Reproduce the input](#reproduce-the-input), then run [Columnar filtering after scoring](#columnar-filtering-after-scoring) with `--output ./columnar-mask-run` and [Score-ranked review across Parquet shards](#score-ranked-review-across-parquet-shards) with `--dataset-run ./columnar-mask-run --output ./ranked-run`. Run the signed scorer to obtain the four source shards. [Signed scorer revision](https://github.com/apex-mochen/data-juicer/commit/c80a55b6f2cb23d83909953d52f4674da9d5c215)
+
+```bash
+python benchmarks/contamination_ngram/benchmark_multisuite_review.py \
+  --checkout ../signed-scorer --query ./ranked-run/combined.parquet \
+  --reference ./columnar-mask-run/reference.jsonl --prepared-query ./columnar-mask-run/input.parquet \
+  --output ./multisuite-review --jobs 4 --suites 4 --workers 2 --repeats 1
+```
+
+Check out the earlier reader as `../archive-before` and the direct reader as `../archive-after`. Pass the scored files in job order. [Earlier reader revision](https://github.com/apex-mochen/data-juicer/commit/a271b33786d67d533f2cbac7ef8c1f25809b9bf3) · [Direct reader revision](https://github.com/apex-mochen/data-juicer/commit/fd5fbfb2eb5d0c1c5f0e89e40c3a606bd71603ba)
+
+```bash
+python benchmarks/contamination_ngram/benchmark_archived_queue.py compare \
+  ../archive-before ../archive-after ./archive-review \
+  ./multisuite-review/0-batched/score-00/scored.parquet \
+  ./multisuite-review/0-batched/score-01/scored.parquet \
+  ./multisuite-review/0-batched/score-02/scored.parquet \
+  ./multisuite-review/0-batched/score-03/scored.parquet --pairs 4
+```
+
+The producer smoke runs the actual #1277 scorer and stats exporter on two synthetic records, once with fresh stats and once with prior JSON stats saved and reloaded through Datasets. Both exports contain the same scores. The earlier reader queues the fresh export and rejects the JSON export. The direct reader queues the expected rejected row from the JSON export and preserves its stored stats bytes. [#1277 producer revision](https://github.com/apex-mochen/data-juicer/commit/a6a8a928bbb6e23f8cd2bc6876eb357db102ddc1)
+
+```bash
+python benchmarks/contamination_ngram/benchmark_archived_queue.py producer-smoke \
+  ../multisuite-scorer ../archive-before ../archive-after ./archive-producer-smoke
+```
+
+## Rehearse the exact three-PR scoring and review stack
+
+Use [integration revision 08b33e1](https://github.com/apex-mochen/data-juicer/commit/08b33e1dae957bdd1c64b6d01e7f38e4431b8ea4), which has the pinned heads of [#1277](https://github.com/datajuicer/data-juicer/pull/1277), [#1279](https://github.com/datajuicer/data-juicer/pull/1279), and [#1286](https://github.com/datajuicer/data-juicer/pull/1286) in its Git history. Generate `suite-reservation-review` with the input procedure in [Allocate review slots to a named suite](#allocate-review-slots-to-a-named-suite). The procedure follows the deterministic multilingual input preparation and groups the 61,843 original reference rows into GSM8K, Chinese PAWS-X, and QQP. Then generate `current-contamination-stack-replay` at the earlier [385cc64](https://github.com/apex-mochen/data-juicer/commit/385cc648140abf4c708379756bf0fd19410cebed) from [Rehearse landing the latest scoring and review revisions](#rehearse-landing-the-latest-scoring-and-review-revisions). Both generated directories are inputs to this replay.
+
+Run one cold/warm pair with Datasets 4.8.4, NumPy 2.2.6, psutil 7.2.2, and PyArrow 26.0.1. Use a fresh output directory for each pair.
+
+```bash
+python benchmarks/contamination_ngram/benchmark_exact_contamination_integration.py \
+  --checkout ../exact-contamination-integration \
+  --prepared-run ./suite-reservation-review \
+  --recorded-oracle ./current-contamination-stack-replay \
+  --output ./exact-contamination-pair
+```
+
+Four standalone jobs with two workers each scored 35,189 inputs. Each run wrote SHA-256 receipts for four score shards and generated one 319-record queue by reading the manifest, requiring consistent score provenance, deduplicating by stable ID, and reserving 64 places for GSM8K. The timer includes process startup, score and retained export, manifest creation, and review export. Cold runs start with an empty reference-index cache. The corresponding warm run reuses the three reference indexes.
+
+| Reference index | Median score-to-review | Median input rows/s | Slowest pair entry |
+| --- | ---: | ---: | ---: |
+| Cold | 13.745 s | 2,560 | 14.046 s |
+| Warm | 8.404 s | 4,187 | 8.445 s |
+
+All six runs on Windows with Python 3.12.14 produced byte-identical score and retained Parquet files, manifests, and review files. The 8,701 retained rows and 319 review rows matched the previous replay in order. Numeric scores, matched n-gram counts, text, and text signatures all matched. The two pipeline signature fields, `contamination_ratio_provenance` and `contamination_breakdown.signature`, differed from the earlier integration. Within this integration they were identical across the cold and warm runs. An independent full sort with the same suite reservation produced the same final queue. [Per-run timings and checksums](exact-contamination-integration-results.json)

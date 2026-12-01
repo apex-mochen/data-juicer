@@ -1,0 +1,152 @@
+{
+  "integration_head": "08b33e1dae957bdd1c64b6d01e7f38e4431b8ea4",
+  "exact_heads": {
+    "main": "be927387b2455e003ee7d5078485e34de81fbc0c",
+    "1277": "a6a8a928bbb6e23f8cd2bc6876eb357db102ddc1",
+    "1279": "71da467994997b069e8442d49cf7042c0beb5dab",
+    "1286": "fd5fbfb2eb5d0c1c5f0e89e40c3a606bd71603ba"
+  },
+  "oracle_revision": "385cc648140abf4c708379756bf0fd19410cebed",
+  "oracle_reproduction_script": "benchmark_current_contamination_stack.py",
+  "fixture_preparation_script": "benchmark_review_suite_reservations.py",
+  "platform": "Windows",
+  "python": "3.12.14",
+  "dependency_versions": {
+    "datasets": "4.8.4",
+    "numpy": "2.2.6",
+    "psutil": "7.2.2",
+    "pyarrow": "26.0.1"
+  },
+  "native_scoring_jobs": 4,
+  "workers_per_job": 2,
+  "scored_rows": 35189,
+  "retained_rows": 8701,
+  "review_budget": 319,
+  "review_rows": 319,
+  "suite_reservation": {
+    "gsm8k": 64
+  },
+  "query_shard_sha256": [
+    "31368753f71e04434d5f5007daf38f33f6f6f43f4048090cf8b59a1d14de5f6b",
+    "1adde1bbfca5e3c533124bf4db8d06bae1b2b04127475e90901d3b89ae8d4789",
+    "37a7b8115b101758f3373d52f8e1f38c7517c3fbb605d73fbe3a61851020ef60",
+    "ea1aec90226435d997c2349eaf08088485025337444cde71f1d886013deef283"
+  ],
+  "reference_sha256": {
+    "gsm8k": "2a4b3ccd80428853583c4dc305a2b5e5b0e0002e8821806ac5e58882893f708c",
+    "paws-x-zh": "a4e7594011e4ec508cf5a4594b6ffc9c80295202f1780a48827844432890f69a",
+    "qqp": "1771aa5780cfe529eb28883eea03f213b363ba72f339a1fb613a1338669db730"
+  },
+  "cache_binary_sha256": {
+    "benchmark-ngram-2868a08cc2c8a59481216ace73aefd5a1a38c1c2c5348ae2c9c6c6f36f999804.bin": "6c671b6015db9cd304f31d6092c7ce6fb4be3f1ddee31990eb6223f8a53f6b3b",
+    "benchmark-ngram-30e0c07aaa97ec3acac4e1e006bb349b73b3ada9364c09c20fa559b5aa8652fa.bin": "8c99bcbf76930407544e114d0646d5089167bf6e84f226573b3ef01c4baba78c",
+    "benchmark-ngram-bf51557586ff21c5d59ab2e576b43422dec91b50937ee055fed7e7780a53123b.bin": "697a3525077dbc76f2d718f2828ead9c9a3971e45e6c8156bce512157eebf785"
+  },
+  "score_provenance": "7c5a11cb554bd497afd7bad1804a996699aa36c4fbe32cba05e801706c56e3d9",
+  "scored_parquet_sha256": [
+    "8ee141cababac0617d00a6cae7f703b4184bd43a56ee3d96b61ae4fe0404ae08",
+    "03393ee56ce0ed602b3d8746ac7fc838129ea5dc519db7dcfd1ffba0797a08a4",
+    "ac5331660cece3a37807f1467d7085c5e129fe422c1c7377d2c4125caefb8940",
+    "5e44fd3cda691af0c380724dbb232d226cfcf4498b284a7f496cdbbd1508ee57"
+  ],
+  "retained_parquet_sha256": [
+    "1b73b6151f50f67f2ef0cbfe9e43a33ca0469d6fef924d905c0f7d3f65d7c644",
+    "49b586ab05d82d34b724fa52650e63bde563c54628a1e9706f33445cc0f16b81",
+    "2a292e6d22672327698a1476a8fc525dd12b93e9f5bf0d7e907f1f8fd989b834",
+    "83916dc5c3d402b5e5204cf8d947c47ebbfd362be2920afba41ce59325c8dc97"
+  ],
+  "shard_manifest_sha256": "ebd08b0338570c0b5162cf38ba38e097ae49dc0d13bbf8b711cb532b7bca986c",
+  "ordered_review_parquet_sha256": "ba0f56b99aea364a7d6cb4b5cbad440af98228fd348453ea6d0d08cfe3cd4238",
+  "all_six_outputs_and_manifests_byte_identical": true,
+  "reference_oracle_leaf_difference_counts": {
+    "__dj__stats__.contamination_ratio_provenance": 35189,
+    "__dj__stats__.contamination_breakdown.signature": 35189
+  },
+  "reproduced_independent_quota_ranking": true,
+  "pairs": [
+    {
+      "cold": {
+        "scoring_seconds": 11.770662099821493,
+        "manifest_seconds": 0.9119261000305414,
+        "review_seconds": 0.969824600033462,
+        "score_manifest_review_seconds": 13.652412799885496,
+        "end_to_end_rows_per_second": 2577.4931153777543,
+        "peak_scoring_process_tree_rss_mib": 3448.1015625
+      },
+      "warm": {
+        "scoring_seconds": 6.441277399891987,
+        "manifest_seconds": 0.9851539998780936,
+        "review_seconds": 0.9770927999634296,
+        "score_manifest_review_seconds": 8.40352419973351,
+        "end_to_end_rows_per_second": 4187.409848967402,
+        "peak_scoring_process_tree_rss_mib": 3435.15625
+      }
+    },
+    {
+      "cold": {
+        "scoring_seconds": 12.001157599966973,
+        "manifest_seconds": 0.9924683999270201,
+        "review_seconds": 1.0524349000770599,
+        "score_manifest_review_seconds": 14.046060899971053,
+        "end_to_end_rows_per_second": 2505.257541640911,
+        "peak_scoring_process_tree_rss_mib": 3447.6328125
+      },
+      "warm": {
+        "scoring_seconds": 6.490808599861339,
+        "manifest_seconds": 0.9789895999711007,
+        "review_seconds": 0.9750963000115007,
+        "score_manifest_review_seconds": 8.44489449984394,
+        "end_to_end_rows_per_second": 4166.896342002885,
+        "peak_scoring_process_tree_rss_mib": 3435.40234375
+      }
+    },
+    {
+      "cold": {
+        "scoring_seconds": 11.847345900023356,
+        "manifest_seconds": 0.9170482999179512,
+        "review_seconds": 0.9803001000545919,
+        "score_manifest_review_seconds": 13.7446942999959,
+        "end_to_end_rows_per_second": 2560.187897377281,
+        "peak_scoring_process_tree_rss_mib": 3451.984375
+      },
+      "warm": {
+        "scoring_seconds": 6.421506799990311,
+        "manifest_seconds": 0.9148601000197232,
+        "review_seconds": 1.051794599974528,
+        "score_manifest_review_seconds": 8.388161499984562,
+        "end_to_end_rows_per_second": 4195.078981260049,
+        "peak_scoring_process_tree_rss_mib": 3433.28515625
+      }
+    }
+  ],
+  "timing": {
+    "cold": {
+      "median_scoring_seconds": 11.847345900023356,
+      "median_manifest_seconds": 0.9170482999179512,
+      "median_review_seconds": 0.9803001000545919,
+      "median_score_manifest_review_seconds": 13.7446942999959,
+      "median_end_to_end_rows_per_second": 2560.187897377281,
+      "median_peak_scoring_process_tree_rss_mib": 3448.1015625,
+      "end_to_end_runs_seconds": [
+        13.652412799885496,
+        14.046060899971053,
+        13.7446942999959
+      ],
+      "worst_full_run_seconds": 14.046060899971053
+    },
+    "warm": {
+      "median_scoring_seconds": 6.441277399891987,
+      "median_manifest_seconds": 0.9789895999711007,
+      "median_review_seconds": 0.9770927999634296,
+      "median_score_manifest_review_seconds": 8.40352419973351,
+      "median_end_to_end_rows_per_second": 4187.409848967402,
+      "median_peak_scoring_process_tree_rss_mib": 3435.15625,
+      "end_to_end_runs_seconds": [
+        8.40352419973351,
+        8.44489449984394,
+        8.388161499984562
+      ],
+      "worst_full_run_seconds": 8.44489449984394
+    }
+  }
+}
