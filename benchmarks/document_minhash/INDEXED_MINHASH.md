@@ -97,3 +97,65 @@ python benchmarks/document_minhash/benchmark_reshuffled_minhash.py \
 ```
 
 [Per-run timings, signature shard manifests, and output checksums](results-minhash-reshuffled-cache.json)
+
+## Replay sampling, exact deduplication, and MinHash together
+
+The standalone CLI oversamples 8,192 physical rows to 12,288 logical rows, then
+runs exact deduplication, MinHash, tracing, and full JSONL export. Each row carries
+a 2 KiB payload. The [pinned multilingual corpus](README.md#prepare-inputs)
+supplies the texts. Each fixture adds 512 near-copy variants with unique suffixes.
+The changing-representative fixture also uses 1,024 repeated original texts at
+distinct physical positions. The second seed replaces 493 of the 7,168 physical
+representatives kept by exact deduplication. The stable fixture keeps the same
+8,192 representatives in a different order.
+
+Each comparison uses three pairs, with the arm order alternated. Each arm starts
+with a fresh cache at seed 17 and two workers, then starts a new CLI process with
+seed 47, four workers, and the same cache. The timer spans launch, input reads,
+all operators, trace writing, export, and exit. The runs used Windows, Python
+3.12.14, Datasets 4.8.4, and PyArrow 26.0.1, with
+`OMP_NUM_THREADS=1` and `OPENBLAS_NUM_THREADS=1`.
+
+| Comparison | Cold CLI median | Reseeded CLI median | Reseeded rows/s | Reseeded MinHash median | Reseeded peak process-tree RSS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Stable representatives, projected control to physical-row reuse | 8.602 → 9.516 s | 8.626 → 4.313 s | 1,424 → 2,849 | 2.456 → 0.128 s | 1,256.8 → 414.0 MiB |
+| Changing representatives, projected control to physical-row reuse | 9.080 → 8.559 s | 9.606 → 6.957 s | 1,279 → 1,766 | 2.381 → 2.478 s | 1,255.1 → 1,246.8 MiB |
+| Changing representatives, physical-row reuse to identical-text reuse | 8.479 → 8.536 s | 7.060 → 5.012 s | 1,741 → 2,452 | 2.456 → 0.130 s | 1,246.7 → 411.7 MiB |
+
+Physical-row reuse preserves the exact-hash shards in both fixtures. Its MinHash
+replay writes four new shards when the physical representatives change. The
+identical-text path looks up the first backing row in the prior exact-hash group
+and uses its signature only when the original texts match byte for byte. In all
+three runs it reused both initial MinHash shards with unchanged paths, sizes, and
+timestamps. Cold median throughput for this follow-up was 0.7% lower. The slowest
+reseeded run in each arm of the follow-up was 7.739 s and 6.290 s, respectively.
+
+Within each fixture and seed, all paired runs produced byte-identical retained
+JSONL and both separately budgeted 319-record trace files. The changing fixture
+retained 6,555 rows after MinHash at seed 47. A regression also checks that rows
+with the same lowercased exact hash still receive distinct MinHash signatures
+when the raw case differs and MinHash is case-sensitive. The new contiguous
+physical-row tests exercise repeated logical indices over a contiguous physical
+subset on Datasets 4.7.0 and 4.8.4.
+
+For reproduction, create three integrated checkouts by merging the listed
+MinHash and exact revisions and then merging upstream main `be927387` in each.
+The final PR head has the same production code as the measured follow-up and
+includes an additional contiguous-row regression.
+
+| Checkout | MinHash revision | Exact revision |
+| --- | --- | --- |
+| Projected control | `6a8672e` | `881e8c9` |
+| Physical-row reuse | `b1d2a61` | `1cd7d74` |
+| Identical-text reuse | `823c11b` | `a25bd6e` |
+
+```bash
+python benchmarks/document_minhash/benchmark_reshuffled_dedup_pipeline.py \
+  --before ../projected-control --after ../physical-row-reuse --source ./multilingual.parquet \
+  --output ./two-stage-cache --pairs 3
+python benchmarks/document_minhash/benchmark_reshuffled_dedup_pipeline.py \
+  --before ../physical-row-reuse --after ../identical-text-reuse --source ./multilingual.parquet \
+  --output ./two-stage-representatives --cohort changing --pairs 3
+```
+
+[Both physical-row fixtures](results-two-stage-dedup-cache.json) · [Representative reuse pairs](results-two-stage-dedup-representatives.json)

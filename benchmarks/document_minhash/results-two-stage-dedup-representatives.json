@@ -1,0 +1,839 @@
+{
+  "source": {
+    "sha256": "5e48b32f3e70f21c021340d06ce8fdb40079026bb0786ca19ae125f298b56acb",
+    "lines": 61827,
+    "bytes": 12212458
+  },
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.14",
+  "datasets": "4.8.4",
+  "pyarrow": "26.0.1",
+  "phases": [
+    [
+      "cold",
+      17,
+      2
+    ],
+    [
+      "reseeded",
+      47,
+      4
+    ]
+  ],
+  "payload_bytes": 2048,
+  "text_repeat": 2,
+  "trace_budget_per_operator": 319,
+  "revisions": {
+    "before": "54f42a8fa3fe542738eee8df3ebf6d3444f83720",
+    "after": "e615e04cacb040437438b5a70b3ab08c679521ce"
+  },
+  "cohorts": {
+    "changing": {
+      "input": {
+        "sha256": "a0c5828837eaa2b922d78efa24d396f40464cb82e164e6566d383fbf1ef3ce38",
+        "lines": 7126,
+        "bytes": 18039399
+      },
+      "physical_rows": 8192,
+      "logical_rows": 12288,
+      "exact_retained": 7168,
+      "exact_representatives_replaced": 493,
+      "runs": {
+        "before": [
+          {
+            "cold": {
+              "seconds": 8.471263200044632,
+              "rows_per_second": 1450.5510819136464,
+              "peak_process_tree_rss_mib": 919.89453125,
+              "missed_rss_samples": 0,
+              "processing_and_trace_seconds": 4.392,
+              "dataset_export_seconds": 0.117,
+              "document_deduplicator_seconds": 1.845,
+              "document_deduplicator_retained": 7168,
+              "document_minhash_deduplicator_seconds": 2.538,
+              "document_minhash_deduplicator_retained": 6555,
+              "retained": {
+                "sha256": "3505a17cd2c6aaf788fd815373716df6b50ccc264cb352837c3f9bb072593b02",
+                "lines": 6555,
+                "bytes": 16294197
+              },
+              "trace": {
+                "document_deduplicator": {
+                  "sha256": "6a7015710590321d6bf54d392a92624c7460e7f72b35333154605a39f9d2348b",
+                  "lines": 319,
+                  "bytes": 1608062
+                },
+                "document_minhash_deduplicator": {
+                  "sha256": "e76f6a87a81af6c5af1d95b6c753eab5ad192aa863855a40dfe6c8a4a7ba24b5",
+                  "lines": 319,
+                  "bytes": 1737314
+                }
+              },
+              "signature_cache": {
+                "document_deduplicator": {
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-e138cf0e41c57fe7_00000_of_00002.arrow": {
+                    "bytes": 148616,
+                    "mtime_ns": 1796125980457221200,
+                    "rows": 4096
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-e138cf0e41c57fe7_00001_of_00002.arrow": {
+                    "bytes": 148616,
+                    "mtime_ns": 1796125980458222500,
+                    "rows": 4096
+                  }
+                },
+                "document_minhash_deduplicator": {
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-d866e20d23393fd7_00000_of_00002.arrow": {
+                    "bytes": 1970704,
+                    "mtime_ns": 1796125982934792900,
+                    "rows": 3584
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-d866e20d23393fd7_00001_of_00002.arrow": {
+                    "bytes": 1970704,
+                    "mtime_ns": 1796125983013169300,
+                    "rows": 3584
+                  }
+                }
+              }
+            },
+            "reseeded": {
+              "seconds": 7.738672400126234,
+              "rows_per_second": 1587.869257755317,
+              "peak_process_tree_rss_mib": 1246.6875,
+              "missed_rss_samples": 0,
+              "processing_and_trace_seconds": 2.486,
+              "dataset_export_seconds": 0.114,
+              "document_deduplicator_seconds": 0.067,
+              "document_deduplicator_retained": 7168,
+              "document_minhash_deduplicator_seconds": 2.41,
+              "document_minhash_deduplicator_retained": 6555,
+              "retained": {
+                "sha256": "95299808e1573b437a295ab1c29e9b6d5cd723ad682fd4bd0253d266df1e0346",
+                "lines": 6555,
+                "bytes": 16293937
+              },
+              "trace": {
+                "document_deduplicator": {
+                  "sha256": "87ca3df6cbda2d4b919d984aed1b671390c387c6766d9d8fd90aaf2d4e64ae0d",
+                  "lines": 319,
+                  "bytes": 1603284
+                },
+                "document_minhash_deduplicator": {
+                  "sha256": "c7338887d81f7d5746cd32e2ea5528b4aefaa318e47e169154059415542799ba",
+                  "lines": 319,
+                  "bytes": 1741156
+                }
+              },
+              "signature_cache": {
+                "document_deduplicator": {
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-e138cf0e41c57fe7_00000_of_00002.arrow": {
+                    "bytes": 148616,
+                    "mtime_ns": 1796125980457221200,
+                    "rows": 4096
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-e138cf0e41c57fe7_00001_of_00002.arrow": {
+                    "bytes": 148616,
+                    "mtime_ns": 1796125980458222500,
+                    "rows": 4096
+                  }
+                },
+                "document_minhash_deduplicator": {
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-8ede76ec751b89b8_00000_of_00004.arrow": {
+                    "bytes": 985552,
+                    "mtime_ns": 1796125990719663100,
+                    "rows": 1792
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-8ede76ec751b89b8_00001_of_00004.arrow": {
+                    "bytes": 985552,
+                    "mtime_ns": 1796125990717655200,
+                    "rows": 1792
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-8ede76ec751b89b8_00002_of_00004.arrow": {
+                    "bytes": 985552,
+                    "mtime_ns": 1796125990714148900,
+                    "rows": 1792
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-8ede76ec751b89b8_00003_of_00004.arrow": {
+                    "bytes": 985552,
+                    "mtime_ns": 1796125990787046300,
+                    "rows": 1792
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-d866e20d23393fd7_00000_of_00002.arrow": {
+                    "bytes": 1970704,
+                    "mtime_ns": 1796125982934792900,
+                    "rows": 3584
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-d866e20d23393fd7_00001_of_00002.arrow": {
+                    "bytes": 1970704,
+                    "mtime_ns": 1796125983013169300,
+                    "rows": 3584
+                  }
+                }
+              }
+            },
+            "cache_reused": {
+              "document_deduplicator": true,
+              "document_minhash_deduplicator": false
+            }
+          },
+          {
+            "cold": {
+              "seconds": 8.974987599998713,
+              "rows_per_second": 1369.1383818738382,
+              "peak_process_tree_rss_mib": 919.1640625,
+              "missed_rss_samples": 0,
+              "processing_and_trace_seconds": 4.363,
+              "dataset_export_seconds": 0.113,
+              "document_deduplicator_seconds": 1.84,
+              "document_deduplicator_retained": 7168,
+              "document_minhash_deduplicator_seconds": 2.516,
+              "document_minhash_deduplicator_retained": 6555,
+              "retained": {
+                "sha256": "3505a17cd2c6aaf788fd815373716df6b50ccc264cb352837c3f9bb072593b02",
+                "lines": 6555,
+                "bytes": 16294197
+              },
+              "trace": {
+                "document_deduplicator": {
+                  "sha256": "6a7015710590321d6bf54d392a92624c7460e7f72b35333154605a39f9d2348b",
+                  "lines": 319,
+                  "bytes": 1608062
+                },
+                "document_minhash_deduplicator": {
+                  "sha256": "e76f6a87a81af6c5af1d95b6c753eab5ad192aa863855a40dfe6c8a4a7ba24b5",
+                  "lines": 319,
+                  "bytes": 1737314
+                }
+              },
+              "signature_cache": {
+                "document_deduplicator": {
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-6528bb38fa5caca2_00000_of_00002.arrow": {
+                    "bytes": 148616,
+                    "mtime_ns": 1796126026123726800,
+                    "rows": 4096
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-6528bb38fa5caca2_00001_of_00002.arrow": {
+                    "bytes": 148616,
+                    "mtime_ns": 1796126026123726800,
+                    "rows": 4096
+                  }
+                },
+                "document_minhash_deduplicator": {
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-df8232daa6572634_00000_of_00002.arrow": {
+                    "bytes": 1970704,
+                    "mtime_ns": 1796126028573218600,
+                    "rows": 3584
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-df8232daa6572634_00001_of_00002.arrow": {
+                    "bytes": 1970704,
+                    "mtime_ns": 1796126028653700900,
+                    "rows": 3584
+                  }
+                }
+              }
+            },
+            "reseeded": {
+              "seconds": 7.059948799898848,
+              "rows_per_second": 1740.5225375254927,
+              "peak_process_tree_rss_mib": 1245.5625,
+              "missed_rss_samples": 0,
+              "processing_and_trace_seconds": 2.581,
+              "dataset_export_seconds": 0.121,
+              "document_deduplicator_seconds": 0.071,
+              "document_deduplicator_retained": 7168,
+              "document_minhash_deduplicator_seconds": 2.499,
+              "document_minhash_deduplicator_retained": 6555,
+              "retained": {
+                "sha256": "95299808e1573b437a295ab1c29e9b6d5cd723ad682fd4bd0253d266df1e0346",
+                "lines": 6555,
+                "bytes": 16293937
+              },
+              "trace": {
+                "document_deduplicator": {
+                  "sha256": "87ca3df6cbda2d4b919d984aed1b671390c387c6766d9d8fd90aaf2d4e64ae0d",
+                  "lines": 319,
+                  "bytes": 1603284
+                },
+                "document_minhash_deduplicator": {
+                  "sha256": "c7338887d81f7d5746cd32e2ea5528b4aefaa318e47e169154059415542799ba",
+                  "lines": 319,
+                  "bytes": 1741156
+                }
+              },
+              "signature_cache": {
+                "document_deduplicator": {
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-6528bb38fa5caca2_00000_of_00002.arrow": {
+                    "bytes": 148616,
+                    "mtime_ns": 1796126026123726800,
+                    "rows": 4096
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-6528bb38fa5caca2_00001_of_00002.arrow": {
+                    "bytes": 148616,
+                    "mtime_ns": 1796126026123726800,
+                    "rows": 4096
+                  }
+                },
+                "document_minhash_deduplicator": {
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-5f662ee76e4ed27d_00000_of_00004.arrow": {
+                    "bytes": 985552,
+                    "mtime_ns": 1796126035538169600,
+                    "rows": 1792
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-5f662ee76e4ed27d_00001_of_00004.arrow": {
+                    "bytes": 985552,
+                    "mtime_ns": 1796126035530256000,
+                    "rows": 1792
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-5f662ee76e4ed27d_00002_of_00004.arrow": {
+                    "bytes": 985552,
+                    "mtime_ns": 1796126035585345200,
+                    "rows": 1792
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-5f662ee76e4ed27d_00003_of_00004.arrow": {
+                    "bytes": 985552,
+                    "mtime_ns": 1796126035650942000,
+                    "rows": 1792
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-df8232daa6572634_00000_of_00002.arrow": {
+                    "bytes": 1970704,
+                    "mtime_ns": 1796126028573218600,
+                    "rows": 3584
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-df8232daa6572634_00001_of_00002.arrow": {
+                    "bytes": 1970704,
+                    "mtime_ns": 1796126028653700900,
+                    "rows": 3584
+                  }
+                }
+              }
+            },
+            "cache_reused": {
+              "document_deduplicator": true,
+              "document_minhash_deduplicator": false
+            }
+          },
+          {
+            "cold": {
+              "seconds": 8.479000499937683,
+              "rows_per_second": 1449.2274177941506,
+              "peak_process_tree_rss_mib": 918.765625,
+              "missed_rss_samples": 0,
+              "processing_and_trace_seconds": 4.433,
+              "dataset_export_seconds": 0.118,
+              "document_deduplicator_seconds": 1.845,
+              "document_deduplicator_retained": 7168,
+              "document_minhash_deduplicator_seconds": 2.58,
+              "document_minhash_deduplicator_retained": 6555,
+              "retained": {
+                "sha256": "3505a17cd2c6aaf788fd815373716df6b50ccc264cb352837c3f9bb072593b02",
+                "lines": 6555,
+                "bytes": 16294197
+              },
+              "trace": {
+                "document_deduplicator": {
+                  "sha256": "6a7015710590321d6bf54d392a92624c7460e7f72b35333154605a39f9d2348b",
+                  "lines": 319,
+                  "bytes": 1608062
+                },
+                "document_minhash_deduplicator": {
+                  "sha256": "e76f6a87a81af6c5af1d95b6c753eab5ad192aa863855a40dfe6c8a4a7ba24b5",
+                  "lines": 319,
+                  "bytes": 1737314
+                }
+              },
+              "signature_cache": {
+                "document_deduplicator": {
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-9fd4c0cc3102c4dd_00000_of_00002.arrow": {
+                    "bytes": 148616,
+                    "mtime_ns": 1796126041595442200,
+                    "rows": 4096
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-9fd4c0cc3102c4dd_00001_of_00002.arrow": {
+                    "bytes": 148616,
+                    "mtime_ns": 1796126041558115300,
+                    "rows": 4096
+                  }
+                },
+                "document_minhash_deduplicator": {
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-4f17dbe5e6092f8d_00000_of_00002.arrow": {
+                    "bytes": 1970704,
+                    "mtime_ns": 1796126044079999600,
+                    "rows": 3584
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-4f17dbe5e6092f8d_00001_of_00002.arrow": {
+                    "bytes": 1970704,
+                    "mtime_ns": 1796126044172433200,
+                    "rows": 3584
+                  }
+                }
+              }
+            },
+            "reseeded": {
+              "seconds": 6.557306100148708,
+              "rows_per_second": 1873.940275522799,
+              "peak_process_tree_rss_mib": 1246.97265625,
+              "missed_rss_samples": 0,
+              "processing_and_trace_seconds": 2.532,
+              "dataset_export_seconds": 0.112,
+              "document_deduplicator_seconds": 0.067,
+              "document_deduplicator_retained": 7168,
+              "document_minhash_deduplicator_seconds": 2.456,
+              "document_minhash_deduplicator_retained": 6555,
+              "retained": {
+                "sha256": "95299808e1573b437a295ab1c29e9b6d5cd723ad682fd4bd0253d266df1e0346",
+                "lines": 6555,
+                "bytes": 16293937
+              },
+              "trace": {
+                "document_deduplicator": {
+                  "sha256": "87ca3df6cbda2d4b919d984aed1b671390c387c6766d9d8fd90aaf2d4e64ae0d",
+                  "lines": 319,
+                  "bytes": 1603284
+                },
+                "document_minhash_deduplicator": {
+                  "sha256": "c7338887d81f7d5746cd32e2ea5528b4aefaa318e47e169154059415542799ba",
+                  "lines": 319,
+                  "bytes": 1741156
+                }
+              },
+              "signature_cache": {
+                "document_deduplicator": {
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-9fd4c0cc3102c4dd_00000_of_00002.arrow": {
+                    "bytes": 148616,
+                    "mtime_ns": 1796126041595442200,
+                    "rows": 4096
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-9fd4c0cc3102c4dd_00001_of_00002.arrow": {
+                    "bytes": 148616,
+                    "mtime_ns": 1796126041558115300,
+                    "rows": 4096
+                  }
+                },
+                "document_minhash_deduplicator": {
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-4f17dbe5e6092f8d_00000_of_00002.arrow": {
+                    "bytes": 1970704,
+                    "mtime_ns": 1796126044079999600,
+                    "rows": 3584
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-4f17dbe5e6092f8d_00001_of_00002.arrow": {
+                    "bytes": 1970704,
+                    "mtime_ns": 1796126044172433200,
+                    "rows": 3584
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-98fdd77a9f338179_00000_of_00004.arrow": {
+                    "bytes": 985552,
+                    "mtime_ns": 1796126050623655100,
+                    "rows": 1792
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-98fdd77a9f338179_00001_of_00004.arrow": {
+                    "bytes": 985552,
+                    "mtime_ns": 1796126050630161900,
+                    "rows": 1792
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-98fdd77a9f338179_00002_of_00004.arrow": {
+                    "bytes": 985552,
+                    "mtime_ns": 1796126050676998500,
+                    "rows": 1792
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-98fdd77a9f338179_00003_of_00004.arrow": {
+                    "bytes": 985552,
+                    "mtime_ns": 1796126050745272900,
+                    "rows": 1792
+                  }
+                }
+              }
+            },
+            "cache_reused": {
+              "document_deduplicator": true,
+              "document_minhash_deduplicator": false
+            }
+          }
+        ],
+        "after": [
+          {
+            "cold": {
+              "seconds": 8.985164100071415,
+              "rows_per_second": 1367.5877104907113,
+              "peak_process_tree_rss_mib": 919.7109375,
+              "missed_rss_samples": 0,
+              "processing_and_trace_seconds": 4.471,
+              "dataset_export_seconds": 0.119,
+              "document_deduplicator_seconds": 1.832,
+              "document_deduplicator_retained": 7168,
+              "document_minhash_deduplicator_seconds": 2.63,
+              "document_minhash_deduplicator_retained": 6555,
+              "retained": {
+                "sha256": "3505a17cd2c6aaf788fd815373716df6b50ccc264cb352837c3f9bb072593b02",
+                "lines": 6555,
+                "bytes": 16294197
+              },
+              "trace": {
+                "document_deduplicator": {
+                  "sha256": "6a7015710590321d6bf54d392a92624c7460e7f72b35333154605a39f9d2348b",
+                  "lines": 319,
+                  "bytes": 1608062
+                },
+                "document_minhash_deduplicator": {
+                  "sha256": "e76f6a87a81af6c5af1d95b6c753eab5ad192aa863855a40dfe6c8a4a7ba24b5",
+                  "lines": 319,
+                  "bytes": 1737314
+                }
+              },
+              "signature_cache": {
+                "document_deduplicator": {
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-defacd9922444ede_00000_of_00002.arrow": {
+                    "bytes": 148616,
+                    "mtime_ns": 1796125997179532800,
+                    "rows": 4096
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-defacd9922444ede_00001_of_00002.arrow": {
+                    "bytes": 148616,
+                    "mtime_ns": 1796125997178531900,
+                    "rows": 4096
+                  }
+                },
+                "document_minhash_deduplicator": {
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-663746b7221f4dc2_00000_of_00002.arrow": {
+                    "bytes": 1970704,
+                    "mtime_ns": 1796125999717738800,
+                    "rows": 3584
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-663746b7221f4dc2_00001_of_00002.arrow": {
+                    "bytes": 1970704,
+                    "mtime_ns": 1796125999804810200,
+                    "rows": 3584
+                  }
+                }
+              }
+            },
+            "reseeded": {
+              "seconds": 6.290433200076222,
+              "rows_per_second": 1953.4425705134431,
+              "peak_process_tree_rss_mib": 411.66796875,
+              "missed_rss_samples": 0,
+              "processing_and_trace_seconds": 0.208,
+              "dataset_export_seconds": 0.117,
+              "document_deduplicator_seconds": 0.068,
+              "document_deduplicator_retained": 7168,
+              "document_minhash_deduplicator_seconds": 0.13,
+              "document_minhash_deduplicator_retained": 6555,
+              "retained": {
+                "sha256": "95299808e1573b437a295ab1c29e9b6d5cd723ad682fd4bd0253d266df1e0346",
+                "lines": 6555,
+                "bytes": 16293937
+              },
+              "trace": {
+                "document_deduplicator": {
+                  "sha256": "87ca3df6cbda2d4b919d984aed1b671390c387c6766d9d8fd90aaf2d4e64ae0d",
+                  "lines": 319,
+                  "bytes": 1603284
+                },
+                "document_minhash_deduplicator": {
+                  "sha256": "c7338887d81f7d5746cd32e2ea5528b4aefaa318e47e169154059415542799ba",
+                  "lines": 319,
+                  "bytes": 1741156
+                }
+              },
+              "signature_cache": {
+                "document_deduplicator": {
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-defacd9922444ede_00000_of_00002.arrow": {
+                    "bytes": 148616,
+                    "mtime_ns": 1796125997179532800,
+                    "rows": 4096
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-defacd9922444ede_00001_of_00002.arrow": {
+                    "bytes": 148616,
+                    "mtime_ns": 1796125997178531900,
+                    "rows": 4096
+                  }
+                },
+                "document_minhash_deduplicator": {
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-663746b7221f4dc2_00000_of_00002.arrow": {
+                    "bytes": 1970704,
+                    "mtime_ns": 1796125999717738800,
+                    "rows": 3584
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-663746b7221f4dc2_00001_of_00002.arrow": {
+                    "bytes": 1970704,
+                    "mtime_ns": 1796125999804810200,
+                    "rows": 3584
+                  }
+                }
+              }
+            },
+            "cache_reused": {
+              "document_deduplicator": true,
+              "document_minhash_deduplicator": true
+            }
+          },
+          {
+            "cold": {
+              "seconds": 8.409839699976146,
+              "rows_per_second": 1461.1455673804167,
+              "peak_process_tree_rss_mib": 918.4609375,
+              "missed_rss_samples": 0,
+              "processing_and_trace_seconds": 4.354,
+              "dataset_export_seconds": 0.114,
+              "document_deduplicator_seconds": 1.832,
+              "document_deduplicator_retained": 7168,
+              "document_minhash_deduplicator_seconds": 2.511,
+              "document_minhash_deduplicator_retained": 6555,
+              "retained": {
+                "sha256": "3505a17cd2c6aaf788fd815373716df6b50ccc264cb352837c3f9bb072593b02",
+                "lines": 6555,
+                "bytes": 16294197
+              },
+              "trace": {
+                "document_deduplicator": {
+                  "sha256": "6a7015710590321d6bf54d392a92624c7460e7f72b35333154605a39f9d2348b",
+                  "lines": 319,
+                  "bytes": 1608062
+                },
+                "document_minhash_deduplicator": {
+                  "sha256": "e76f6a87a81af6c5af1d95b6c753eab5ad192aa863855a40dfe6c8a4a7ba24b5",
+                  "lines": 319,
+                  "bytes": 1737314
+                }
+              },
+              "signature_cache": {
+                "document_deduplicator": {
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-c081b6d18373eb7a_00000_of_00002.arrow": {
+                    "bytes": 148616,
+                    "mtime_ns": 1796126012048522100,
+                    "rows": 4096
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-c081b6d18373eb7a_00001_of_00002.arrow": {
+                    "bytes": 148616,
+                    "mtime_ns": 1796126012049522300,
+                    "rows": 4096
+                  }
+                },
+                "document_minhash_deduplicator": {
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-51a0aa8857e2e64a_00000_of_00002.arrow": {
+                    "bytes": 1970704,
+                    "mtime_ns": 1796126014509690600,
+                    "rows": 3584
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-51a0aa8857e2e64a_00001_of_00002.arrow": {
+                    "bytes": 1970704,
+                    "mtime_ns": 1796126014597874500,
+                    "rows": 3584
+                  }
+                }
+              }
+            },
+            "reseeded": {
+              "seconds": 5.012305499985814,
+              "rows_per_second": 2451.56644981731,
+              "peak_process_tree_rss_mib": 414.32421875,
+              "missed_rss_samples": 0,
+              "processing_and_trace_seconds": 0.199,
+              "dataset_export_seconds": 0.114,
+              "document_deduplicator_seconds": 0.067,
+              "document_deduplicator_retained": 7168,
+              "document_minhash_deduplicator_seconds": 0.124,
+              "document_minhash_deduplicator_retained": 6555,
+              "retained": {
+                "sha256": "95299808e1573b437a295ab1c29e9b6d5cd723ad682fd4bd0253d266df1e0346",
+                "lines": 6555,
+                "bytes": 16293937
+              },
+              "trace": {
+                "document_deduplicator": {
+                  "sha256": "87ca3df6cbda2d4b919d984aed1b671390c387c6766d9d8fd90aaf2d4e64ae0d",
+                  "lines": 319,
+                  "bytes": 1603284
+                },
+                "document_minhash_deduplicator": {
+                  "sha256": "c7338887d81f7d5746cd32e2ea5528b4aefaa318e47e169154059415542799ba",
+                  "lines": 319,
+                  "bytes": 1741156
+                }
+              },
+              "signature_cache": {
+                "document_deduplicator": {
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-c081b6d18373eb7a_00000_of_00002.arrow": {
+                    "bytes": 148616,
+                    "mtime_ns": 1796126012048522100,
+                    "rows": 4096
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-c081b6d18373eb7a_00001_of_00002.arrow": {
+                    "bytes": 148616,
+                    "mtime_ns": 1796126012049522300,
+                    "rows": 4096
+                  }
+                },
+                "document_minhash_deduplicator": {
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-51a0aa8857e2e64a_00000_of_00002.arrow": {
+                    "bytes": 1970704,
+                    "mtime_ns": 1796126014509690600,
+                    "rows": 3584
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-51a0aa8857e2e64a_00001_of_00002.arrow": {
+                    "bytes": 1970704,
+                    "mtime_ns": 1796126014597874500,
+                    "rows": 3584
+                  }
+                }
+              }
+            },
+            "cache_reused": {
+              "document_deduplicator": true,
+              "document_minhash_deduplicator": true
+            }
+          },
+          {
+            "cold": {
+              "seconds": 8.535609799902886,
+              "rows_per_second": 1439.6159487210634,
+              "peak_process_tree_rss_mib": 916.46484375,
+              "missed_rss_samples": 0,
+              "processing_and_trace_seconds": 4.429,
+              "dataset_export_seconds": 0.114,
+              "document_deduplicator_seconds": 1.833,
+              "document_deduplicator_retained": 7168,
+              "document_minhash_deduplicator_seconds": 2.588,
+              "document_minhash_deduplicator_retained": 6555,
+              "retained": {
+                "sha256": "3505a17cd2c6aaf788fd815373716df6b50ccc264cb352837c3f9bb072593b02",
+                "lines": 6555,
+                "bytes": 16294197
+              },
+              "trace": {
+                "document_deduplicator": {
+                  "sha256": "6a7015710590321d6bf54d392a92624c7460e7f72b35333154605a39f9d2348b",
+                  "lines": 319,
+                  "bytes": 1608062
+                },
+                "document_minhash_deduplicator": {
+                  "sha256": "e76f6a87a81af6c5af1d95b6c753eab5ad192aa863855a40dfe6c8a4a7ba24b5",
+                  "lines": 319,
+                  "bytes": 1737314
+                }
+              },
+              "signature_cache": {
+                "document_deduplicator": {
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-75d81a77848feff1_00000_of_00002.arrow": {
+                    "bytes": 148616,
+                    "mtime_ns": 1796126056715289800,
+                    "rows": 4096
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-75d81a77848feff1_00001_of_00002.arrow": {
+                    "bytes": 148616,
+                    "mtime_ns": 1796126056715289800,
+                    "rows": 4096
+                  }
+                },
+                "document_minhash_deduplicator": {
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-fd1bd2d35c29c860_00000_of_00002.arrow": {
+                    "bytes": 1970704,
+                    "mtime_ns": 1796126059245829200,
+                    "rows": 3584
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-fd1bd2d35c29c860_00001_of_00002.arrow": {
+                    "bytes": 1970704,
+                    "mtime_ns": 1796126059327188000,
+                    "rows": 3584
+                  }
+                }
+              }
+            },
+            "reseeded": {
+              "seconds": 4.176513499813154,
+              "rows_per_second": 2942.1669535007445,
+              "peak_process_tree_rss_mib": 410.91796875,
+              "missed_rss_samples": 0,
+              "processing_and_trace_seconds": 0.202,
+              "dataset_export_seconds": 0.113,
+              "document_deduplicator_seconds": 0.065,
+              "document_deduplicator_retained": 7168,
+              "document_minhash_deduplicator_seconds": 0.13,
+              "document_minhash_deduplicator_retained": 6555,
+              "retained": {
+                "sha256": "95299808e1573b437a295ab1c29e9b6d5cd723ad682fd4bd0253d266df1e0346",
+                "lines": 6555,
+                "bytes": 16293937
+              },
+              "trace": {
+                "document_deduplicator": {
+                  "sha256": "87ca3df6cbda2d4b919d984aed1b671390c387c6766d9d8fd90aaf2d4e64ae0d",
+                  "lines": 319,
+                  "bytes": 1603284
+                },
+                "document_minhash_deduplicator": {
+                  "sha256": "c7338887d81f7d5746cd32e2ea5528b4aefaa318e47e169154059415542799ba",
+                  "lines": 319,
+                  "bytes": 1741156
+                }
+              },
+              "signature_cache": {
+                "document_deduplicator": {
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-75d81a77848feff1_00000_of_00002.arrow": {
+                    "bytes": 148616,
+                    "mtime_ns": 1796126056715289800,
+                    "rows": 4096
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-75d81a77848feff1_00001_of_00002.arrow": {
+                    "bytes": 148616,
+                    "mtime_ns": 1796126056715289800,
+                    "rows": 4096
+                  }
+                },
+                "document_minhash_deduplicator": {
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-fd1bd2d35c29c860_00000_of_00002.arrow": {
+                    "bytes": 1970704,
+                    "mtime_ns": 1796126059245829200,
+                    "rows": 3584
+                  },
+                  "parquet/default-8ccef2e977459418/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-fd1bd2d35c29c860_00001_of_00002.arrow": {
+                    "bytes": 1970704,
+                    "mtime_ns": 1796126059327188000,
+                    "rows": 3584
+                  }
+                }
+              }
+            },
+            "cache_reused": {
+              "document_deduplicator": true,
+              "document_minhash_deduplicator": true
+            }
+          }
+        ]
+      },
+      "medians": {
+        "before": {
+          "cold": {
+            "seconds": 8.479000499937683,
+            "rows_per_second": 1449.2274177941506,
+            "document_deduplicator_seconds": 1.845,
+            "document_minhash_deduplicator_seconds": 2.538,
+            "peak_process_tree_rss_mib": 919.1640625
+          },
+          "reseeded": {
+            "seconds": 7.059948799898848,
+            "rows_per_second": 1740.5225375254927,
+            "document_deduplicator_seconds": 0.067,
+            "document_minhash_deduplicator_seconds": 2.456,
+            "peak_process_tree_rss_mib": 1246.6875
+          }
+        },
+        "after": {
+          "cold": {
+            "seconds": 8.535609799902886,
+            "rows_per_second": 1439.6159487210634,
+            "document_deduplicator_seconds": 1.832,
+            "document_minhash_deduplicator_seconds": 2.588,
+            "peak_process_tree_rss_mib": 918.4609375
+          },
+          "reseeded": {
+            "seconds": 5.012305499985814,
+            "rows_per_second": 2451.56644981731,
+            "document_deduplicator_seconds": 0.067,
+            "document_minhash_deduplicator_seconds": 0.13,
+            "peak_process_tree_rss_mib": 411.66796875
+          }
+        }
+      }
+    }
+  }
+}
