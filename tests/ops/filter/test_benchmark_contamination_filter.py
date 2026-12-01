@@ -995,9 +995,7 @@ class BenchmarkContaminationFilterTest(DataJuicerTestCaseBase):
             self.assertEqual(batched.run(Dataset.from_list(records), reduce=False).to_list(), expected_scores)
 
         indexed = Dataset.from_list(records).select([7, 4, 6, 3, 5, 7])
-        self.assertEqual(
-            batched.run(indexed, reduce=False).to_list(), scalar.run(indexed, reduce=False).to_list()
-        )
+        self.assertEqual(batched.run(indexed, reduce=False).to_list(), scalar.run(indexed, reduce=False).to_list())
         all_invalid = Dataset.from_list(records[:3])
         self.assertEqual(len(batched.run(all_invalid, reduce=False)), 0)
 
@@ -1016,9 +1014,7 @@ class BenchmarkContaminationFilterTest(DataJuicerTestCaseBase):
             scored.data["payload"].chunk(0).buffers()[-1].address,
             rows.data["payload"].chunk(0).buffers()[-1].address,
         )
-        self.assertEqual(
-            [row["contamination_ratio"] for row in scored[Fields.stats]], [1.0, 0.0]
-        )
+        self.assertEqual([row["contamination_ratio"] for row in scored[Fields.stats]], [1.0, 0.0])
 
         mixed = Dataset.from_dict(
             {"text": [BENCH_EN, "invalid", UNRELATED_EN], "payload": [b"left", b"skip", b"right"]}
