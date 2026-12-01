@@ -658,6 +658,7 @@ class OP(metaclass=OPMetaClass):
             isinstance(self, Filter)
             and self._name not in NON_STATS_FILTERS.modules
             and Fields.stats not in dataset.features
+            and not self._creates_stats_column()
         ):
             dataset = self._add_stats_column(dataset)
         if self.index_key is not None and self.index_key not in dataset.features:
@@ -924,6 +925,10 @@ class Filter(OP):
             res_bool = not res_bool
         return res_bool
 
+    def _creates_stats_column(self):
+        """Whether compute_stats can create the stats column in its own map."""
+        return False
+
     def compute_stats_batched(self, samples, *args, **kwargs):
         keys = samples.keys()
         num_samples = len(samples[Fields.stats])
@@ -973,15 +978,18 @@ class Filter(OP):
             if tracer is not None:
                 self.process = original_process
 
-    def run(self, dataset, *, exporter=None, tracer=None, reduce=True):
-        dataset = super(Filter, self).run(dataset)
-        new_dataset = dataset.map(
+    def _map_stats(self, dataset):
+        return dataset.map(
             self.compute_stats,
             num_proc=self.runtime_np(),
             with_rank=self.use_cuda(),
             batch_size=self.batch_size,
             desc=self._name + "_compute_stats",
         )
+
+    def run(self, dataset, *, exporter=None, tracer=None, reduce=True):
+        dataset = super(Filter, self).run(dataset)
+        new_dataset = self._map_stats(dataset)
         if exporter and self.stats_export_path is not None:
             stats_dataset = new_dataset
             if self.stats_export_columns is not None:
