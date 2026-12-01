@@ -1906,3 +1906,45 @@ Use `--ray-nodes 1` to replay the same fixture on one Ray node. The healthy comp
 `benchmark_ray_cpp_minhash_isolation.py --standalone-only --pairs 3 --attachment-bytes 4096`
 from this benchmark checkout, with the baseline and candidate passed as `--before` and `--after`.
 [Inputs and complete-record checksums, retry UID traces, and per-run timings](results-native-minhash-retry-upstream.json)
+
+### Replay current native MinHash changes together
+
+The replay runs a native deduplication stage, normalizes the retained texts, and starts a second
+deduplication stage. It replays the same 1,024-row hash task after band submission and reorders
+the second checkpoint before UID filtering. The first stage is exported after the second stage
+finishes to exercise run isolation. All three arms read the same synthetic 32,768-row input
+and retained the expected 16,384 complete first-stage records.
+
+| Checkout | Reused the retried UIDs | Second-stage output rows | Missing expected records | Extra duplicate rows |
+| --- | --- | ---: | ---: | ---: |
+| Upstream | No | 7,680 | 2,372 | 1,860 |
+| #1325 | Yes | 8,192 | 1,984 | 1,984 |
+| #1325 + #1304 + #1305 | Yes | 8,192 | 0 | 0 |
+
+The upstream checkout is `be927387`. The UID-only checkout is `7dd8c3a2`, and the integration
+branch is `0fbbc72c`. The integration includes the run-scoped ordered filter and complete
+normalized shingles from #1304 and #1305. Seven focused tests passed on the integration branch.
+The 8,192 output records matched the expected complete records.
+
+On an independent healthy recipe of 131,072 synthetic rows with 1 KiB attachments, all six
+paired runs exported the same 32,768 complete expected records. Median full-session time was
+16.422 s before and 17.062 s with the integration (-3.8% input
+rows per second). The measured session includes Ray startup, checkpoint work, export, and exit.
+
+Run the fault replay from the integration checkout with the native extensions built.
+
+```bash
+python ../benchmarks-checkout/benchmarks/document_minhash/replay_native_minhash_integrated.py \
+  ./stack-replay --expect integrated --documents 8192
+```
+
+Use `--expect legacy` and `--expect uid_only` from the two control checkouts.
+Run the healthy comparison from the benchmark checkout.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_cpp_minhash_isolation.py \
+  --before ../upstream --after ../pending-stack --output ./wide-stack \
+  --documents 32768 --pairs 3 --attachment-bytes 1024 --standalone-only
+```
+
+[Input fingerprints, export checksums, and complete per-run measurements](results-native-minhash-pending-stack.json)

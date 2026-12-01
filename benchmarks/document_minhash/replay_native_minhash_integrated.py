@@ -46,11 +46,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--expect", choices=("legacy", "uid_only", "integrated"), required=True)
+    parser.add_argument("--documents", type=int, default=2048)
     args = parser.parse_args()
     work = args.output.resolve()
     work.mkdir(parents=True)
     source_path = work / "input.parquet"
-    table, first_oracle, expected = fixture(source_path, 2048)
+    if args.documents < 512:
+        parser.error("--documents must provide at least 1,024 second-stage inputs")
+    table, first_oracle, expected = fixture(source_path, args.documents)
     target_texts = [row["text"] for row in expected for _ in range(2)][:1024]
     target = text_digest(target_texts)
     second_oracle = sorted(document_lines(expected))

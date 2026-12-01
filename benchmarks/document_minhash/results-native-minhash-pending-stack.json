@@ -1,0 +1,214 @@
+{
+  "revisions": {
+    "legacy": "be927387b2455e003ee7d5078485e34de81fbc0c",
+    "uid_only": "7dd8c3a24663da4e14a22569b1040473c8a2385b",
+    "integrated": "0fbbc72c2b24fdbdc45af2dea6de897a9235ef89"
+  },
+  "environment": {
+    "os": "Windows 11",
+    "processor": "Intel Core i9-14900HX",
+    "python": "3.12.14",
+    "ray": "2.52.0",
+    "pyarrow": "26.0.1",
+    "ray_nodes": 1,
+    "ray_cpus": 8
+  },
+  "focused_tests_passed": {
+    "uid_only": 4,
+    "integrated": 7
+  },
+  "fault_replay": {
+    "legacy": {
+      "input_rows": 32768,
+      "input_sha256": "a4febf52b21fd0d4961a5b59b517f867e1951410de3702b770b0e997f770611b",
+      "second_stage_input_rows": 16384,
+      "retry_text_batch_sha256": "702741b40fffddc965c0bf1312eb72df7ad35b7ae54acfc9592339035b73e0ab",
+      "retried_batch_rows": [
+        1024,
+        1024
+      ],
+      "retry_reused_all_uids": false,
+      "checkpoint_files_cleaned": true,
+      "stage_one_materialized_after_stage_two": {
+        "exported_rows": 16384,
+        "matches_oracle": true,
+        "missing_full_records": 0,
+        "extra_duplicate_rows": 0,
+        "retained_multiset_sha256": "ffeb5d4f25fbd03de618aca63bcabcd6c24d74ab086c56b56f5606600c566c36",
+        "expected_multiset_sha256": "ffeb5d4f25fbd03de618aca63bcabcd6c24d74ab086c56b56f5606600c566c36"
+      },
+      "stage_two_after_retry_and_permutation": {
+        "exported_rows": 7680,
+        "matches_oracle": false,
+        "missing_full_records": 2372,
+        "extra_duplicate_rows": 1860,
+        "retained_multiset_sha256": "59594c7492c7044a473d937b395e5c4a34079e8435ba5edd3840bda75d2192c0",
+        "expected_multiset_sha256": "9ba7f0c11636d6c098fd9173d90ca8ed207359f0e82c848764bf57916872dd2e"
+      }
+    },
+    "uid_only": {
+      "input_rows": 32768,
+      "input_sha256": "a4febf52b21fd0d4961a5b59b517f867e1951410de3702b770b0e997f770611b",
+      "second_stage_input_rows": 16384,
+      "retry_text_batch_sha256": "702741b40fffddc965c0bf1312eb72df7ad35b7ae54acfc9592339035b73e0ab",
+      "retried_batch_rows": [
+        1024,
+        1024
+      ],
+      "retry_reused_all_uids": true,
+      "checkpoint_files_cleaned": true,
+      "stage_one_materialized_after_stage_two": {
+        "exported_rows": 16384,
+        "matches_oracle": true,
+        "missing_full_records": 0,
+        "extra_duplicate_rows": 0,
+        "retained_multiset_sha256": "ffeb5d4f25fbd03de618aca63bcabcd6c24d74ab086c56b56f5606600c566c36",
+        "expected_multiset_sha256": "ffeb5d4f25fbd03de618aca63bcabcd6c24d74ab086c56b56f5606600c566c36"
+      },
+      "stage_two_after_retry_and_permutation": {
+        "exported_rows": 8192,
+        "matches_oracle": false,
+        "missing_full_records": 1984,
+        "extra_duplicate_rows": 1984,
+        "retained_multiset_sha256": "4b5bd822f7a113b6138b9d840404128ac782956c40137fbbe8b1197224b82347",
+        "expected_multiset_sha256": "9ba7f0c11636d6c098fd9173d90ca8ed207359f0e82c848764bf57916872dd2e"
+      }
+    },
+    "integrated": {
+      "input_rows": 32768,
+      "input_sha256": "a4febf52b21fd0d4961a5b59b517f867e1951410de3702b770b0e997f770611b",
+      "second_stage_input_rows": 16384,
+      "retry_text_batch_sha256": "702741b40fffddc965c0bf1312eb72df7ad35b7ae54acfc9592339035b73e0ab",
+      "retried_batch_rows": [
+        1024,
+        1024
+      ],
+      "retry_reused_all_uids": true,
+      "checkpoint_files_cleaned": true,
+      "stage_one_materialized_after_stage_two": {
+        "exported_rows": 16384,
+        "matches_oracle": true,
+        "missing_full_records": 0,
+        "extra_duplicate_rows": 0,
+        "retained_multiset_sha256": "ffeb5d4f25fbd03de618aca63bcabcd6c24d74ab086c56b56f5606600c566c36",
+        "expected_multiset_sha256": "ffeb5d4f25fbd03de618aca63bcabcd6c24d74ab086c56b56f5606600c566c36"
+      },
+      "stage_two_after_retry_and_permutation": {
+        "exported_rows": 8192,
+        "matches_oracle": true,
+        "missing_full_records": 0,
+        "extra_duplicate_rows": 0,
+        "retained_multiset_sha256": "9ba7f0c11636d6c098fd9173d90ca8ed207359f0e82c848764bf57916872dd2e",
+        "expected_multiset_sha256": "9ba7f0c11636d6c098fd9173d90ca8ed207359f0e82c848764bf57916872dd2e"
+      }
+    }
+  },
+  "healthy_replay": {
+    "cpus": 8,
+    "attachment_bytes": 1024,
+    "shuffle_checkpoint_rows": false,
+    "input_rows": 131072,
+    "copies_per_group": 4,
+    "extra_copies_of_first_group": 0,
+    "bands": 8,
+    "input_sha256": "744f74c7fc800c485e2619ec4aafd311e277c9b6b450058fe77ece441e99cdd5",
+    "expected_rows": 32768,
+    "expected_multiset_sha256": "c0c55b3a12cd2bb461bb294335d55c42824c34b1fdd6c7d6b5c004bc5cd31a9e",
+    "revisions": {
+      "before": "be927387b2455e003ee7d5078485e34de81fbc0c",
+      "after": "0fbbc72c2b24fdbdc45af2dea6de897a9235ef89"
+    },
+    "standalone": {
+      "before": [
+        {
+          "status": "ok",
+          "seconds": 16.422077800147235,
+          "minhash_stage_seconds": [
+            4.447942495346069
+          ],
+          "retained_rows": 32768,
+          "retained_multiset_sha256": "c0c55b3a12cd2bb461bb294335d55c42824c34b1fdd6c7d6b5c004bc5cd31a9e",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0
+        },
+        {
+          "status": "ok",
+          "seconds": 16.0582675000187,
+          "minhash_stage_seconds": [
+            4.4195616245269775
+          ],
+          "retained_rows": 32768,
+          "retained_multiset_sha256": "c0c55b3a12cd2bb461bb294335d55c42824c34b1fdd6c7d6b5c004bc5cd31a9e",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0
+        },
+        {
+          "status": "ok",
+          "seconds": 16.949609900126234,
+          "minhash_stage_seconds": [
+            4.896312475204468
+          ],
+          "retained_rows": 32768,
+          "retained_multiset_sha256": "c0c55b3a12cd2bb461bb294335d55c42824c34b1fdd6c7d6b5c004bc5cd31a9e",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0
+        }
+      ],
+      "after": [
+        {
+          "status": "ok",
+          "seconds": 17.062254399992526,
+          "minhash_stage_seconds": [
+            5.189374208450317
+          ],
+          "retained_rows": 32768,
+          "retained_multiset_sha256": "c0c55b3a12cd2bb461bb294335d55c42824c34b1fdd6c7d6b5c004bc5cd31a9e",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0
+        },
+        {
+          "status": "ok",
+          "seconds": 17.346200600033626,
+          "minhash_stage_seconds": [
+            5.522502183914185
+          ],
+          "retained_rows": 32768,
+          "retained_multiset_sha256": "c0c55b3a12cd2bb461bb294335d55c42824c34b1fdd6c7d6b5c004bc5cd31a9e",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0
+        },
+        {
+          "status": "ok",
+          "seconds": 16.729478399967775,
+          "minhash_stage_seconds": [
+            5.1449503898620605
+          ],
+          "retained_rows": 32768,
+          "retained_multiset_sha256": "c0c55b3a12cd2bb461bb294335d55c42824c34b1fdd6c7d6b5c004bc5cd31a9e",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0
+        }
+      ]
+    },
+    "chained": {
+      "before": [],
+      "after": []
+    },
+    "standalone_median_seconds": {
+      "before": 16.422077800147235,
+      "after": 17.062254399992526
+    }
+  }
+}
