@@ -24,6 +24,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("output", type=Path)
     parser.add_argument("--expect", choices=("loss", "preserve"))
+    parser.add_argument("--ray-nodes", type=int, choices=(1, 2), default=1)
     args = parser.parse_args()
     work = args.output.resolve()
     work.mkdir(parents=True)
@@ -54,15 +55,28 @@ def main():
         def failed_attempts(self):
             return self.history[self.failed]
 
-    ray.init(
-        address="local",
-        num_cpus=8,
-        num_gpus=0,
-        object_store_memory=256 << 20,
-        include_dashboard=False,
-        logging_level="ERROR",
-    )
+    cluster = None
     try:
+        if args.ray_nodes == 1:
+            ray.init(
+                address="local",
+                num_cpus=8,
+                num_gpus=0,
+                object_store_memory=256 << 20,
+                include_dashboard=False,
+                logging_level="ERROR",
+            )
+        else:
+            from ray.cluster_utils import Cluster
+
+            cluster = Cluster()
+            for _ in range(args.ray_nodes):
+                cluster.add_node(num_cpus=4, num_gpus=0, object_store_memory=256 << 20, include_dashboard=False)
+            ray.init(address=cluster.address, logging_level="ERROR")
+            cluster.wait_for_nodes()
+        live_nodes = sum(node["Alive"] for node in ray.nodes())
+        assert live_nodes == args.ray_nodes, live_nodes
+
         ray.data.DataContext.get_current().actor_task_retry_on_errors = [InjectedHashFailure]
         attempts = Attempts.remote()
         original = module.MinhashCalculator
@@ -107,7 +121,9 @@ def main():
         oracle = sorted(document_lines(expected.values()))
         lines = sorted(document_lines(rows))
         report = {
-            "input_rows": 16384,
+            "input_rows": len(table),
+            "input_sha256": hashlib.sha256(source_path.read_bytes()).hexdigest(),
+            "live_ray_nodes": live_nodes,
             "expected_rows": len(expected),
             "expected_multiset_sha256": checksum(oracle),
             "retained_rows": len(rows),
@@ -129,6 +145,8 @@ def main():
             assert not report["same_uids_on_retry"] and not report["matches_oracle"]
     finally:
         ray.shutdown()
+        if cluster is not None:
+            cluster.shutdown()
 
 
 if __name__ == "__main__":

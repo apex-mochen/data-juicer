@@ -1,0 +1,245 @@
+{
+  "revisions": {
+    "before": "be927387b2455e003ee7d5078485e34de81fbc0c",
+    "after": "51995bf62206cd6758443f843fc2c337e44624ce"
+  },
+  "environment": {
+    "os": "Windows 11",
+    "cpu": "Intel Core i9-14900HX",
+    "python": "3.12.14",
+    "ray": "2.52.0",
+    "pyarrow": "26.0.1",
+    "ray_cpus": 8
+  },
+  "native_tests_passed": 4,
+  "fault_replays_by_local_ray_node_count": {
+    "1": {
+      "before": {
+        "input_rows": 16384,
+        "expected_rows": 4096,
+        "expected_multiset_sha256": "7f99c80595bdcf07a7479cfe94c994dd8d29ea13b5712a7fb720c04cd3781dc4",
+        "retained_rows": 3840,
+        "retained_multiset_sha256": "8b47265e7d47423590db9b650e15b16734f22b94373fed88f3561c2f5c6b7be6",
+        "missing": 256,
+        "matches_oracle": false,
+        "attempted_batch_rows": [
+          1024,
+          1024
+        ],
+        "uid_first_last": [
+          [
+            0,
+            1023
+          ],
+          [
+            1024,
+            2047
+          ]
+        ],
+        "text_batch_sha256": "a4befc6df67715f41e65347667c4b5a9bf51d0eeac4d2d13e2853013cb5c5f65",
+        "same_text_batch": true,
+        "same_uids_on_retry": false,
+        "checkpoints_cleaned": true,
+        "input_sha256": "cf74bafc53b206dca581acbd3d01a6434f540dd405d5feee25101c30544f86ed",
+        "live_ray_nodes": 1
+      },
+      "after": {
+        "input_rows": 16384,
+        "expected_rows": 4096,
+        "expected_multiset_sha256": "7f99c80595bdcf07a7479cfe94c994dd8d29ea13b5712a7fb720c04cd3781dc4",
+        "retained_rows": 4096,
+        "retained_multiset_sha256": "7f99c80595bdcf07a7479cfe94c994dd8d29ea13b5712a7fb720c04cd3781dc4",
+        "missing": 0,
+        "matches_oracle": true,
+        "attempted_batch_rows": [
+          1024,
+          1024
+        ],
+        "uid_first_last": [
+          [
+            0,
+            1023
+          ],
+          [
+            0,
+            1023
+          ]
+        ],
+        "text_batch_sha256": "a4befc6df67715f41e65347667c4b5a9bf51d0eeac4d2d13e2853013cb5c5f65",
+        "same_text_batch": true,
+        "same_uids_on_retry": true,
+        "checkpoints_cleaned": true,
+        "input_sha256": "cf74bafc53b206dca581acbd3d01a6434f540dd405d5feee25101c30544f86ed",
+        "live_ray_nodes": 1
+      }
+    },
+    "2": {
+      "before": {
+        "input_rows": 16384,
+        "input_sha256": "cf74bafc53b206dca581acbd3d01a6434f540dd405d5feee25101c30544f86ed",
+        "live_ray_nodes": 2,
+        "expected_rows": 4096,
+        "expected_multiset_sha256": "7f99c80595bdcf07a7479cfe94c994dd8d29ea13b5712a7fb720c04cd3781dc4",
+        "retained_rows": 3840,
+        "retained_multiset_sha256": "8b47265e7d47423590db9b650e15b16734f22b94373fed88f3561c2f5c6b7be6",
+        "missing": 256,
+        "matches_oracle": false,
+        "attempted_batch_rows": [
+          1024,
+          1024
+        ],
+        "uid_first_last": [
+          [
+            4611686018427387904,
+            4611686018427388927
+          ],
+          [
+            4611686018427388928,
+            4611686018427389951
+          ]
+        ],
+        "text_batch_sha256": "a4befc6df67715f41e65347667c4b5a9bf51d0eeac4d2d13e2853013cb5c5f65",
+        "same_text_batch": true,
+        "same_uids_on_retry": false,
+        "checkpoints_cleaned": true
+      },
+      "after": {
+        "input_rows": 16384,
+        "input_sha256": "cf74bafc53b206dca581acbd3d01a6434f540dd405d5feee25101c30544f86ed",
+        "live_ray_nodes": 2,
+        "expected_rows": 4096,
+        "expected_multiset_sha256": "7f99c80595bdcf07a7479cfe94c994dd8d29ea13b5712a7fb720c04cd3781dc4",
+        "retained_rows": 4096,
+        "retained_multiset_sha256": "7f99c80595bdcf07a7479cfe94c994dd8d29ea13b5712a7fb720c04cd3781dc4",
+        "missing": 0,
+        "matches_oracle": true,
+        "attempted_batch_rows": [
+          1024,
+          1024
+        ],
+        "uid_first_last": [
+          [
+            4611686018427387904,
+            4611686018427388927
+          ],
+          [
+            4611686018427387904,
+            4611686018427388927
+          ]
+        ],
+        "text_batch_sha256": "a4befc6df67715f41e65347667c4b5a9bf51d0eeac4d2d13e2853013cb5c5f65",
+        "same_text_batch": true,
+        "same_uids_on_retry": true,
+        "checkpoints_cleaned": true
+      }
+    }
+  },
+  "healthy_paired_replays": {
+    "cpus": 8,
+    "attachment_bytes": 4096,
+    "shuffle_checkpoint_rows": false,
+    "input_rows": 32768,
+    "copies_per_group": 4,
+    "extra_copies_of_first_group": 0,
+    "bands": 8,
+    "input_sha256": "d06064132df58ece10bc6c400fb1674e8694fd5ef9d1423044a758dadabc137a",
+    "expected_rows": 8192,
+    "expected_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+    "revisions": {
+      "before": "be927387b2455e003ee7d5078485e34de81fbc0c",
+      "after": "51995bf62206cd6758443f843fc2c337e44624ce"
+    },
+    "standalone": {
+      "before": [
+        {
+          "status": "ok",
+          "seconds": 14.7423698999919,
+          "minhash_stage_seconds": [
+            2.8085885047912598
+          ],
+          "retained_rows": 8192,
+          "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0
+        },
+        {
+          "status": "ok",
+          "seconds": 13.058374099899083,
+          "minhash_stage_seconds": [
+            2.9558024406433105
+          ],
+          "retained_rows": 8192,
+          "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0
+        },
+        {
+          "status": "ok",
+          "seconds": 13.62723010010086,
+          "minhash_stage_seconds": [
+            2.8964569568634033
+          ],
+          "retained_rows": 8192,
+          "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0
+        }
+      ],
+      "after": [
+        {
+          "status": "ok",
+          "seconds": 13.676682899938896,
+          "minhash_stage_seconds": [
+            3.855600595474243
+          ],
+          "retained_rows": 8192,
+          "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0
+        },
+        {
+          "status": "ok",
+          "seconds": 13.253400000045076,
+          "minhash_stage_seconds": [
+            3.6349496841430664
+          ],
+          "retained_rows": 8192,
+          "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0
+        },
+        {
+          "status": "ok",
+          "seconds": 13.841835299972445,
+          "minhash_stage_seconds": [
+            3.5794737339019775
+          ],
+          "retained_rows": 8192,
+          "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0
+        }
+      ]
+    },
+    "chained": {
+      "before": [],
+      "after": []
+    },
+    "standalone_median_seconds": {
+      "before": 13.62723010010086,
+      "after": 13.676682899938896
+    }
+  }
+}

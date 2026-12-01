@@ -1878,3 +1878,31 @@ python benchmarks/document_minhash/replay_native_minhash_shingle_boundaries.py \
 
 For the #1305 timing comparison, rerun the wide recipe with the complete-shingles checkout.
 [Per-run wall times, data fingerprints, and export audits](results-ray-cpp-minhash-upstream-integration.json)
+
+### Validate native MinHash UID replay on current upstream
+
+On upstream `be927387`, a retry after a native hash task submitted its bands assigned new UIDs to
+the same 1,024 texts. The observed failure dropped 256 of 4,096 expected records in a 16,384-row
+fixture. Candidate `51995bf6` committed the UIDs with the input checkpoint before hashing.
+It reused all 1,024 UIDs and exported all 4,096 expected records. Both observations held on one Ray
+node and on two Ray nodes on the same Windows host. Each export comparison used complete records.
+
+On the healthy 32,768-row recipe with 4 KiB attachments, three alternating before/after pairs
+matched the same 8,192 complete expected records. Median full-session time was 13.627 s
+before and 13.677 s after (-0.4% input rows/s). Paired wall-time changes were -1.066, +0.195, +0.215 s.
+The logged MinHash stage, which now includes assigning UIDs and reading the projected checkpoint,
+went from 2.896 s to 3.635 s. Four focused native tests passed.
+The tests exercise task retry with the run actors still available.
+
+Run from each code checkout after building the native extensions. Set `--expect loss` for
+upstream and `--expect preserve` for the candidate.
+
+```bash
+python ../benchmarks-checkout/benchmarks/document_minhash/replay_ray_cpp_minhash_task_retry.py \
+  ./fault-output --expect preserve --ray-nodes 2
+```
+
+Use `--ray-nodes 1` to replay the same fixture on one Ray node. The healthy comparison uses
+`benchmark_ray_cpp_minhash_isolation.py --standalone-only --pairs 3 --attachment-bytes 4096`
+from this benchmark checkout, with the baseline and candidate passed as `--before` and `--after`.
+[Inputs and complete-record checksums, retry UID traces, and per-run timings](results-native-minhash-retry-upstream.json)
