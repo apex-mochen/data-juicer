@@ -2031,3 +2031,45 @@ python ../benchmarks-checkout/benchmarks/document_minhash/replay_native_minhash_
 
 Use `--expect stale` on the previous PR head.
 [Per-run checkpoint counts, bytes, and export checksums](results-native-minhash-exhausted-retry.json)
+
+### Reject an incomplete native MinHash graph when Ray skips a hash block
+
+With Ray Data's errored-block tolerance enabled, the hash stage may complete
+after skipping a failed block. The filter still reads the full committed
+Parquet checkpoint, so rows from the skipped block can survive as singletons.
+When tolerance is enabled, the operator compares the completed hash count
+against the checkpoint's Parquet row count before it merges the graph.
+
+Three alternating pairs ran a synthetic 8,192-row Parquet fixture with 2,048
+groups of four identical records. Each process read both input files, ran the
+native operator with two union-find partitions, and wrote the final Parquet
+output. The control is #1325 `6beb313`. The candidate is `f0475cc`. The replay
+uses one local Ray 2.52.0 node with four CPUs on Windows and sets
+`max_errored_blocks=-1`. It injects failures before band submission for one
+half of the fixture, and runs a healthy export both before and after the fault.
+
+| Result across three pairs | Control | Candidate |
+| --- | ---: | ---: |
+| Successful normal exports | 3 × 2,048 rows | 3 × 2,048 rows |
+| Faulted exports | 3 × 5,120 rows | 0 published |
+| New checkpoint data per failed attempt | 690,187 bytes | 0 bytes |
+| Subsequent successful exports | 3 × 2,048 rows | 3 × 2,048 rows |
+| Median normal read-to-export time | 4.015 s | 4.068 s |
+| Median subsequent read-to-export time | 2.567 s | 2.860 s |
+
+The candidate detected 4,096 completed hashes out of 8,192 committed rows and
+preserved the earlier checkpoint directories. All healthy and recovery
+exports matched the full-record oracle. The integrated `ea3914b` checkout,
+including normalized shingles, ordered filtering, and exact-text reuse, also
+rejected the incomplete graph and recovered with the same checksum. The timing
+comparison covers the small local fixture with error tolerance enabled.
+
+```bash
+python ../benchmarks-checkout/benchmarks/document_minhash/replay_native_minhash_skipped_blocks.py \
+  ./skipped-blocks --expect reject
+```
+
+Run from the candidate checkout with the native extensions built. Use
+`--expect incomplete` from the control checkout to reproduce its export.
+
+[Paired Parquet checksums, fault outcomes, and timings](results-native-minhash-skipped-blocks.json)

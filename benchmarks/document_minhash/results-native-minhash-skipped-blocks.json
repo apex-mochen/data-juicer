@@ -1,0 +1,200 @@
+{
+  "platform": "Windows 11",
+  "python": "3.12.14",
+  "ray": "2.52.0",
+  "ray_nodes": 1,
+  "ray_cpus": 4,
+  "max_errored_blocks": -1,
+  "revisions": {
+    "before": "6beb3139c52df47af6b81acc7f54b706a763bbe0",
+    "after": "f0475cc8e3326ee0ba0e45585fe167a64c94ff7b",
+    "integrated": "ea3914b438682d4301fa2eea84d2db16b177f716"
+  },
+  "runs": {
+    "before": [
+      {
+        "ray": "2.52.0",
+        "input_rows": 8192,
+        "input_files": {
+          "drop.parquet": "864ec745e6cdd2ea6f75eeb8c6c1ae8ab15bed3920f3455237cd6e7c5c30e6c9",
+          "keep.parquet": "bf5aa11100a2531b92d6bfc59811ecf2e61cf7c65217487c3f62d785f1846f15"
+        },
+        "normal": {
+          "seconds": 4.015469699865207,
+          "rows": 2048,
+          "sha256": "9f6da486e8dbf209d717d833784f6892ec330dc20c7791c63bcd693e03a6027e"
+        },
+        "fault": {
+          "seconds": 2.8474624000955373,
+          "rows": 5120,
+          "sha256": "556a0801cd67ce8d782cce07adb5a19da9a09076b5bf885fe777420293759863",
+          "matches_oracle": false,
+          "export_published": true,
+          "new_checkpoint_dirs": 1,
+          "new_checkpoint_bytes": 690187
+        },
+        "recovery": {
+          "seconds": 2.2011621999554336,
+          "rows": 2048,
+          "sha256": "9f6da486e8dbf209d717d833784f6892ec330dc20c7791c63bcd693e03a6027e"
+        }
+      },
+      {
+        "ray": "2.52.0",
+        "input_rows": 8192,
+        "input_files": {
+          "drop.parquet": "864ec745e6cdd2ea6f75eeb8c6c1ae8ab15bed3920f3455237cd6e7c5c30e6c9",
+          "keep.parquet": "bf5aa11100a2531b92d6bfc59811ecf2e61cf7c65217487c3f62d785f1846f15"
+        },
+        "normal": {
+          "seconds": 4.262018200010061,
+          "rows": 2048,
+          "sha256": "9f6da486e8dbf209d717d833784f6892ec330dc20c7791c63bcd693e03a6027e"
+        },
+        "fault": {
+          "seconds": 2.3982156000565737,
+          "rows": 5120,
+          "sha256": "556a0801cd67ce8d782cce07adb5a19da9a09076b5bf885fe777420293759863",
+          "matches_oracle": false,
+          "export_published": true,
+          "new_checkpoint_dirs": 1,
+          "new_checkpoint_bytes": 690187
+        },
+        "recovery": {
+          "seconds": 3.0254005999304354,
+          "rows": 2048,
+          "sha256": "9f6da486e8dbf209d717d833784f6892ec330dc20c7791c63bcd693e03a6027e"
+        }
+      },
+      {
+        "ray": "2.52.0",
+        "input_rows": 8192,
+        "input_files": {
+          "drop.parquet": "864ec745e6cdd2ea6f75eeb8c6c1ae8ab15bed3920f3455237cd6e7c5c30e6c9",
+          "keep.parquet": "bf5aa11100a2531b92d6bfc59811ecf2e61cf7c65217487c3f62d785f1846f15"
+        },
+        "normal": {
+          "seconds": 3.969329599989578,
+          "rows": 2048,
+          "sha256": "9f6da486e8dbf209d717d833784f6892ec330dc20c7791c63bcd693e03a6027e"
+        },
+        "fault": {
+          "seconds": 2.4884732000064105,
+          "rows": 5120,
+          "sha256": "556a0801cd67ce8d782cce07adb5a19da9a09076b5bf885fe777420293759863",
+          "matches_oracle": false,
+          "export_published": true,
+          "new_checkpoint_dirs": 1,
+          "new_checkpoint_bytes": 690187
+        },
+        "recovery": {
+          "seconds": 2.5674605001695454,
+          "rows": 2048,
+          "sha256": "9f6da486e8dbf209d717d833784f6892ec330dc20c7791c63bcd693e03a6027e"
+        }
+      }
+    ],
+    "after": [
+      {
+        "ray": "2.52.0",
+        "input_rows": 8192,
+        "input_files": {
+          "drop.parquet": "864ec745e6cdd2ea6f75eeb8c6c1ae8ab15bed3920f3455237cd6e7c5c30e6c9",
+          "keep.parquet": "bf5aa11100a2531b92d6bfc59811ecf2e61cf7c65217487c3f62d785f1846f15"
+        },
+        "normal": {
+          "seconds": 4.067823900142685,
+          "rows": 2048,
+          "sha256": "9f6da486e8dbf209d717d833784f6892ec330dc20c7791c63bcd693e03a6027e"
+        },
+        "fault": {
+          "hashed_rows": 4096,
+          "committed_rows": 8192,
+          "export_published": false,
+          "new_checkpoint_dirs": 0,
+          "new_checkpoint_bytes": 0
+        },
+        "recovery": {
+          "seconds": 3.0463610000442713,
+          "rows": 2048,
+          "sha256": "9f6da486e8dbf209d717d833784f6892ec330dc20c7791c63bcd693e03a6027e"
+        }
+      },
+      {
+        "ray": "2.52.0",
+        "input_rows": 8192,
+        "input_files": {
+          "drop.parquet": "864ec745e6cdd2ea6f75eeb8c6c1ae8ab15bed3920f3455237cd6e7c5c30e6c9",
+          "keep.parquet": "bf5aa11100a2531b92d6bfc59811ecf2e61cf7c65217487c3f62d785f1846f15"
+        },
+        "normal": {
+          "seconds": 4.062838200014085,
+          "rows": 2048,
+          "sha256": "9f6da486e8dbf209d717d833784f6892ec330dc20c7791c63bcd693e03a6027e"
+        },
+        "fault": {
+          "hashed_rows": 4096,
+          "committed_rows": 8192,
+          "export_published": false,
+          "new_checkpoint_dirs": 0,
+          "new_checkpoint_bytes": 0
+        },
+        "recovery": {
+          "seconds": 2.6104423999786377,
+          "rows": 2048,
+          "sha256": "9f6da486e8dbf209d717d833784f6892ec330dc20c7791c63bcd693e03a6027e"
+        }
+      },
+      {
+        "ray": "2.52.0",
+        "input_rows": 8192,
+        "input_files": {
+          "drop.parquet": "864ec745e6cdd2ea6f75eeb8c6c1ae8ab15bed3920f3455237cd6e7c5c30e6c9",
+          "keep.parquet": "bf5aa11100a2531b92d6bfc59811ecf2e61cf7c65217487c3f62d785f1846f15"
+        },
+        "normal": {
+          "seconds": 4.077290200162679,
+          "rows": 2048,
+          "sha256": "9f6da486e8dbf209d717d833784f6892ec330dc20c7791c63bcd693e03a6027e"
+        },
+        "fault": {
+          "hashed_rows": 4096,
+          "committed_rows": 8192,
+          "export_published": false,
+          "new_checkpoint_dirs": 0,
+          "new_checkpoint_bytes": 0
+        },
+        "recovery": {
+          "seconds": 2.859538899967447,
+          "rows": 2048,
+          "sha256": "9f6da486e8dbf209d717d833784f6892ec330dc20c7791c63bcd693e03a6027e"
+        }
+      }
+    ]
+  },
+  "integrated": {
+    "ray": "2.52.0",
+    "input_rows": 8192,
+    "input_files": {
+      "drop.parquet": "864ec745e6cdd2ea6f75eeb8c6c1ae8ab15bed3920f3455237cd6e7c5c30e6c9",
+      "keep.parquet": "bf5aa11100a2531b92d6bfc59811ecf2e61cf7c65217487c3f62d785f1846f15"
+    },
+    "normal": {
+      "seconds": 4.116886199917644,
+      "rows": 2048,
+      "sha256": "9f6da486e8dbf209d717d833784f6892ec330dc20c7791c63bcd693e03a6027e"
+    },
+    "fault": {
+      "hashed_rows": 4096,
+      "committed_rows": 8192,
+      "export_published": false,
+      "new_checkpoint_dirs": 0,
+      "new_checkpoint_bytes": 0
+    },
+    "recovery": {
+      "seconds": 2.5038533001206815,
+      "rows": 2048,
+      "sha256": "9f6da486e8dbf209d717d833784f6892ec330dc20c7791c63bcd693e03a6027e"
+    }
+  }
+}
