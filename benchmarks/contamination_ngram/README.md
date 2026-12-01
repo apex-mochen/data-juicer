@@ -2,6 +2,8 @@
 
 This benchmark compares the original persistent-index implementation in Data-Juicer #1279 with an implementation that builds n-gram hashes without materializing every n-gram string. It measures fresh standalone CLI sessions from process launch through JSONL export and exit, including reference index preparation or loading, worker startup and filtering. Peak RSS is the sampled sum for the process tree. Dataset transform caching is disabled on both revisions.
 
+The [reordered score shard replay](reordered-score-shards/README.md) measures strict and row-tolerant archives under one 319-record review budget.
+
 ## Reproduce the input
 
 Use the source files and deterministic full-mixture preparation in the [Document MinHash benchmark](../document_minhash/README.md). You can prepare just the input without running MinHash:
