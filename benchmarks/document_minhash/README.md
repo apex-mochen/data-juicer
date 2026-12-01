@@ -2007,3 +2007,27 @@ Run `benchmark_native_minhash_stack_ablation.py` from the benchmark checkout wit
 The retry case uses `replay_native_minhash_integrated.py --expect integrated --documents 8192`.
 
 [Per-run wall times, band counts, input fingerprints, and output audits](results-native-minhash-pending-reuse.json)
+
+### Clean up checkpoints after exhausting native hash retries
+
+In one Ray job, the replay first keeps a successful result lazy, then fails a 1,024-row
+native hash task after it submits bands. Ray retries once, and the same injected error
+reaches the caller. The replay repeats the failure three times before running a new
+input and exporting both the new and pending results. Each failed row carries a 32 KiB
+payload so the checkpoint footprint is observable.
+
+The previous #1325 head `7dd8c3a` retained one additional checkpoint directory per failed
+invocation. The three stale Parquet outputs totalled 25,262,244 bytes (24.1 MiB).
+Candidate `6beb313` removed only the failed invocation's checkpoint, leaving zero stale
+directories. Both 256-record exports matched the expected complete records on both
+checkouts. The five focused native tests passed on the candidate.
+
+From each code checkout with native extensions built, run:
+
+```bash
+python ../benchmarks-checkout/benchmarks/document_minhash/replay_native_minhash_exhausted_retry.py \
+  ./failed-runs --expect clean
+```
+
+Use `--expect stale` on the previous PR head.
+[Per-run checkpoint counts, bytes, and export checksums](results-native-minhash-exhausted-retry.json)

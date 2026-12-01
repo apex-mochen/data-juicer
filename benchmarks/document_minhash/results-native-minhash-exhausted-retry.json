@@ -1,0 +1,87 @@
+{
+  "before_revision": "7dd8c3a24663da4e14a22569b1040473c8a2385b",
+  "after_revision": "6beb3139c52df47af6b81acc7f54b706a763bbe0",
+  "environment": {
+    "os": "Windows 11",
+    "python": "3.12.14",
+    "ray": "2.52.0",
+    "pyarrow": "26.0.1",
+    "ray_nodes": 1,
+    "ray_cpus": 8
+  },
+  "focused_tests_passed": 5,
+  "before": {
+    "failed_input_rows": 1024,
+    "payload_bytes_per_row": 32768,
+    "failures": [
+      {
+        "attempts": [
+          2
+        ],
+        "stale_directories": 1,
+        "stale_parquet_bytes": 8420748
+      },
+      {
+        "attempts": [
+          2
+        ],
+        "stale_directories": 2,
+        "stale_parquet_bytes": 16841496
+      },
+      {
+        "attempts": [
+          2
+        ],
+        "stale_directories": 3,
+        "stale_parquet_bytes": 25262244
+      }
+    ],
+    "exports": {
+      "recovery": {
+        "records": 256,
+        "sha256": "f632c800d6e0df9c7cbec85a08507582cc78cff845bc8daeab96dc21f64211c6"
+      },
+      "sibling": {
+        "records": 256,
+        "sha256": "d5390ff57fc5330a7f55486d606b5f83017f87d4c6f26547bcc5d28fb2aa2e87"
+      }
+    }
+  },
+  "after": {
+    "failed_input_rows": 1024,
+    "payload_bytes_per_row": 32768,
+    "failures": [
+      {
+        "attempts": [
+          2
+        ],
+        "stale_directories": 0,
+        "stale_parquet_bytes": 0
+      },
+      {
+        "attempts": [
+          2
+        ],
+        "stale_directories": 0,
+        "stale_parquet_bytes": 0
+      },
+      {
+        "attempts": [
+          2
+        ],
+        "stale_directories": 0,
+        "stale_parquet_bytes": 0
+      }
+    ],
+    "exports": {
+      "recovery": {
+        "records": 256,
+        "sha256": "f632c800d6e0df9c7cbec85a08507582cc78cff845bc8daeab96dc21f64211c6"
+      },
+      "sibling": {
+        "records": 256,
+        "sha256": "d5390ff57fc5330a7f55486d606b5f83017f87d4c6f26547bcc5d28fb2aa2e87"
+      }
+    }
+  }
+}
