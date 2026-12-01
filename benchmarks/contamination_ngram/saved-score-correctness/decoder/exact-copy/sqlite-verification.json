@@ -1,0 +1,94 @@
+{
+  "verified": {
+    "datasets": {
+      "scored_rows": 35189,
+      "reference_rows": 61843,
+      "unique_nonblank_reference_texts": 60761,
+      "full_text_matches": 1450,
+      "matches_by_domain": {
+        "gsm8k": 26,
+        "paws-x-zh": 1271,
+        "qqp": 153
+      },
+      "ranked_candidates": 24378,
+      "review_budget": 319,
+      "matches_in_ranked_candidates": 1450,
+      "matches_in_original_budget": 118,
+      "pending_review_rows": 319,
+      "new_review_ids": 118,
+      "last_original_rank_examined_for_full_budget": 468,
+      "sha256": {
+        "scored": "597151e63f6f0d08907a8761a8eee42535708b775c015820365b5413fbe73ca9",
+        "references": [
+          "6b98dd19b4b1e2557630a2acf1255832e97c118394e82dbaf3fbd408af3e8d45",
+          "66a2e317cb1b13cf703030b927bf917fbde0819ef40d4cf76a991cd2e1a63c5e",
+          "3d9805861fa33fb780dbe4a0d78e9aad7e24aa5386880ad5724cace141ae8efc",
+          "3d4c6922ecacd6ff6e9a455ae84d3fd7977d3a5c75ce53736f7e924d8cbfb516"
+        ],
+        "ranked": "369bb9857b57bac000a084d5e00aa272db87b3dcf31745499086768df18f77d3",
+        "original_queue": "67e8e972bace2c7329e73ec48d5816f8c4e0b06c48d7cc784aeddea7afd882e7",
+        "witnesses": "f0f92d472c1679a83babbc2b65fedaa5dd3e50de952ad92985b161b9743d292a",
+        "review": "f085c29d1700fdf22db46f55295d463c1ddf0b5442b5e7de1ff7ae612b573c1f"
+      }
+    },
+    "default": {
+      "scored_rows": 35189,
+      "reference_rows": 61843,
+      "unique_nonblank_reference_texts": 60761,
+      "full_text_matches": 1450,
+      "matches_by_domain": {
+        "gsm8k": 26,
+        "paws-x-zh": 1271,
+        "qqp": 153
+      },
+      "ranked_candidates": 24339,
+      "review_budget": 319,
+      "matches_in_ranked_candidates": 1450,
+      "matches_in_original_budget": 118,
+      "pending_review_rows": 319,
+      "new_review_ids": 118,
+      "last_original_rank_examined_for_full_budget": 468,
+      "sha256": {
+        "scored": "597151e63f6f0d08907a8761a8eee42535708b775c015820365b5413fbe73ca9",
+        "references": [
+          "6b98dd19b4b1e2557630a2acf1255832e97c118394e82dbaf3fbd408af3e8d45",
+          "66a2e317cb1b13cf703030b927bf917fbde0819ef40d4cf76a991cd2e1a63c5e",
+          "3d9805861fa33fb780dbe4a0d78e9aad7e24aa5386880ad5724cace141ae8efc",
+          "3d4c6922ecacd6ff6e9a455ae84d3fd7977d3a5c75ce53736f7e924d8cbfb516"
+        ],
+        "ranked": "77514325b7a7bee73eaf8e13c830876b152fa36c217a322b303c87fceedc3d9a",
+        "original_queue": "67e8e972bace2c7329e73ec48d5816f8c4e0b06c48d7cc784aeddea7afd882e7",
+        "witnesses": "f0f92d472c1679a83babbc2b65fedaa5dd3e50de952ad92985b161b9743d292a",
+        "review": "f085c29d1700fdf22db46f55295d463c1ddf0b5442b5e7de1ff7ae612b573c1f"
+      }
+    }
+  },
+  "ranking_differences": [
+    {
+      "only_in": "datasets",
+      "compared_with": "default",
+      "by_domain": [
+        {
+          "domain": "gsm8k",
+          "rows": 1,
+          "exact_matches": 0
+        },
+        {
+          "domain": "paws-x-zh",
+          "rows": 8,
+          "exact_matches": 0
+        },
+        {
+          "domain": "qqp",
+          "rows": 30,
+          "exact_matches": 0
+        }
+      ]
+    },
+    {
+      "only_in": "default",
+      "compared_with": "datasets",
+      "by_domain": []
+    }
+  ]
+}

@@ -25,3 +25,5 @@ python benchmarks/contamination_ngram/saved-score-correctness/decoder/replay.py 
 ```
 
 In the CPU-only runs the training replay asserted that the model registry was empty in place of calling CUDA cache cleanup. It used the production filter, index construction, scoring and filtering. The queue timings cover one fresh CLI process from startup through output for each condition. Manifest creation is timed separately. The recorded filter time includes index construction, running the filter and materializing the retained IDs from the loaded input. These single runs measure compatibility and provide no speedup estimate.
+
+The [exact-copy review replay](exact-copy/README.md) locates identical reference documents and uses the same 319 slots to review additional candidates.
