@@ -38,3 +38,25 @@ The focused suites passed 34 tests with each of Datasets 4.7.0 and 4.8.4. The ne
 The combined checkout with #1309, #1310, and #1313 passed 69 exact, MinHash, and trace tests on Datasets 4.8.4. Its one-pair 2 KiB pipeline replay also matched retained records and both trace exports byte for byte, and reused the projected shards on repeat. The broader document-operator pattern also ran four SimHash tests that could not import the optional Windows dependency; the 69-test count is for the focused suites.
 
 [Contiguous control](results-minhash-contiguous-workflow.json) · [Indexed Arrow batches](results-minhash-indexed-batches.json) · [Indexed projection and cache schemas](results-minhash-indexed-projection.json) · [Combined CLI replay](results-minhash-indexed-integrated.json)
+
+## Collision scanning on indexed signatures
+
+The combined exact-to-MinHash workflow preserves its indexed view after attaching projected signatures. The previous collision scanner used the Python row path for that view. The follow-up encodes one physical Arrow band at a time and gathers the integer codes in logical row order, including repeated indices. It gathers optional UIDs in that same order. The row path covers very sparse, fragmented, and malformed backing columns.
+
+```powershell
+python benchmarks/document_minhash/benchmark_indexed_minhash_collisions.py `
+  --before ../combined-before --after ../combined-after `
+  --source ./multilingual.parquet --output ./indexed-minhash-collisions `
+  --documents 16384 65536 --payload-bytes 2048 --workers 2 --pairs 4
+```
+
+The input contains adjacent pairs from the same pinned multilingual corpus. The exact operator retains the first row of each pair. Each measurement runs a fresh CLI process with the same reader, exact-hash, and projected MinHash caches populated by the warmup. The harness checks the collision path from the log and compares retained data, both trace files, and cache paths, sizes, and modification times. It measures clustering from the start of the collision scan to the duplicate-cluster count, with end-to-end wall time measured separately.
+
+| Input rows | Rows after exact deduplication | Median clustering | Median full CLI | Median input rows/s | Median peak RSS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 32,768 | 16,384 | 0.128 → 0.027 s | 4.808 → 4.910 s | 6,821 → 6,675 | 492.9 → 499.1 MiB |
+| 131,072 | 65,536 | 0.465 → 0.128 s | 6.444 → 5.841 s | 20,377 → 22,442 | 813.0 → 824.9 MiB |
+
+The 16 timed CLI sessions produced identical retained records and both sets of 319 trace records within each workload. They all reused the exact and MinHash cache shards. In the larger workload, collision time fell by 72.6% and end-to-end throughput rose by 10.1%. The smaller workload reduced collision time and had a 2.1% lower median CLI throughput. The combined checkout passed 70 exact deduplication, MinHash, and trace tests on each of Datasets 4.7.0 and 4.8.4. The indexed regression exercises reordered and repeated rows, hidden null signatures, and unsigned UIDs above the signed 64-bit range.
+
+[Per-run timings and checksums](results-minhash-indexed-collisions.json)
