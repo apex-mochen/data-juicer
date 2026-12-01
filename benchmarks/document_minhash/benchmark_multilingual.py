@@ -110,6 +110,7 @@ def run(
     read_stage_times=stage_times,
     pipeline=None,
     trace_operators=None,
+    entry_args=("tools/process_data.py",),
 ):
     job.mkdir()
     destination = job / "retained.jsonl"
@@ -154,7 +155,7 @@ def run(
     peak = 0
     missed_samples = 0
     rss_samples = []
-    command = [sys.executable, "tools/process_data.py", "--config", str(recipe)]
+    command = [sys.executable, *entry_args, "--config", str(recipe)]
     with log_path.open("wb") as log:
         started = perf_counter()
         child = subprocess.Popen(command, env=environment, cwd=checkout, stdout=log, stderr=subprocess.STDOUT)

@@ -159,3 +159,50 @@ python benchmarks/document_minhash/benchmark_reshuffled_dedup_pipeline.py \
 ```
 
 [Both physical-row fixtures](results-two-stage-dedup-cache.json) · [Representative reuse pairs](results-two-stage-dedup-representatives.json)
+
+## Scan Arrow bands after reordering the dataset format
+
+The standalone executor accepts an existing Datasets dataset with every column
+explicitly listed in a different Python format order. Exact deduplication and
+projected MinHash preserve that format and the indexed view. The previous
+collision scanner compared the format column list with the schema list and fell
+back to Python when the two orders differed. Comparing membership restores the
+Arrow scanner for complete formats. A format that masks columns still follows
+the Python path.
+
+The benchmark loads Parquet through the normal dataset builder and reverses the
+full Python format list before passing the dataset to `DefaultExecutor.run`.
+It uses 131,072 physical rows, adjacent copies of 65,536 distinct documents from
+the pinned multilingual source, with 768 bytes of metadata per row. All four
+alternating pairs share the same reader, exact-hash, and MinHash caches. The
+tested revisions differ only in the collision format guard. Wall time includes
+process startup, the dataset builder, both deduplicators, both trace exports,
+the final JSONL export, and process exit. Runs used two workers on Windows,
+Python 3.12.14, Datasets 4.8.4, PyArrow 26.0.1, and one thread per BLAS/OpenMP pool.
+
+| Median metric | Ordered-list guard | Column-membership guard |
+| --- | ---: | ---: |
+| Collision scan | 0.395 s | 0.100 s |
+| Full MinHash operator | 0.589 s | 0.292 s |
+| End-to-end wall time | 4.861 s | 4.316 s |
+| Input rows per second | 27,025 | 30,474 |
+| Sampled process-tree peak RSS | 542.3 MiB | 533.3 MiB |
+
+The collision scan was faster in every pair. The slowest end-to-end times were
+6.086 s and 6.361 s, respectively. All runs retained the same 65,536 exact and
+60,582 final rows with byte-identical ordered output and 319 trace rows for each
+operator. The cache shard paths, sizes, and modification times also matched.
+The indexed regression checks reordered and repeated indices, hidden nulls, and
+unsigned UIDs above the signed 64-bit range.
+
+The candidate combines #1310 `fe33f9b`, #1283 `823c11b`, and #1313 `a25bd6e`
+on main `be927387`. To recreate the control, use the same stack and compare the
+two column lists directly in `_cluster_dataset`.
+
+```bash
+python benchmarks/document_minhash/benchmark_indexed_minhash_collisions.py \
+  --before ../ordered-list-control --after ../column-membership-stack --source ./multilingual.parquet \
+  --output ./formatted-collision-scan --documents 65536 --payload-bytes 768 --workers 2 --pairs 4 --reorder-format
+```
+
+[Paired timings, dispatch paths, and output checksums](results-minhash-reordered-format.json)

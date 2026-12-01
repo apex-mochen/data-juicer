@@ -17,6 +17,18 @@ from benchmark_multilingual import digest, run
 from benchmark_standalone_minhash_trace import input_for_benchmark
 
 
+REORDERED_DATASET_PIPELINE = """\
+from data_juicer.config import init_configs
+from data_juicer.core import DefaultExecutor
+
+if __name__ == "__main__":
+    executor = DefaultExecutor(init_configs())
+    dataset = executor.dataset_builder.load_dataset()
+    dataset = dataset.with_format(None, columns=list(reversed(dataset.column_names)))
+    executor.run(dataset=dataset)
+"""
+
+
 def read_collision_times(log):
     lines = log.read_text(encoding="utf-8", errors="replace").splitlines()
     markers = ("Start clustering for ", "clusters that includes multiple near-duplicate samples")
@@ -48,6 +60,7 @@ def compare(args, report, checkouts, documents):
             cache_directory=cache,
             read_stage_times=read_collision_times,
             pipeline=PIPELINE,
+            entry_args=args.entry_args,
         )
         if result[f"{EXACT}_retained"] != documents or result["arrow_scan"] != (arm == "after"):
             raise ValueError(f"Unexpected exact retention or collision path in {name}")
@@ -84,10 +97,15 @@ def main(args):
     args.output.mkdir(parents=True)
     os.environ["PYTHONHASHSEED"] = "0"
     checkouts = {"before": args.before, "after": args.after}
+    if args.reorder_format:
+        args.entry_args = ("-c", REORDERED_DATASET_PIPELINE)
+    else:
+        args.entry_args = ("tools/process_data.py",)
     report = {
         "source": digest(args.source),
         "payload_bytes": args.payload_bytes,
         "workers": args.workers,
+        "reordered_format": args.reorder_format,
         "trace_budget_per_operator": 319,
         "environment": {
             "platform": platform.platform(),
@@ -113,6 +131,7 @@ if __name__ == "__main__":
     parser.add_argument("--payload-bytes", type=int, default=2048)
     parser.add_argument("--workers", type=int, default=2)
     parser.add_argument("--pairs", type=int, default=4)
+    parser.add_argument("--reorder-format", action="store_true")
     args = parser.parse_args()
     if min(args.documents) < 10000 or min(args.workers, args.payload_bytes, args.pairs) < 1:
         parser.error("Use at least 10,000 documents and positive payload size, workers and pairs")
