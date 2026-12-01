@@ -1,4 +1,4 @@
-"""Exercise native MinHash when Ray Data is permitted to skip a failed hash block."""
+"""Exercise native MinHash when Ray Data is permitted to skip a failed block."""
 
 import argparse
 import hashlib
@@ -65,7 +65,9 @@ def main(args):
         def export(name):
             destination = args.output / name
             start = perf_counter()
-            operator.run(ray.data.read_parquet(source.as_posix())).write_parquet(destination.as_posix())
+            filtered = operator.run(ray.data.read_parquet(source.as_posix()))
+            assert filtered.context.max_errored_blocks == -1
+            filtered.write_parquet(destination.as_posix())
             seconds = perf_counter() - start
             output = sorted(document_lines(pq.read_table(destination).to_pylist()))
             return output, {"seconds": seconds, "rows": len(output), "sha256": checksum(output)}
@@ -76,23 +78,37 @@ def main(args):
                     raise RuntimeError("Injected failure before sending native MinHash bands")
                 return super().calc_minhash(text_list, uids, thread_num)
 
+        class SkipFilterBlock(native.MinhashFilter):
+            def __call__(self, samples):
+                if any(text.as_py().startswith("drop") for text in samples["text"]):
+                    raise RuntimeError("Injected failure while filtering native MinHash rows")
+                return super().__call__(samples)
+
+        if args.stage == "filter":
+            target_name, faulty_operator = "MinhashFilter", SkipFilterBlock
+        else:
+            target_name, faulty_operator = "MinhashCalculator", SkipHashBlock
+
         complete, normal = export("normal")
         assert complete == oracle
         earlier_checkpoints = set(checkpoint_root.iterdir())
-        with patch.object(native, "MinhashCalculator", SkipHashBlock):
+        with patch.object(native, target_name, faulty_operator):
             try:
                 actual, failed = export("fault")
-            except RuntimeError as error:
-                match = re.fullmatch(r"Native MinHash hashed (\d+) of (\d+) committed rows", str(error))
-                if not match:
-                    raise
-                failed = {
-                    "hashed_rows": int(match[1]),
-                    "committed_rows": int(match[2]),
-                    "export_published": (args.output / "fault").exists(),
-                }
-                assert failed["hashed_rows"] == args.documents * 2
-                assert failed["committed_rows"] == args.documents * 4
+            except Exception as error:
+                failed = {"export_published": (args.output / "fault").exists()}
+                if args.stage == "filter":
+                    if "Injected failure while filtering native MinHash rows" not in str(error):
+                        raise
+                    failed["filter_error_propagated"] = True
+                else:
+                    match = re.fullmatch(r"Native MinHash hashed (\d+) of (\d+) committed rows", str(error))
+                    if not match:
+                        raise
+                    failed["hashed_rows"] = int(match[1])
+                    failed["committed_rows"] = int(match[2])
+                    assert failed["hashed_rows"] == args.documents * 2
+                    assert failed["committed_rows"] == args.documents * 4
                 assert not failed["export_published"]
                 assert args.expect == "reject"
             else:
@@ -110,6 +126,7 @@ def main(args):
         assert recovered == oracle
         report = {
             "ray": ray.__version__,
+            "fault_stage": args.stage,
             "input_rows": args.documents * 4,
             "input_files": source_digests,
             "normal": normal,
@@ -126,6 +143,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=lambda value: Path(value).resolve())
     parser.add_argument("--expect", choices=("incomplete", "reject"), required=True)
+    parser.add_argument("--stage", choices=("hash", "filter"), default="hash")
     parser.add_argument("--documents", type=int, default=2048)
     args = parser.parse_args()
     if args.documents < 2 or args.documents % 2:

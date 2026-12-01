@@ -2073,3 +2073,45 @@ Run from the candidate checkout with the native extensions built. Use
 `--expect incomplete` from the control checkout to reproduce its export.
 
 [Paired Parquet checksums, fault outcomes, and timings](results-native-minhash-skipped-blocks.json)
+
+### Reject a skipped native MinHash filter block before publishing
+
+The hash count verifies graph completeness before clustering. A separate
+failure during the final checkpoint read or filter can still drop a block when
+the caller enables Ray Data's errored-block tolerance. The native operator now
+runs the final read and filter with a strict context owned by the new checkpoint
+dataset. With tolerance enabled, it materializes that stage inside the run,
+then restores the caller's error budget for later operations. Materialization
+holds the output blocks in Ray's object store. The default strict mode returns
+the lazy filter plan.
+
+Four copies of each of 1,024 synthetic records form the 4,096-row fixture.
+All hash work and merging complete before the benchmark fails filter tasks on
+one half of the input. It enables `max_errored_blocks=-1` and runs three
+alternating pairs on a local Windows node with four CPUs and Ray 2.52.0.
+The control is `f0475cc` and the candidate is `2926149`. Each session writes
+one healthy output, attempts the faulted export, and then writes a recovery
+output with the same operator instance.
+
+| Result across three pairs | Control | Candidate |
+| --- | ---: | ---: |
+| Successful normal exports | 3 × 1,024 rows | 3 × 1,024 rows |
+| Faulted exports | 3 × 512 rows | 0 published |
+| New checkpoint data per failed attempt | 355,059 bytes | 0 bytes |
+| Subsequent successful exports | 3 × 1,024 rows | 3 × 1,024 rows |
+| Median normal read-to-export time | 3.918 s | 4.409 s |
+| Median subsequent read-to-export time | 2.367 s | 2.425 s |
+
+All healthy and recovery outputs had the same full-record checksum. The
+candidate preserved earlier checkpoints. The caller's global settings and its
+input dataset were unchanged, and the result used the original tolerant
+budget for downstream work. The integrated `b1009b3` checkout also propagated
+the filter error, cleaned the failed attempt, and recovered the same 1,024
+records. The timings cover this small fixture with error tolerance enabled.
+
+```bash
+python ../benchmarks-checkout/benchmarks/document_minhash/replay_native_minhash_skipped_blocks.py \
+  ./skipped-filter --stage filter --documents 1024 --expect reject
+```
+
+[Paired timings, missing-row reproduction, and output checksums](results-native-minhash-skipped-filter.json)
