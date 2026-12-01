@@ -2,6 +2,7 @@ import os
 import time
 from copy import copy
 from itertools import chain, islice
+from sys import getsizeof
 from typing import List, Optional, Union
 from uuid import uuid4
 
@@ -43,6 +44,7 @@ _MINHASH_SINGLE_GROUP_PERMUTATION_BYTES = 8 * 1024 * 1024
 # Deduplicate across several permutation blocks before processing their hashes.
 _MINHASH_SHINGLE_BLOCK_ROWS = 1 << 17
 _MINHASH_DIGEST_CACHE_SIZE = 1 << 20
+_MINHASH_SIGNATURE_CACHE_BYTES = 4 * 1024 * 1024
 
 
 def _unique_shingle_blocks(tokens, tokens_per_block):
@@ -961,6 +963,9 @@ class RayBTSMinhashDeduplicator(Deduplicator):
         Logic for computing minhash values for each text in the input table
         """
         pairs = {}
+        signatures = {}
+        cache_bytes_left = _MINHASH_SIGNATURE_CACHE_BYTES
+        missing = object()
         for text, uid in zip(text_list, uid_list):
             text = text.as_py()
             if self.lowercase:
@@ -968,18 +973,29 @@ class RayBTSMinhashDeduplicator(Deduplicator):
             if self.ignore_pattern:
                 text = self.ignore_pattern.sub("", text)
 
-            tokens = self.tokenization_func(text)
-            if isinstance(tokens, set):
-                block_bytes = _MINHASH_SINGLE_GROUP_PERMUTATION_BYTES
-            else:
-                block_bytes = _MINHASH_PERMUTATION_BLOCK_BYTES
-                iterator = iter(tokens)
-                first = next(iterator, None)
-                tokens = () if first is None else chain((first,), iterator)
-            if tokens:
-                hash_values = _minhash_values_from_tokens(
-                    tokens, self.perm_a, self.perm_b, self.num_permutation, block_bytes=block_bytes
-                )
+            hash_values = signatures.get(text, missing)
+            if hash_values is missing:
+                tokens = self.tokenization_func(text)
+                if isinstance(tokens, set):
+                    block_bytes = _MINHASH_SINGLE_GROUP_PERMUTATION_BYTES
+                else:
+                    block_bytes = _MINHASH_PERMUTATION_BLOCK_BYTES
+                    iterator = iter(tokens)
+                    first = next(iterator, None)
+                    tokens = () if first is None else chain((first,), iterator)
+                if tokens:
+                    hash_values = _minhash_values_from_tokens(
+                        tokens, self.perm_a, self.perm_b, self.num_permutation, block_bytes=block_bytes
+                    )
+                else:
+                    hash_values = None
+                # Count the retained text and signature, including NumPy's owned buffer.
+                size = getsizeof(text) + getsizeof(hash_values)
+                if size <= cache_bytes_left:
+                    signatures[text] = hash_values
+                    cache_bytes_left -= size
+
+            if hash_values is not None:
                 for i, (start, end) in enumerate(self.hash_ranges):
                     hash_value = i.to_bytes(4, "big") + hash_values[start:end].tobytes()
                     hash_table_id = hash_values[start] % self.union_find_parallel_num
