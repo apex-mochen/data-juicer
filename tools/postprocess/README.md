@@ -138,6 +138,8 @@ python -m tools.postprocess.contamination_reference_evidence \
 
 This path selects the pooled window, verifies scores during one reference scan, then finds the first prefix whose next pooled row certifies the final queue. The output metadata records the certified prefix length. If the supplied window contains every eligible row, the tool can rerank the complete set directly. Increase `--candidate-window` if no prefix can be certified.
 
+When scoring jobs used different orders for the same score fields, pass `--union-payload-columns` with their manifests. The output uses the first shard's score field order.
+
 Parquet writers may use different physical encodings for the same digest field. [Datasets 5.1.0](https://github.com/huggingface/datasets/releases/tag/5.1.0) added compression and dictionary encoding for nested scalar columns, reducing the cost of storing a repeated digest. The queue can read plain and dictionary-encoded shards together when their logical schemas and digests match.
 
 For multi-suite scores, heterogeneous payloads, or overlapping retries, combine the review options as needed.
@@ -152,6 +154,6 @@ python -m tools.postprocess.contamination_review \
 ```
 
 - `--reserve-suite NAME COUNT` uses the named suite's overlap ratio and matching count to reserve places for rejected records. Supply this option once per desired suite. The scoring recipe must export a named suite breakdown. Use `--suite-breakdown-key` for a customized field name. Shared candidates take one slot, and global ranking fills unused places.
-- `--union-payload-columns` preserves optional payload columns and fills absent values with typed nulls. All shards must have the same score struct. Payload columns with the same name must have compatible concrete Arrow types.
+- `--union-payload-columns` preserves optional payload columns and fills absent values with typed nulls. It aligns reordered score struct fields by name when their Arrow types, nullability, and field metadata agree. A queue uses one score storage type, and payload columns with the same name must have compatible Arrow types.
 - `--unique-id-key COLUMN` makes each stable non-null string or integer ID eligible for one review slot across all files. Use an ID that stays the same when a shard is retried. Each shortlist uses the best-ranked occurrence of that ID.
 - `--payload-column NAME` limits output to the requested top-level columns and the complete score struct. Repeat it to keep multiple columns. This leaves ranking, ID deduplication, and provenance validation intact. The second pass skips other payload columns when their Parquet paths are unambiguous. If you use ID deduplication and want the ID in the output, include it in the projection.

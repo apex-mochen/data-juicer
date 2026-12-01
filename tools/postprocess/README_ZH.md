@@ -24,6 +24,8 @@ python tools/postprocess/contamination_review.py \
 
 也可以直接向证据工具按顺序传入 `--shard-manifest`，同时指定 `--threshold`、`--budget` 和 `--candidate-window`。工具一次读取候选、扫描参考库并校验上界，输出元数据记录首次通过校验的前缀长度。使用 `--payload-column` 时需要包含待核验的文本字段。
 
+如果各打分任务写出的分数字段仅顺序不同，可在传入清单时加上 `--union-payload-columns`。输出沿用首个分片的分数字段顺序。
+
 在污染筛选算子中设置 `record_score_provenance: true`，可按当前文本重新打分，并随分数记录实际参考索引和打分配置的摘要。同一流程中的多个污染筛选算子应分别设置重叠率和匹配数的字段名。包含来源字段的分片会逐行校验摘要。设置 `--require-score-provenance` 可要求所有输入分片提供来源。复核阈值单独应用于已导出的分数。
 
 按计划中的评分作业列表，在各分片导出完成后生成复跑清单。清单固定分片顺序，记录每个 Parquet 文件的行数和 SHA-256。
@@ -53,7 +55,7 @@ python -m tools.postprocess.contamination_review \
 ```
 
 - `--reserve-suite NAME COUNT` 按该套件的重叠率和匹配数为拒绝样本预留名额。可指定多个套件，每个套件填一次。评分文件需包含套件明细，自定义字段名可通过 `--suite-breakdown-key` 指定。重叠候选只占一个名额，余量按全局排名补齐。
-- `--union-payload-columns` 保留各分片的业务列，缺失值按类型补空。各分片的分数结构须一致，同名业务列须具有兼容的 Arrow 类型。
+- `--union-payload-columns` 保留各分片的业务列，缺失值按类型补空。分数结构的字段顺序不同时，类型、可空性和字段元数据一致的结构可按字段名对齐。一个队列使用同一种分数存储类型，同名业务列须具有兼容的 Arrow 类型。
 - `--unique-id-key COLUMN` 让同一个非空字符串或整数 ID 在整份队列中只占一个名额。使用分片重跑时保持稳定的 ID。每份候选列表按该 ID 的最高排名记录计算。
 
 ## 用法
