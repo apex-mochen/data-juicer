@@ -109,6 +109,7 @@ def run(
     cache_directory=None,
     read_stage_times=stage_times,
     pipeline=None,
+    trace_operators=None,
 ):
     job.mkdir()
     destination = job / "retained.jsonl"
@@ -134,6 +135,7 @@ def run(
                 "use_cache": use_cache,
                 "cache_compress": None,
                 "open_tracer": True,
+                "op_list_to_trace": list(trace_operators) if trace_operators is not None else [],
                 "trace_num": trace_num,
                 "process": [{operator: operator_args}] if pipeline is None else pipeline,
             },
@@ -179,6 +181,7 @@ def run(
         seconds = perf_counter() - started
         if child.returncode:
             raise RuntimeError(f"{job.name} exited {child.returncode}. See {log_path}.")
+    traced = trace_operators if trace_operators is not None else (name for item in pipeline or () for name in item)
     result = {
         "seconds": seconds,
         "rows_per_second": row_count / seconds,
@@ -189,7 +192,7 @@ def run(
         "trace": (
             digest(job / f"trace/duplicate-{operator}.jsonl")
             if pipeline is None
-            else {name: digest(job / f"trace/duplicate-{name}.jsonl") for item in pipeline for name in item}
+            else {name: digest(job / f"trace/duplicate-{name}.jsonl") for name in traced}
         ),
     }
     if measure_trace_rss:
