@@ -1,0 +1,412 @@
+{
+  "upstream": "be927387b2455e003ee7d5078485e34de81fbc0c",
+  "pr_heads": {
+    "1304": "6fe244aeb78bfa7d74a197c8dd503689a7337769",
+    "1305": "d020538d50320f13b5a83b24031a21ea1ea9499c"
+  },
+  "environment": {
+    "operating_system": "Windows 11",
+    "processor": "Intel Core i9-14900HX",
+    "python": "3.12.14",
+    "ray": "2.52.0",
+    "pyarrow": "26.0.1",
+    "ray_cpus": 8
+  },
+  "focused_tests_passed": {
+    "1304": 3,
+    "1305": 4
+  },
+  "ordered_checkpoint_replay": {
+    "cpus": 8,
+    "attachment_bytes": 0,
+    "shuffle_checkpoint_rows": true,
+    "input_rows": 32768,
+    "copies_per_group": 4,
+    "extra_copies_of_first_group": 0,
+    "bands": 8,
+    "input_sha256": "ff628ad6d0a49f21dc71e4c9691b12f9710528c2991453887fad2bc573178f2d",
+    "expected_rows": 8192,
+    "expected_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+    "revisions": {
+      "before": "be927387b2455e003ee7d5078485e34de81fbc0c",
+      "after": "6fe244aeb78bfa7d74a197c8dd503689a7337769"
+    },
+    "standalone": {
+      "before": [
+        {
+          "status": "ok",
+          "seconds": 13.308175100013614,
+          "minhash_stage_seconds": [
+            2.2929763793945312
+          ],
+          "retained_rows": 8192,
+          "retained_multiset_sha256": "3c2d467a67f2297cc488f3c501ab8b70b4c2f7688cc59b2120f5fd9f7b762f9e",
+          "matches_full_record_oracle": false,
+          "missing_full_records": 2474,
+          "extra_duplicate_rows": 2474,
+          "checkpoint_files_after_export": 0
+        },
+        {
+          "status": "ok",
+          "seconds": 13.367442700080574,
+          "minhash_stage_seconds": [
+            2.230391263961792
+          ],
+          "retained_rows": 8192,
+          "retained_multiset_sha256": "fff906b69d1da2ee4e34a01e2600c970ab9d49aa8c535094893246cc5c316c9a",
+          "matches_full_record_oracle": false,
+          "missing_full_records": 2416,
+          "extra_duplicate_rows": 2416,
+          "checkpoint_files_after_export": 0
+        }
+      ],
+      "after": [
+        {
+          "status": "ok",
+          "seconds": 12.84288079990074,
+          "minhash_stage_seconds": [
+            2.5538971424102783
+          ],
+          "retained_rows": 8192,
+          "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0
+        },
+        {
+          "status": "ok",
+          "seconds": 12.691323099890724,
+          "minhash_stage_seconds": [
+            2.1940178871154785
+          ],
+          "retained_rows": 8192,
+          "retained_multiset_sha256": "6a5bf6afb52477b14c5a71fd6dcbed1540fd611bd1c502c2906aa014ae15166b",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0
+        }
+      ]
+    },
+    "chained": {
+      "before": [],
+      "after": []
+    },
+    "standalone_median_seconds": {
+      "before": 13.337808900047094,
+      "after": 12.767101949895732
+    }
+  },
+  "shingle_boundary_replay": {
+    "character": {
+      "input_rows": 8192,
+      "input_sha256": "80bb7ea4eea18b8356d7139ec40dd6c746a9ba9853241d5f4657e3d308ed9319",
+      "expected_groups": 2048,
+      "runs": {
+        "before": {
+          "status": "ok",
+          "matches_group_oracle": false,
+          "retained_rows": 513,
+          "missing_groups": 1535,
+          "retained_multiset_sha256": "c95f856db2eafe4b6444e43c82d2b9e539134a9ae122d822cdb6d0dc17b71715",
+          "checkpoints_cleaned": true,
+          "retained_exact_width": 1,
+          "retained_terminal_window": 512
+        },
+        "after": {
+          "status": "ok",
+          "matches_group_oracle": true,
+          "retained_rows": 2048,
+          "missing_groups": 0,
+          "retained_multiset_sha256": "465af7479a1b1016b8ef024b0ce1689af1058450b954e6fc7acc875b6b4f8120",
+          "checkpoints_cleaned": true,
+          "retained_exact_width": 1024,
+          "retained_terminal_window": 1024
+        }
+      }
+    },
+    "space": {
+      "input_rows": 20,
+      "input_sha256": "dc3c377ce040493c8b34bc8cb44d262d540f7ccec1d6c8ff94fcb064a9e83816",
+      "expected_groups": 4,
+      "runs": {
+        "before": {
+          "status": "ok",
+          "matches_group_oracle": false,
+          "retained_rows": 4,
+          "missing_groups": 1,
+          "retained_multiset_sha256": "026ec1d50247981888764e50bd47497eac694b2034abd146c46bc9a89324d04d",
+          "checkpoints_cleaned": true
+        },
+        "after": {
+          "status": "ok",
+          "matches_group_oracle": true,
+          "retained_rows": 4,
+          "missing_groups": 0,
+          "retained_multiset_sha256": "57168f4d8693d69f8d14dcebbda19702d142f0a3bce8033b13ef00b5c582c32c",
+          "checkpoints_cleaned": true
+        }
+      }
+    },
+    "punctuation": {
+      "input_rows": 20,
+      "input_sha256": "6f526b70f6e996aa5bfbbc0684f5ca2e86a37410bdad8a0a0f45df8d2ae83a99",
+      "expected_groups": 4,
+      "runs": {
+        "before": {
+          "status": "ok",
+          "matches_group_oracle": false,
+          "retained_rows": 4,
+          "missing_groups": 1,
+          "retained_multiset_sha256": "466e2344b5f4b9ed85740c9f7b76fa25047aa362435e4b5cdf7014dd95b34dfa",
+          "checkpoints_cleaned": true
+        },
+        "after": {
+          "status": "ok",
+          "matches_group_oracle": true,
+          "retained_rows": 4,
+          "missing_groups": 0,
+          "retained_multiset_sha256": "a0d5ed3df9f7edf7c11a3f0e8e2ddf6d064b16a900997d9bad01bdf200531ef5",
+          "checkpoints_cleaned": true
+        }
+      }
+    },
+    "sentencepiece": {
+      "input_rows": 12,
+      "input_sha256": "a858ee9d0d1721a51a43d58e22bd0a1ed1c81d99956cff760c0fdb2e5389f56f",
+      "expected_groups": 3,
+      "runs": {
+        "before": {
+          "status": "sentencepiece_join_type_error"
+        },
+        "after": {
+          "status": "ok",
+          "matches_group_oracle": true,
+          "retained_rows": 3,
+          "missing_groups": 0,
+          "retained_multiset_sha256": "5085f2b0578af6567bbfd151f7a0e66f60ac151f84a968fc858dc434e94a3e5c",
+          "checkpoints_cleaned": true
+        }
+      }
+    }
+  },
+  "wide_recipe_replay": {
+    "1304": {
+      "cpus": 8,
+      "attachment_bytes": 4096,
+      "shuffle_checkpoint_rows": false,
+      "input_rows": 32768,
+      "copies_per_group": 4,
+      "extra_copies_of_first_group": 0,
+      "bands": 8,
+      "input_sha256": "d06064132df58ece10bc6c400fb1674e8694fd5ef9d1423044a758dadabc137a",
+      "expected_rows": 8192,
+      "expected_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+      "revisions": {
+        "before": "be927387b2455e003ee7d5078485e34de81fbc0c",
+        "after": "6fe244aeb78bfa7d74a197c8dd503689a7337769"
+      },
+      "standalone": {
+        "before": [
+          {
+            "status": "ok",
+            "seconds": 15.372239399934188,
+            "minhash_stage_seconds": [
+              3.322519540786743
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0
+          },
+          {
+            "status": "ok",
+            "seconds": 12.878725600196049,
+            "minhash_stage_seconds": [
+              2.797229051589966
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0
+          },
+          {
+            "status": "ok",
+            "seconds": 14.028480099979788,
+            "minhash_stage_seconds": [
+              2.8960909843444824
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0
+          }
+        ],
+        "after": [
+          {
+            "status": "ok",
+            "seconds": 13.672433600062504,
+            "minhash_stage_seconds": [
+              2.9922749996185303
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0
+          },
+          {
+            "status": "ok",
+            "seconds": 13.692621700000018,
+            "minhash_stage_seconds": [
+              2.9909164905548096
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0
+          },
+          {
+            "status": "ok",
+            "seconds": 12.868040199857205,
+            "minhash_stage_seconds": [
+              2.946411609649658
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0
+          }
+        ]
+      },
+      "chained": {
+        "before": [],
+        "after": []
+      },
+      "standalone_median_seconds": {
+        "before": 14.028480099979788,
+        "after": 13.672433600062504
+      }
+    },
+    "1305": {
+      "cpus": 8,
+      "attachment_bytes": 4096,
+      "shuffle_checkpoint_rows": false,
+      "input_rows": 32768,
+      "copies_per_group": 4,
+      "extra_copies_of_first_group": 0,
+      "bands": 8,
+      "input_sha256": "d06064132df58ece10bc6c400fb1674e8694fd5ef9d1423044a758dadabc137a",
+      "expected_rows": 8192,
+      "expected_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+      "revisions": {
+        "before": "be927387b2455e003ee7d5078485e34de81fbc0c",
+        "after": "d020538d50320f13b5a83b24031a21ea1ea9499c"
+      },
+      "standalone": {
+        "before": [
+          {
+            "status": "ok",
+            "seconds": 13.597286699805409,
+            "minhash_stage_seconds": [
+              3.126617431640625
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0
+          },
+          {
+            "status": "ok",
+            "seconds": 13.32821310008876,
+            "minhash_stage_seconds": [
+              3.0273642539978027
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0
+          },
+          {
+            "status": "ok",
+            "seconds": 14.515847800066695,
+            "minhash_stage_seconds": [
+              3.002269744873047
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0
+          }
+        ],
+        "after": [
+          {
+            "status": "ok",
+            "seconds": 14.589965499937534,
+            "minhash_stage_seconds": [
+              3.1504673957824707
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0
+          },
+          {
+            "status": "ok",
+            "seconds": 13.839047099929303,
+            "minhash_stage_seconds": [
+              2.8990821838378906
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0
+          },
+          {
+            "status": "ok",
+            "seconds": 13.83994650002569,
+            "minhash_stage_seconds": [
+              2.9983761310577393
+            ],
+            "retained_rows": 8192,
+            "retained_multiset_sha256": "b13945526e192154de6164de0961459568825abb9b5c9a83319c1e495a12f732",
+            "matches_full_record_oracle": true,
+            "missing_full_records": 0,
+            "extra_duplicate_rows": 0,
+            "checkpoint_files_after_export": 0
+          }
+        ]
+      },
+      "chained": {
+        "before": [],
+        "after": []
+      },
+      "standalone_median_seconds": {
+        "before": 13.597286699805409,
+        "after": 13.83994650002569
+      }
+    }
+  }
+}

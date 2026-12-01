@@ -1835,3 +1835,46 @@ python ../benchmarks-checkout/benchmarks/document_minhash/verify_native_minhash_
 ```
 
 [Per-run data, input fingerprints, and component audit](results-ray-cpp-minhash-fineweb-placement.json)
+
+### Replay native Ray MinHash after run isolation merged
+
+[Data-Juicer #1304](https://github.com/datajuicer/data-juicer/pull/1304) and
+[#1305](https://github.com/datajuicer/data-juicer/pull/1305) were tested independently against
+upstream `be927387`, which includes the run-scoped actor and checkpoint changes from #1303.
+The candidate commits were `6fe244ae` and `d020538d`, respectively.
+
+Two paired #1304 recipe runs permuted rows inside checkpoint batches. Each session consumed
+32,768 input rows and exported 8,192. The upstream exports omitted 2,416–2,474 expected
+records and included the same number of extra copies. Both candidate exports matched all
+8,192 complete records. All four sessions cleaned the Parquet checkpoints.
+
+The #1305 character fixture retained 2,048 of 2,048 expected groups, up from 513. The space
+and punctuation fixtures each retained all four expected groups, up from three. SentencePiece
+completed with all three expected groups after the upstream bytes/string error. Each candidate
+export contained exactly one member per expected group, and each cleaned the checkpoints.
+
+The ordinary 32,768-row fixture has one 4 KiB attachment per row. All twelve exports matched
+the complete-record oracle. Wall time includes Ray startup, Parquet reading, native hashing,
+merging, filtering, export, and shutdown. The percentage reports input rows per second.
+
+| PR | Upstream median | Candidate median | Throughput change | Paired wall-time changes (s) |
+| --- | ---: | ---: | ---: | --- |
+| #1304 | 14.028 s | 13.672 s | +2.6% | -1.700, +0.814, -1.160 |
+| #1305 | 13.597 s | 13.840 s | -1.8% | +0.993, +0.511, -0.676 |
+
+Three focused native tests passed for #1304 and four for #1305. Run the recipe comparisons from
+the benchmark checkout with both native extensions built in each code checkout.
+
+```bash
+python benchmarks/document_minhash/benchmark_ray_cpp_minhash_isolation.py \
+  --before ../upstream --after ../ordered-filter --output ./shuffled --pairs 2 \
+  --standalone-only --shuffle-checkpoint-rows
+python benchmarks/document_minhash/benchmark_ray_cpp_minhash_isolation.py \
+  --before ../upstream --after ../ordered-filter --output ./wide --pairs 3 \
+  --standalone-only --attachment-bytes 4096
+python benchmarks/document_minhash/replay_native_minhash_shingle_boundaries.py \
+  --before ../upstream --after ../complete-shingles --output ./shingle-boundaries
+```
+
+For the #1305 timing comparison, rerun the wide recipe with the complete-shingles checkout.
+[Per-run wall times, data fingerprints, and export audits](results-ray-cpp-minhash-upstream-integration.json)
