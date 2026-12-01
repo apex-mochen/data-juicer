@@ -945,7 +945,7 @@ class BenchmarkContaminationFilter(Filter):
         size = 0
         for offset, (text, stats) in enumerate(zip(texts, stats_column, strict=True)):
             try:
-                if single and (self._score_provenance is None and stats.get(self.contamination_ratio_key) is not None):
+                if single and self._score_provenance is None and self.contamination_ratio_key in stats:
                     continue
                 text = self._normalize(text)
                 signature = None
@@ -979,7 +979,7 @@ class BenchmarkContaminationFilter(Filter):
         if self._suite_blocks is not None:
             return self._compute_suite_stats(sample)
         stats = sample[Fields.stats]
-        if self._score_provenance is None and stats.get(self.contamination_ratio_key) is not None:
+        if self._score_provenance is None and self.contamination_ratio_key in stats:
             return sample
 
         text = self._normalize(self._sample_text(sample))
