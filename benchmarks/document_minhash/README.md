@@ -394,6 +394,8 @@ The standalone patch passed 11 focused tests. The combined checkout passed 37 se
 
 ## Compare tile limits on a mixed-length Ray fixture
 
+[Replay bounded shingles against upstream main](ray-minhash-bounded-shingles-current-main.md) compares the integrated #1293 revision in complete Ray sessions on this fixture.
+
 The fixture retains the 1,159 rows and attachments from the wide replay and interleaves 203 seeded rows. There are 128 short texts, 64 texts one window apart at the cutoff, eight 262,144-character texts and three 2,097,152-character rows, including one exact copy with a different attachment. Seeded texts include both ASCII and Chinese characters. The independent expected export keeps the first occurrence of each text in row order and retains its original attachment.
 
 ```bash
