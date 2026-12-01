@@ -61,6 +61,10 @@ python "$bench/compact_review.py" --before ../queue-before --after ../queue-afte
 
 Both compact formats had 20,495 eligible rows. Their final ID sequences differ because the stored precision changes ties. Within each format, all 319 selected rows matched that format's oracle. This replay measures queue construction after scoring. Bounded-tail certification retains its separate requirement for double-precision pooled overlap scores.
 
+## Reproduce the training reader's threshold decisions
+
+The [decoder comparison](decoder/README.md) runs the training filter and the review CLI on the same archived JSON scores, checking all eligible IDs as well as the first 319.
+
 ## Integration and review history
 
 The three candidate commits are present in the same [integration checkout](https://github.com/apex-mochen/data-juicer/tree/d94825c5aa2c2b82bf4780b0861ea6b774413696). Running the standalone and Ray suites separately passed 98 standalone tests and one real Ray test. An earlier overlapping run on the same host passed 98 of 99 tests and a worker exited with a memory allocation error.

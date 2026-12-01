@@ -1,0 +1,168 @@
+{
+  "input_sha256": "597151e63f6f0d08907a8761a8eee42535708b775c015820365b5413fbe73ca9",
+  "retained_sha256": "dc3afb98b02116715ff18b4c593f2b0f2318de0a4c64a835da6cc6973c8af1a6",
+  "schema_type": "extension<arrow.json>",
+  "input_rows": 35189,
+  "training_retained_rows": 10811,
+  "ordered_training_retained_ids_sha256": "37334472c5acbc6fe16b8471fc13831abbb869b78d8b827bce0206d88524a146",
+  "threshold": 0.3,
+  "budget": 319,
+  "environment": {
+    "python": "3.12.14",
+    "datasets": "4.7.0",
+    "pyarrow": "26.0.1",
+    "pandas": "3.1.1"
+  },
+  "oracles": {
+    "stored": {
+      "rejected": 24339,
+      "kept": 10850,
+      "ordered_rejected_ids_sha256": "9d0501deb3c73f69b38b61d7db2da3ca860e4940d15139813e9f41c1b02d0c1a",
+      "ordered_budget_ids_sha256": "c44ad1ea8e596e8d129ff726e7da2fcfdd8659b5d9b22c32f3dc05edb8b3d649"
+    },
+    "datasets": {
+      "rejected": 24378,
+      "kept": 10811,
+      "ordered_rejected_ids_sha256": "f6a26270990bcfb24e8d83159216612887d375d5eb1ed65613e96d56f144b74f",
+      "ordered_budget_ids_sha256": "c44ad1ea8e596e8d129ff726e7da2fcfdd8659b5d9b22c32f3dc05edb8b3d649"
+    }
+  },
+  "differences": {
+    "additional_datasets_rejections": 39,
+    "additional_stored_rejections": 0,
+    "additional_datasets_rejections_in_input_order_sha256": "0dced62cb3a38a48a831e139867a2693e1f157e008ae4bfd3ab305d3b8bb4731",
+    "numeric_pairs": [
+      [
+        0.3,
+        0.30000000000000004
+      ]
+    ],
+    "budget_overlap": {
+      "set_overlap": 319,
+      "same_positions": 319,
+      "identical_order": true
+    },
+    "full_overlap": {
+      "set_overlap": 24339,
+      "same_positions": 24339,
+      "identical_order": false
+    }
+  },
+  "cli": {
+    "before": {
+      "commit": "80593f187ff2438f0b7eaf857db08a7ad33ab626",
+      "cli_sha256": "33b5324f13b44fcbb05ad5a2230cd57eb8a175a877d0d691f6af8737cbf64dce",
+      "manifest_seconds": 0.8912207998801023,
+      "trials": {
+        "paths-budget-319": {
+          "rows": 319,
+          "seconds": 1.124776199925691,
+          "file_sha256": "67e8e972bace2c7329e73ec48d5816f8c4e0b06c48d7cc784aeddea7afd882e7"
+        },
+        "manifest-budget-319": {
+          "rows": 319,
+          "seconds": 1.1212508000899106,
+          "file_sha256": "67e8e972bace2c7329e73ec48d5816f8c4e0b06c48d7cc784aeddea7afd882e7"
+        },
+        "paths-budget-35189": {
+          "rows": 24339,
+          "seconds": 1.1947514999192208,
+          "file_sha256": "77514325b7a7bee73eaf8e13c830876b152fa36c217a322b303c87fceedc3d9a"
+        },
+        "manifest-budget-35189": {
+          "rows": 24339,
+          "seconds": 1.1938367998227477,
+          "file_sha256": "77514325b7a7bee73eaf8e13c830876b152fa36c217a322b303c87fceedc3d9a"
+        }
+      }
+    },
+    "default": {
+      "commit": "ae97c98d4d0025b2978c6982c138a84660afe258",
+      "cli_sha256": "a989681f678c65ed71f1d041872b28a0754ed877aa1b7bc7f17411215f9cd5fc",
+      "manifest_seconds": 0.8333119000308216,
+      "trials": {
+        "paths-budget-319": {
+          "rows": 319,
+          "seconds": 1.0284741998184472,
+          "file_sha256": "67e8e972bace2c7329e73ec48d5816f8c4e0b06c48d7cc784aeddea7afd882e7"
+        },
+        "manifest-budget-319": {
+          "rows": 319,
+          "seconds": 1.0653136000037193,
+          "file_sha256": "67e8e972bace2c7329e73ec48d5816f8c4e0b06c48d7cc784aeddea7afd882e7"
+        },
+        "paths-budget-35189": {
+          "rows": 24339,
+          "seconds": 1.182250800076872,
+          "file_sha256": "77514325b7a7bee73eaf8e13c830876b152fa36c217a322b303c87fceedc3d9a"
+        },
+        "manifest-budget-35189": {
+          "rows": 24339,
+          "seconds": 1.1931936000473797,
+          "file_sha256": "77514325b7a7bee73eaf8e13c830876b152fa36c217a322b303c87fceedc3d9a"
+        }
+      }
+    },
+    "stdlib": {
+      "commit": "ae97c98d4d0025b2978c6982c138a84660afe258",
+      "cli_sha256": "a989681f678c65ed71f1d041872b28a0754ed877aa1b7bc7f17411215f9cd5fc",
+      "manifest_seconds": 0.8573970999568701,
+      "trials": {
+        "paths-budget-319": {
+          "rows": 319,
+          "seconds": 1.026949099963531,
+          "file_sha256": "67e8e972bace2c7329e73ec48d5816f8c4e0b06c48d7cc784aeddea7afd882e7"
+        },
+        "manifest-budget-319": {
+          "rows": 319,
+          "seconds": 1.098319899989292,
+          "file_sha256": "67e8e972bace2c7329e73ec48d5816f8c4e0b06c48d7cc784aeddea7afd882e7"
+        },
+        "paths-budget-35189": {
+          "rows": 24339,
+          "seconds": 1.1794493000488728,
+          "file_sha256": "77514325b7a7bee73eaf8e13c830876b152fa36c217a322b303c87fceedc3d9a"
+        },
+        "manifest-budget-35189": {
+          "rows": 24339,
+          "seconds": 1.1562818000093102,
+          "file_sha256": "77514325b7a7bee73eaf8e13c830876b152fa36c217a322b303c87fceedc3d9a"
+        }
+      }
+    },
+    "datasets": {
+      "commit": "ae97c98d4d0025b2978c6982c138a84660afe258",
+      "cli_sha256": "a989681f678c65ed71f1d041872b28a0754ed877aa1b7bc7f17411215f9cd5fc",
+      "manifest_seconds": 0.8662107000127435,
+      "trials": {
+        "paths-budget-319": {
+          "rows": 319,
+          "seconds": 1.0186823999974877,
+          "file_sha256": "67e8e972bace2c7329e73ec48d5816f8c4e0b06c48d7cc784aeddea7afd882e7"
+        },
+        "manifest-budget-319": {
+          "rows": 319,
+          "seconds": 1.0741160998586565,
+          "file_sha256": "67e8e972bace2c7329e73ec48d5816f8c4e0b06c48d7cc784aeddea7afd882e7"
+        },
+        "paths-budget-35189": {
+          "rows": 24378,
+          "seconds": 1.1002523000352085,
+          "file_sha256": "369bb9857b57bac000a084d5e00aa272db87b3dcf31745499086768df18f77d3"
+        },
+        "manifest-budget-35189": {
+          "rows": 24378,
+          "seconds": 1.108801200054586,
+          "file_sha256": "369bb9857b57bac000a084d5e00aa272db87b3dcf31745499086768df18f77d3"
+        }
+      }
+    }
+  },
+  "same_file_filter_run": {
+    "commit": "aa84e6e3d19c73ea69afdd9f85e2e4493ddfd41e",
+    "seconds": 11.172337500145659,
+    "rows": 10811,
+    "ordered_ids_sha256": "37334472c5acbc6fe16b8471fc13831abbb869b78d8b827bce0206d88524a146",
+    "assert_empty_model_registry_instead_of_cuda_cleanup": true
+  }
+}
