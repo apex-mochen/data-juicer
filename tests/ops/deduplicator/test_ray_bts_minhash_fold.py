@@ -1,7 +1,8 @@
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import numpy as np
+import pyarrow as pa
 
 from data_juicer.ops.deduplicator import ray_bts_minhash_deduplicator as minhash_module
 from data_juicer.ops.deduplicator.document_minhash_deduplicator import (
@@ -41,6 +42,45 @@ def _make_perms(num_permutation, seed=42):
 
 
 class MinhashFoldTest(unittest.TestCase):
+
+    def test_cached_normalized_rows_preserve_fold_budgets_and_ordered_actor_bands(self):
+        op = RayBTSMinhashDeduplicator(
+            tokenization="character", window_size=2, ignore_pattern=r"[!?]",
+            num_permutations=16, num_bands=4, num_rows_per_band=4,
+        )
+        op.union_find_parallel_num = 2
+        op.union_find_list = [Mock(), Mock()]
+        op.empty_hash_table_id = int(MAX_HASH % 2)
+        op.empty_hash_value = bytes(4) + np.full(4, MAX_HASH, dtype=np.uint32).tobytes()
+        rows = [
+            (37, "aBc!d", "abcd"), (5, "aBcDeABC", "abcdeabc"), (18, "!", ""),
+            (3, "ABCD", "abcd"), (72, "abcdeabc?", "abcdeabc"), (2, "?", ""),
+        ]
+        expected = [[], []]
+        for uid, _, normalized in rows:
+            windows = [normalized[i : i + 2].encode() for i in range(len(normalized) - 1)]
+            if not windows:
+                expected[op.empty_hash_table_id].append((op.empty_hash_value, uid))
+                continue
+            minima = _reference_minhash_values(windows, op.perm_a, op.perm_b)
+            for band, (start, end) in enumerate(op.hash_ranges):
+                key = band.to_bytes(4, "big") + minima[start:end].tobytes()
+                expected[int(minima[start]) % 2].append((key, uid))
+
+        with (
+            patch.object(minhash_module, "_MINHASH_SHINGLE_BLOCK_ROWS", 3),
+            patch.object(op, "tokenization_func", wraps=op.tokenization_func) as tokenize,
+            patch.object(minhash_module, "_minhash_values_from_tokens", wraps=_minhash_values_from_tokens) as fold,
+            patch("ray.get"),
+        ):
+            op.calc_minhash(pa.array([raw for _, raw, _ in rows]), [uid for uid, _, _ in rows])
+        self.assertEqual([call.args[0] for call in tokenize.call_args_list], ["abcd", "abcdeabc", ""])
+        self.assertEqual(
+            [call.kwargs["block_bytes"] for call in fold.call_args_list],
+            [minhash_module._MINHASH_SINGLE_GROUP_PERMUTATION_BYTES, minhash_module._MINHASH_PERMUTATION_BLOCK_BYTES],
+        )
+        for actor, messages in zip(op.union_find_list, expected):
+            actor.add_key_value_pairs.remote.assert_called_once_with(messages)
 
     def _check(self, tokens, num_permutation, block_bytes=None):
         perm_a, perm_b = _make_perms(num_permutation)
