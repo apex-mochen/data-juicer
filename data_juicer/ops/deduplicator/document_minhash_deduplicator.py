@@ -469,7 +469,7 @@ class DocumentMinhashDeduplicator(Deduplicator):
             or self.batch_size < 0
             or self.use_cuda()
             or dataset_format["type"] not in (None, "python")
-            or dataset_format["columns"] != dataset.column_names
+            or set(dataset_format["columns"]) != set(dataset.column_names)
             or "." in self.text_key
             or self.text_key not in dataset.column_names
             or HashKeys.minhash in dataset.column_names
@@ -557,7 +557,10 @@ class DocumentMinhashDeduplicator(Deduplicator):
             # The Arrow format is temporary. Keep the logical map fingerprint
             # after restoring Python access, as Datasets does in transmit_format.
             mapped_fingerprint = mapped._fingerprint
-            mapped.set_format(output_all_columns=dataset_format["output_all_columns"])
+            columns = (
+                sorted(mapped.column_names) if hash_input is dataset and dataset._format_columns is not None else None
+            )
+            mapped.set_format(columns=columns, output_all_columns=dataset_format["output_all_columns"])
             mapped._fingerprint = mapped_fingerprint
         if hash_input is dataset:
             return mapped
@@ -573,10 +576,14 @@ class DocumentMinhashDeduplicator(Deduplicator):
             signatures = mapped.data.column(HashKeys.minhash).take(positions)
             table = concat_tables([dataset.data, pa.table({HashKeys.minhash: signatures})], axis=1)
             fingerprint = Hasher.hash((dataset._fingerprint, mapped._fingerprint, "indexed-minhash"))
-            return NestedDataset(
+            result = NestedDataset(
                 table, info=info, split=dataset.split, indices_table=dataset._indices, fingerprint=fingerprint
             )
-        return NestedDataset(concatenate_datasets([dataset, mapped], info=info, split=dataset.split, axis=1))
+        else:
+            result = NestedDataset(concatenate_datasets([dataset, mapped], info=info, split=dataset.split, axis=1))
+        if dataset._format_columns is not None:
+            result._format_columns = sorted(result.column_names)
+        return result
 
     def _reset_hash_tables(self):
         # each table maps a band hash to the first sample that has it; a
