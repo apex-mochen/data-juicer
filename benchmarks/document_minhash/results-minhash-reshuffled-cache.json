@@ -1,0 +1,629 @@
+{
+  "source_sha256": "5e48b32f3e70f21c021340d06ce8fdb40079026bb0786ca19ae125f298b56acb",
+  "input_sha256": "cc2bd6e0f3280fe32736edd9ad6fc948e1e04bd2833654bb60839b40a9a67e13",
+  "physical_rows": 8192,
+  "logical_rows": 12288,
+  "payload_bytes": 2048,
+  "text_repeat": 2,
+  "trace_budget": 319,
+  "phases": [
+    [
+      "cold",
+      17,
+      2
+    ],
+    [
+      "reseeded",
+      47,
+      4
+    ]
+  ],
+  "revisions": {
+    "before": "6a8672e87445cbf22ccce7b3298791fccdc2538c",
+    "after": "b1d2a6191eaa798d74ce9a40107ae9d70ab4fbab"
+  },
+  "runs": {
+    "before": [
+      {
+        "cold": {
+          "seconds": 8.560140399960801,
+          "rows_per_second": 1435.4904739712294,
+          "peak_process_tree_rss_mib": 945.62890625,
+          "missed_rss_samples": 0,
+          "processing_and_trace_seconds": 3.072,
+          "dataset_export_seconds": 0.189,
+          "minhash_seconds": 3.064,
+          "kept_rows": 8014,
+          "retained": {
+            "sha256": "abbd80182b6fd794cf8f894f2dd302781a18b9a30970634d03fb873bda8d2538",
+            "lines": 8014,
+            "bytes": 19932241
+          },
+          "trace": {
+            "document_minhash_deduplicator": {
+              "sha256": "2d31e21b6d42be621b93163e542b4df2678f4a6556d56285cf17f830038ca06e",
+              "lines": 319,
+              "bytes": 1597429
+            }
+          },
+          "signature_cache": {
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-720a2a34ea577a35_00000_of_00002.arrow": {
+              "bytes": 3378064,
+              "mtime_ns": 1796124566758462900,
+              "columns": [
+                "__dj__minhash"
+              ]
+            },
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-720a2a34ea577a35_00001_of_00002.arrow": {
+              "bytes": 3378064,
+              "mtime_ns": 1796124566768861400,
+              "columns": [
+                "__dj__minhash"
+              ]
+            }
+          }
+        },
+        "reseeded": {
+          "seconds": 6.96160740009509,
+          "rows_per_second": 1765.1095923381367,
+          "peak_process_tree_rss_mib": 1266.34765625,
+          "missed_rss_samples": 0,
+          "processing_and_trace_seconds": 2.698,
+          "dataset_export_seconds": 0.147,
+          "minhash_seconds": 2.69,
+          "kept_rows": 8014,
+          "retained": {
+            "sha256": "7b982860fd8b28cbc93cd8c4dfec4c829ee608887936fa103047bc6eaf0ecbb9",
+            "lines": 8014,
+            "bytes": 19932301
+          },
+          "trace": {
+            "document_minhash_deduplicator": {
+              "sha256": "91d85d8aac9d6c61140e3507a96e0e5ace5a3df43994863680cb0c33fcb7943f",
+              "lines": 319,
+              "bytes": 1609488
+            }
+          },
+          "signature_cache": {
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-550c6211aaf10dbf_00000_of_00004.arrow": {
+              "bytes": 1689232,
+              "mtime_ns": 1796124573716225400,
+              "columns": [
+                "__dj__minhash"
+              ]
+            },
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-550c6211aaf10dbf_00001_of_00004.arrow": {
+              "bytes": 1689232,
+              "mtime_ns": 1796124573705716100,
+              "columns": [
+                "__dj__minhash"
+              ]
+            },
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-550c6211aaf10dbf_00002_of_00004.arrow": {
+              "bytes": 1689232,
+              "mtime_ns": 1796124573715225200,
+              "columns": [
+                "__dj__minhash"
+              ]
+            },
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-550c6211aaf10dbf_00003_of_00004.arrow": {
+              "bytes": 1689232,
+              "mtime_ns": 1796124573723731500,
+              "columns": [
+                "__dj__minhash"
+              ]
+            },
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-720a2a34ea577a35_00000_of_00002.arrow": {
+              "bytes": 3378064,
+              "mtime_ns": 1796124566758462900,
+              "columns": [
+                "__dj__minhash"
+              ]
+            },
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-720a2a34ea577a35_00001_of_00002.arrow": {
+              "bytes": 3378064,
+              "mtime_ns": 1796124566768861400,
+              "columns": [
+                "__dj__minhash"
+              ]
+            }
+          }
+        },
+        "signature_shards_reused": false
+      },
+      {
+        "cold": {
+          "seconds": 7.456762500107288,
+          "rows_per_second": 1647.9001443083644,
+          "peak_process_tree_rss_mib": 943.62109375,
+          "missed_rss_samples": 0,
+          "processing_and_trace_seconds": 3.102,
+          "dataset_export_seconds": 0.143,
+          "minhash_seconds": 3.093,
+          "kept_rows": 8014,
+          "retained": {
+            "sha256": "abbd80182b6fd794cf8f894f2dd302781a18b9a30970634d03fb873bda8d2538",
+            "lines": 8014,
+            "bytes": 19932241
+          },
+          "trace": {
+            "document_minhash_deduplicator": {
+              "sha256": "2d31e21b6d42be621b93163e542b4df2678f4a6556d56285cf17f830038ca06e",
+              "lines": 319,
+              "bytes": 1597429
+            }
+          },
+          "signature_cache": {
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-720a2a34ea577a35_00000_of_00002.arrow": {
+              "bytes": 3378064,
+              "mtime_ns": 1796124603449111100,
+              "columns": [
+                "__dj__minhash"
+              ]
+            },
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-720a2a34ea577a35_00001_of_00002.arrow": {
+              "bytes": 3378064,
+              "mtime_ns": 1796124603454626000,
+              "columns": [
+                "__dj__minhash"
+              ]
+            }
+          }
+        },
+        "reseeded": {
+          "seconds": 7.042280799942091,
+          "rows_per_second": 1744.8892410113845,
+          "peak_process_tree_rss_mib": 1266.62109375,
+          "missed_rss_samples": 0,
+          "processing_and_trace_seconds": 2.774,
+          "dataset_export_seconds": 0.158,
+          "minhash_seconds": 2.766,
+          "kept_rows": 8014,
+          "retained": {
+            "sha256": "7b982860fd8b28cbc93cd8c4dfec4c829ee608887936fa103047bc6eaf0ecbb9",
+            "lines": 8014,
+            "bytes": 19932301
+          },
+          "trace": {
+            "document_minhash_deduplicator": {
+              "sha256": "91d85d8aac9d6c61140e3507a96e0e5ace5a3df43994863680cb0c33fcb7943f",
+              "lines": 319,
+              "bytes": 1609488
+            }
+          },
+          "signature_cache": {
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-550c6211aaf10dbf_00000_of_00004.arrow": {
+              "bytes": 1689232,
+              "mtime_ns": 1796124610367090800,
+              "columns": [
+                "__dj__minhash"
+              ]
+            },
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-550c6211aaf10dbf_00001_of_00004.arrow": {
+              "bytes": 1689232,
+              "mtime_ns": 1796124610360205900,
+              "columns": [
+                "__dj__minhash"
+              ]
+            },
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-550c6211aaf10dbf_00002_of_00004.arrow": {
+              "bytes": 1689232,
+              "mtime_ns": 1796124610360205900,
+              "columns": [
+                "__dj__minhash"
+              ]
+            },
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-550c6211aaf10dbf_00003_of_00004.arrow": {
+              "bytes": 1689232,
+              "mtime_ns": 1796124610372618200,
+              "columns": [
+                "__dj__minhash"
+              ]
+            },
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-720a2a34ea577a35_00000_of_00002.arrow": {
+              "bytes": 3378064,
+              "mtime_ns": 1796124603449111100,
+              "columns": [
+                "__dj__minhash"
+              ]
+            },
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-720a2a34ea577a35_00001_of_00002.arrow": {
+              "bytes": 3378064,
+              "mtime_ns": 1796124603454626000,
+              "columns": [
+                "__dj__minhash"
+              ]
+            }
+          }
+        },
+        "signature_shards_reused": false
+      },
+      {
+        "cold": {
+          "seconds": 8.70963599998504,
+          "rows_per_second": 1410.8511538279106,
+          "peak_process_tree_rss_mib": 947.25390625,
+          "missed_rss_samples": 0,
+          "processing_and_trace_seconds": 3.092,
+          "dataset_export_seconds": 0.147,
+          "minhash_seconds": 3.084,
+          "kept_rows": 8014,
+          "retained": {
+            "sha256": "abbd80182b6fd794cf8f894f2dd302781a18b9a30970634d03fb873bda8d2538",
+            "lines": 8014,
+            "bytes": 19932241
+          },
+          "trace": {
+            "document_minhash_deduplicator": {
+              "sha256": "2d31e21b6d42be621b93163e542b4df2678f4a6556d56285cf17f830038ca06e",
+              "lines": 319,
+              "bytes": 1597429
+            }
+          },
+          "signature_cache": {
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-720a2a34ea577a35_00000_of_00002.arrow": {
+              "bytes": 3378064,
+              "mtime_ns": 1796124619221893000,
+              "columns": [
+                "__dj__minhash"
+              ]
+            },
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-720a2a34ea577a35_00001_of_00002.arrow": {
+              "bytes": 3378064,
+              "mtime_ns": 1796124619222892900,
+              "columns": [
+                "__dj__minhash"
+              ]
+            }
+          }
+        },
+        "reseeded": {
+          "seconds": 6.959357799962163,
+          "rows_per_second": 1765.6801609003073,
+          "peak_process_tree_rss_mib": 1265.1015625,
+          "missed_rss_samples": 0,
+          "processing_and_trace_seconds": 2.722,
+          "dataset_export_seconds": 0.143,
+          "minhash_seconds": 2.711,
+          "kept_rows": 8014,
+          "retained": {
+            "sha256": "7b982860fd8b28cbc93cd8c4dfec4c829ee608887936fa103047bc6eaf0ecbb9",
+            "lines": 8014,
+            "bytes": 19932301
+          },
+          "trace": {
+            "document_minhash_deduplicator": {
+              "sha256": "91d85d8aac9d6c61140e3507a96e0e5ace5a3df43994863680cb0c33fcb7943f",
+              "lines": 319,
+              "bytes": 1609488
+            }
+          },
+          "signature_cache": {
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-550c6211aaf10dbf_00000_of_00004.arrow": {
+              "bytes": 1689232,
+              "mtime_ns": 1796124626170877500,
+              "columns": [
+                "__dj__minhash"
+              ]
+            },
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-550c6211aaf10dbf_00001_of_00004.arrow": {
+              "bytes": 1689232,
+              "mtime_ns": 1796124626127461700,
+              "columns": [
+                "__dj__minhash"
+              ]
+            },
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-550c6211aaf10dbf_00002_of_00004.arrow": {
+              "bytes": 1689232,
+              "mtime_ns": 1796124626171885000,
+              "columns": [
+                "__dj__minhash"
+              ]
+            },
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-550c6211aaf10dbf_00003_of_00004.arrow": {
+              "bytes": 1689232,
+              "mtime_ns": 1796124626190535700,
+              "columns": [
+                "__dj__minhash"
+              ]
+            },
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-720a2a34ea577a35_00000_of_00002.arrow": {
+              "bytes": 3378064,
+              "mtime_ns": 1796124619221893000,
+              "columns": [
+                "__dj__minhash"
+              ]
+            },
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-720a2a34ea577a35_00001_of_00002.arrow": {
+              "bytes": 3378064,
+              "mtime_ns": 1796124619222892900,
+              "columns": [
+                "__dj__minhash"
+              ]
+            }
+          }
+        },
+        "signature_shards_reused": false
+      }
+    ],
+    "after": [
+      {
+        "cold": {
+          "seconds": 6.787126499926671,
+          "rows_per_second": 1810.4863671146782,
+          "peak_process_tree_rss_mib": 938.6796875,
+          "missed_rss_samples": 0,
+          "processing_and_trace_seconds": 2.678,
+          "dataset_export_seconds": 0.148,
+          "minhash_seconds": 2.67,
+          "kept_rows": 8014,
+          "retained": {
+            "sha256": "abbd80182b6fd794cf8f894f2dd302781a18b9a30970634d03fb873bda8d2538",
+            "lines": 8014,
+            "bytes": 19932241
+          },
+          "trace": {
+            "document_minhash_deduplicator": {
+              "sha256": "2d31e21b6d42be621b93163e542b4df2678f4a6556d56285cf17f830038ca06e",
+              "lines": 319,
+              "bytes": 1597429
+            }
+          },
+          "signature_cache": {
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-5146c45527dec4d0_00000_of_00002.arrow": {
+              "bytes": 2252176,
+              "mtime_ns": 1796124580567702400,
+              "columns": [
+                "__dj__minhash"
+              ]
+            },
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-5146c45527dec4d0_00001_of_00002.arrow": {
+              "bytes": 2252176,
+              "mtime_ns": 1796124580584438700,
+              "columns": [
+                "__dj__minhash"
+              ]
+            }
+          }
+        },
+        "reseeded": {
+          "seconds": 4.251672200160101,
+          "rows_per_second": 2890.1569597809735,
+          "peak_process_tree_rss_mib": 420.38671875,
+          "missed_rss_samples": 0,
+          "processing_and_trace_seconds": 0.164,
+          "dataset_export_seconds": 0.148,
+          "minhash_seconds": 0.156,
+          "kept_rows": 8014,
+          "retained": {
+            "sha256": "7b982860fd8b28cbc93cd8c4dfec4c829ee608887936fa103047bc6eaf0ecbb9",
+            "lines": 8014,
+            "bytes": 19932301
+          },
+          "trace": {
+            "document_minhash_deduplicator": {
+              "sha256": "91d85d8aac9d6c61140e3507a96e0e5ace5a3df43994863680cb0c33fcb7943f",
+              "lines": 319,
+              "bytes": 1609488
+            }
+          },
+          "signature_cache": {
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-5146c45527dec4d0_00000_of_00002.arrow": {
+              "bytes": 2252176,
+              "mtime_ns": 1796124580567702400,
+              "columns": [
+                "__dj__minhash"
+              ]
+            },
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-5146c45527dec4d0_00001_of_00002.arrow": {
+              "bytes": 2252176,
+              "mtime_ns": 1796124580584438700,
+              "columns": [
+                "__dj__minhash"
+              ]
+            }
+          }
+        },
+        "signature_shards_reused": true
+      },
+      {
+        "cold": {
+          "seconds": 6.795451799873263,
+          "rows_per_second": 1808.2682891267325,
+          "peak_process_tree_rss_mib": 937.2109375,
+          "missed_rss_samples": 0,
+          "processing_and_trace_seconds": 2.761,
+          "dataset_export_seconds": 0.142,
+          "minhash_seconds": 2.752,
+          "kept_rows": 8014,
+          "retained": {
+            "sha256": "abbd80182b6fd794cf8f894f2dd302781a18b9a30970634d03fb873bda8d2538",
+            "lines": 8014,
+            "bytes": 19932241
+          },
+          "trace": {
+            "document_minhash_deduplicator": {
+              "sha256": "2d31e21b6d42be621b93163e542b4df2678f4a6556d56285cf17f830038ca06e",
+              "lines": 319,
+              "bytes": 1597429
+            }
+          },
+          "signature_cache": {
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-00801e88d4009dde_00000_of_00002.arrow": {
+              "bytes": 2252176,
+              "mtime_ns": 1796124591672141300,
+              "columns": [
+                "__dj__minhash"
+              ]
+            },
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-00801e88d4009dde_00001_of_00002.arrow": {
+              "bytes": 2252176,
+              "mtime_ns": 1796124591685620000,
+              "columns": [
+                "__dj__minhash"
+              ]
+            }
+          }
+        },
+        "reseeded": {
+          "seconds": 4.244974700035527,
+          "rows_per_second": 2894.716898995219,
+          "peak_process_tree_rss_mib": 421.3125,
+          "missed_rss_samples": 0,
+          "processing_and_trace_seconds": 0.17,
+          "dataset_export_seconds": 0.144,
+          "minhash_seconds": 0.16,
+          "kept_rows": 8014,
+          "retained": {
+            "sha256": "7b982860fd8b28cbc93cd8c4dfec4c829ee608887936fa103047bc6eaf0ecbb9",
+            "lines": 8014,
+            "bytes": 19932301
+          },
+          "trace": {
+            "document_minhash_deduplicator": {
+              "sha256": "91d85d8aac9d6c61140e3507a96e0e5ace5a3df43994863680cb0c33fcb7943f",
+              "lines": 319,
+              "bytes": 1609488
+            }
+          },
+          "signature_cache": {
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-00801e88d4009dde_00000_of_00002.arrow": {
+              "bytes": 2252176,
+              "mtime_ns": 1796124591672141300,
+              "columns": [
+                "__dj__minhash"
+              ]
+            },
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-00801e88d4009dde_00001_of_00002.arrow": {
+              "bytes": 2252176,
+              "mtime_ns": 1796124591685620000,
+              "columns": [
+                "__dj__minhash"
+              ]
+            }
+          }
+        },
+        "signature_shards_reused": true
+      },
+      {
+        "cold": {
+          "seconds": 6.9140250000637025,
+          "rows_per_second": 1777.25709697127,
+          "peak_process_tree_rss_mib": 942.6953125,
+          "missed_rss_samples": 0,
+          "processing_and_trace_seconds": 2.709,
+          "dataset_export_seconds": 0.158,
+          "minhash_seconds": 2.699,
+          "kept_rows": 8014,
+          "retained": {
+            "sha256": "abbd80182b6fd794cf8f894f2dd302781a18b9a30970634d03fb873bda8d2538",
+            "lines": 8014,
+            "bytes": 19932241
+          },
+          "trace": {
+            "document_minhash_deduplicator": {
+              "sha256": "2d31e21b6d42be621b93163e542b4df2678f4a6556d56285cf17f830038ca06e",
+              "lines": 319,
+              "bytes": 1597429
+            }
+          },
+          "signature_cache": {
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-4fe1918994b06b68_00000_of_00002.arrow": {
+              "bytes": 2252176,
+              "mtime_ns": 1796124633062442200,
+              "columns": [
+                "__dj__minhash"
+              ]
+            },
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-4fe1918994b06b68_00001_of_00002.arrow": {
+              "bytes": 2252176,
+              "mtime_ns": 1796124633099969000,
+              "columns": [
+                "__dj__minhash"
+              ]
+            }
+          }
+        },
+        "reseeded": {
+          "seconds": 4.50863440008834,
+          "rows_per_second": 2725.437218808257,
+          "peak_process_tree_rss_mib": 420.5703125,
+          "missed_rss_samples": 0,
+          "processing_and_trace_seconds": 0.164,
+          "dataset_export_seconds": 0.144,
+          "minhash_seconds": 0.156,
+          "kept_rows": 8014,
+          "retained": {
+            "sha256": "7b982860fd8b28cbc93cd8c4dfec4c829ee608887936fa103047bc6eaf0ecbb9",
+            "lines": 8014,
+            "bytes": 19932301
+          },
+          "trace": {
+            "document_minhash_deduplicator": {
+              "sha256": "91d85d8aac9d6c61140e3507a96e0e5ace5a3df43994863680cb0c33fcb7943f",
+              "lines": 319,
+              "bytes": 1609488
+            }
+          },
+          "signature_cache": {
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-4fe1918994b06b68_00000_of_00002.arrow": {
+              "bytes": 2252176,
+              "mtime_ns": 1796124633062442200,
+              "columns": [
+                "__dj__minhash"
+              ]
+            },
+            "parquet/default-480033798d051cde/0.0.0/ec3958b52035e87929642b609b5a781870321434b151a14fbe8fd5a26ff494bb/cache-4fe1918994b06b68_00001_of_00002.arrow": {
+              "bytes": 2252176,
+              "mtime_ns": 1796124633099969000,
+              "columns": [
+                "__dj__minhash"
+              ]
+            }
+          }
+        },
+        "signature_shards_reused": true
+      }
+    ]
+  },
+  "medians": {
+    "before": {
+      "cold": {
+        "seconds": 8.560140399960801,
+        "minhash_seconds": 3.084,
+        "rows_per_second": 1435.4904739712294,
+        "peak_process_tree_rss_mib": 945.62890625
+      },
+      "reseeded": {
+        "seconds": 6.96160740009509,
+        "minhash_seconds": 2.711,
+        "rows_per_second": 1765.1095923381367,
+        "peak_process_tree_rss_mib": 1266.34765625
+      }
+    },
+    "after": {
+      "cold": {
+        "seconds": 6.795451799873263,
+        "minhash_seconds": 2.699,
+        "rows_per_second": 1808.2682891267325,
+        "peak_process_tree_rss_mib": 938.6796875
+      },
+      "reseeded": {
+        "seconds": 4.251672200160101,
+        "minhash_seconds": 0.156,
+        "rows_per_second": 2890.1569597809735,
+        "peak_process_tree_rss_mib": 420.5703125
+      }
+    }
+  },
+  "environment": {
+    "os": "Windows 11",
+    "python": "3.12.14",
+    "datasets": "4.8.4",
+    "pyarrow": "26.0.1"
+  },
+  "focused_tests_passed": {
+    "datasets_4_7_0": 30,
+    "datasets_4_8_4": 30
+  }
+}

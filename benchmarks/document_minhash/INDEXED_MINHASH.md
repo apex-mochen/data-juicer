@@ -60,3 +60,40 @@ The input contains adjacent pairs from the same pinned multilingual corpus. The 
 The 16 timed CLI sessions produced identical retained records and both sets of 319 trace records within each workload. They all reused the exact and MinHash cache shards. In the larger workload, collision time fell by 72.6% and end-to-end throughput rose by 10.1%. The smaller workload reduced collision time and had a 2.1% lower median CLI throughput. The combined checkout passed 70 exact deduplication, MinHash, and trace tests on each of Datasets 4.7.0 and 4.8.4. The indexed regression exercises reordered and repeated rows, hidden null signatures, and unsigned UIDs above the signed 64-bit range.
 
 [Per-run timings and checksums](results-minhash-indexed-collisions.json)
+
+## Reuse indexed MinHash signatures across seeds and worker counts
+
+The public CLI uses the built-in random selector to oversample 8,192 physical records
+from the pinned QQP, GSM8K, and Chinese PAWS-X mixture into 12,288 logical rows. Each
+session first selects a full seeded permutation and then repeats half of it. The
+Parquet fixture includes a 2 KiB payload per row and two copies of the original text
+within each record. The MinHash recipe uses 64 permutations and a trace budget of 319.
+
+Both the control `6a8672e` and candidate `b1d2a61` accept the reordered complete Python
+format list and write signature-only Arrow shards. The candidate computes a stable
+map key from the selected physical rows and keeps the input's logical indices on
+reattachment. The existing worker-independent key continues to apply.
+
+Each of three alternating pairs starts from a fresh cache with seed 17 and two workers.
+The second CLI session uses seed 47 and four workers with the first session's cache.
+Wall time covers startup, Parquet reads, sampling, deduplication, tracing, export, and
+exit. Both arms write two signature shards in the first session. Each control replay
+writes four additional shards. Each candidate replay uses the same two paths, sizes,
+and modification timestamps from the first session.
+
+| Session | Control median | Candidate median | Input throughput change | MinHash median | Peak process-tree RSS |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| cold | 8.560 s | 6.795 s | +26.0% | 3.084 → 2.699 s | 945.6 → 938.7 MiB |
+| reseeded | 6.962 s | 4.252 s | +63.7% | 2.711 → 0.156 s | 1266.3 → 420.6 MiB |
+
+Within each seed, all retained and trace JSONL outputs matched byte for byte, with
+8,014 retained rows and 319 trace records. The seeds can retain different
+representatives. Thirty targeted tests passed on Datasets 4.7.0 and 4.8.4.
+
+```bash
+python benchmarks/document_minhash/benchmark_reshuffled_minhash.py \
+  --before ../format-control --after ../physical-signatures --source ./multilingual.parquet \
+  --output ./minhash-reshuffled --pairs 3
+```
+
+[Per-run timings, signature shard manifests, and output checksums](results-minhash-reshuffled-cache.json)
