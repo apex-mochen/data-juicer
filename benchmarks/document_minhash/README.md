@@ -1948,3 +1948,62 @@ python benchmarks/document_minhash/benchmark_ray_cpp_minhash_isolation.py \
 ```
 
 [Input fingerprints, export checksums, and complete per-run measurements](results-native-minhash-pending-stack.json)
+
+### Measure batch-local reuse with the current checkpoint fixes
+
+The control checkout `0fbbc72c` includes the current UID replay, ordered filtering, and
+normalized shingles changes. The candidate `cceccff0` adds #1306 and sends the committed
+UID of each exact-text anchor to native hashing. It keeps the 64-row decode windows and links
+duplicates to their actual committed UIDs.
+
+The pinned FineWeb input is the same source snapshot as the earlier duplicate-placement
+experiment. Each layout has three paired public Ray recipe runs. Wall times include startup,
+Parquet input and export, hashing, checkpointing, and shutdown.
+
+| FineWeb layout | Rows | Control band pairs | Reuse band pairs | Control median (s) | Reuse median (s) | Input throughput change |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| clustered-75pct | 8,192 | 262,144 | 66,368 | 11.969 | 10.176 | +17.6% |
+| separated-75pct | 8,192 | 262,144 | 262,144 | 12.586 | 12.390 | +1.6% |
+| clustered-25pct | 8,192 | 262,144 | 196,896 | 12.372 | 11.754 | +5.3% |
+| unique | 6,144 | 196,608 | 196,608 | 11.215 | 11.315 | -0.9% |
+
+Each of the 24 exports contains exactly one representative per reference band-connected
+component. The reference uses the control native kernel and a separate union-find. The audit
+also checks each retained source ID and the text after the recipe's whitespace normalization.
+Full-record export multisets matched across the six runs per layout.
+
+The healthy ablation uses one 131,072-row synthetic input with four adjacent copies per original
+record and a 1 KiB attachment. Each checkout runs three times, once in each position.
+All nine exports matched the same 32,768 complete expected rows.
+
+| Checkout | Median band pairs | Median wall time (s) | Input rows/s |
+| --- | ---: | ---: | ---: |
+| upstream | 1,048,576 | 15.651 | 8,375 |
+| checkpoint | 1,048,576 | 16.153 | 8,114 |
+| reuse | 262,288 | 13.851 | 9,463 |
+
+The reuse arm measured +16.6% throughput versus the checkpoint branch and
++13.0% versus upstream on that input. These rates describe this synthetic layout.
+
+The combined 32,768-row retry-and-reorder replay reused all 1,024 UIDs from the injected task.
+Both exports matched the expected complete records, including 8,192 records from the final
+stage. The integration checkout passed nine focused tests. The independent #1306 head after
+merging upstream passed four focused tests, including the run-scoped actor regressions.
+
+Run the public-corpus benchmark from the benchmark checkout and run its verifier from the
+checkpoint checkout.
+
+```bash
+python benchmarks/document_minhash/benchmark_native_minhash_duplicate_placement.py \
+  --input ./fineweb-minhash-sample.parquet --output ./fineweb-reuse \
+  --before ../checkpoint --after ../reuse --pairs 3 \
+  --layouts clustered-75pct separated-75pct clustered-25pct unique
+python ../benchmarks-checkout/benchmarks/document_minhash/verify_native_minhash_duplicate_placement.py \
+  ../benchmarks-checkout/fineweb-reuse/benchmark.json ./fineweb-verification.json --committed-uids
+```
+
+Run `benchmark_native_minhash_stack_ablation.py` from the benchmark checkout with
+`--upstream ../upstream --checkpoint ../checkpoint --reuse ../reuse --output ./stack-ablation`.
+The retry case uses `replay_native_minhash_integrated.py --expect integrated --documents 8192`.
+
+[Per-run wall times, band counts, input fingerprints, and output audits](results-native-minhash-pending-reuse.json)

@@ -1,0 +1,859 @@
+{
+  "environment": {
+    "os": "Windows 11",
+    "processor": "Intel Core i9-14900HX",
+    "python": "3.12.14",
+    "ray": "2.52.0",
+    "pyarrow": "26.0.1",
+    "ray_nodes": 1,
+    "ray_cpus": 8
+  },
+  "focused_tests": {
+    "pr_head": "34ec2a8827144f2885b08223fc35d6bb1ed115c8",
+    "pr_head_passed": 4,
+    "integration_head": "cceccff0c69167650552f1de840964dc664b51c0",
+    "integration_head_passed": 9
+  },
+  "fineweb": {
+    "source_url": "hf://datasets/HuggingFaceFW/fineweb@9bb295ddab0e05d785b879661af7260fed5140fc/sample/10BT/000_00000.parquet",
+    "source_sha256": "22a10c07caf6c3873bb96f5fb60e241789bbd8e4d218fa3a738543ef4f3cf928",
+    "ray_cpus": 8,
+    "pairs_per_layout": 3,
+    "bands": 32,
+    "revisions": {
+      "before": "0fbbc72c2b24fdbdc45af2dea6de897a9235ef89",
+      "after": "cceccff0c69167650552f1de840964dc664b51c0"
+    },
+    "layouts": {
+      "clustered-75pct": {
+        "input_sha256": "79fbbb473a73e2c3697253181821e44dd29fd2fd4b2b86f4a1ab17e1b335c1cb",
+        "rows": 8192,
+        "distinct_inputs": 2048,
+        "input_parquet_bytes": 4114339,
+        "runs": {
+          "before": [
+            {
+              "status": "ok",
+              "seconds": 11.795830399962142,
+              "minhash_stage_seconds": [
+                3.902249336242676
+              ],
+              "retained_rows": 2015,
+              "retained_multiset_sha256": "4c1d63329864b680b9045ce8221fd0401ec5f05ef09422e473de382ca2017bb0",
+              "extra_duplicate_rows": 0,
+              "checkpoint_files_after_export": 0,
+              "band_pairs": 262144,
+              "merge_seconds": 0.25690197944641113
+            },
+            {
+              "status": "ok",
+              "seconds": 12.338476700009778,
+              "minhash_stage_seconds": [
+                4.116396427154541
+              ],
+              "retained_rows": 2015,
+              "retained_multiset_sha256": "4c1d63329864b680b9045ce8221fd0401ec5f05ef09422e473de382ca2017bb0",
+              "extra_duplicate_rows": 0,
+              "checkpoint_files_after_export": 0,
+              "band_pairs": 262144,
+              "merge_seconds": 0.32515597343444824
+            },
+            {
+              "status": "ok",
+              "seconds": 11.968504799995571,
+              "minhash_stage_seconds": [
+                4.364642381668091
+              ],
+              "retained_rows": 2015,
+              "retained_multiset_sha256": "4c1d63329864b680b9045ce8221fd0401ec5f05ef09422e473de382ca2017bb0",
+              "extra_duplicate_rows": 0,
+              "checkpoint_files_after_export": 0,
+              "band_pairs": 262144,
+              "merge_seconds": 0.249861478805542
+            }
+          ],
+          "after": [
+            {
+              "status": "ok",
+              "seconds": 10.130655699875206,
+              "minhash_stage_seconds": [
+                3.137864589691162
+              ],
+              "retained_rows": 2015,
+              "retained_multiset_sha256": "4c1d63329864b680b9045ce8221fd0401ec5f05ef09422e473de382ca2017bb0",
+              "extra_duplicate_rows": 0,
+              "checkpoint_files_after_export": 0,
+              "band_pairs": 66368,
+              "merge_seconds": 0.15622544288635254
+            },
+            {
+              "status": "ok",
+              "seconds": 10.70115920016542,
+              "minhash_stage_seconds": [
+                3.1664023399353027
+              ],
+              "retained_rows": 2015,
+              "retained_multiset_sha256": "4c1d63329864b680b9045ce8221fd0401ec5f05ef09422e473de382ca2017bb0",
+              "extra_duplicate_rows": 0,
+              "checkpoint_files_after_export": 0,
+              "band_pairs": 66368,
+              "merge_seconds": 0.18569278717041016
+            },
+            {
+              "status": "ok",
+              "seconds": 10.176087000174448,
+              "minhash_stage_seconds": [
+                3.0956101417541504
+              ],
+              "retained_rows": 2015,
+              "retained_multiset_sha256": "4c1d63329864b680b9045ce8221fd0401ec5f05ef09422e473de382ca2017bb0",
+              "extra_duplicate_rows": 0,
+              "checkpoint_files_after_export": 0,
+              "band_pairs": 66368,
+              "merge_seconds": 0.14701318740844727
+            }
+          ]
+        },
+        "matching_full_record_multisets": true,
+        "medians": {
+          "before": {
+            "seconds": 11.968504799995571,
+            "band_pairs": 262144,
+            "merge_seconds": 0.25690197944641113
+          },
+          "after": {
+            "seconds": 10.176087000174448,
+            "band_pairs": 66368,
+            "merge_seconds": 0.15622544288635254
+          }
+        },
+        "paired_wall_deltas_seconds": [
+          -1.6651747000869364,
+          -1.6373174998443574,
+          -1.7924177998211235
+        ]
+      },
+      "separated-75pct": {
+        "input_sha256": "c0bd33d67210ccfbd828a0133105a741d32ab454060056e0a9c1592c16d07db8",
+        "rows": 8192,
+        "distinct_inputs": 2048,
+        "input_parquet_bytes": 16247758,
+        "runs": {
+          "before": [
+            {
+              "status": "ok",
+              "seconds": 11.990382499992847,
+              "minhash_stage_seconds": [
+                4.128549337387085
+              ],
+              "retained_rows": 2015,
+              "retained_multiset_sha256": "4c1d63329864b680b9045ce8221fd0401ec5f05ef09422e473de382ca2017bb0",
+              "extra_duplicate_rows": 0,
+              "checkpoint_files_after_export": 0,
+              "band_pairs": 262144,
+              "merge_seconds": 0.3353142738342285
+            },
+            {
+              "status": "ok",
+              "seconds": 12.586415500147268,
+              "minhash_stage_seconds": [
+                4.548269748687744
+              ],
+              "retained_rows": 2015,
+              "retained_multiset_sha256": "4c1d63329864b680b9045ce8221fd0401ec5f05ef09422e473de382ca2017bb0",
+              "extra_duplicate_rows": 0,
+              "checkpoint_files_after_export": 0,
+              "band_pairs": 262144,
+              "merge_seconds": 0.34670114517211914
+            },
+            {
+              "status": "ok",
+              "seconds": 12.589889100054279,
+              "minhash_stage_seconds": [
+                4.09699010848999
+              ],
+              "retained_rows": 2015,
+              "retained_multiset_sha256": "4c1d63329864b680b9045ce8221fd0401ec5f05ef09422e473de382ca2017bb0",
+              "extra_duplicate_rows": 0,
+              "checkpoint_files_after_export": 0,
+              "band_pairs": 262144,
+              "merge_seconds": 0.3606710433959961
+            }
+          ],
+          "after": [
+            {
+              "status": "ok",
+              "seconds": 12.390212500002235,
+              "minhash_stage_seconds": [
+                4.367847919464111
+              ],
+              "retained_rows": 2015,
+              "retained_multiset_sha256": "4c1d63329864b680b9045ce8221fd0401ec5f05ef09422e473de382ca2017bb0",
+              "extra_duplicate_rows": 0,
+              "checkpoint_files_after_export": 0,
+              "band_pairs": 262144,
+              "merge_seconds": 0.32669758796691895
+            },
+            {
+              "status": "ok",
+              "seconds": 12.720135499956086,
+              "minhash_stage_seconds": [
+                4.060496091842651
+              ],
+              "retained_rows": 2015,
+              "retained_multiset_sha256": "4c1d63329864b680b9045ce8221fd0401ec5f05ef09422e473de382ca2017bb0",
+              "extra_duplicate_rows": 0,
+              "checkpoint_files_after_export": 0,
+              "band_pairs": 262144,
+              "merge_seconds": 0.3753829002380371
+            },
+            {
+              "status": "ok",
+              "seconds": 11.67509360006079,
+              "minhash_stage_seconds": [
+                4.264034032821655
+              ],
+              "retained_rows": 2015,
+              "retained_multiset_sha256": "4c1d63329864b680b9045ce8221fd0401ec5f05ef09422e473de382ca2017bb0",
+              "extra_duplicate_rows": 0,
+              "checkpoint_files_after_export": 0,
+              "band_pairs": 262144,
+              "merge_seconds": 0.30008363723754883
+            }
+          ]
+        },
+        "matching_full_record_multisets": true,
+        "medians": {
+          "before": {
+            "seconds": 12.586415500147268,
+            "band_pairs": 262144,
+            "merge_seconds": 0.34670114517211914
+          },
+          "after": {
+            "seconds": 12.390212500002235,
+            "band_pairs": 262144,
+            "merge_seconds": 0.32669758796691895
+          }
+        },
+        "paired_wall_deltas_seconds": [
+          0.39983000000938773,
+          0.1337199998088181,
+          -0.9147954999934882
+        ]
+      },
+      "clustered-25pct": {
+        "input_sha256": "1f9e351e449995c80d37aa7300ac802155c06ea1f974c54896919c604c67628d",
+        "rows": 8192,
+        "distinct_inputs": 6144,
+        "input_parquet_bytes": 11856553,
+        "runs": {
+          "before": [
+            {
+              "status": "ok",
+              "seconds": 12.372446399880573,
+              "minhash_stage_seconds": [
+                4.2297446727752686
+              ],
+              "retained_rows": 5896,
+              "retained_multiset_sha256": "8e16b7d5f3a617bd64e0d6cf245240a8d6d47dfa50e1d52636461288608809b2",
+              "extra_duplicate_rows": 0,
+              "checkpoint_files_after_export": 0,
+              "band_pairs": 262144,
+              "merge_seconds": 0.30617332458496094
+            },
+            {
+              "status": "ok",
+              "seconds": 12.557540700072423,
+              "minhash_stage_seconds": [
+                4.138203382492065
+              ],
+              "retained_rows": 5896,
+              "retained_multiset_sha256": "8e16b7d5f3a617bd64e0d6cf245240a8d6d47dfa50e1d52636461288608809b2",
+              "extra_duplicate_rows": 0,
+              "checkpoint_files_after_export": 0,
+              "band_pairs": 262144,
+              "merge_seconds": 0.28461503982543945
+            },
+            {
+              "status": "ok",
+              "seconds": 12.25583149981685,
+              "minhash_stage_seconds": [
+                4.0702879428863525
+              ],
+              "retained_rows": 5896,
+              "retained_multiset_sha256": "8e16b7d5f3a617bd64e0d6cf245240a8d6d47dfa50e1d52636461288608809b2",
+              "extra_duplicate_rows": 0,
+              "checkpoint_files_after_export": 0,
+              "band_pairs": 262144,
+              "merge_seconds": 0.32242584228515625
+            }
+          ],
+          "after": [
+            {
+              "status": "ok",
+              "seconds": 11.713208599947393,
+              "minhash_stage_seconds": [
+                4.031359672546387
+              ],
+              "retained_rows": 5896,
+              "retained_multiset_sha256": "8e16b7d5f3a617bd64e0d6cf245240a8d6d47dfa50e1d52636461288608809b2",
+              "extra_duplicate_rows": 0,
+              "checkpoint_files_after_export": 0,
+              "band_pairs": 196896,
+              "merge_seconds": 0.23465442657470703
+            },
+            {
+              "status": "ok",
+              "seconds": 11.753914000000805,
+              "minhash_stage_seconds": [
+                4.094223499298096
+              ],
+              "retained_rows": 5896,
+              "retained_multiset_sha256": "8e16b7d5f3a617bd64e0d6cf245240a8d6d47dfa50e1d52636461288608809b2",
+              "extra_duplicate_rows": 0,
+              "checkpoint_files_after_export": 0,
+              "band_pairs": 196896,
+              "merge_seconds": 0.30608677864074707
+            },
+            {
+              "status": "ok",
+              "seconds": 12.128244899911806,
+              "minhash_stage_seconds": [
+                4.029664754867554
+              ],
+              "retained_rows": 5896,
+              "retained_multiset_sha256": "8e16b7d5f3a617bd64e0d6cf245240a8d6d47dfa50e1d52636461288608809b2",
+              "extra_duplicate_rows": 0,
+              "checkpoint_files_after_export": 0,
+              "band_pairs": 196896,
+              "merge_seconds": 0.5243847370147705
+            }
+          ]
+        },
+        "matching_full_record_multisets": true,
+        "medians": {
+          "before": {
+            "seconds": 12.372446399880573,
+            "band_pairs": 262144,
+            "merge_seconds": 0.30617332458496094
+          },
+          "after": {
+            "seconds": 11.753914000000805,
+            "band_pairs": 196896,
+            "merge_seconds": 0.30608677864074707
+          }
+        },
+        "paired_wall_deltas_seconds": [
+          -0.6592377999331802,
+          -0.803626700071618,
+          -0.12758659990504384
+        ]
+      },
+      "unique": {
+        "input_sha256": "e2b3948a8121a48f2214a4c99dc67294fa3dd438832d197e1ee10f5f0c1c5817",
+        "rows": 6144,
+        "distinct_inputs": 6144,
+        "input_parquet_bytes": 11835387,
+        "runs": {
+          "before": [
+            {
+              "status": "ok",
+              "seconds": 12.164213200099766,
+              "minhash_stage_seconds": [
+                3.602844476699829
+              ],
+              "retained_rows": 5896,
+              "retained_multiset_sha256": "8e16b7d5f3a617bd64e0d6cf245240a8d6d47dfa50e1d52636461288608809b2",
+              "extra_duplicate_rows": 0,
+              "checkpoint_files_after_export": 0,
+              "band_pairs": 196608,
+              "merge_seconds": 0.30005574226379395
+            },
+            {
+              "status": "ok",
+              "seconds": 10.996315299998969,
+              "minhash_stage_seconds": [
+                3.7714409828186035
+              ],
+              "retained_rows": 5896,
+              "retained_multiset_sha256": "8e16b7d5f3a617bd64e0d6cf245240a8d6d47dfa50e1d52636461288608809b2",
+              "extra_duplicate_rows": 0,
+              "checkpoint_files_after_export": 0,
+              "band_pairs": 196608,
+              "merge_seconds": 0.18916034698486328
+            },
+            {
+              "status": "ok",
+              "seconds": 11.214857200160623,
+              "minhash_stage_seconds": [
+                3.710972309112549
+              ],
+              "retained_rows": 5896,
+              "retained_multiset_sha256": "8e16b7d5f3a617bd64e0d6cf245240a8d6d47dfa50e1d52636461288608809b2",
+              "extra_duplicate_rows": 0,
+              "checkpoint_files_after_export": 0,
+              "band_pairs": 196608,
+              "merge_seconds": 0.19320988655090332
+            }
+          ],
+          "after": [
+            {
+              "status": "ok",
+              "seconds": 11.648292800178751,
+              "minhash_stage_seconds": [
+                3.8947694301605225
+              ],
+              "retained_rows": 5896,
+              "retained_multiset_sha256": "8e16b7d5f3a617bd64e0d6cf245240a8d6d47dfa50e1d52636461288608809b2",
+              "extra_duplicate_rows": 0,
+              "checkpoint_files_after_export": 0,
+              "band_pairs": 196608,
+              "merge_seconds": 0.2560572624206543
+            },
+            {
+              "status": "ok",
+              "seconds": 11.315432700095698,
+              "minhash_stage_seconds": [
+                3.6620187759399414
+              ],
+              "retained_rows": 5896,
+              "retained_multiset_sha256": "8e16b7d5f3a617bd64e0d6cf245240a8d6d47dfa50e1d52636461288608809b2",
+              "extra_duplicate_rows": 0,
+              "checkpoint_files_after_export": 0,
+              "band_pairs": 196608,
+              "merge_seconds": 0.1776123046875
+            },
+            {
+              "status": "ok",
+              "seconds": 10.915391700109467,
+              "minhash_stage_seconds": [
+                3.7113304138183594
+              ],
+              "retained_rows": 5896,
+              "retained_multiset_sha256": "8e16b7d5f3a617bd64e0d6cf245240a8d6d47dfa50e1d52636461288608809b2",
+              "extra_duplicate_rows": 0,
+              "checkpoint_files_after_export": 0,
+              "band_pairs": 196608,
+              "merge_seconds": 0.2097775936126709
+            }
+          ]
+        },
+        "matching_full_record_multisets": true,
+        "medians": {
+          "before": {
+            "seconds": 11.214857200160623,
+            "band_pairs": 196608,
+            "merge_seconds": 0.19320988655090332
+          },
+          "after": {
+            "seconds": 11.315432700095698,
+            "band_pairs": 196608,
+            "merge_seconds": 0.2097775936126709
+          }
+        },
+        "paired_wall_deltas_seconds": [
+          -0.5159203999210149,
+          0.3191174000967294,
+          -0.2994655000511557
+        ]
+      }
+    }
+  },
+  "fineweb_validation": {
+    "clustered-75pct": {
+      "distinct_exact_texts": 2048,
+      "reference_components": 2015,
+      "components_with_multiple_representatives": {
+        "before": 0,
+        "after": 0
+      },
+      "exports": {
+        "0-after": {
+          "rows": 2015,
+          "unknown_source_ids": 0,
+          "mismatched_texts": 0,
+          "missing_components": 0,
+          "extra_rows_within_components": 0
+        },
+        "0-before": {
+          "rows": 2015,
+          "unknown_source_ids": 0,
+          "mismatched_texts": 0,
+          "missing_components": 0,
+          "extra_rows_within_components": 0
+        },
+        "1-after": {
+          "rows": 2015,
+          "unknown_source_ids": 0,
+          "mismatched_texts": 0,
+          "missing_components": 0,
+          "extra_rows_within_components": 0
+        },
+        "1-before": {
+          "rows": 2015,
+          "unknown_source_ids": 0,
+          "mismatched_texts": 0,
+          "missing_components": 0,
+          "extra_rows_within_components": 0
+        },
+        "2-after": {
+          "rows": 2015,
+          "unknown_source_ids": 0,
+          "mismatched_texts": 0,
+          "missing_components": 0,
+          "extra_rows_within_components": 0
+        },
+        "2-before": {
+          "rows": 2015,
+          "unknown_source_ids": 0,
+          "mismatched_texts": 0,
+          "missing_components": 0,
+          "extra_rows_within_components": 0
+        }
+      }
+    },
+    "separated-75pct": {
+      "distinct_exact_texts": 2048,
+      "reference_components": 2015,
+      "components_with_multiple_representatives": {
+        "before": 0,
+        "after": 0
+      },
+      "exports": {
+        "0-after": {
+          "rows": 2015,
+          "unknown_source_ids": 0,
+          "mismatched_texts": 0,
+          "missing_components": 0,
+          "extra_rows_within_components": 0
+        },
+        "0-before": {
+          "rows": 2015,
+          "unknown_source_ids": 0,
+          "mismatched_texts": 0,
+          "missing_components": 0,
+          "extra_rows_within_components": 0
+        },
+        "1-after": {
+          "rows": 2015,
+          "unknown_source_ids": 0,
+          "mismatched_texts": 0,
+          "missing_components": 0,
+          "extra_rows_within_components": 0
+        },
+        "1-before": {
+          "rows": 2015,
+          "unknown_source_ids": 0,
+          "mismatched_texts": 0,
+          "missing_components": 0,
+          "extra_rows_within_components": 0
+        },
+        "2-after": {
+          "rows": 2015,
+          "unknown_source_ids": 0,
+          "mismatched_texts": 0,
+          "missing_components": 0,
+          "extra_rows_within_components": 0
+        },
+        "2-before": {
+          "rows": 2015,
+          "unknown_source_ids": 0,
+          "mismatched_texts": 0,
+          "missing_components": 0,
+          "extra_rows_within_components": 0
+        }
+      }
+    },
+    "clustered-25pct": {
+      "distinct_exact_texts": 6144,
+      "reference_components": 5896,
+      "components_with_multiple_representatives": {
+        "before": 0,
+        "after": 0
+      },
+      "exports": {
+        "0-after": {
+          "rows": 5896,
+          "unknown_source_ids": 0,
+          "mismatched_texts": 0,
+          "missing_components": 0,
+          "extra_rows_within_components": 0
+        },
+        "0-before": {
+          "rows": 5896,
+          "unknown_source_ids": 0,
+          "mismatched_texts": 0,
+          "missing_components": 0,
+          "extra_rows_within_components": 0
+        },
+        "1-after": {
+          "rows": 5896,
+          "unknown_source_ids": 0,
+          "mismatched_texts": 0,
+          "missing_components": 0,
+          "extra_rows_within_components": 0
+        },
+        "1-before": {
+          "rows": 5896,
+          "unknown_source_ids": 0,
+          "mismatched_texts": 0,
+          "missing_components": 0,
+          "extra_rows_within_components": 0
+        },
+        "2-after": {
+          "rows": 5896,
+          "unknown_source_ids": 0,
+          "mismatched_texts": 0,
+          "missing_components": 0,
+          "extra_rows_within_components": 0
+        },
+        "2-before": {
+          "rows": 5896,
+          "unknown_source_ids": 0,
+          "mismatched_texts": 0,
+          "missing_components": 0,
+          "extra_rows_within_components": 0
+        }
+      }
+    },
+    "unique": {
+      "distinct_exact_texts": 6144,
+      "reference_components": 5896,
+      "components_with_multiple_representatives": {
+        "before": 0,
+        "after": 0
+      },
+      "exports": {
+        "0-after": {
+          "rows": 5896,
+          "unknown_source_ids": 0,
+          "mismatched_texts": 0,
+          "missing_components": 0,
+          "extra_rows_within_components": 0
+        },
+        "0-before": {
+          "rows": 5896,
+          "unknown_source_ids": 0,
+          "mismatched_texts": 0,
+          "missing_components": 0,
+          "extra_rows_within_components": 0
+        },
+        "1-after": {
+          "rows": 5896,
+          "unknown_source_ids": 0,
+          "mismatched_texts": 0,
+          "missing_components": 0,
+          "extra_rows_within_components": 0
+        },
+        "1-before": {
+          "rows": 5896,
+          "unknown_source_ids": 0,
+          "mismatched_texts": 0,
+          "missing_components": 0,
+          "extra_rows_within_components": 0
+        },
+        "2-after": {
+          "rows": 5896,
+          "unknown_source_ids": 0,
+          "mismatched_texts": 0,
+          "missing_components": 0,
+          "extra_rows_within_components": 0
+        },
+        "2-before": {
+          "rows": 5896,
+          "unknown_source_ids": 0,
+          "mismatched_texts": 0,
+          "missing_components": 0,
+          "extra_rows_within_components": 0
+        }
+      }
+    }
+  },
+  "fault_replay": {
+    "input_rows": 32768,
+    "input_sha256": "a4febf52b21fd0d4961a5b59b517f867e1951410de3702b770b0e997f770611b",
+    "second_stage_input_rows": 16384,
+    "retry_text_batch_sha256": "702741b40fffddc965c0bf1312eb72df7ad35b7ae54acfc9592339035b73e0ab",
+    "retried_batch_rows": [
+      1024,
+      1024
+    ],
+    "retry_reused_all_uids": true,
+    "checkpoint_files_cleaned": true,
+    "stage_one_materialized_after_stage_two": {
+      "exported_rows": 16384,
+      "matches_oracle": true,
+      "missing_full_records": 0,
+      "extra_duplicate_rows": 0,
+      "retained_multiset_sha256": "ffeb5d4f25fbd03de618aca63bcabcd6c24d74ab086c56b56f5606600c566c36",
+      "expected_multiset_sha256": "ffeb5d4f25fbd03de618aca63bcabcd6c24d74ab086c56b56f5606600c566c36"
+    },
+    "stage_two_after_retry_and_permutation": {
+      "exported_rows": 8192,
+      "matches_oracle": true,
+      "missing_full_records": 0,
+      "extra_duplicate_rows": 0,
+      "retained_multiset_sha256": "9ba7f0c11636d6c098fd9173d90ca8ed207359f0e82c848764bf57916872dd2e",
+      "expected_multiset_sha256": "9ba7f0c11636d6c098fd9173d90ca8ed207359f0e82c848764bf57916872dd2e"
+    }
+  },
+  "healthy_ablation": {
+    "input_rows": 131072,
+    "input_sha256": "744f74c7fc800c485e2619ec4aafd311e277c9b6b450058fe77ece441e99cdd5",
+    "expected_rows": 32768,
+    "ray_cpus": 8,
+    "revisions": {
+      "upstream": "be927387b2455e003ee7d5078485e34de81fbc0c",
+      "checkpoint": "0fbbc72c2b24fdbdc45af2dea6de897a9235ef89",
+      "reuse": "cceccff0c69167650552f1de840964dc664b51c0"
+    },
+    "runs": {
+      "upstream": [
+        {
+          "status": "ok",
+          "seconds": 15.634609199827537,
+          "minhash_stage_seconds": [
+            4.43590784072876
+          ],
+          "retained_rows": 32768,
+          "retained_multiset_sha256": "c0c55b3a12cd2bb461bb294335d55c42824c34b1fdd6c7d6b5c004bc5cd31a9e",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0,
+          "band_pairs": 1048576
+        },
+        {
+          "status": "ok",
+          "seconds": 15.650707599939778,
+          "minhash_stage_seconds": [
+            4.4933247566223145
+          ],
+          "retained_rows": 32768,
+          "retained_multiset_sha256": "c0c55b3a12cd2bb461bb294335d55c42824c34b1fdd6c7d6b5c004bc5cd31a9e",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0,
+          "band_pairs": 1048576
+        },
+        {
+          "status": "ok",
+          "seconds": 15.837547000031918,
+          "minhash_stage_seconds": [
+            4.419141530990601
+          ],
+          "retained_rows": 32768,
+          "retained_multiset_sha256": "c0c55b3a12cd2bb461bb294335d55c42824c34b1fdd6c7d6b5c004bc5cd31a9e",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0,
+          "band_pairs": 1048576
+        }
+      ],
+      "checkpoint": [
+        {
+          "status": "ok",
+          "seconds": 15.671906600007787,
+          "minhash_stage_seconds": [
+            4.585675001144409
+          ],
+          "retained_rows": 32768,
+          "retained_multiset_sha256": "c0c55b3a12cd2bb461bb294335d55c42824c34b1fdd6c7d6b5c004bc5cd31a9e",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0,
+          "band_pairs": 1048576
+        },
+        {
+          "status": "ok",
+          "seconds": 16.388093099929392,
+          "minhash_stage_seconds": [
+            5.080138683319092
+          ],
+          "retained_rows": 32768,
+          "retained_multiset_sha256": "c0c55b3a12cd2bb461bb294335d55c42824c34b1fdd6c7d6b5c004bc5cd31a9e",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0,
+          "band_pairs": 1048576
+        },
+        {
+          "status": "ok",
+          "seconds": 16.152924299938604,
+          "minhash_stage_seconds": [
+            4.716236114501953
+          ],
+          "retained_rows": 32768,
+          "retained_multiset_sha256": "c0c55b3a12cd2bb461bb294335d55c42824c34b1fdd6c7d6b5c004bc5cd31a9e",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0,
+          "band_pairs": 1048576
+        }
+      ],
+      "reuse": [
+        {
+          "status": "ok",
+          "seconds": 14.498703800141811,
+          "minhash_stage_seconds": [
+            3.909507989883423
+          ],
+          "retained_rows": 32768,
+          "retained_multiset_sha256": "c0c55b3a12cd2bb461bb294335d55c42824c34b1fdd6c7d6b5c004bc5cd31a9e",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0,
+          "band_pairs": 262288
+        },
+        {
+          "status": "ok",
+          "seconds": 13.851126600056887,
+          "minhash_stage_seconds": [
+            3.726473093032837
+          ],
+          "retained_rows": 32768,
+          "retained_multiset_sha256": "c0c55b3a12cd2bb461bb294335d55c42824c34b1fdd6c7d6b5c004bc5cd31a9e",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0,
+          "band_pairs": 262288
+        },
+        {
+          "status": "ok",
+          "seconds": 13.332972599891946,
+          "minhash_stage_seconds": [
+            4.1259496212005615
+          ],
+          "retained_rows": 32768,
+          "retained_multiset_sha256": "c0c55b3a12cd2bb461bb294335d55c42824c34b1fdd6c7d6b5c004bc5cd31a9e",
+          "matches_full_record_oracle": true,
+          "missing_full_records": 0,
+          "extra_duplicate_rows": 0,
+          "checkpoint_files_after_export": 0,
+          "band_pairs": 262288
+        }
+      ]
+    },
+    "medians": {
+      "upstream": {
+        "seconds": 15.650707599939778,
+        "band_pairs": 1048576
+      },
+      "checkpoint": {
+        "seconds": 16.152924299938604,
+        "band_pairs": 1048576
+      },
+      "reuse": {
+        "seconds": 13.851126600056887,
+        "band_pairs": 262288
+      }
+    }
+  }
+}

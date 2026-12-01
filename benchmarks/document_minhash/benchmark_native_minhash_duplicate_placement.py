@@ -40,7 +40,9 @@ def download_documents(path):
 
 
 def write_input(paragraphs, layout, path):
-    if layout == "clustered-25pct":
+    if layout == "unique":
+        indices = np.arange(len(paragraphs))
+    elif layout == "clustered-25pct":
         repeats = np.ones(6144, dtype=np.int64)
         repeats[:2048] = 2
         indices = np.repeat(np.arange(6144), repeats)
@@ -123,7 +125,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("input", "before", "after", "output"):
         parser.add_argument(f"--{name}", type=lambda value: Path(value).resolve(), required=True)
-    parser.add_argument("--layouts", choices=LAYOUTS, nargs="+", default=LAYOUTS)
+    parser.add_argument("--layouts", choices=(*LAYOUTS, "unique"), nargs="+", default=LAYOUTS)
     parser.add_argument("--extra-pythonpath", type=lambda value: Path(value).resolve(), action="append", default=[])
     parser.add_argument("--cpus", type=int, default=8)
     parser.add_argument("--pairs", type=int, default=3)
