@@ -22,6 +22,7 @@ ray = LazyLoader("ray")
 
 BATCH_SIZE = 2048
 UID_BITMAP_BYTES = BATCH_SIZE // 8
+TEXT_DECODE_BATCH_SIZE = 64
 MAX_DATA_NUM = 2**63
 
 
@@ -45,15 +46,21 @@ def define_hash_aggregator():
     class HashAggregator:
         def __init__(self, parallel_num):
             self.hash_table = [{} for _ in range(parallel_num)]
+            self.duplicate_links = [[] for _ in range(parallel_num)]
 
-        def set_hash_pairs(self, pairs):
+        def set_hash_pairs(self, pairs, duplicate_links=()):
             for hash_table_id, hash_value, uid in pairs:
                 self.hash_table[hash_table_id].setdefault(hash_value, []).append(uid)
+            for uid, anchor in duplicate_links:
+                partition = anchor // BATCH_SIZE % len(self.duplicate_links)
+                self.duplicate_links[partition].append((uid, anchor))
 
         def get_hash_table(self, hash_table_id):
-            result = self.hash_table[hash_table_id]
+            table = self.hash_table[hash_table_id]
+            links = self.duplicate_links[hash_table_id]
             self.hash_table[hash_table_id] = {}
-            return result
+            self.duplicate_links[hash_table_id] = []
+            return table, links
 
     return HashAggregator
 
@@ -105,21 +112,24 @@ def define_bts_union_find():
             self.num_nodes = len(worker_node_ids)
             self.num_hash_aggregators = num_hash_aggregators
 
+        def _merge_hash_shard(self, shard):
+            table, links = shard
+            for key, uids in table.items():
+                self.hash_table.setdefault(key, []).extend(uids)
+            for uid, anchor in links:
+                self.union(uid, anchor)
+
         def get_hash_table(self, hash_aggregators):
             result_refs = []
             for hash_aggregator in hash_aggregators:
                 if len(result_refs) > self.max_pending_edge_buffer_task:
                     ready_refs, result_refs = ray.wait(result_refs, num_returns=self.num_edge_buffer_task_returns)
-                    hash_table_list = ray.get(ready_refs)
-                    for hash_table in hash_table_list:
-                        for key, value in hash_table.items():
-                            self.hash_table.setdefault(key, []).extend(value)
+                    for shard in ray.get(ready_refs):
+                        self._merge_hash_shard(shard)
                     del ready_refs
                 result_refs.append(hash_aggregator.get_hash_table.remote(self.parallel_id))
-            hash_table_list = ray.get(result_refs)
-            for hash_table in hash_table_list:
-                for key, value in hash_table.items():
-                    self.hash_table.setdefault(key, []).extend(value)
+            for shard in ray.get(result_refs):
+                self._merge_hash_shard(shard)
             key_cnt = len(self.hash_table)
             value_cnt = 0
             for value in self.hash_table.values():
@@ -356,10 +366,31 @@ class MinhashCalculator:
     def calc_minhash(self, text_list: pa.Array, uids: list[int], thread_num: int = 4):
         from .minhash import calc_minhash_batch_c
 
-        tokens = [self._text_shingles(text.as_py()) for text in text_list]
+        # Keep only candidate offsets and compare their original Arrow values.
+        # Fingerprint collisions cannot join unequal texts.
+        offsets_by_hash = {}
+        original_uids = []
+        duplicate_links = []
+        tokens = []
+        for begin in range(0, len(text_list), TEXT_DECODE_BATCH_SIZE):
+            decoded = text_list.slice(begin, TEXT_DECODE_BATCH_SIZE).to_pylist()
+            for offset, text in enumerate(decoded, begin):
+                uid = uids[offset]
+                candidates = offsets_by_hash.setdefault(hash(text), [])
+                for anchor in candidates:
+                    anchor_text = decoded[anchor - begin] if anchor >= begin else text_list[anchor].as_py()
+                    if text == anchor_text:
+                        duplicate_links.append((uid, uids[anchor]))
+                        break
+                else:
+                    candidates.append(offset)
+                    original_uids.append(uid)
+                    tokens.append(self._text_shingles(text))
+            del decoded
+
         pairs = calc_minhash_batch_c(
             tokens,
-            uids,
+            original_uids,
             self.perm_a,
             self.perm_b,
             self.empty_hash_value,
@@ -368,7 +399,7 @@ class MinhashCalculator:
             thread_num,
         )
         idx = np.random.randint(len(self.hash_aggregators))
-        ray.get(self.hash_aggregators[idx].set_hash_pairs.remote(pairs))
+        ray.get(self.hash_aggregators[idx].set_hash_pairs.remote(pairs, duplicate_links))
 
     def __call__(self, table: pa.Table) -> pa.Table:
         self.calc_minhash(table[self.text_key], table[HashKeys.uid].to_pylist())
