@@ -1,0 +1,56 @@
+{
+  "source_scored_double_sha256": "4f1f7e621612c950978d86a47d9f448fa17533c10b196a080e1ae367386a9b0a",
+  "source_scored_float32_sha256": "fe6b162491c27dd1b289ad4152c6f1a0ec9087277bb1df60d9c48ffaf0bf3311",
+  "reference_sha256": "a49e2a021856994c712d2bd577401548289bd3946f55f28edc89355b7b26e1f5",
+  "input_rows": 35189,
+  "expected_retained": 8358,
+  "runs": {
+    "baseline-ranked": {
+      "error": "requires columnar contamination scores"
+    },
+    "baseline-untraced": {
+      "seconds": 17.098341999808326,
+      "peak_process_tree_rss_mib": 1246.61328125,
+      "missed_rss_samples": 1,
+      "tag": "baseline-untraced",
+      "export_sha256": "685280609d0324358417f0cbe7df4256c72340a61cb003aace35ffd9c1ff19b1",
+      "stats_sha256": "9fe5d583e0f58c52586fe60c436efdb593ac4e6aa66d7ac043604d0f1731a0c7",
+      "operator_preparation_seconds": 0.037,
+      "dataset_processing_seconds": 13.468,
+      "scored_sha256": "bd710b7e5fbe41452c1e264ebb3c864a751df8ae20a9f2ebc2eb0f9f7bca6d3c",
+      "scored_rows": 35189,
+      "input_rows_per_second": 2058.0358025587784,
+      "retained": 8358
+    },
+    "candidate-ranked-cold": {
+      "seconds": 20.8081296000164,
+      "peak_process_tree_rss_mib": 1235.6484375,
+      "missed_rss_samples": 1,
+      "tag": "candidate-ranked-cold",
+      "export_sha256": "685280609d0324358417f0cbe7df4256c72340a61cb003aace35ffd9c1ff19b1",
+      "stats_sha256": "9fe5d583e0f58c52586fe60c436efdb593ac4e6aa66d7ac043604d0f1731a0c7",
+      "operator_preparation_seconds": 6.038,
+      "dataset_processing_seconds": 10.532,
+      "scored_sha256": "bd710b7e5fbe41452c1e264ebb3c864a751df8ae20a9f2ebc2eb0f9f7bca6d3c",
+      "scored_rows": 35189,
+      "ranked_queue_sha256": "9fb363359c39e727bdda5a7ac0cee1ce81bda630524ccb25ef8830c2df676249",
+      "input_rows_per_second": 1691.117879233714,
+      "retained": 8358
+    },
+    "candidate-ranked-warm": {
+      "seconds": 14.252258599968627,
+      "peak_process_tree_rss_mib": 1246.7578125,
+      "missed_rss_samples": 0,
+      "tag": "candidate-ranked-warm",
+      "export_sha256": "685280609d0324358417f0cbe7df4256c72340a61cb003aace35ffd9c1ff19b1",
+      "stats_sha256": "9fe5d583e0f58c52586fe60c436efdb593ac4e6aa66d7ac043604d0f1731a0c7",
+      "operator_preparation_seconds": 0.038,
+      "dataset_processing_seconds": 10.031,
+      "scored_sha256": "bd710b7e5fbe41452c1e264ebb3c864a751df8ae20a9f2ebc2eb0f9f7bca6d3c",
+      "scored_rows": 35189,
+      "ranked_queue_sha256": "9fb363359c39e727bdda5a7ac0cee1ce81bda630524ccb25ef8830c2df676249",
+      "input_rows_per_second": 2469.0121746792793,
+      "retained": 8358
+    }
+  }
+}

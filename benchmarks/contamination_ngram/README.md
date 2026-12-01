@@ -4,6 +4,8 @@ This benchmark compares the original persistent-index implementation in Data-Jui
 
 The [reordered score shard replay](reordered-score-shards/README.md) measures strict and row-tolerant archives under one 319-record review budget.
 
+Three [saved-score replays](saved-score-correctness/README.md) check aggregate aliases, persisted numeric scores and compact Parquet review against independent or fresh-text references.
+
 ## Reproduce the input
 
 Use the source files and deterministic full-mixture preparation in the [Document MinHash benchmark](../document_minhash/README.md). You can prepare just the input without running MinHash:

@@ -1,0 +1,46 @@
+{
+  "source_scored_double_sha256": "4f1f7e621612c950978d86a47d9f448fa17533c10b196a080e1ae367386a9b0a",
+  "source_scored_float32_sha256": "fe6b162491c27dd1b289ad4152c6f1a0ec9087277bb1df60d9c48ffaf0bf3311",
+  "reference_sha256": "a49e2a021856994c712d2bd577401548289bd3946f55f28edc89355b7b26e1f5",
+  "input_rows": 35189,
+  "expected_retained": 8358,
+  "runs": {
+    "baseline-ranked": {
+      "error": "requires columnar contamination scores"
+    },
+    "baseline-untraced": {
+      "scope": "untraced scalar reference",
+      "retained": 8358
+    },
+    "candidate-ranked-cold": {
+      "seconds": 20.676322600105777,
+      "peak_process_tree_rss_mib": 1260.0546875,
+      "missed_rss_samples": 0,
+      "tag": "candidate-ranked-cold",
+      "export_sha256": "685280609d0324358417f0cbe7df4256c72340a61cb003aace35ffd9c1ff19b1",
+      "stats_sha256": "9fe5d583e0f58c52586fe60c436efdb593ac4e6aa66d7ac043604d0f1731a0c7",
+      "operator_preparation_seconds": 6.225,
+      "dataset_processing_seconds": 9.868,
+      "scored_sha256": "bd710b7e5fbe41452c1e264ebb3c864a751df8ae20a9f2ebc2eb0f9f7bca6d3c",
+      "scored_rows": 35189,
+      "ranked_queue_sha256": "9fb363359c39e727bdda5a7ac0cee1ce81bda630524ccb25ef8830c2df676249",
+      "input_rows_per_second": 1701.8983830238737,
+      "retained": 8358
+    },
+    "candidate-ranked-warm": {
+      "seconds": 14.237359399907291,
+      "peak_process_tree_rss_mib": 1217.078125,
+      "missed_rss_samples": 0,
+      "tag": "candidate-ranked-warm",
+      "export_sha256": "685280609d0324358417f0cbe7df4256c72340a61cb003aace35ffd9c1ff19b1",
+      "stats_sha256": "9fe5d583e0f58c52586fe60c436efdb593ac4e6aa66d7ac043604d0f1731a0c7",
+      "operator_preparation_seconds": 0.036,
+      "dataset_processing_seconds": 10.049,
+      "scored_sha256": "bd710b7e5fbe41452c1e264ebb3c864a751df8ae20a9f2ebc2eb0f9f7bca6d3c",
+      "scored_rows": 35189,
+      "ranked_queue_sha256": "9fb363359c39e727bdda5a7ac0cee1ce81bda630524ccb25ef8830c2df676249",
+      "input_rows_per_second": 2471.5959618346883,
+      "retained": 8358
+    }
+  }
+}

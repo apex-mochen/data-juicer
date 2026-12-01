@@ -1,0 +1,74 @@
+{
+  "software": {
+    "python": "3.12.14",
+    "pyarrow": "26.0.1"
+  },
+  "commits": {
+    "before": "98fcd0c348473758afc7f12c896a27fa1188c86d",
+    "after": "80593f187ff2438f0b7eaf857db08a7ad33ab626"
+  },
+  "halffloat": {
+    "rows": 35189,
+    "eligible": 20495,
+    "source_sha256": [
+      "8ee141cababac0617d00a6cae7f703b4184bd43a56ee3d96b61ae4fe0404ae08",
+      "03393ee56ce0ed602b3d8746ac7fc838129ea5dc519db7dcfd1ffba0797a08a4",
+      "ac5331660cece3a37807f1467d7085c5e129fe422c1c7377d2c4125caefb8940",
+      "5e44fd3cda691af0c380724dbb232d226cfcf4498b284a7f496cdbbd1508ee57"
+    ],
+    "compact_sha256": [
+      "9e01544ae120bbd06ccff361c1438cec6156c45cb889e11e29b731d51df879f9",
+      "ad9a7d606461934024b35a053dbfd31ac44773977c8bdb80983d651f2ccd7ee7",
+      "7eb7dd03916414abf0e3cd8d7e96bbb953394e8d9ff4a96b701b16bc975ae8c0",
+      "7ffe877fd80d5ce0507dd22f4b160fd93d4203a1a5728372f8fcbd4d208f3d4f"
+    ],
+    "threshold": 0.49999999999999994,
+    "runs": {
+      "before": {
+        "returncode": 2,
+        "seconds": 0.8398504999931902,
+        "error": "contamination_review.py: error: Function 'less_equal' has no kernel matching input types (halffloat, double)"
+      },
+      "after": {
+        "returncode": 0,
+        "seconds": 0.8805612998548895,
+        "parquet_sha256": "4ac8a1676b4f647a3fae712e808f97623449895b36033a2bce38a3fec4610332",
+        "output_rows": 319,
+        "ordered_ids_sha256": "1f9367cc155f0a1fc384399c5ede311dffd499265566c80a5890c2209b45a29b"
+      }
+    }
+  },
+  "float": {
+    "rows": 35189,
+    "eligible": 20495,
+    "source_sha256": [
+      "8ee141cababac0617d00a6cae7f703b4184bd43a56ee3d96b61ae4fe0404ae08",
+      "03393ee56ce0ed602b3d8746ac7fc838129ea5dc519db7dcfd1ffba0797a08a4",
+      "ac5331660cece3a37807f1467d7085c5e129fe422c1c7377d2c4125caefb8940",
+      "5e44fd3cda691af0c380724dbb232d226cfcf4498b284a7f496cdbbd1508ee57"
+    ],
+    "compact_sha256": [
+      "519027d9c3a09b97d145ae8da9a196ad1943ef647c0c5a93a0bbf719cf178d6c",
+      "62676201b0f42c3a945a1aa5fa1a663f8ee4fc763d4f9a6cf63c76e197da5ad1",
+      "2d5af72f8f392af9fb019d07355e55d3f42c423b208ab90d7bff8cbf080fdec4",
+      "9060b574ffa24d656591b691f359ff1f19ed728b1f1537038a76cbbd260e8e4d"
+    ],
+    "threshold": 0.49999999999999994,
+    "runs": {
+      "before": {
+        "returncode": 0,
+        "seconds": 0.883231199812144,
+        "parquet_sha256": "1d9f66d6785b58af65d9a2f9774d7fa03247c2d0f20c4d62a3337ca4b16d7e1a",
+        "output_rows": 319,
+        "ordered_ids_sha256": "aae6dce0e448f518b23bac7d40b9b80ebeefc80ed056693999101734091edc49"
+      },
+      "after": {
+        "returncode": 0,
+        "seconds": 0.8909082999452949,
+        "parquet_sha256": "1d9f66d6785b58af65d9a2f9774d7fa03247c2d0f20c4d62a3337ca4b16d7e1a",
+        "output_rows": 319,
+        "ordered_ids_sha256": "aae6dce0e448f518b23bac7d40b9b80ebeefc80ed056693999101734091edc49"
+      }
+    }
+  }
+}

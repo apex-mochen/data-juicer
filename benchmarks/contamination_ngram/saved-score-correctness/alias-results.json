@@ -1,0 +1,114 @@
+{
+  "revisions": {
+    "before": "a6a8a928bbb6e23f8cd2bc6876eb357db102ddc1",
+    "after": "aa84e6e3d19c73ea69afdd9f85e2e4493ddfd41e",
+    "queue": "80593f187ff2438f0b7eaf857db08a7ad33ab626"
+  },
+  "input_rows": 35189,
+  "cpu_no_model_cleanup": true,
+  "environment": {
+    "python": "3.12.14",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "packages": {
+      "datasets": "4.8.4",
+      "pandas": "3.1.1",
+      "pyarrow": "26.0.1",
+      "numpy": "2.2.6"
+    }
+  },
+  "input_sha256": {
+    "input-00.parquet": "31368753f71e04434d5f5007daf38f33f6f6f43f4048090cf8b59a1d14de5f6b",
+    "input-01.parquet": "1adde1bbfca5e3c533124bf4db8d06bae1b2b04127475e90901d3b89ae8d4789",
+    "input-02.parquet": "37a7b8115b101758f3373d52f8e1f38c7517c3fbb605d73fbe3a61851020ef60",
+    "input-03.parquet": "ea1aec90226435d997c2349eaf08088485025337444cde71f1d886013deef283"
+  },
+  "reference_sha256": {
+    "reference-0.jsonl": "6b98dd19b4b1e2557630a2acf1255832e97c118394e82dbaf3fbd408af3e8d45",
+    "reference-1.jsonl": "66a2e317cb1b13cf703030b927bf917fbde0819ef40d4cf76a991cd2e1a63c5e",
+    "reference-2.jsonl": "3d9805861fa33fb780dbe4a0d78e9aad7e24aa5386880ad5724cace141ae8efc",
+    "reference-3.jsonl": "3d4c6922ecacd6ff6e9a455ae84d3fd7977d3a5c75ce53736f7e924d8cbfb516"
+  },
+  "all_prepared_and_oracle_suites_and_signatures_equal": true,
+  "timings": {
+    "prepare": {
+      "read_score_filter_export_seconds": 104.36668560001999
+    },
+    "oracle": {
+      "read_score_filter_export_seconds": 17.339079699944705,
+      "review_seconds": 1.0291365999728441
+    },
+    "before": {
+      "read_score_filter_export_seconds": 13.565106200054288,
+      "review_seconds": 1.0550925000570714
+    },
+    "after": {
+      "read_score_filter_export_seconds": 13.610325299901888,
+      "review_seconds": 1.015344499843195
+    }
+  },
+  "results": {
+    "oracle": {
+      "aggregate_ratio_mismatches": 0,
+      "aggregate_count_mismatches": 0,
+      "suite_or_fingerprint_mismatches": 0,
+      "retained_rows": 10811,
+      "wrongly_retained": 0,
+      "wrongly_dropped": 0,
+      "retained_ids_order_equal": true,
+      "ordered_retained_sha256": "37334472c5acbc6fe16b8471fc13831abbb869b78d8b827bce0206d88524a146",
+      "review_rows": 319,
+      "review_set_overlap": 319,
+      "review_positions_equal": 319,
+      "review_ids_order_equal": true,
+      "ordered_review_sha256": "c44ad1ea8e596e8d129ff726e7da2fcfdd8659b5d9b22c32f3dc05edb8b3d649"
+    },
+    "before": {
+      "aggregate_ratio_mismatches": 24572,
+      "aggregate_count_mismatches": 24572,
+      "suite_or_fingerprint_mismatches": 0,
+      "retained_rows": 19885,
+      "wrongly_retained": 9074,
+      "wrongly_dropped": 0,
+      "retained_ids_order_equal": false,
+      "ordered_retained_sha256": "d8d543a1999eed355fd4787dd22fcd8842dd7722038f899cb1ea9d4f35704a73",
+      "review_rows": 319,
+      "review_set_overlap": 104,
+      "review_positions_equal": 1,
+      "review_ids_order_equal": false,
+      "ordered_review_sha256": "a0a621b6acdd6bc3ee27932c30ec5ac83800080d1f1480c27a56b51817740442"
+    },
+    "after": {
+      "aggregate_ratio_mismatches": 0,
+      "aggregate_count_mismatches": 0,
+      "suite_or_fingerprint_mismatches": 0,
+      "retained_rows": 10811,
+      "wrongly_retained": 0,
+      "wrongly_dropped": 0,
+      "retained_ids_order_equal": true,
+      "ordered_retained_sha256": "37334472c5acbc6fe16b8471fc13831abbb869b78d8b827bce0206d88524a146",
+      "review_rows": 319,
+      "review_set_overlap": 319,
+      "review_positions_equal": 319,
+      "review_ids_order_equal": true,
+      "ordered_review_sha256": "c44ad1ea8e596e8d129ff726e7da2fcfdd8659b5d9b22c32f3dc05edb8b3d649"
+    }
+  },
+  "typed_vs_json": {
+    "typed_retained_rows": 10850,
+    "json_retained_rows": 10811,
+    "typed_only_count": 39,
+    "json_only_count": 0,
+    "typed_vs_json_persisted_ratio_mismatches": 26909,
+    "typed_vs_json_persisted_count_mismatches": 0,
+    "typed_vs_json_suite_or_fingerprint_mismatches": 31075,
+    "typed_equal_and_json_decoded_above_threshold": 39,
+    "distinct_boundary_values": [
+      [
+        0.3,
+        0.3,
+        0.30000000000000004
+      ]
+    ],
+    "review_positions_equal": 319
+  }
+}
