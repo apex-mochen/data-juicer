@@ -39,7 +39,7 @@ def make_input(source, target, rows=512, duplicates=32):
     return rows + duplicates
 
 
-def timed_run(root, source, work, permutations, workers, search_paths):
+def timed_run(root, source, work, permutations, workers, search_paths, *, threshold=0.7):
     work.mkdir()
     out = work / "output.parquet"
     op_dir = work / "op"
@@ -60,7 +60,7 @@ def timed_run(root, source, work, permutations, workers, search_paths):
             {
                 OP: {
                     "num_permutations": permutations,
-                    "jaccard_threshold": 0.7,
+                    "jaccard_threshold": threshold,
                     "window_size": 5,
                 }
             }

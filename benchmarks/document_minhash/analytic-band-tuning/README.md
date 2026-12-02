@@ -37,3 +37,24 @@ python "$scripts/replay.py" $baseline $candidate $input "E:/replay/cli-layout-ru
 ```
 
 Codex assisted with implementation and ran the benchmarks.
+## Crossover regression
+
+This follow-up locates 804 numerical crossovers between LSH layouts for 16, 64, and 256 permutations and three positive FP/FN weight splits. It scans thresholds from 0.08 to 0.97 and refines intervals where the analytical winner changes. Each crossover was tested at the computed point and at offsets of ±1e-9 and ±5e-6. The two production solver functions were loaded from the same frozen base and PR commits used above. All 4,020 comparisons picked the same layout. The candidate used the quadrature fallback in 2,668 of these deliberately boundary-heavy cases. The crossover search samples the specified threshold interval.
+
+| Permutations | Threshold | Chosen layout in both arms | Retained rows |
+| ---: | ---: | ---: | ---: |
+| 64 | 0.6924393343934867 | 9 × 7 | 481 |
+| 64 | 0.6924393363934866 | 8 × 8 | 481 |
+| 256 | 0.7007041262203297 | 25 × 10 | 481 |
+| 256 | 0.7007041282203297 | 23 × 11 | 483 |
+
+For those four configurations, eight full CLI runs processed the same 544-row CC-News input used above. The corresponding Parquet and trace files matched byte for byte. At 256 permutations, crossing the threshold changes the retained rows. This is a compatibility check for borderline recipes. Timings from these individual runs are descriptive.
+
+Use the same environment and worktrees as above. Run the original CLI replay once to generate its `prepared.parquet`, then replay the crossovers:
+
+```powershell
+python "$scripts/verify_crossovers.py" $candidate "E:/replay/crossover-results.json"
+python "$scripts/replay_crossovers.py" "E:/replay/crossover-results.json" $baseline $candidate "E:/replay/cli-layout-runs/prepared.parquet" "E:/replay/crossover-cli"
+```
+
+[Full crossover comparisons](crossover-results.json) and [CLI output receipts](crossover-cli-results.json).
