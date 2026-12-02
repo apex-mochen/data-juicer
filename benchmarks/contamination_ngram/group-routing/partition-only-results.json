@@ -1,0 +1,209 @@
+{
+  "python": "3.12.14",
+  "pyarrow": "26.0.1",
+  "os": "Windows",
+  "batch_size": 2048,
+  "measured_pairs": 2,
+  "warmup_pairs": 1,
+  "original_shards_sha256": [
+    "8ee141cababac0617d00a6cae7f703b4184bd43a56ee3d96b61ae4fe0404ae08",
+    "03393ee56ce0ed602b3d8746ac7fc838129ea5dc519db7dcfd1ffba0797a08a4",
+    "ac5331660cece3a37807f1467d7085c5e129fe422c1c7377d2c4125caefb8940",
+    "5e44fd3cda691af0c380724dbb232d226cfcf4498b284a7f496cdbbd1508ee57"
+  ],
+  "cli_sha256_lf": {
+    "baseline": "e95241b27fd9680d01228cd58a76ed0f31fb532324e3c84103c13275b1c1df79",
+    "candidate": "44316dc1dace456089d3a78995bb010c9580e392b884d6b9229ad799646eb200"
+  },
+  "workloads": {
+    "partitioned": {
+      "rows": 35189,
+      "eligible_rows": 26488,
+      "budget": 319,
+      "by_id_payload_sha256": "9f437ce01dbf983d163819946d7c951da12ddbc24048b8fccbebaf938f6e83bc",
+      "groups_configured": 97,
+      "batches": 96,
+      "batch_rows_min_median_max": [
+        321,
+        366.0,
+        408
+      ],
+      "eligible_groups_per_batch_histogram": {
+        "1": 96
+      },
+      "reason_counts": {
+        "suite": 144,
+        "group": 96,
+        "global": 147
+      },
+      "ordered_ids_sha256": "600c3d5e063bcd38eba6f55837d7e5dac4bd04c11249eccc8bf4c7ec63d88f18",
+      "ordered_reasons_sha256": "bb09d84103153ef48491cf365693a8d1e9c010a3aaf8fbfd810fb79d74fbf90d",
+      "manifest": {
+        "version": 1,
+        "shards": [
+          {
+            "path": "part-00.parquet",
+            "rows": 8775,
+            "sha256": "e4c62d7e15250645fa7d00b083b84ed5cca5471d1012c4ee872877c59a512df9"
+          },
+          {
+            "path": "part-01.parquet",
+            "rows": 8765,
+            "sha256": "bd1c506a1674431943c310f14fe4fed8233664cf870c8f671dbc3fa62c37b7c1"
+          },
+          {
+            "path": "part-02.parquet",
+            "rows": 8717,
+            "sha256": "8dedd6d2f6bb9b530c3e7a34997947fb1a6f54a333160cf1b7b4e7bd67bb024f"
+          },
+          {
+            "path": "part-03.parquet",
+            "rows": 8932,
+            "sha256": "4b6ef281895516b385d285c8b0705ab9d2cbabb596f8892ace1394578fc87307"
+          }
+        ]
+      },
+      "runs": [
+        {
+          "pair": 1,
+          "mode": "baseline",
+          "seconds": 1.015501299999869,
+          "input_rows_per_second": 34651.8512580974
+        },
+        {
+          "pair": 1,
+          "mode": "candidate",
+          "seconds": 0.9754075999999259,
+          "input_rows_per_second": 36076.200349477156
+        },
+        {
+          "pair": 2,
+          "mode": "candidate",
+          "seconds": 0.9713430000001608,
+          "input_rows_per_second": 36227.161774979766
+        },
+        {
+          "pair": 2,
+          "mode": "baseline",
+          "seconds": 0.9788822999998956,
+          "input_rows_per_second": 35948.14208000671
+        }
+      ],
+      "output_parquet_sha256": "2e634504644b8f6e331b33eaa9c077138f48d6a082a78ada20d21c9b3f85c025",
+      "output_bytes": 90590,
+      "baseline": {
+        "seconds_min_median_max": [
+          0.9788822999998956,
+          0.9971917999998823,
+          1.015501299999869
+        ],
+        "rows_per_second_at_median_time": 35288.096031279194
+      },
+      "candidate": {
+        "seconds_min_median_max": [
+          0.9713430000001608,
+          0.9733753000000434,
+          0.9754075999999259
+        ],
+        "rows_per_second_at_median_time": 36151.52346684617
+      },
+      "median_throughput_ratio": 1.0244679518782096,
+      "validated_exports": 6
+    },
+    "interleaved": {
+      "rows": 35189,
+      "eligible_rows": 26488,
+      "budget": 319,
+      "by_id_payload_sha256": "9f437ce01dbf983d163819946d7c951da12ddbc24048b8fccbebaf938f6e83bc",
+      "groups_configured": 97,
+      "batches": 36,
+      "batch_rows_min_median_max": [
+        605,
+        1024.0,
+        1024
+      ],
+      "eligible_groups_per_batch_histogram": {
+        "95": 2,
+        "96": 34
+      },
+      "reason_counts": {
+        "suite": 144,
+        "group": 96,
+        "global": 147
+      },
+      "ordered_ids_sha256": "fce104f0558622c803f41c8cb5baaf633cac30fb0422cae18876dd0140388b00",
+      "ordered_reasons_sha256": "dc55d4011ffa7a88132e43a5b86980101f1bfa82bfa86d8019321814e5c2f2fb",
+      "manifest": {
+        "version": 1,
+        "shards": [
+          {
+            "path": "part-00.parquet",
+            "rows": 8797,
+            "sha256": "9b8046b3ec8622db7b8831dff18d9f81961b3b659873f384212a5ef6f2739657"
+          },
+          {
+            "path": "part-01.parquet",
+            "rows": 8797,
+            "sha256": "6a1089bed2268d928ace5182a72925fb9943a4edd2e9db07cc1ac49e5dde9e4a"
+          },
+          {
+            "path": "part-02.parquet",
+            "rows": 8797,
+            "sha256": "14b2d22592b31373feb0f72c9a86bd7334a7b10f009a3f8f0bcfd5c86731fa94"
+          },
+          {
+            "path": "part-03.parquet",
+            "rows": 8798,
+            "sha256": "a34c8bba727235a5458dceb0dd53dd052fc76e1d3d0f43b6ccb6431ab15566fb"
+          }
+        ]
+      },
+      "runs": [
+        {
+          "pair": 1,
+          "mode": "baseline",
+          "seconds": 1.043220200000178,
+          "input_rows_per_second": 33731.13365710709
+        },
+        {
+          "pair": 1,
+          "mode": "candidate",
+          "seconds": 0.9300994000000173,
+          "input_rows_per_second": 37833.59068933852
+        },
+        {
+          "pair": 2,
+          "mode": "candidate",
+          "seconds": 0.9030702000000019,
+          "input_rows_per_second": 38965.96300043997
+        },
+        {
+          "pair": 2,
+          "mode": "baseline",
+          "seconds": 1.0795974000002388,
+          "input_rows_per_second": 32594.557934274588
+        }
+      ],
+      "output_parquet_sha256": "3130aa16264a7242cae3a62fa79e7d38f89e55af1615b7787606920b34764220",
+      "output_bytes": 90710,
+      "baseline": {
+        "seconds_min_median_max": [
+          1.043220200000178,
+          1.0614088000002084,
+          1.0795974000002388
+        ],
+        "rows_per_second_at_median_time": 33153.10745491566
+      },
+      "candidate": {
+        "seconds_min_median_max": [
+          0.9030702000000019,
+          0.9165848000000096,
+          0.9300994000000173
+        ],
+        "rows_per_second_at_median_time": 38391.42870359582
+      },
+      "median_throughput_ratio": 1.1580039293693254,
+      "validated_exports": 6
+    }
+  }
+}

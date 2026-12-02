@@ -1,0 +1,58 @@
+{
+  "source": "b3e347dd5f273112a3ecd8ecc9702a2376d2a24c",
+  "source_blob": "7d84b296cd41aeb5f5461765aa3bb31fd1d611ec",
+  "pyarrow": "26.0.1",
+  "nonempty_queue_runs": 160,
+  "full_cli_runs": 5,
+  "empty_input_runs": 5,
+  "nonempty_no_eligible_runs": 5,
+  "explanation_coordinates_checked": 2980,
+  "in_memory_null_dictionary_checks": {
+    "string": {
+      "decoded": [
+        "a",
+        null,
+        null,
+        "",
+        "b",
+        "a"
+      ],
+      "group_ordinals": [
+        1,
+        null,
+        null,
+        null,
+        0,
+        1
+      ],
+      "parquet": "Writing DictionaryArray with null encoded in dictionary type not yet supported"
+    },
+    "large_string": {
+      "decoded": [
+        "a",
+        null,
+        null,
+        "",
+        "b",
+        "a"
+      ],
+      "group_ordinals": [
+        1,
+        null,
+        null,
+        null,
+        0,
+        1
+      ],
+      "parquet": "Writing DictionaryArray with null encoded in dictionary type not yet supported"
+    }
+  },
+  "stored_group_types": {
+    "string": "string",
+    "large": "large_string",
+    "dict-string": "dictionary<values=string, indices=int16, ordered=0>",
+    "dict-large": "dictionary<values=string, indices=int16, ordered=0>",
+    "dict-string-skew": "dictionary<values=string, indices=int16, ordered=0>"
+  },
+  "rank_order_and_reason_digest": "6cd9c329122e58b14ab84f2c3bb9f70394e02c6817418bdc6671b2c53593322e"
+}

@@ -1,0 +1,89 @@
+--- a/tools/postprocess/contamination_review.py
++++ b/tools/postprocess/contamination_review.py
+@@ -149,6 +149,43 @@
+     ):
+         candidate = Candidate(ratio, count, shard, group, offset + row, identity)
+         yield name, candidate.priority(), candidate
++
++
++def _rank_reserved_groups(labels, names, keys, rejected, scores, counts, identities, cutoffs, shard, group, offset):
++    if not len(rejected):
++        return
++    # An unreserved or null label has no destination. Match only the rejected rows.
++    codes = pc.fill_null(pc.index_in(labels, value_set=names), -1).to_numpy()
++    matched = codes >= 0
++    if not matched.any():
++        return
++    # A shortlist without a cutoff still has room. Existing score cutoffs have
++    # already normalized NaN to -inf, so NaN is free to mark these open slots.
++    bounds = [cutoffs.get(key, (math.nan, 0)) for key in keys]
++    ratios, ngrams = scores.to_numpy(), counts.to_numpy()
++    min_scores = np.array([ratio for ratio, _ in bounds])[codes]
++    min_counts = np.array([count for _, count in bounds], dtype=ngrams.dtype)[codes]
++    ranked_scores = np.where(np.isnan(ratios), -np.inf, ratios)
++    positions = np.flatnonzero(
++        matched
++        & (
++            np.isnan(min_scores)
++            | (ranked_scores > min_scores)
++            | ((ranked_scores == min_scores) & (ngrams > min_counts))
++        )
++    )
++    rows = rejected.to_numpy()[positions]
++    row_ids = pc.take(identities, rows).to_pylist() if identities is not None else [None] * len(rows)
++    for code, row, ratio, count, identity in zip(
++        codes[positions].tolist(),
++        rows.tolist(),
++        ratios[positions].tolist(),
++        ngrams[positions].tolist(),
++        row_ids,
++        strict=True,
++    ):
++        item = Candidate(ratio, count, shard, group, offset + row, identity)
++        yield keys[code], item.priority(), item
+ 
+ 
+ def _is_json_score_type(data_type):
+@@ -318,6 +355,8 @@
+             group_type = group_type.value_type
+         if not (pa.types.is_string(group_type) or pa.types.is_large_string(group_type)):
+             raise ValueError(f"expected a string review group column {group_key!r}")
++        group_names = pa.array(list(group_reservations), type=group_type)
++        group_keys = [("group", name) for name in group_reservations]
+         if columns is not None:
+             columns = None if "." in group_key else list(dict.fromkeys([*columns, group_key]))
+ 
+@@ -382,20 +421,19 @@
+                     )
+                     if group_reservations:
+                         groups = pc.cast(pc.take(batch.column(group_key), rejected), group_type)
+-                        for name, seats in group_reservations.items():
+-                            positions = pc.indices_nonzero(pc.equal(groups, name))
+-                            yield from _rank_overall_shortlist(
+-                                ("group", name),
+-                                pc.take(rejected, positions),
+-                                pc.take(overall_scores, positions),
+-                                pc.take(global_counts, positions),
+-                                seats,
+-                                identities,
+-                                cutoffs,
+-                                shard,
+-                                group,
+-                                offset,
+-                            )
++                        yield from _rank_reserved_groups(
++                            groups,
++                            group_names,
++                            group_keys,
++                            rejected,
++                            overall_scores,
++                            global_counts,
++                            identities,
++                            cutoffs,
++                            shard,
++                            group,
++                            offset,
++                        )
+                     for name, seats in suite_reservations.items():
+                         suite = pc.struct_field(stats, [suite_breakdown_key, "suites", name])
+                         suite_ratios = _rank_ratios(suite, "ratio")

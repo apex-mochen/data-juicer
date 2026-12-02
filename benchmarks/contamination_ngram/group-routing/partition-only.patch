@@ -1,0 +1,45 @@
+diff --git a/tools/postprocess/contamination_review.py b/tools/postprocess/contamination_review.py
+index 3b25f1a..1505576 100644
+--- a/tools/postprocess/contamination_review.py
++++ b/tools/postprocess/contamination_review.py
+@@ -139,6 +139,20 @@ def _rank_ratios(stats, name):
+     return pc.cast(ratios, pa.float32()) if pa.types.is_float16(ratios.type) else ratios
+ 
+ 
++def _group_positions(labels, reserved_names):
++    """Yield only the requested groups present, keeping physical row order in each."""
++    codes = pc.fill_null(pc.index_in(labels, value_set=reserved_names), -1).to_numpy()
++    positions = np.flatnonzero(codes >= 0)
++    if not len(positions):
++        return
++    order = np.argsort(codes[positions], kind="stable")
++    positions = positions[order]
++    groups = codes[positions]
++    boundaries = np.flatnonzero(groups[:-1] != groups[1:]) + 1
++    for members in np.split(positions, boundaries):
++        yield codes[members[0]], members
++
++
+ def _rank_overall_shortlist(name, indices, ratios, counts, budget, identities, cutoffs, shard, group, offset):
+     rows, scores, shortlist_counts = _shortlist_batch(
+         indices, ratios, counts, budget, identities, cutoff=cutoffs.get(name)
+@@ -318,6 +332,8 @@ def _scan_scores(
+             group_type = group_type.value_type
+         if not (pa.types.is_string(group_type) or pa.types.is_large_string(group_type)):
+             raise ValueError(f"expected a string review group column {group_key!r}")
++        reserved_names = pa.array(list(group_reservations), type=group_type)
++        group_slots = list(group_reservations.items())
+         if columns is not None:
+             columns = None if "." in group_key else list(dict.fromkeys([*columns, group_key]))
+ 
+@@ -382,8 +398,8 @@ def _scan_scores(
+                     )
+                     if group_reservations:
+                         groups = pc.cast(pc.take(batch.column(group_key), rejected), group_type)
+-                        for name, seats in group_reservations.items():
+-                            positions = pc.indices_nonzero(pc.equal(groups, name))
++                        for code, positions in _group_positions(groups, reserved_names):
++                            name, seats = group_slots[code]
+                             yield from _rank_overall_shortlist(
+                                 ("group", name),
+                                 pc.take(rejected, positions),

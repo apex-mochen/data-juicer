@@ -1,0 +1,64 @@
+{
+  "archived_score_file_sha256": "597151e63f6f0d08907a8761a8eee42535708b775c015820365b5413fbe73ca9",
+  "archived_witnesses_sha256": "f0f92d472c1679a83babbc2b65fedaa5dd3e50de952ad92985b161b9743d292a",
+  "archived_reference_sha256": [
+    "6b98dd19b4b1e2557630a2acf1255832e97c118394e82dbaf3fbd408af3e8d45",
+    "66a2e317cb1b13cf703030b927bf917fbde0819ef40d4cf76a991cd2e1a63c5e",
+    "3d9805861fa33fb780dbe4a0d78e9aad7e24aa5386880ad5724cace141ae8efc",
+    "3d4c6922ecacd6ff6e9a455ae84d3fd7977d3a5c75ce53736f7e924d8cbfb516"
+  ],
+  "scoring_reference_sha256": [
+    "2a4b3ccd80428853583c4dc305a2b5e5b0e0002e8821806ac5e58882893f708c",
+    "a4e7594011e4ec508cf5a4594b6ffc9c80295202f1780a48827844432890f69a",
+    "1771aa5780cfe529eb28883eea03f213b363ba72f339a1fb613a1338669db730"
+  ],
+  "references": 61843,
+  "unique_nonblank_reference_texts": 60761,
+  "reference_text_multiplicities_sha256": "bb8b9ae32e1133b29f30877a9369620eab0647ae93f0972628413d7a6056f2bb",
+  "queries": 35189,
+  "by_id_text_sha256": "829bbe6cb07c1a4849e8833e2c0816a2b4c2ec38ea8a6d4de10d23607096e235",
+  "positive_ids_sha256": "a12f543a2b5e5e4b6bf429699025cac9cbf98ec9289c2c03d26a69ed9093becf",
+  "positive": 1450,
+  "negative": 33739,
+  "cli_source_fingerprints_lf": {
+    "baseline": "235236272a52e9b9ff5b1eadb2534a17e58188633b36ca312b1f9cfafdcc3a03",
+    "candidate": "44316dc1dace456089d3a78995bb010c9580e392b884d6b9229ad799646eb200"
+  },
+  "layouts": {
+    "source": {
+      "verified_exports_per_arm": 7,
+      "queue_sha256": "71ffb43ed49b1d9a7dc66aa3386f17b8e54e5a545f4f15f75c24a5f2a4c451a1",
+      "queue_rows": 319,
+      "selected_exact": 92,
+      "selected_nonexact": 227,
+      "exact_recall": 0.06344827586206897,
+      "exact_precision": 0.2884012539184953,
+      "nonexact_selection_rate": 0.006728118794273689
+    },
+    "partitioned": {
+      "verified_exports_per_arm": 7,
+      "queue_sha256": "2e634504644b8f6e331b33eaa9c077138f48d6a082a78ada20d21c9b3f85c025",
+      "queue_rows": 319,
+      "selected_exact": 78,
+      "selected_nonexact": 241,
+      "exact_recall": 0.05379310344827586,
+      "exact_precision": 0.2445141065830721,
+      "nonexact_selection_rate": 0.007143068852070305
+    },
+    "interleaved": {
+      "verified_exports_per_arm": 7,
+      "queue_sha256": "3130aa16264a7242cae3a62fa79e7d38f89e55af1615b7787606920b34764220",
+      "queue_rows": 319,
+      "selected_exact": 78,
+      "selected_nonexact": 241,
+      "exact_recall": 0.05379310344827586,
+      "exact_precision": 0.2445141065830721,
+      "nonexact_selection_rate": 0.007143068852070305
+    }
+  },
+  "distinct_queue_id_intersections": {
+    "source/partitioned": 302,
+    "source/interleaved": 302,
+    "partitioned/interleaved": 318
+  }
+}
