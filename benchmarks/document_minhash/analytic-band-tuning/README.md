@@ -77,3 +77,23 @@ python "$scripts/replay_native.py" $baseline $candidate "E:/replay/cli-layout-ru
 ```
 
 [Native Ray output receipts](native-ray-crossover-results.json).
+
+## Native Ray cold-start timing
+
+Four alternating pairs ran independent Python processes and local Ray 2.51.0 clusters on Windows. Each recipe used the same 544 CC-News rows, four CPU slots, matching native extension binaries, 4,096 permutations, and Jaccard threshold 0.7. The driver timed the actual automatic layout call. The recipe timer covers the complete Data-Juicer entry point after Ray starts, including the Parquet export. The process timer also includes interpreter and Ray startup, output verification, and shutdown.
+
+| Median seconds | Base | Candidate |
+| --- | ---: | ---: |
+| Layout selection call | 1.566 | 0.101 |
+| Recipe after Ray startup | 9.015 | 7.696 |
+| Full process | 14.787 | 13.654 |
+
+All four pairs improved full-process time. All eight runs selected 240 × 17 and retained the same 481 rows in the same read order, including the original metadata. Measurements apply to fresh local processes on this short batch at 4,096 permutations.
+
+Use the same environment and prepared Parquet as in the native crossover replay:
+
+```powershell
+python "$scripts/perf_native.py" $baseline $candidate "E:/replay/cli-layout-runs/prepared.parquet" "E:/replay/native-startup" --pairs 4
+```
+
+[Raw layout, recipe, and full-process timings](native-ray-startup-results.json).
