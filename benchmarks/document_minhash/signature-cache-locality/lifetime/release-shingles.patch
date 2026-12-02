@@ -1,0 +1,96 @@
+diff --git a/data_juicer/ops/deduplicator/ray_bts_minhash_deduplicator.py b/data_juicer/ops/deduplicator/ray_bts_minhash_deduplicator.py
+index 4fe996e..c0f75c1 100644
+--- a/data_juicer/ops/deduplicator/ray_bts_minhash_deduplicator.py
++++ b/data_juicer/ops/deduplicator/ray_bts_minhash_deduplicator.py
+@@ -901,10 +901,8 @@ class RayBTSMinhashDeduplicator(Deduplicator):
+             result_refs.append(self.union_find_list[i].add_key_value_pairs.remote(p))
+         ray.get(result_refs)
+ 
+-    def calc_minhash(self, text_list: pa.Array, uid_list: List) -> pa.Table:
+-        """
+-        Logic for computing minhash values for each text in the input table
+-        """
++    def _minhash_band_pairs(self, text_list, uid_list):
++        """Build the routed bands and release the batch's signature cache before sending them."""
+         pairs = {}
+         signatures = {}
+         cache_bytes_left = _MINHASH_SIGNATURE_CACHE_BYTES
+@@ -924,6 +922,8 @@ class RayBTSMinhashDeduplicator(Deduplicator):
+                     if len(tokens) > 0
+                     else None
+                 )
++                # A long document's shingles can exceed the entire signature cache.
++                del tokens
+                 # Count the retained text and signature, including NumPy's owned buffer.
+                 size = getsizeof(text) + getsizeof(hash_values)
+                 if size <= cache_bytes_left:
+@@ -941,6 +941,11 @@ class RayBTSMinhashDeduplicator(Deduplicator):
+                 if self.empty_hash_table_id not in pairs:
+                     pairs[self.empty_hash_table_id] = []
+                 pairs[self.empty_hash_table_id].append((self.empty_hash_value, uid))
++        return pairs
++
++    def calc_minhash(self, text_list: pa.Array, uid_list: List) -> pa.Table:
++        """Compute MinHash bands and submit each destination's pairs to its actor."""
++        pairs = self._minhash_band_pairs(text_list, uid_list)
+         result_refs = []
+         for i, p in pairs.items():
+             if len(result_refs) > self.max_pending_filter_tasks:
+diff --git a/tests/ops/deduplicator/test_ray_bts_minhash_deduplicator.py b/tests/ops/deduplicator/test_ray_bts_minhash_deduplicator.py
+index cd331db..5ca8936 100644
+--- a/tests/ops/deduplicator/test_ray_bts_minhash_deduplicator.py
++++ b/tests/ops/deduplicator/test_ray_bts_minhash_deduplicator.py
+@@ -1,7 +1,9 @@
++import gc
+ import os
+ import random
+ import shutil
+ import unittest
++import weakref
+ from tempfile import TemporaryDirectory
+ from types import SimpleNamespace
+ from unittest.mock import patch
+@@ -35,6 +37,43 @@ class RayBTSMinhashStorageTest(unittest.TestCase):
+     # Each Ray container has its own /tmp. All nodes share the test checkout.
+     checkpoint_parent = os.path.dirname(os.path.abspath(__file__))
+ 
++    def test_cpu_minhash_releases_shingles_between_misses_and_signatures_before_send(self):
++        op = RayBTSMinhashDeduplicator(
++            tokenization="character", window_size=3, num_permutations=16, num_bands=4, num_rows_per_band=4
++        )
++        op.union_find_parallel_num = 1
++        tokenize = op.tokenization_func
++        shingle_refs = []
++        signature_refs = []
++        observed = []
++
++        def live_count(refs):
++            gc.collect()
++            return sum(ref() is not None for ref in refs)
++
++        def track_tokens(text):
++            tokens = tokenize(text)
++            shingle_refs.append(weakref.ref(tokens))
++            observed.append(("tokenize", live_count(shingle_refs)))
++            return tokens
++
++        def track_signature(*args):
++            signature = _minhash_values_from_tokens(*args)
++            signature_refs.append(weakref.ref(signature))
++            return signature
++
++        def send(pairs):
++            observed.append(("send", live_count(shingle_refs + signature_refs)))
++            self.assertEqual(len(pairs), 16)
++
++        op.tokenization_func = track_tokens
++        op.union_find_list = [SimpleNamespace(add_key_value_pairs=SimpleNamespace(remote=send))]
++        module = "data_juicer.ops.deduplicator.ray_bts_minhash_deduplicator"
++        with patch(f"{module}._minhash_values_from_tokens", track_signature), patch("ray.get"):
++            op.calc_minhash(pa.array(["Document A", "Document B", "document a", "document b"]), range(4))
++
++        self.assertEqual(observed, [("tokenize", 1), ("tokenize", 1), ("send", 0)])
++
+     def test_cpu_minhash_reuses_normalized_text_without_changing_band_messages(self):
+         op = RayBTSMinhashDeduplicator(
+             tokenization="character",

@@ -1,0 +1,20 @@
+{
+  "before_source_sha256_lf": "50a126bb673c581a0f76494ad8698ac32880d19ff6773c8b710a09f8710fab49",
+  "after_source_sha256_lf": "f93a199d40e6e1654a54cd50be565f420c425ca1c67135cfa3092bdf06624bc9",
+  "matched_cases": 36,
+  "input_rows": 18,
+  "token_collision": {
+    "strings": [
+      "00000897",
+      "00007bbc"
+    ],
+    "sha1_hash32": 1243655727
+  },
+  "character_tokenizer_calls_with_4MiB_by_block": {
+    "1": 18,
+    "2": 16,
+    "5": 14,
+    "18": 9
+  },
+  "ordered_case_matrix_sha256": "ab88118fa8576dc6ac517b621e65fba7c179f5e8752d30989725b422272825e6"
+}

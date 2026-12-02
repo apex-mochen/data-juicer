@@ -1,0 +1,28 @@
+{
+  "token_set_sizes": [
+    [
+      119989,
+      9234058
+    ],
+    [
+      119989,
+      9234058
+    ]
+  ],
+  "live_shingle_bytes_before_tokenizer_returns": [
+    9234058,
+    9234058
+  ],
+  "at_actor_send": [
+    {
+      "shingle_bytes": 0,
+      "live_signatures": 0
+    }
+  ],
+  "ordered_bands_uid_sha256": "65f30f56068d80acce7755fa45bd17588214e7acc11002a7e28e28d664ff017b",
+  "python": "3.12.14",
+  "python_implementation": "CPython",
+  "source_sha256_lf": "f93a199d40e6e1654a54cd50be565f420c425ca1c67135cfa3092bdf06624bc9",
+  "document_length": 120000,
+  "seed": 228
+}
