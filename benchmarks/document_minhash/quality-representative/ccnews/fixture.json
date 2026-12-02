@@ -1,0 +1,6 @@
+{
+  "revision": "81eb2ce0d2a9dad6ad16b68ef750ec290880fa36",
+  "shard": "hf://datasets/vblagoje/cc_news@81eb2ce0d2a9dad6ad16b68ef750ec290880fa36/plain_text/train-00000-of-00005.parquet",
+  "rows": 32768,
+  "sha256": "6eb724b2567875b6729176e7ab73af4db3a2b8b0915a5a17ba9fc86f7d03f820"
+}
