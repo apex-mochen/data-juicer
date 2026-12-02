@@ -1,0 +1,328 @@
+{
+  "tested_sha": "f4acf416b956b9b667e2706221f854f8c5a8ee52",
+  "python": "3.12.14",
+  "ray": "2.52.0",
+  "pyarrow": "26.0.1",
+  "platform": "Windows, two logical nodes on one host with shared local disk",
+  "cpus_per_node": 6,
+  "input_rows": 4096,
+  "distinct_rows": 1024,
+  "input_parquet_sha256": {
+    "tagged-retry": {
+      "00-00.parquet": "fcd343c2513cd873f7d0ced329084564440e8ea716d5f843f9340bd886b908aa",
+      "00-01.parquet": "75db8a1247739287d3a659a43343fd78d05264df2e62a43c9502f0f6b2c59a8c",
+      "00-02.parquet": "222fbe1d9d3def17f0e6def670ca28495025903b49f35a6f97a28a5134de645e",
+      "00-03.parquet": "fc420acc7b40dfddcc4138dbfcbe72138720f87a0cd21dd1552c2417e099fcc3",
+      "01-00.parquet": "b5e4d1dc82173571a298264e7a40104a68294a1c36d42716fd483f5b34cf82ff",
+      "01-01.parquet": "92293c54a389ffc15e77a794ad1644f536cd3afc77eedbb264e951997f7d546a",
+      "01-02.parquet": "036ba0f02bcb49d6dde25cc3607db2a0330d29ad58489e4a5556f72815112247",
+      "01-03.parquet": "120020f88b58f52bd510d0d5acd3bee91a0a8a28495270a29b5c106169238fd5",
+      "02-00.parquet": "a8cc72e3ae417880147f0fdc5d6c257047220c03225a45f2adbd1cc8c4c9816f",
+      "02-01.parquet": "e6e487b29dc30edc7a635c2e717b0d464a14dd4a9d56f7fa8d392dc2ae2513a4",
+      "02-02.parquet": "3c5f7388d6ae7eb20d75ce54b971b876b9f5b3101234eec739bbe34ac3ac0bc1",
+      "02-03.parquet": "1a7f29e6b909dc694f504947248d265e0e451529180b764d7d34f73f3ce34504",
+      "03-00.parquet": "e8d2c1905174e8ba54771d677fecf3036e24b245efc74f0b844a46311486a8e8",
+      "03-01.parquet": "6839a429d9754e0ed92f3638c2ad256c1756d0d2da497b82aac77140a76c3ff9",
+      "03-02.parquet": "0a450f578efd748939b36a6bead69b71a56e4020b1ea89acb6676208e1a21f58",
+      "03-03.parquet": "f7283fe15b2753471006e1501742f0bb92ef59510c02c9b083fdfae82a72c74c"
+    },
+    "overlap": {
+      "00-00.parquet": "49f79f2faff50ff679d0003031819cb22082aea3b99d5ce69bdf580b1339c149",
+      "00-01.parquet": "b464c625e8c812b34ecb547543ac882252150292026de62ea24d894b2b9827c6",
+      "00-02.parquet": "9efd2ed43825ced97436a648e86bfbe1c679457b31dd13ce78d64b79a6df5602",
+      "00-03.parquet": "6e1c2e78f4492519f239ac6c73a4edd773ad927dd9c32d8f2833c93ff128accd",
+      "01-00.parquet": "49f79f2faff50ff679d0003031819cb22082aea3b99d5ce69bdf580b1339c149",
+      "01-01.parquet": "b464c625e8c812b34ecb547543ac882252150292026de62ea24d894b2b9827c6",
+      "01-02.parquet": "9efd2ed43825ced97436a648e86bfbe1c679457b31dd13ce78d64b79a6df5602",
+      "01-03.parquet": "6e1c2e78f4492519f239ac6c73a4edd773ad927dd9c32d8f2833c93ff128accd",
+      "02-00.parquet": "49f79f2faff50ff679d0003031819cb22082aea3b99d5ce69bdf580b1339c149",
+      "02-01.parquet": "b464c625e8c812b34ecb547543ac882252150292026de62ea24d894b2b9827c6",
+      "02-02.parquet": "9efd2ed43825ced97436a648e86bfbe1c679457b31dd13ce78d64b79a6df5602",
+      "02-03.parquet": "6e1c2e78f4492519f239ac6c73a4edd773ad927dd9c32d8f2833c93ff128accd",
+      "03-00.parquet": "49f79f2faff50ff679d0003031819cb22082aea3b99d5ce69bdf580b1339c149",
+      "03-01.parquet": "b464c625e8c812b34ecb547543ac882252150292026de62ea24d894b2b9827c6",
+      "03-02.parquet": "9efd2ed43825ced97436a648e86bfbe1c679457b31dd13ce78d64b79a6df5602",
+      "03-03.parquet": "6e1c2e78f4492519f239ac6c73a4edd773ad927dd9c32d8f2833c93ff128accd"
+    }
+  },
+  "retained_records_sha256": "27e6573f56e3e2a9c09c61e4982a9c1aace21dfe03fd8636624310dfc76aa5d1",
+  "retry_sessions": {
+    "native": [
+      {
+        "hash_nodes": 2,
+        "assignment_nodes": 2,
+        "observed_uid_prefixes": [
+          0,
+          1
+        ],
+        "hash_actors": 4,
+        "retry_batches": 2,
+        "same_UIDs": true,
+        "retried_rows": 256,
+        "retried_on_other_node": 0,
+        "rows_retried_on_other_node": 0,
+        "retry_details": [
+          {
+            "min_observations_per_row": 2,
+            "max_observations_per_row": 2,
+            "same_UIDs": true,
+            "failed_batch_rows": 128,
+            "rows_retried_on_other_node": 0,
+            "uid_range": [
+              0,
+              127
+            ]
+          },
+          {
+            "min_observations_per_row": 2,
+            "max_observations_per_row": 2,
+            "same_UIDs": true,
+            "failed_batch_rows": 128,
+            "rows_retried_on_other_node": 0,
+            "uid_range": [
+              4611686018427387904,
+              4611686018427388031
+            ]
+          }
+        ],
+        "retained": 1024,
+        "matched": true,
+        "records_sha256": "27e6573f56e3e2a9c09c61e4982a9c1aace21dfe03fd8636624310dfc76aa5d1",
+        "seconds": 7.2371051000009174
+      },
+      {
+        "hash_nodes": 2,
+        "assignment_nodes": 2,
+        "observed_uid_prefixes": [
+          0,
+          1
+        ],
+        "hash_actors": 4,
+        "retry_batches": 2,
+        "same_UIDs": true,
+        "retried_rows": 256,
+        "retried_on_other_node": 0,
+        "rows_retried_on_other_node": 0,
+        "retry_details": [
+          {
+            "min_observations_per_row": 2,
+            "max_observations_per_row": 2,
+            "same_UIDs": true,
+            "failed_batch_rows": 128,
+            "rows_retried_on_other_node": 0,
+            "uid_range": [
+              0,
+              127
+            ]
+          },
+          {
+            "min_observations_per_row": 2,
+            "max_observations_per_row": 2,
+            "same_UIDs": true,
+            "failed_batch_rows": 128,
+            "rows_retried_on_other_node": 0,
+            "uid_range": [
+              4611686018427388032,
+              4611686018427388159
+            ]
+          }
+        ],
+        "retained": 1024,
+        "matched": true,
+        "records_sha256": "27e6573f56e3e2a9c09c61e4982a9c1aace21dfe03fd8636624310dfc76aa5d1",
+        "seconds": 6.820699300000342
+      },
+      {
+        "hash_nodes": 2,
+        "assignment_nodes": 2,
+        "observed_uid_prefixes": [
+          0,
+          1
+        ],
+        "hash_actors": 4,
+        "retry_batches": 2,
+        "same_UIDs": true,
+        "retried_rows": 256,
+        "retried_on_other_node": 0,
+        "rows_retried_on_other_node": 0,
+        "retry_details": [
+          {
+            "min_observations_per_row": 2,
+            "max_observations_per_row": 2,
+            "same_UIDs": true,
+            "failed_batch_rows": 128,
+            "rows_retried_on_other_node": 0,
+            "uid_range": [
+              0,
+              127
+            ]
+          },
+          {
+            "min_observations_per_row": 2,
+            "max_observations_per_row": 2,
+            "same_UIDs": true,
+            "failed_batch_rows": 128,
+            "rows_retried_on_other_node": 0,
+            "uid_range": [
+              4611686018427387904,
+              4611686018427388031
+            ]
+          }
+        ],
+        "retained": 1024,
+        "matched": true,
+        "records_sha256": "27e6573f56e3e2a9c09c61e4982a9c1aace21dfe03fd8636624310dfc76aa5d1",
+        "seconds": 7.965609299999414
+      }
+    ],
+    "python": [
+      {
+        "hash_nodes": 2,
+        "assignment_nodes": 2,
+        "observed_uid_prefixes": [
+          0
+        ],
+        "hash_actors": 0,
+        "retry_batches": 2,
+        "same_UIDs": true,
+        "retried_rows": 256,
+        "retried_on_other_node": 1,
+        "rows_retried_on_other_node": 128,
+        "retry_details": [
+          {
+            "min_observations_per_row": 2,
+            "max_observations_per_row": 2,
+            "same_UIDs": true,
+            "failed_batch_rows": 128,
+            "rows_retried_on_other_node": 128,
+            "uid_range": [
+              0,
+              127
+            ]
+          },
+          {
+            "min_observations_per_row": 2,
+            "max_observations_per_row": 2,
+            "same_UIDs": true,
+            "failed_batch_rows": 128,
+            "rows_retried_on_other_node": 0,
+            "uid_range": [
+              128,
+              255
+            ]
+          }
+        ],
+        "retained": 1024,
+        "matched": true,
+        "records_sha256": "27e6573f56e3e2a9c09c61e4982a9c1aace21dfe03fd8636624310dfc76aa5d1",
+        "seconds": 6.511119200000394
+      },
+      {
+        "hash_nodes": 2,
+        "assignment_nodes": 2,
+        "observed_uid_prefixes": [
+          0
+        ],
+        "hash_actors": 0,
+        "retry_batches": 2,
+        "same_UIDs": true,
+        "retried_rows": 256,
+        "retried_on_other_node": 1,
+        "rows_retried_on_other_node": 128,
+        "retry_details": [
+          {
+            "min_observations_per_row": 2,
+            "max_observations_per_row": 2,
+            "same_UIDs": true,
+            "failed_batch_rows": 128,
+            "rows_retried_on_other_node": 128,
+            "uid_range": [
+              0,
+              127
+            ]
+          },
+          {
+            "min_observations_per_row": 2,
+            "max_observations_per_row": 2,
+            "same_UIDs": true,
+            "failed_batch_rows": 128,
+            "rows_retried_on_other_node": 0,
+            "uid_range": [
+              2048,
+              2175
+            ]
+          }
+        ],
+        "retained": 1024,
+        "matched": true,
+        "records_sha256": "27e6573f56e3e2a9c09c61e4982a9c1aace21dfe03fd8636624310dfc76aa5d1",
+        "seconds": 8.34904330000063
+      },
+      {
+        "hash_nodes": 2,
+        "assignment_nodes": 2,
+        "observed_uid_prefixes": [
+          0
+        ],
+        "hash_actors": 0,
+        "retry_batches": 2,
+        "same_UIDs": true,
+        "retried_rows": 256,
+        "retried_on_other_node": 1,
+        "rows_retried_on_other_node": 128,
+        "retry_details": [
+          {
+            "min_observations_per_row": 2,
+            "max_observations_per_row": 2,
+            "same_UIDs": true,
+            "failed_batch_rows": 128,
+            "rows_retried_on_other_node": 128,
+            "uid_range": [
+              0,
+              127
+            ]
+          },
+          {
+            "min_observations_per_row": 2,
+            "max_observations_per_row": 2,
+            "same_UIDs": true,
+            "failed_batch_rows": 128,
+            "rows_retried_on_other_node": 0,
+            "uid_range": [
+              1408,
+              1535
+            ]
+          }
+        ],
+        "retained": 1024,
+        "matched": true,
+        "records_sha256": "27e6573f56e3e2a9c09c61e4982a9c1aace21dfe03fd8636624310dfc76aa5d1",
+        "seconds": 8.032589700000244
+      }
+    ]
+  },
+  "overlap_sessions": [
+    {
+      "healthy_impl": "native",
+      "input_rows": 4096,
+      "retained_rows": 1024,
+      "records_sha256": "27e6573f56e3e2a9c09c61e4982a9c1aace21dfe03fd8636624310dfc76aa5d1",
+      "sibling_failure_propagated": true,
+      "overlap_confirmed_by_gate": true,
+      "healthy_checkpoints_before": 1,
+      "healthy_checkpoints_after": 1,
+      "failed_checkpoints_after": 0
+    },
+    {
+      "healthy_impl": "python",
+      "input_rows": 4096,
+      "retained_rows": 1024,
+      "records_sha256": "27e6573f56e3e2a9c09c61e4982a9c1aace21dfe03fd8636624310dfc76aa5d1",
+      "sibling_failure_propagated": true,
+      "overlap_confirmed_by_gate": true,
+      "healthy_checkpoints_before": 1,
+      "healthy_checkpoints_after": 1,
+      "failed_checkpoints_after": 0
+    }
+  ]
+}
