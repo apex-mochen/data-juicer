@@ -1,0 +1,143 @@
+{
+  "git": "git version 2.56.0.windows.4",
+  "base": "be927387b2455e003ee7d5078485e34de81fbc0c",
+  "pull_heads": {
+    "1293": "3ff7cce41ed7969577ce838702f9c75ba2c4d7b5",
+    "1298": "e00bae1ae5ea957ff316623e33bcae08aace38bc",
+    "1302": "b39d17350cfcc01b55be5947ec5b43c4558b5970",
+    "1305": "d020538d50320f13b5a83b24031a21ea1ea9499c",
+    "1306": "34ec2a8827144f2885b08223fc35d6bb1ed115c8",
+    "1325": "292614969d4f017fb18425df0a70ee7f2f0498ea"
+  },
+  "method": "Merge each original head into the common main revision. Run git merge-tree --write-tree on every pair of resulting temporary two-parent commits.",
+  "pairwise_results": [
+    {
+      "pulls": [
+        1293,
+        1298
+      ],
+      "clean": true,
+      "conflicting_paths": []
+    },
+    {
+      "pulls": [
+        1293,
+        1302
+      ],
+      "clean": false,
+      "conflicting_paths": [
+        "data_juicer/ops/deduplicator/ray_bts_minhash_deduplicator.py"
+      ]
+    },
+    {
+      "pulls": [
+        1293,
+        1305
+      ],
+      "clean": true,
+      "conflicting_paths": []
+    },
+    {
+      "pulls": [
+        1293,
+        1306
+      ],
+      "clean": true,
+      "conflicting_paths": []
+    },
+    {
+      "pulls": [
+        1293,
+        1325
+      ],
+      "clean": true,
+      "conflicting_paths": []
+    },
+    {
+      "pulls": [
+        1298,
+        1302
+      ],
+      "clean": true,
+      "conflicting_paths": []
+    },
+    {
+      "pulls": [
+        1298,
+        1305
+      ],
+      "clean": true,
+      "conflicting_paths": []
+    },
+    {
+      "pulls": [
+        1298,
+        1306
+      ],
+      "clean": true,
+      "conflicting_paths": []
+    },
+    {
+      "pulls": [
+        1298,
+        1325
+      ],
+      "clean": true,
+      "conflicting_paths": []
+    },
+    {
+      "pulls": [
+        1302,
+        1305
+      ],
+      "clean": true,
+      "conflicting_paths": []
+    },
+    {
+      "pulls": [
+        1302,
+        1306
+      ],
+      "clean": true,
+      "conflicting_paths": []
+    },
+    {
+      "pulls": [
+        1302,
+        1325
+      ],
+      "clean": true,
+      "conflicting_paths": []
+    },
+    {
+      "pulls": [
+        1305,
+        1306
+      ],
+      "clean": false,
+      "conflicting_paths": [
+        "data_juicer/ops/deduplicator/ray_bts_minhash_cpp_deduplicator.py"
+      ]
+    },
+    {
+      "pulls": [
+        1305,
+        1325
+      ],
+      "clean": false,
+      "conflicting_paths": [
+        "data_juicer/ops/deduplicator/ray_bts_minhash_cpp_deduplicator.py"
+      ]
+    },
+    {
+      "pulls": [
+        1306,
+        1325
+      ],
+      "clean": false,
+      "conflicting_paths": [
+        "data_juicer/ops/deduplicator/ray_bts_minhash_cpp_deduplicator.py"
+      ]
+    }
+  ]
+}
