@@ -1,0 +1,100 @@
+{
+  "commit": "278aac6a143f0662207d4c907dfd422d41b85704",
+  "source_sha256": {
+    "qqp": "efd86a539c412d74874ee451573d7bd142f56c47fe36de033b9f367d8bb0fa71",
+    "gsm": "17f347dc51477c50d4efb83959dbb7c56297aba886e5544ee2aaed3024813465"
+  },
+  "rows": {
+    "qqp": 40430,
+    "gsm": 7473
+  },
+  "versions": {
+    "python": "3.12.14",
+    "datasets": "4.7.0",
+    "numpy": "2.2.6",
+    "pyarrow": "26.0.1"
+  },
+  "trials": [
+    {
+      "case": "default",
+      "rows": 8000,
+      "unique_rows": 8000,
+      "domains": {
+        "qqp": 6000,
+        "gsm": 2000
+      },
+      "ordered_id_sha256": "de49883440641399f982b71be6a844dc301ca6d8b68adc49a3a2ecad69b47b86",
+      "parquet_sha256": "123de02b8709e28131ccff061f235f4ec33de00800ce1ed279813aa633dac237"
+    },
+    {
+      "case": "explicit-42",
+      "rows": 8000,
+      "unique_rows": 8000,
+      "domains": {
+        "qqp": 6000,
+        "gsm": 2000
+      },
+      "ordered_id_sha256": "de49883440641399f982b71be6a844dc301ca6d8b68adc49a3a2ecad69b47b86",
+      "parquet_sha256": "123de02b8709e28131ccff061f235f4ec33de00800ce1ed279813aa633dac237"
+    },
+    {
+      "case": "seed-7",
+      "rows": 8000,
+      "unique_rows": 8000,
+      "domains": {
+        "qqp": 6000,
+        "gsm": 2000
+      },
+      "ordered_id_sha256": "637ae82dca942e8b9b1669fae9a438cee0bc408d764ec5ef6e52ee794cd43444",
+      "parquet_sha256": "5ee7c21808ebdeba0ae506a4a8db9267c01d1587e5f0953344d1ae1c03ea3650"
+    },
+    {
+      "case": "seed-8",
+      "rows": 8000,
+      "unique_rows": 8000,
+      "domains": {
+        "qqp": 6000,
+        "gsm": 2000
+      },
+      "ordered_id_sha256": "e5f411bf772a469a4fd8a23c1fcabc0aa5cad396e862d8b02849afcdc12340e1",
+      "parquet_sha256": "ee53bfa70973eeb8a2e6279a123ed1c3cbb2c6f4a70266940663a86424bd1c87"
+    },
+    {
+      "case": "seed-7-repeat",
+      "rows": 8000,
+      "unique_rows": 8000,
+      "domains": {
+        "qqp": 6000,
+        "gsm": 2000
+      },
+      "ordered_id_sha256": "637ae82dca942e8b9b1669fae9a438cee0bc408d764ec5ef6e52ee794cd43444",
+      "parquet_sha256": "5ee7c21808ebdeba0ae506a4a8db9267c01d1587e5f0953344d1ae1c03ea3650"
+    },
+    {
+      "case": "seed-7-shuffled",
+      "rows": 8000,
+      "unique_rows": 8000,
+      "domains": {
+        "gsm": 2000,
+        "qqp": 6000
+      },
+      "ordered_id_sha256": "4c7f94509ebc4317f1313d851f4b26341ec0c647073161ab13fc07934b13e908",
+      "parquet_sha256": "a980ac0ae45eeb1cacf23c49f8c7743cf7de1edf48294f05c6e85ed7ccacd826"
+    },
+    {
+      "case": "seed-8-oversampled",
+      "rows": 32768,
+      "unique_rows": 32049,
+      "domains": {
+        "gsm": 8192,
+        "qqp": 24576
+      },
+      "ordered_id_sha256": "4e851dff20a2dd316692dafa4fec619e1fb85bb66ac019dc8cb61b08498da4ec",
+      "parquet_sha256": "9175914f1266cdf3378455532bf24c5b19a2a5514c6f772a8bc7b0fd7b36d0a7"
+    }
+  ],
+  "seed_7_vs_8": {
+    "common": 1407,
+    "different_per_8000_row_set": 6593
+  }
+}
