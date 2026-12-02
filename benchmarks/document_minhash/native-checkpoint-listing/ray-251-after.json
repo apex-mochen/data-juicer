@@ -1,0 +1,201 @@
+{
+  "healthy": {
+    "input_rows": 4096,
+    "expected_records": 1024,
+    "expected_sha256": "cd9f6f5d3caf930f588943a1e140f3457c780aaec24bafff5eb3e49bab404e1a",
+    "files_after_hashing": 2,
+    "files_after_mutation": 2,
+    "outcome": "published",
+    "retained_rows": 1024,
+    "sha256": "cd9f6f5d3caf930f588943a1e140f3457c780aaec24bafff5eb3e49bab404e1a",
+    "seconds": 5.512012600000162,
+    "checkpoint_read_plans": [
+      {
+        "columns": null,
+        "files": 2
+      },
+      {
+        "columns": [
+          "text",
+          "__dj__uid"
+        ],
+        "files": 2
+      },
+      {
+        "columns": [
+          "text",
+          "__dj__uid"
+        ],
+        "files": 2
+      },
+      {
+        "columns": [
+          "text",
+          "__dj__uid"
+        ],
+        "files": 2
+      },
+      {
+        "columns": null,
+        "files": 2
+      },
+      {
+        "columns": null,
+        "files": 2
+      },
+      {
+        "columns": null,
+        "files": 2
+      }
+    ]
+  },
+  "drop": {
+    "input_rows": 4096,
+    "expected_records": 1024,
+    "expected_sha256": "cd9f6f5d3caf930f588943a1e140f3457c780aaec24bafff5eb3e49bab404e1a",
+    "files_after_hashing": 2,
+    "distinct_records_in_missing_file": 512,
+    "files_after_mutation": 1,
+    "outcome": "missing_committed_shard_rejected",
+    "seconds": 2.8309418999997433,
+    "checkpoint_read_plans": [
+      {
+        "columns": null,
+        "files": 2
+      },
+      {
+        "columns": [
+          "text",
+          "__dj__uid"
+        ],
+        "files": 2
+      },
+      {
+        "columns": [
+          "text",
+          "__dj__uid"
+        ],
+        "files": 2
+      },
+      {
+        "columns": [
+          "text",
+          "__dj__uid"
+        ],
+        "files": 2
+      },
+      {
+        "columns": null,
+        "files": 2
+      },
+      {
+        "columns": null,
+        "files": 2
+      },
+      {
+        "columns": null,
+        "files": 2
+      }
+    ]
+  },
+  "add": {
+    "input_rows": 4096,
+    "expected_records": 1024,
+    "expected_sha256": "cd9f6f5d3caf930f588943a1e140f3457c780aaec24bafff5eb3e49bab404e1a",
+    "files_after_hashing": 2,
+    "files_after_mutation": 3,
+    "outcome": "published",
+    "retained_rows": 1024,
+    "sha256": "cd9f6f5d3caf930f588943a1e140f3457c780aaec24bafff5eb3e49bab404e1a",
+    "seconds": 3.466629800001101,
+    "checkpoint_read_plans": [
+      {
+        "columns": null,
+        "files": 2
+      },
+      {
+        "columns": [
+          "text",
+          "__dj__uid"
+        ],
+        "files": 2
+      },
+      {
+        "columns": [
+          "text",
+          "__dj__uid"
+        ],
+        "files": 2
+      },
+      {
+        "columns": [
+          "text",
+          "__dj__uid"
+        ],
+        "files": 2
+      },
+      {
+        "columns": null,
+        "files": 2
+      },
+      {
+        "columns": null,
+        "files": 2
+      },
+      {
+        "columns": null,
+        "files": 2
+      }
+    ]
+  },
+  "recovery": {
+    "input_rows": 4096,
+    "expected_records": 1024,
+    "expected_sha256": "cd9f6f5d3caf930f588943a1e140f3457c780aaec24bafff5eb3e49bab404e1a",
+    "files_after_hashing": 2,
+    "files_after_mutation": 2,
+    "outcome": "published",
+    "retained_rows": 1024,
+    "sha256": "cd9f6f5d3caf930f588943a1e140f3457c780aaec24bafff5eb3e49bab404e1a",
+    "seconds": 2.9981033000003663,
+    "checkpoint_read_plans": [
+      {
+        "columns": null,
+        "files": 2
+      },
+      {
+        "columns": [
+          "text",
+          "__dj__uid"
+        ],
+        "files": 2
+      },
+      {
+        "columns": [
+          "text",
+          "__dj__uid"
+        ],
+        "files": 2
+      },
+      {
+        "columns": [
+          "text",
+          "__dj__uid"
+        ],
+        "files": 2
+      },
+      {
+        "columns": null,
+        "files": 2
+      },
+      {
+        "columns": null,
+        "files": 2
+      },
+      {
+        "columns": null,
+        "files": 2
+      }
+    ]
+  }
+}

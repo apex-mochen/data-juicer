@@ -1,0 +1,12 @@
+{
+  "ray": "2.51.0",
+  "pyarrow": "26.0.1",
+  "fineweb_sha256": "22a10c07caf6c3873bb96f5fb60e241789bbd8e4d218fa3a738543ef4f3cf928",
+  "input_rows": 6144,
+  "distinct_input_documents": 1536,
+  "retained_rows": 1536,
+  "files": 30,
+  "records_by_id_sha256": "20f6d162ea5c5a9d5375c1c2fd3fcd9fab4722a6804f24eca3cef36079d765d0",
+  "parquet_read_order_sha256": "20f6d162ea5c5a9d5375c1c2fd3fcd9fab4722a6804f24eca3cef36079d765d0",
+  "recipe_seconds_excluding_cluster_startup": 14.617682899999636
+}

@@ -1,0 +1,231 @@
+{
+  "healthy": {
+    "input_rows": 4096,
+    "expected_records": 1024,
+    "expected_sha256": "cd9f6f5d3caf930f588943a1e140f3457c780aaec24bafff5eb3e49bab404e1a",
+    "files_after_hashing": 2,
+    "files_after_mutation": 2,
+    "outcome": "published",
+    "retained_rows": 1024,
+    "sha256": "cd9f6f5d3caf930f588943a1e140f3457c780aaec24bafff5eb3e49bab404e1a",
+    "seconds": 5.784864600000219,
+    "checkpoint_read_plans": [
+      {
+        "columns": [
+          "text",
+          "__dj__uid"
+        ],
+        "files": 2
+      },
+      {
+        "columns": [
+          "text",
+          "__dj__uid"
+        ],
+        "files": 2
+      },
+      {
+        "columns": [
+          "text",
+          "__dj__uid"
+        ],
+        "files": 2
+      },
+      {
+        "columns": [
+          "text",
+          "__dj__uid"
+        ],
+        "files": 2
+      },
+      {
+        "columns": null,
+        "files": 2
+      },
+      {
+        "columns": null,
+        "files": 2
+      },
+      {
+        "columns": null,
+        "files": 2
+      },
+      {
+        "columns": null,
+        "files": 2
+      }
+    ]
+  },
+  "drop": {
+    "input_rows": 4096,
+    "expected_records": 1024,
+    "expected_sha256": "cd9f6f5d3caf930f588943a1e140f3457c780aaec24bafff5eb3e49bab404e1a",
+    "files_after_hashing": 2,
+    "distinct_records_in_missing_file": 512,
+    "files_after_mutation": 1,
+    "outcome": "published",
+    "retained_rows": 512,
+    "sha256": "647c02d92051737ed1a0facf5c6246c94ed8f4a562a449df727216d1bb2503fe",
+    "seconds": 2.9429742000011174,
+    "checkpoint_read_plans": [
+      {
+        "columns": [
+          "text",
+          "__dj__uid"
+        ],
+        "files": 2
+      },
+      {
+        "columns": [
+          "text",
+          "__dj__uid"
+        ],
+        "files": 2
+      },
+      {
+        "columns": [
+          "text",
+          "__dj__uid"
+        ],
+        "files": 2
+      },
+      {
+        "columns": [
+          "text",
+          "__dj__uid"
+        ],
+        "files": 2
+      },
+      {
+        "columns": null,
+        "files": 1
+      },
+      {
+        "columns": null,
+        "files": 1
+      },
+      {
+        "columns": null,
+        "files": 1
+      },
+      {
+        "columns": null,
+        "files": 1
+      }
+    ]
+  },
+  "add": {
+    "input_rows": 4096,
+    "expected_records": 1024,
+    "expected_sha256": "cd9f6f5d3caf930f588943a1e140f3457c780aaec24bafff5eb3e49bab404e1a",
+    "files_after_hashing": 2,
+    "files_after_mutation": 3,
+    "outcome": "published",
+    "retained_rows": 1025,
+    "sha256": "e630f112e7efb5662b7a1ae0ccfd28710c1fdf0f4b461a04ab1474e3e6f1bf8a",
+    "seconds": 2.9810046999991755,
+    "checkpoint_read_plans": [
+      {
+        "columns": [
+          "text",
+          "__dj__uid"
+        ],
+        "files": 2
+      },
+      {
+        "columns": [
+          "text",
+          "__dj__uid"
+        ],
+        "files": 2
+      },
+      {
+        "columns": [
+          "text",
+          "__dj__uid"
+        ],
+        "files": 2
+      },
+      {
+        "columns": [
+          "text",
+          "__dj__uid"
+        ],
+        "files": 2
+      },
+      {
+        "columns": null,
+        "files": 3
+      },
+      {
+        "columns": null,
+        "files": 3
+      },
+      {
+        "columns": null,
+        "files": 3
+      },
+      {
+        "columns": null,
+        "files": 3
+      }
+    ]
+  },
+  "recovery": {
+    "input_rows": 4096,
+    "expected_records": 1024,
+    "expected_sha256": "cd9f6f5d3caf930f588943a1e140f3457c780aaec24bafff5eb3e49bab404e1a",
+    "files_after_hashing": 2,
+    "files_after_mutation": 2,
+    "outcome": "published",
+    "retained_rows": 1024,
+    "sha256": "cd9f6f5d3caf930f588943a1e140f3457c780aaec24bafff5eb3e49bab404e1a",
+    "seconds": 2.9370850999985123,
+    "checkpoint_read_plans": [
+      {
+        "columns": [
+          "text",
+          "__dj__uid"
+        ],
+        "files": 2
+      },
+      {
+        "columns": [
+          "text",
+          "__dj__uid"
+        ],
+        "files": 2
+      },
+      {
+        "columns": [
+          "text",
+          "__dj__uid"
+        ],
+        "files": 2
+      },
+      {
+        "columns": [
+          "text",
+          "__dj__uid"
+        ],
+        "files": 2
+      },
+      {
+        "columns": null,
+        "files": 2
+      },
+      {
+        "columns": null,
+        "files": 2
+      },
+      {
+        "columns": null,
+        "files": 2
+      },
+      {
+        "columns": null,
+        "files": 2
+      }
+    ]
+  }
+}
