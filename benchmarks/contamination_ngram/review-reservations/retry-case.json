@@ -1,0 +1,510 @@
+{
+  "original": {
+    "positional": {
+      "parquet_sha256": "dee835b53456ac2738b6a77e1b1378836dd847967f4030f3f98f90dab616f310",
+      "output_ids": [
+        "Y",
+        "X",
+        "X",
+        "W"
+      ],
+      "explanations": [
+        {
+          "identity": 1,
+          "representative": {
+            "shard": 0,
+            "row_group": 0,
+            "row_in_group": 1,
+            "row_in_shard": 1,
+            "ordinal": 1
+          },
+          "reasons": [
+            {
+              "kind": "global",
+              "name": null,
+              "score": 1.0,
+              "count": 110,
+              "shard": 0,
+              "row_group": 0,
+              "row_in_group": 1,
+              "row_in_shard": 1,
+              "ordinal": 1
+            }
+          ]
+        },
+        {
+          "identity": 2,
+          "representative": {
+            "shard": 1,
+            "row_group": 0,
+            "row_in_group": 0,
+            "row_in_shard": 0,
+            "ordinal": 2
+          },
+          "reasons": [
+            {
+              "kind": "suite",
+              "name": "B",
+              "score": 1.0,
+              "count": 100,
+              "shard": 1,
+              "row_group": 0,
+              "row_in_group": 0,
+              "row_in_shard": 0,
+              "ordinal": 2
+            },
+            {
+              "kind": "group",
+              "name": "en",
+              "score": 1.0,
+              "count": 100,
+              "shard": 1,
+              "row_group": 0,
+              "row_in_group": 0,
+              "row_in_shard": 0,
+              "ordinal": 2
+            }
+          ]
+        },
+        {
+          "identity": 0,
+          "representative": {
+            "shard": 0,
+            "row_group": 0,
+            "row_in_group": 0,
+            "row_in_shard": 0,
+            "ordinal": 0
+          },
+          "reasons": [
+            {
+              "kind": "suite",
+              "name": "A",
+              "score": 0.99,
+              "count": 99,
+              "shard": 0,
+              "row_group": 0,
+              "row_in_group": 0,
+              "row_in_shard": 0,
+              "ordinal": 0
+            },
+            {
+              "kind": "group",
+              "name": "zh",
+              "score": 0.99,
+              "count": 99,
+              "shard": 0,
+              "row_group": 0,
+              "row_in_group": 0,
+              "row_in_shard": 0,
+              "ordinal": 0
+            }
+          ]
+        },
+        {
+          "identity": 3,
+          "representative": {
+            "shard": 1,
+            "row_group": 0,
+            "row_in_group": 1,
+            "row_in_shard": 1,
+            "ordinal": 3
+          },
+          "reasons": [
+            {
+              "kind": "global",
+              "name": null,
+              "score": 0.98,
+              "count": 98,
+              "shard": 1,
+              "row_group": 0,
+              "row_in_group": 1,
+              "row_in_shard": 1,
+              "ordinal": 3
+            }
+          ]
+        }
+      ],
+      "reason_entries_verified": 6
+    },
+    "stable_id": {
+      "parquet_sha256": "02a6d216292a93090a3dec5fd6b81a5071c354f20abdf961cc1404750695f0c5",
+      "output_ids": [
+        "Y",
+        "X",
+        "W",
+        "U"
+      ],
+      "explanations": [
+        {
+          "identity": "Y",
+          "representative": {
+            "shard": 0,
+            "row_group": 0,
+            "row_in_group": 1,
+            "row_in_shard": 1,
+            "ordinal": 1
+          },
+          "reasons": [
+            {
+              "kind": "global",
+              "name": null,
+              "score": 1.0,
+              "count": 110,
+              "shard": 0,
+              "row_group": 0,
+              "row_in_group": 1,
+              "row_in_shard": 1,
+              "ordinal": 1
+            }
+          ]
+        },
+        {
+          "identity": "X",
+          "representative": {
+            "shard": 1,
+            "row_group": 0,
+            "row_in_group": 0,
+            "row_in_shard": 0,
+            "ordinal": 2
+          },
+          "reasons": [
+            {
+              "kind": "suite",
+              "name": "A",
+              "score": 0.99,
+              "count": 99,
+              "shard": 0,
+              "row_group": 0,
+              "row_in_group": 0,
+              "row_in_shard": 0,
+              "ordinal": 0
+            },
+            {
+              "kind": "suite",
+              "name": "B",
+              "score": 1.0,
+              "count": 100,
+              "shard": 1,
+              "row_group": 0,
+              "row_in_group": 0,
+              "row_in_shard": 0,
+              "ordinal": 2
+            },
+            {
+              "kind": "group",
+              "name": "zh",
+              "score": 0.99,
+              "count": 99,
+              "shard": 0,
+              "row_group": 0,
+              "row_in_group": 0,
+              "row_in_shard": 0,
+              "ordinal": 0
+            },
+            {
+              "kind": "group",
+              "name": "en",
+              "score": 1.0,
+              "count": 100,
+              "shard": 1,
+              "row_group": 0,
+              "row_in_group": 0,
+              "row_in_shard": 0,
+              "ordinal": 2
+            }
+          ]
+        },
+        {
+          "identity": "W",
+          "representative": {
+            "shard": 1,
+            "row_group": 0,
+            "row_in_group": 1,
+            "row_in_shard": 1,
+            "ordinal": 3
+          },
+          "reasons": [
+            {
+              "kind": "global",
+              "name": null,
+              "score": 0.98,
+              "count": 98,
+              "shard": 1,
+              "row_group": 0,
+              "row_in_group": 1,
+              "row_in_shard": 1,
+              "ordinal": 3
+            }
+          ]
+        },
+        {
+          "identity": "U",
+          "representative": {
+            "shard": 1,
+            "row_group": 1,
+            "row_in_group": 0,
+            "row_in_shard": 2,
+            "ordinal": 4
+          },
+          "reasons": [
+            {
+              "kind": "global",
+              "name": null,
+              "score": 0.97,
+              "count": 97,
+              "shard": 1,
+              "row_group": 1,
+              "row_in_group": 0,
+              "row_in_shard": 2,
+              "ordinal": 4
+            }
+          ]
+        }
+      ],
+      "reason_entries_verified": 7
+    }
+  },
+  "alternate": {
+    "positional": {
+      "parquet_sha256": "23d70d83ec845124835fef2449f32a84a43b1db4bd411c86141544d3174e7f89",
+      "output_ids": [
+        "Y",
+        "X",
+        "X",
+        "W"
+      ],
+      "explanations": [
+        {
+          "identity": 1,
+          "representative": {
+            "shard": 0,
+            "row_group": 0,
+            "row_in_group": 1,
+            "row_in_shard": 1,
+            "ordinal": 1
+          },
+          "reasons": [
+            {
+              "kind": "suite",
+              "name": "A",
+              "score": 0.8,
+              "count": 80,
+              "shard": 0,
+              "row_group": 0,
+              "row_in_group": 1,
+              "row_in_shard": 1,
+              "ordinal": 1
+            }
+          ]
+        },
+        {
+          "identity": 2,
+          "representative": {
+            "shard": 1,
+            "row_group": 0,
+            "row_in_group": 0,
+            "row_in_shard": 0,
+            "ordinal": 2
+          },
+          "reasons": [
+            {
+              "kind": "suite",
+              "name": "B",
+              "score": 1.0,
+              "count": 100,
+              "shard": 1,
+              "row_group": 0,
+              "row_in_group": 0,
+              "row_in_shard": 0,
+              "ordinal": 2
+            },
+            {
+              "kind": "group",
+              "name": "en",
+              "score": 1.0,
+              "count": 100,
+              "shard": 1,
+              "row_group": 0,
+              "row_in_group": 0,
+              "row_in_shard": 0,
+              "ordinal": 2
+            }
+          ]
+        },
+        {
+          "identity": 0,
+          "representative": {
+            "shard": 0,
+            "row_group": 0,
+            "row_in_group": 0,
+            "row_in_shard": 0,
+            "ordinal": 0
+          },
+          "reasons": [
+            {
+              "kind": "group",
+              "name": "zh",
+              "score": 0.99,
+              "count": 99,
+              "shard": 0,
+              "row_group": 0,
+              "row_in_group": 0,
+              "row_in_shard": 0,
+              "ordinal": 0
+            }
+          ]
+        },
+        {
+          "identity": 3,
+          "representative": {
+            "shard": 1,
+            "row_group": 0,
+            "row_in_group": 1,
+            "row_in_shard": 1,
+            "ordinal": 3
+          },
+          "reasons": [
+            {
+              "kind": "global",
+              "name": null,
+              "score": 0.98,
+              "count": 98,
+              "shard": 1,
+              "row_group": 0,
+              "row_in_group": 1,
+              "row_in_shard": 1,
+              "ordinal": 3
+            }
+          ]
+        }
+      ],
+      "reason_entries_verified": 5
+    },
+    "stable_id": {
+      "parquet_sha256": "02a6d216292a93090a3dec5fd6b81a5071c354f20abdf961cc1404750695f0c5",
+      "output_ids": [
+        "Y",
+        "X",
+        "W",
+        "U"
+      ],
+      "explanations": [
+        {
+          "identity": "Y",
+          "representative": {
+            "shard": 0,
+            "row_group": 0,
+            "row_in_group": 1,
+            "row_in_shard": 1,
+            "ordinal": 1
+          },
+          "reasons": [
+            {
+              "kind": "suite",
+              "name": "A",
+              "score": 0.8,
+              "count": 80,
+              "shard": 0,
+              "row_group": 0,
+              "row_in_group": 1,
+              "row_in_shard": 1,
+              "ordinal": 1
+            }
+          ]
+        },
+        {
+          "identity": "X",
+          "representative": {
+            "shard": 1,
+            "row_group": 0,
+            "row_in_group": 0,
+            "row_in_shard": 0,
+            "ordinal": 2
+          },
+          "reasons": [
+            {
+              "kind": "suite",
+              "name": "B",
+              "score": 1.0,
+              "count": 100,
+              "shard": 1,
+              "row_group": 0,
+              "row_in_group": 0,
+              "row_in_shard": 0,
+              "ordinal": 2
+            },
+            {
+              "kind": "group",
+              "name": "zh",
+              "score": 0.99,
+              "count": 99,
+              "shard": 0,
+              "row_group": 0,
+              "row_in_group": 0,
+              "row_in_shard": 0,
+              "ordinal": 0
+            },
+            {
+              "kind": "group",
+              "name": "en",
+              "score": 1.0,
+              "count": 100,
+              "shard": 1,
+              "row_group": 0,
+              "row_in_group": 0,
+              "row_in_shard": 0,
+              "ordinal": 2
+            }
+          ]
+        },
+        {
+          "identity": "W",
+          "representative": {
+            "shard": 1,
+            "row_group": 0,
+            "row_in_group": 1,
+            "row_in_shard": 1,
+            "ordinal": 3
+          },
+          "reasons": [
+            {
+              "kind": "global",
+              "name": null,
+              "score": 0.98,
+              "count": 98,
+              "shard": 1,
+              "row_group": 0,
+              "row_in_group": 1,
+              "row_in_shard": 1,
+              "ordinal": 3
+            }
+          ]
+        },
+        {
+          "identity": "U",
+          "representative": {
+            "shard": 1,
+            "row_group": 1,
+            "row_in_group": 0,
+            "row_in_shard": 2,
+            "ordinal": 4
+          },
+          "reasons": [
+            {
+              "kind": "global",
+              "name": null,
+              "score": 0.97,
+              "count": 97,
+              "shard": 1,
+              "row_group": 1,
+              "row_in_group": 0,
+              "row_in_shard": 2,
+              "ordinal": 4
+            }
+          ]
+        }
+      ],
+      "reason_entries_verified": 6
+    }
+  }
+}

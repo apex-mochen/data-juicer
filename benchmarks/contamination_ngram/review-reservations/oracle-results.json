@@ -1,0 +1,11 @@
+{
+  "seeds": 180,
+  "source_rows": 18207,
+  "queue_exports": 440,
+  "shared_reserved_slots_summed_across_unique_and_positional_runs": 226,
+  "ordered_oracle_digest": "3e585c9721d75bf48ceececd25d6c916d172d0a3becdf6f705db999801f87126",
+  "source": "d78b89f427bbb5488658e3bffbfd8d2343f5d592",
+  "product_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "explained_queue_exports": 440,
+  "explanation_entries_verified": 5262
+}
