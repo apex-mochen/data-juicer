@@ -2115,3 +2115,32 @@ python ../benchmarks-checkout/benchmarks/document_minhash/replay_native_minhash_
 ```
 
 [Paired timings, missing-row reproduction, and output checksums](results-native-minhash-skipped-filter.json)
+
+### Reject a partial native UID checkpoint while preserving upstream skips
+
+When the UID task for one half of a two-file input failed, the previous implementation published a partial checkpoint. Its later hash count matched that checkpoint, so it returned only 512 of the 1,024 expected distinct documents. The candidate materializes tolerant input first, then writes the UID checkpoint under an independent strict execution plan. The strict-input path keeps the original streaming checkpoint write. New Parquet reads and the returned dataset honor the input's dataset-local error budget.
+
+Three alternating pairs on the same local four-CPU Ray 2.52.0 node used 4,096 deterministic synthetic input rows. Each pair ran in fresh sessions with an unlimited skipped-block budget. Each session verified a clean full export, an injected worker exception immediately after UID allocation, an independently injected failure in a caller's earlier transform, and a clean recovery export. With the control, the UID fault published 512 rows and left a new checkpoint with 167,941 Parquet bytes. With the candidate, all three UID faults reached the caller before export and left zero new checkpoint directories. The tolerated upstream failure retained the expected 512 records on both revisions. All healthy and recovery files matched the same 1,024 complete records (ID, text and payload). The assertion sorts records for content comparison independently of native Parquet output order.
+
+| Median input read through final Parquet write | Control | Candidate |
+| --- | ---: | ---: |
+| First healthy export | 4.218 s | 4.482 s |
+| Intentional upstream skip | 2.104 s | 2.227 s |
+| Complete recovery export | 2.324 s | 2.258 s |
+
+Timing includes reading input, assigning UIDs, checkpointing, hashing, clustering, survivor selection and writing output on an initialized local cluster. It excludes cluster startup, preparation and output verification. Tolerant input adds an execution barrier and pins accepted input blocks in Ray's object store until the UID checkpoint is written. Larger inputs may spill. This small fixture measures the cost of preserving the upstream error boundary. Codex ran the local replay with the synthetic fixture described above.
+
+Two additional sessions exercised different local and process-wide budgets. With input=1 and global=0 an upstream error could skip a block, while the UID error aborted before export. With input=0 and global=1, both failures aborted. Driver-side probes recorded the source execution and logical plans, global budget, and assigned checkpoint plan during the actual write. The source and global values remained intact. The combined stack with retry, shingle, ordered filtering and batch reuse changes also passed the replay.
+
+To reproduce, install the Data-Juicer Ray dependencies and build the native MinHash extensions for each source checkout. Keep the benchmark scripts together in the evidence checkout. Set `PYTHONPATH` to the source checkout. Use a fresh output directory per invocation.
+
+```bash
+export PYTHONPATH="$PWD"
+python "$BENCH/replay_native_minhash_uid_checkpoint.py" before --expect partial --error-budget -1
+# Switch PYTHONPATH to the candidate checkout.
+python "$BENCH/replay_native_minhash_uid_checkpoint.py" after --expect reject --error-budget -1
+python "$BENCH/replay_native_minhash_uid_checkpoint.py" local-positive --expect reject --error-budget 1 --global-budget 0
+python "$BENCH/replay_native_minhash_uid_checkpoint.py" local-strict --expect reject --error-budget 0 --global-budget 1
+```
+
+[Versions, individual timings, checkpoint bytes, context observations and full output fingerprints](results-native-minhash-uid-checkpoint.json)
