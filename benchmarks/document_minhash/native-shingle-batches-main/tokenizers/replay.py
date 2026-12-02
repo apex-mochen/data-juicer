@@ -62,6 +62,7 @@ def isolated(rows):
             TOKENIZER,
             5,
             False,
+            tokenizer_model=TOKENIZER_MODEL,
         )
         start = perf_counter()
         calculator.calc_minhash(inputs, 1 << 62)
@@ -123,6 +124,7 @@ def full(work, original):
                     {
                         "ray_bts_minhash_cpp_deduplicator": {
                             "tokenization": TOKENIZER,
+                            "tokenizer_model": TOKENIZER_MODEL,
                             "window_size": 5,
                             "lowercase": False,
                             "num_permutations": 64,
@@ -181,9 +183,15 @@ def main():
     p.add_argument("work", type=Path)
     p.add_argument("mode", choices=("isolated", "full"))
     p.add_argument("workload", choices=SIZES)
-    p.add_argument("--tokenizer", choices=("space", "punctuation"), required=True)
+    p.add_argument(
+        "--tokenizer", choices=("space", "punctuation", "sentencepiece"), required=True
+    )
+    p.add_argument("--model", type=Path)
     args = p.parse_args()
-    global TOKENIZER
+    if args.tokenizer == "sentencepiece" and args.model is None:
+        p.error("SentencePiece requires --model")
+    global TOKENIZER, TOKENIZER_MODEL
+    TOKENIZER_MODEL = str(args.model.resolve()) if args.model else None
     TOKENIZER = args.tokenizer
     work = args.work.resolve()
     work.mkdir(parents=True)

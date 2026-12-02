@@ -1,0 +1,62 @@
+--- a/data_juicer/ops/deduplicator/ray_bts_minhash_cpp_deduplicator.py
++++ b/data_juicer/ops/deduplicator/ray_bts_minhash_cpp_deduplicator.py
+@@ -21,6 +21,7 @@
+ ray = LazyLoader("ray")
+ 
+ BATCH_SIZE = 2048
++SHINGLE_BATCH_TARGET_BYTES = 8 << 20
+ MAX_DATA_NUM = 2**63
+ 
+ 
+@@ -368,17 +369,40 @@
+     def calc_minhash(self, text_list: pa.Array, uid_begin: int, thread_num: int = 4) -> pa.Table:
+         from .minhash import calc_minhash_batch_c
+ 
+-        tokens = [self._text_shingles(text.as_py()) for text in text_list]
+-        pairs = calc_minhash_batch_c(
+-            tokens,
+-            uid_begin,
+-            self.perm_a,
+-            self.perm_b,
+-            self.empty_hash_value,
+-            self.hash_ranges,
+-            self.union_find_parallel_num,
+-            thread_num,
+-        )
++        pairs = []
++        tokens = []
++        first_uid = uid_begin
++        pending_bytes = 0
++
++        def flush_shingles():
++            pairs.extend(
++                calc_minhash_batch_c(
++                    tokens,
++                    first_uid,
++                    self.perm_a,
++                    self.perm_b,
++                    self.empty_hash_value,
++                    self.hash_ranges,
++                    self.union_find_parallel_num,
++                    thread_num,
++                )
++            )
++            tokens.clear()
++
++        for uid, text in enumerate(text_list, uid_begin):
++            shingles = self._text_shingles(text.as_py())
++            # Include an allowance for Python token objects and native string entries.
++            # A single document can exceed the target and is hashed in full.
++            size = sum(map(len, shingles)) + 64 * len(shingles)
++            if tokens and pending_bytes + size > SHINGLE_BATCH_TARGET_BYTES:
++                flush_shingles()
++                first_uid = uid
++                pending_bytes = 0
++            tokens.append(shingles)
++            pending_bytes += size
++            del shingles
++        if tokens:
++            flush_shingles()
+         idx = np.random.randint(len(self.hash_aggregators))
+         ray.get(self.hash_aggregators[idx].set_hash_pairs.remote(pairs))
+ 

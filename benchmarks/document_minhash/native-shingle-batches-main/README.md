@@ -58,3 +58,7 @@ Codex ran the benchmark and tests. The peak is per hashing worker and the measur
 ## Word-tokenizer checks
 
 The same long FineWeb workload extends to both native punctuation and whitespace tokenization. [Paired end-to-end results and band parity](tokenizers/README.md).
+
+## SentencePiece integration
+
+The UTF-8 fix and 8 MiB batches were tested together on the same long FineWeb evaluation shards with a model trained on held-out CC-News data. [Paired results, full band digests, and replay](sentencepiece/README.md).
