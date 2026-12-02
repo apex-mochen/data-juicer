@@ -1294,6 +1294,29 @@ class DocumentMinhashVerifiedCollisionTest(DataJuicerTestCaseBase):
         result, _ = op.process(dataset)
         self.assertEqual(result.to_list(), dataset.select([0, 1]).remove_columns(HashKeys.minhash).to_list())
 
+    def test_identical_band_representative_keeps_score_and_future_edges(self):
+        text = "one two three four five six seven eight"
+        unrelated = "a different document talks about unrelated words entirely"
+        rows = [
+            {"text": text, "score": 3, HashKeys.uid: 10, HashKeys.minhash: [b"a", b"b"]},
+            {"text": text, "score": 2, HashKeys.uid: 20, HashKeys.minhash: [b"a", b"b"]},
+            {"text": unrelated, "score": 0, HashKeys.uid: 30, HashKeys.minhash: [b"a", b"b"]},
+            {"text": text, "score": 1, HashKeys.uid: 40, HashKeys.minhash: [b"c", b"b"]},
+            {"text": text, "score": 0, HashKeys.uid: 50, HashKeys.minhash: [b"c", b"d"]},
+        ]
+        op = DocumentMinhashDeduplicatorWithUid(
+            num_permutations=2,
+            num_bands=2,
+            num_rows_per_band=1,
+            verify_jaccard_threshold=1.0,
+            representative_score_key="score",
+            representative_score_order="min",
+        )
+        result, _ = op.process(Dataset.from_list(rows))
+        self.assertEqual(list(result[HashKeys.uid]), [30, 50])
+        result, _ = op.process(Dataset.from_list(rows[:3]))
+        self.assertEqual(list(result[HashKeys.uid]), [20, 30])
+
     def test_exact_verification_uses_same_normalization_as_hashing(self):
         dataset = Dataset.from_list(
             [

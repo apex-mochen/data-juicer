@@ -374,6 +374,7 @@ class DocumentMinhashDeduplicator(Deduplicator):
         usage = 0
         checked = 0
         accepted = 0
+        coalesced = 0
 
         def get_shingles(index, text):
             nonlocal usage
@@ -391,8 +392,27 @@ class DocumentMinhashDeduplicator(Deduplicator):
                 usage += size
             return shingles
 
+        def first_row(bucket):
+            return bucket[0] if isinstance(bucket, list) else bucket
+
         for start in range(0, len(minhashes), 10000):
             for row, bands in enumerate(minhashes[start : start + 10000], start):
+                label = uids[row]
+                current_text = None
+                first = first_row(tables[0].get(bands[0])) if bands else None
+                # An identical document already present in every relevant bucket
+                # can stand in for this row in future exact comparisons. Still
+                # union the row so it participates in representative selection.
+                if first is not None and all(
+                    first_row(table.get(key)) == first for key, table in zip(bands[1:], tables[1:])
+                ):
+                    current_text = text_at(row)
+                    if current_text == text_at(first):
+                        groups.union(label, uids[first])
+                        checked += 1
+                        accepted += 1
+                        coalesced += 1
+                        continue
                 candidates = set()
                 for key, table in zip(bands, tables):
                     bucket = table.get(key)
@@ -404,9 +424,7 @@ class DocumentMinhashDeduplicator(Deduplicator):
                     else:
                         candidates.update(bucket)
                         bucket.append(row)
-                label = uids[row]
                 current = None
-                current_text = None
                 for previous in sorted(candidates):
                     other = uids[previous]
                     if groups.find(label) == groups.find(other):
@@ -429,6 +447,7 @@ class DocumentMinhashDeduplicator(Deduplicator):
                         groups.union(label, other)
                         accepted += 1
         logger.info(f"MinHash exact verification checked {checked} candidate pairs and merged {accepted}.")
+        logger.info(f"MinHash reused an identical collision representative for {coalesced} rows.")
         return groups
 
     def _representative_score_path(self, dataset):
