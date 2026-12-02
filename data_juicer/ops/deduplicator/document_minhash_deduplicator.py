@@ -4,6 +4,7 @@
 
 import hashlib
 import struct
+from math import isfinite
 from typing import Optional
 
 import numpy as np
@@ -144,6 +145,7 @@ class DocumentMinhashDeduplicator(Deduplicator):
         num_rows_per_band: Optional[PositiveInt] = None,
         tokenizer_model: Optional[str] = None,
         *args,
+        representative_score_key: Optional[str] = None,
         **kwargs,
     ):
         """
@@ -178,8 +180,13 @@ class DocumentMinhashDeduplicator(Deduplicator):
             with num_bands.
         :param tokenizer_model: path for the sentencepiece model, used for
             sentencepiece tokenization.
+        :param representative_score_key: optional top-level numeric column used to keep
+            the highest finite score in each duplicate cluster. Missing and nonfinite
+            scores rank below finite scores. Ties retain the earliest row (or smallest
+            UID for the UID-based operator). By default, no score column is read.
         """
         super().__init__(*args, **kwargs)
+        self.representative_score_key = representative_score_key
         # about minhash computation
         self.tokenization = tokenization
         self.window_size = window_size
@@ -326,6 +333,25 @@ class DocumentMinhashDeduplicator(Deduplicator):
         # set per hash would be allocated for every sample in every band
         self.hash_tables = [{} for _ in range(self.num_bands)]
 
+    def _pick_scored_representatives(self, dataset, union_find, labels):
+        score_key = self.representative_score_key
+        if score_key not in dataset.column_names:
+            raise ValueError(f"Missing MinHash representative score column: {score_key!r}")
+
+        # Only allocate ranking state for members of a duplicate cluster.
+        winners = {}
+        for index, (label, score) in enumerate(zip(labels, iter_column(dataset, score_key))):
+            if score is not None and (isinstance(score, bool) or not isinstance(score, (int, float))):
+                raise ValueError(f"MinHash representative score must be numeric at row {index}: {score_key!r}")
+            if label not in union_find.parent:
+                continue
+            root = union_find.find(label)
+            quality = score if score is not None and isfinite(score) else float("-inf")
+            candidate = (quality, -label, index)
+            if root not in winners or candidate > winners[root]:
+                winners[root] = candidate
+        return {root: index for root, (_, _, index) in winners.items()}
+
     def process(self, dataset, show_num=0):
         """
         For doc-level, dataset --> dataset.
@@ -370,11 +396,18 @@ class DocumentMinhashDeduplicator(Deduplicator):
             f"clusters that includes multiple near-duplicate samples."
         )
 
+        scored = (
+            self._pick_scored_representatives(dataset, union_find, range(len(dataset)))
+            if self.representative_score_key is not None
+            else {}
+        )
+
         # record the duplicate sample pairs
         dup_pairs = {}
         if show_num > 0:
             for i in range(len(dataset)):
-                cluster_idx = union_find.find(i)
+                root = union_find.find(i)
+                cluster_idx = scored.get(root, root)
                 if cluster_idx != i:
                     if cluster_idx not in dup_pairs:
                         dup_pairs[cluster_idx] = [
@@ -386,8 +419,12 @@ class DocumentMinhashDeduplicator(Deduplicator):
                 if len(dup_pairs) >= show_num:
                     break
 
-        # Keep roots only. `select` avoids a Python UDF call for every row.
-        keep_indices = [index for index in range(len(dataset)) if union_find.find(index) == index]
+        if scored:
+            keep_indices = [
+                index for index in range(len(dataset)) if scored.get(union_find.find(index), index) == index
+            ]
+        else:
+            keep_indices = [index for index in range(len(dataset)) if union_find.find(index) == index]
         dataset = dataset.select(keep_indices)
         logger.info(f"Keep {len(dataset)} samples after MinHash dedup.")
 
@@ -455,6 +492,12 @@ class DocumentMinhashDeduplicatorWithUid(DocumentMinhashDeduplicator):
             f"clusters that includes multiple near-duplicate samples."
         )
 
+        scored = (
+            self._pick_scored_representatives(dataset, union_find, iter_column(dataset, HashKeys.uid))
+            if self.representative_score_key is not None
+            else {}
+        )
+
         # record the duplicate sample pairs
         dup_pairs = {}
         if show_num > 0:
@@ -462,8 +505,8 @@ class DocumentMinhashDeduplicatorWithUid(DocumentMinhashDeduplicator):
             for i in range(len(dataset)):
                 uid = uids[i]
                 cluster_uid = union_find.find(uid)
-                cluster_idx = uid2idx[cluster_uid]
-                if cluster_uid != uid and cluster_idx not in dup_pairs:
+                cluster_idx = scored.get(cluster_uid, uid2idx[cluster_uid])
+                if cluster_idx != i and cluster_idx not in dup_pairs:
                     dup_pairs[cluster_idx] = [
                         dataset[cluster_idx],
                         dataset[i],
@@ -471,11 +514,12 @@ class DocumentMinhashDeduplicatorWithUid(DocumentMinhashDeduplicator):
                 if len(dup_pairs) >= show_num:
                     break
 
-        # Keep the minimum UID in each component, in input row order. Read
-        # only the UID column: filtering full rows also decodes text/media.
-        keep_indices = [
-            idx for idx, uid in enumerate(iter_column(dataset, HashKeys.uid)) if union_find.find(uid) == uid
-        ]
+        # Recover the selected records in input order without decoding their payloads.
+        indexed_uids = enumerate(iter_column(dataset, HashKeys.uid))
+        if scored:
+            keep_indices = [idx for idx, uid in indexed_uids if scored.get(union_find.find(uid), idx) == idx]
+        else:
+            keep_indices = [idx for idx, uid in indexed_uids if union_find.find(uid) == uid]
         dataset = dataset.select(keep_indices)
         logger.info(f"Keep {len(dataset)} samples after MinHash dedup.")
 
