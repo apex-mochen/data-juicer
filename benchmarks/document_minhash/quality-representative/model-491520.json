@@ -1,0 +1,67 @@
+{
+  "torch": "2.8.0+cu128",
+  "corpus_sha256": {
+    "baseline": "44eae7ebed2be9feeedae933166106e3951c0fdf0671fa7446e3e18cb7ae4b62",
+    "quality": "0ce50fe7c5331a40ae4f8593f59bb7c27b65ea2e3b654ce185afb7a01460ed8a",
+    "holdout": "6717b8bc8be18f12609dd028ecf4b8103fadfc81234b8e306f4742fd7d1aef3e"
+  },
+  "paired_runs": {
+    "baseline": [
+      {
+        "seed": 13,
+        "parameters": 67456,
+        "train_byte_tokens": 491520,
+        "evaluated_byte_tokens": 73728,
+        "held_out_nats_per_byte": 2.5916327138741813,
+        "seconds": 6.231638799999928
+      },
+      {
+        "seed": 29,
+        "parameters": 67456,
+        "train_byte_tokens": 491520,
+        "evaluated_byte_tokens": 73728,
+        "held_out_nats_per_byte": 2.596249063809713,
+        "seconds": 6.206070799998997
+      },
+      {
+        "seed": 53,
+        "parameters": 67456,
+        "train_byte_tokens": 491520,
+        "evaluated_byte_tokens": 73728,
+        "held_out_nats_per_byte": 2.598964480062326,
+        "seconds": 7.225298899998961
+      }
+    ],
+    "quality": [
+      {
+        "seed": 13,
+        "parameters": 67456,
+        "train_byte_tokens": 491520,
+        "evaluated_byte_tokens": 73728,
+        "held_out_nats_per_byte": 2.5955463151137033,
+        "seconds": 5.986659000000145
+      },
+      {
+        "seed": 29,
+        "parameters": 67456,
+        "train_byte_tokens": 491520,
+        "evaluated_byte_tokens": 73728,
+        "held_out_nats_per_byte": 2.595444711546103,
+        "seconds": 5.959989099999802
+      },
+      {
+        "seed": 53,
+        "parameters": 67456,
+        "train_byte_tokens": 491520,
+        "evaluated_byte_tokens": 73728,
+        "held_out_nats_per_byte": 2.602736175060272,
+        "seconds": 7.613412200000312
+      }
+    ]
+  },
+  "quality_minus_baseline_nats_per_byte": [
+    0.003913601239522002,
+    -0.0008043522636098643,
+    0.0037716949979462733
+  ]
+}

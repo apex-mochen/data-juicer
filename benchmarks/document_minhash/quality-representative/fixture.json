@@ -1,0 +1,8 @@
+{
+  "source_sha256": "dc089b36c3918a7e698736e401d50668f3f3b9bac9437c20c92f58dd5ca2bd83",
+  "originals": 2048,
+  "holdout_rows": 2048,
+  "injected_rows": 857,
+  "five_word_jaccard_min": 0.9326424870466321,
+  "five_word_jaccard_median": 0.9766187050359713
+}
