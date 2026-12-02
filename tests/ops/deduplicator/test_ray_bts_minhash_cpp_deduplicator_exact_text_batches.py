@@ -9,6 +9,7 @@ class RayBTSMinhashCppExactTextBatchTest(unittest.TestCase):
         import pyarrow as pa
 
         from data_juicer.ops.deduplicator import (
+            minhash,
             ray_bts_minhash_cpp_deduplicator as module,
         )
         from data_juicer.ops.deduplicator.minhash import calc_minhash_batch_c
@@ -22,9 +23,13 @@ class RayBTSMinhashCppExactTextBatchTest(unittest.TestCase):
             patch.object(module, "ray", runtime),
             patch.object(module, "hash", return_value=0, create=True),
             patch.object(module, "TEXT_DECODE_BATCH_SIZE", 2),
+            patch.object(module, "SHINGLE_BATCH_TARGET_BYTES", 550),
+            patch.object(minhash, "calc_minhash_batch_c", wraps=calc_minhash_batch_c) as native_hash,
         ):
             calculator = module.MinhashCalculator({"test-worker": [aggregator]}, 16, 4, 4, 2, "text", "character", 3)
             calculator.calc_minhash(pa.chunked_array([texts[:2], texts[2:]]), uids)
+        self.assertEqual(native_hash.call_count, 3)
+        aggregator.set_hash_pairs.remote.assert_called_once()
         actual_bands, links = aggregator.set_hash_pairs.remote.call_args.args
         tokens = [calculator._text_shingles(text) for text in texts]
         reference = calc_minhash_batch_c(

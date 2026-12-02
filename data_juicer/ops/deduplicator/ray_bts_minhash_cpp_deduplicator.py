@@ -28,6 +28,7 @@ ray = LazyLoader("ray")
 BATCH_SIZE = 2048
 UID_BITMAP_BYTES = BATCH_SIZE // 8
 TEXT_DECODE_BATCH_SIZE = 64
+SHINGLE_BATCH_TARGET_BYTES = 8 << 20
 MAX_DATA_NUM = 2**63
 
 
@@ -377,6 +378,25 @@ class MinhashCalculator:
         original_uids = []
         duplicate_links = []
         tokens = []
+        pairs = []
+        pending_bytes = 0
+
+        def flush_tokens():
+            pairs.extend(
+                calc_minhash_batch_c(
+                    tokens,
+                    original_uids,
+                    self.perm_a,
+                    self.perm_b,
+                    self.empty_hash_value,
+                    self.hash_ranges,
+                    self.union_find_parallel_num,
+                    thread_num,
+                )
+            )
+            tokens.clear()
+            original_uids.clear()
+
         for begin in range(0, len(text_list), TEXT_DECODE_BATCH_SIZE):
             decoded = text_list.slice(begin, TEXT_DECODE_BATCH_SIZE).to_pylist()
             for offset, text in enumerate(decoded, begin):
@@ -389,20 +409,21 @@ class MinhashCalculator:
                         break
                 else:
                     candidates.append(offset)
+                    shingles = self._text_shingles(text)
+                    # Include a budget for token objects and native string entries.
+                    # A large document still hashes in full in a batch of its own.
+                    size = sum(map(len, shingles)) + 64 * len(shingles)
+                    if tokens and pending_bytes + size > SHINGLE_BATCH_TARGET_BYTES:
+                        flush_tokens()
+                        pending_bytes = 0
                     original_uids.append(uid)
-                    tokens.append(self._text_shingles(text))
+                    tokens.append(shingles)
+                    pending_bytes += size
+                    del shingles
             del decoded
 
-        pairs = calc_minhash_batch_c(
-            tokens,
-            original_uids,
-            self.perm_a,
-            self.perm_b,
-            self.empty_hash_value,
-            self.hash_ranges,
-            self.union_find_parallel_num,
-            thread_num,
-        )
+        if tokens:
+            flush_tokens()
         idx = np.random.randint(len(self.hash_aggregators))
         ray.get(self.hash_aggregators[idx].set_hash_pairs.remote(pairs, duplicate_links))
 
