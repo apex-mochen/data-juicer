@@ -57,3 +57,5 @@ python "$scripts/replay.py" "$work/scored.parquet" "$previous/baseline/output.pa
 ```
 
 Scored Parquet SHA-256 `639ea2d96628256e87edeecc42faf37b235df9b5539e18b819a641e9e95f8f60`. Codex executed the corpus scoring, comparison, and output checks.
+
+[Exact-check optimization and duplicate-heavy replay](optimization.md)
