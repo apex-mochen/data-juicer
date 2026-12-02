@@ -58,3 +58,22 @@ python "$scripts/replay_crossovers.py" "E:/replay/crossover-results.json" $basel
 ```
 
 [Full crossover comparisons](crossover-results.json) and [CLI output receipts](crossover-cli-results.json).
+
+## Native Ray integration
+
+The native Ray operator also calls the automatic layout tuner. On Windows with Ray 2.51.0, four complete CLI recipes used the same 544 CC-News rows, 256 permutations, the same native binary, and four local CPU slots. The recipe explicitly retained the statistics column so that the comparison covered existing document metadata. The driver recorded each layout returned by the tuner during the normal operator initialization.
+
+| Threshold | Observed layout in both revisions | Retained records in both revisions |
+| ---: | ---: | ---: |
+| 0.7007041262203297 | 25 × 10 | 482 |
+| 0.7007041282203297 | 23 × 11 | 482 |
+
+The native Ray exports matched across the base and candidate in content, retained IDs, and read order. The retained IDs also agreed across the two layouts on this fixture. This validates the native path independently of the standalone pipeline. The four timings are descriptive.
+
+Install Ray 2.51.0 and build or install the matching native extension in both worktrees, then pass the same prepared Parquet from the earlier replay:
+
+```powershell
+python "$scripts/replay_native.py" $baseline $candidate "E:/replay/cli-layout-runs/prepared.parquet" "E:/replay/native-crossover"
+```
+
+[Native Ray output receipts](native-ray-crossover-results.json).
