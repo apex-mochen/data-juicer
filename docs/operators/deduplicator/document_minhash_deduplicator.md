@@ -33,6 +33,7 @@ Tags 标签: cpu, text
 | `args` |  | `''` |  |
 | `representative_score_key` | typing.Optional[str] | `None` | Optional numeric field or dot-separated struct path used to rank representatives in each cluster. |
 | `representative_score_order` | `"max"` or `"min"` | `"max"` | Use `min` when a smaller metric is preferred, such as the word repetition ratio. |
+| `verify_jaccard_threshold` | Optional float in (0, 1] | `None` | Compute exact shingle Jaccard for candidate pairs that share a band before joining their components. |
 | `kwargs` |  | `''` |  |
 
 ## Quality-based representative 按质量选择代表
@@ -46,6 +47,12 @@ process:
   - document_minhash_deduplicator:
       representative_score_key: quality.score
 ```
+
+## Exact candidate verification
+
+Set `verify_jaccard_threshold: 0.7` to confirm MinHash band collisions with exact Jaccard on the same shingle sets. Candidate generation still uses MinHash bands. The output clusters are connected components, so members can also be linked through other documents. A pair with two empty shingle sets has Jaccard similarity 1.
+
+设置 `verify_jaccard_threshold: 0.7` 可用相同的词片段集合对 MinHash band 碰撞做精确 Jaccard 复核。候选生成仍使用 MinHash band，输出簇仍按连通分量计算。两个空集合的相似度为 1。
 
 ## 📊 Effect demonstration 效果演示
 ### test_english_deduplication

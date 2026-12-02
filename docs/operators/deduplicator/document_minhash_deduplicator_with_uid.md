@@ -31,6 +31,7 @@ Tags 标签: cpu
 | `args` |  | `''` |  |
 | `representative_score_key` | typing.Optional[str] | `None` | Optional numeric field or dot-separated struct path used to rank representatives in each cluster. |
 | `representative_score_order` | `"max"` or `"min"` | `"max"` | Use `min` when a smaller metric is preferred, such as the word repetition ratio. |
+| `verify_jaccard_threshold` | Optional float in (0, 1] | `None` | Compute exact shingle Jaccard for candidate pairs that share a band before joining their components. |
 | `kwargs` |  | `''` |  |
 
 

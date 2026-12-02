@@ -1,0 +1,74 @@
+{
+  "input_rows": 65536,
+  "workers": 8,
+  "arms": {
+    "unverified": {
+      "rows_per_second_median": 2072.9328869567926,
+      "operator_seconds_median": 25.092,
+      "peak_tree_rss_mib_median": 2538.20703125,
+      "runs": [
+        {
+          "seconds": 31.61510940000153,
+          "operator_seconds": 25.092,
+          "sampled_peak_tree_rss_mib": 2538.20703125,
+          "sha256": "b41678fe314fdd3e341c3c424860f8edbb51e80b7f840269c59b27d7d9d022ca",
+          "retained": 54643,
+          "verified_pairs": null,
+          "verified_merges": null
+        },
+        {
+          "seconds": 31.81945099999939,
+          "operator_seconds": 25.124,
+          "sampled_peak_tree_rss_mib": 2470.36328125,
+          "sha256": "b41678fe314fdd3e341c3c424860f8edbb51e80b7f840269c59b27d7d9d022ca",
+          "retained": 54643,
+          "verified_pairs": null,
+          "verified_merges": null
+        },
+        {
+          "seconds": 31.229503899998235,
+          "operator_seconds": 24.778,
+          "sampled_peak_tree_rss_mib": 2552.98828125,
+          "sha256": "b41678fe314fdd3e341c3c424860f8edbb51e80b7f840269c59b27d7d9d022ca",
+          "retained": 54643,
+          "verified_pairs": null,
+          "verified_merges": null
+        }
+      ]
+    },
+    "verified": {
+      "rows_per_second_median": 1892.2420691089478,
+      "operator_seconds_median": 28.104,
+      "peak_tree_rss_mib_median": 2526.6328125,
+      "runs": [
+        {
+          "seconds": 34.63404660000015,
+          "operator_seconds": 28.025,
+          "sampled_peak_tree_rss_mib": 2486.5,
+          "sha256": "aec23bdf696e7ca39761938e03dc78f8d89f63c9496c0cce4c536c3c3cef5593",
+          "retained": 55629,
+          "verified_pairs": 18780,
+          "verified_merges": 9907
+        },
+        {
+          "seconds": 34.55576319999818,
+          "operator_seconds": 28.104,
+          "sampled_peak_tree_rss_mib": 2526.6328125,
+          "sha256": "aec23bdf696e7ca39761938e03dc78f8d89f63c9496c0cce4c536c3c3cef5593",
+          "retained": 55629,
+          "verified_pairs": 18780,
+          "verified_merges": 9907
+        },
+        {
+          "seconds": 34.933740899999975,
+          "operator_seconds": 28.401,
+          "sampled_peak_tree_rss_mib": 2569.6875,
+          "sha256": "aec23bdf696e7ca39761938e03dc78f8d89f63c9496c0cce4c536c3c3cef5593",
+          "retained": 55629,
+          "verified_pairs": 18780,
+          "verified_merges": 9907
+        }
+      ]
+    }
+  }
+}

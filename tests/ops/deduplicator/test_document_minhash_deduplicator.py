@@ -1,7 +1,6 @@
 import unittest
 
 from data_juicer.core.data import NestedDataset as Dataset
-
 from data_juicer.ops.deduplicator.document_minhash_deduplicator import (
     DocumentMinhashDeduplicator,
     DocumentMinhashDeduplicatorWithUid,
@@ -1237,5 +1236,82 @@ class DocumentMinhashRepresentativeTest(DataJuicerTestCaseBase):
                 op.process(self.make_dataset(rows, op))
 
 
-if __name__ == '__main__':
+class DocumentMinhashVerifiedCollisionTest(DataJuicerTestCaseBase):
+    def make_collision_dataset(self):
+        first = "this document describes a completely different collection of topics"
+        left = "one two three four five six seven eight"
+        right = left + " nine"
+        return Dataset.from_list(
+            [
+                {"text": first, "score": 0.5, HashKeys.uid: 10, HashKeys.minhash: [b"shared"]},
+                {"text": left, "score": 0.6, HashKeys.uid: 30, HashKeys.minhash: [b"shared"]},
+                {"text": right, "score": 0.2, HashKeys.uid: 20, HashKeys.minhash: [b"shared"]},
+            ]
+        )
+
+    def test_threshold_checks_multiple_rows_in_one_band(self):
+        dataset = self.make_collision_dataset()
+        params = dict(num_permutations=1, num_bands=1, num_rows_per_band=1)
+        untreated, _ = DocumentMinhashDeduplicator(**params).process(dataset)
+        self.assertEqual(list(untreated[HashKeys.uid]), [10])
+        op = DocumentMinhashDeduplicator(verify_jaccard_threshold=0.8, **params)
+        retained, pairs = op.process(dataset, show_num=1)
+        self.assertEqual(list(retained[HashKeys.uid]), [10, 30])
+        self.assertEqual([row[HashKeys.uid] for row in pairs[1]], [30, 20])
+        strict, _ = DocumentMinhashDeduplicator(verify_jaccard_threshold=0.81, **params).process(dataset)
+        self.assertEqual(list(strict[HashKeys.uid]), [10, 30, 20])
+
+    def test_verified_uid_cluster_keeps_score_winner(self):
+        op = DocumentMinhashDeduplicatorWithUid(
+            num_permutations=1,
+            num_bands=1,
+            num_rows_per_band=1,
+            verify_jaccard_threshold=0.8,
+            representative_score_key="score",
+            representative_score_order="min",
+        )
+        result, _ = op.process(self.make_collision_dataset())
+        self.assertEqual(list(result[HashKeys.uid]), [10, 20])
+
+        # A selection can change the logical row order of the Arrow table.
+        reordered, _ = op.process(self.make_collision_dataset().select([2, 0, 1]))
+        self.assertEqual(list(reordered[HashKeys.uid]), [20, 10])
+
+    def test_exact_verification_reads_nested_text(self):
+        dataset = Dataset.from_list(
+            [
+                {"doc": {"text": row["text"]}, HashKeys.minhash: row[HashKeys.minhash]}
+                for row in self.make_collision_dataset()
+            ]
+        )
+        op = DocumentMinhashDeduplicator(
+            text_key="doc.text",
+            num_permutations=1,
+            num_bands=1,
+            num_rows_per_band=1,
+            verify_jaccard_threshold=0.8,
+        )
+        result, _ = op.process(dataset)
+        self.assertEqual(result.to_list(), dataset.select([0, 1]).remove_columns(HashKeys.minhash).to_list())
+
+    def test_exact_verification_uses_same_normalization_as_hashing(self):
+        dataset = Dataset.from_list(
+            [
+                {"text": "BOILER alpha beta gamma delta epsilon", HashKeys.minhash: [b"shared"]},
+                {"text": "alpha beta gamma delta epsilon", HashKeys.minhash: [b"shared"]},
+            ]
+        )
+        op = DocumentMinhashDeduplicator(
+            num_permutations=1,
+            num_bands=1,
+            num_rows_per_band=1,
+            ignore_pattern="boiler ",
+            verify_jaccard_threshold=1.0,
+        )
+        result, _ = op.process(dataset)
+        self.assertEqual(len(result), 1)
+        self.assertNotIn(HashKeys.minhash, result.column_names)
+
+
+if __name__ == "__main__":
     unittest.main()

@@ -1,0 +1,14 @@
+{
+  "verified_rows_match_exact_reference": true,
+  "expected_retained": 55629,
+  "direct_collisions_with_jaccard_at_least_0.7": 41755,
+  "remaining_pairs_at_least_0.7": {
+    "verified": 34,
+    "unverified": 29
+  },
+  "remaining_pairs_at_least_0.8": {
+    "verified": 0,
+    "unverified": 0
+  },
+  "selected_row_ids_sha256": "e1d6d6f288995f3c3d2fb2af713f08dd2f0d1b0d0431c4606cfc7ae9a2b0e88a"
+}

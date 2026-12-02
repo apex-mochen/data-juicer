@@ -1287,6 +1287,7 @@ process:
       tokenizer_model: null                                   # path for the sentencepiece model, used for sentencepiece tokenization.
       representative_score_key: null                         # optional numeric field or nested path for selecting the highest-scoring representative
       representative_score_order: max                        # use min for costs such as word repetition ratio.
+      verify_jaccard_threshold: null                          # optional exact Jaccard floor for pairs sharing a MinHash band.
   - document_simhash_deduplicator:                          # deduplicate text samples using SimHash-LSH method
       tokenization: space                                     # tokenization method for text. One of [space, punctuation, character]
       window_size: 6                                          # window size of shingling

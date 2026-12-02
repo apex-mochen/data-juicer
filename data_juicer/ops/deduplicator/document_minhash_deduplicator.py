@@ -4,8 +4,11 @@
 
 import hashlib
 import struct
+from collections import OrderedDict
+from fractions import Fraction
 from math import isfinite
 from numbers import Integral, Real
+from sys import getsizeof
 from typing import Literal, Optional
 
 import numpy as np
@@ -30,6 +33,7 @@ OP_NAME = "document_minhash_deduplicator"
 MERSENNE_PRIME = np.uint64((1 << 61) - 1)
 MAX_HASH = np.uint64((1 << 32) - 1)
 _MINHASH_PERMUTATION_BLOCK_BYTES = 8 * 1024 * 1024
+_VERIFY_SHINGLE_CACHE_BYTES = 32 * 1024 * 1024
 
 
 def sha1_hash32(data):
@@ -148,6 +152,7 @@ class DocumentMinhashDeduplicator(Deduplicator):
         *args,
         representative_score_key: Optional[str] = None,
         representative_score_order: Literal["max", "min"] = "max",
+        verify_jaccard_threshold: Optional[Annotated[float, Field(gt=0, le=1)]] = None,
         **kwargs,
     ):
         """
@@ -187,8 +192,14 @@ class DocumentMinhashDeduplicator(Deduplicator):
             scores rank below finite scores. Ties retain the earliest row (or smallest
             UID for the UID-based operator). By default, no score column is read.
         :param representative_score_order: use "max" for larger-is-better scores or "min" for costs such as repetition.
+        :param verify_jaccard_threshold: optional exact Jaccard floor for pairs that share a MinHash band.
+            Verification uses the same shingle sets as hashing. Clusters remain connected components.
         """
         super().__init__(*args, **kwargs)
+        cutoff = None if verify_jaccard_threshold is None else Fraction(str(verify_jaccard_threshold))
+        if cutoff is not None and not (0 < cutoff <= 1):
+            raise ValueError("verify_jaccard_threshold must be in (0, 1]")
+        self._verify_jaccard = cutoff
         self.representative_score_key = representative_score_key
         if representative_score_order not in ("max", "min"):
             raise ValueError("representative_score_order must be 'max' or 'min'")
@@ -259,6 +270,13 @@ class DocumentMinhashDeduplicator(Deduplicator):
             dtype=np.uint64,
         ).T
 
+    def _normalize_text(self, text):
+        if self.lowercase:
+            text = text.lower()
+        if self.ignore_pattern:
+            text = self.ignore_pattern.sub("", text)
+        return text
+
     def _iter_shingles(self, text):
         """Yield encoded shingles without hashing or keeping them all.
 
@@ -308,12 +326,7 @@ class DocumentMinhashDeduplicator(Deduplicator):
         if HashKeys.minhash in sample:
             return sample
 
-        text = sample[self.text_key]
-
-        if self.lowercase:
-            text = text.lower()
-        if self.ignore_pattern:
-            text = self.ignore_pattern.sub("", text)
+        text = self._normalize_text(sample[self.text_key])
 
         # Fold shingle hashes in bounded blocks instead of materializing the
         # full shingle set and a second full array of hashes.  ``np.minimum``
@@ -338,6 +351,85 @@ class DocumentMinhashDeduplicator(Deduplicator):
         # each table maps a band hash to the first sample that has it; a
         # set per hash would be allocated for every sample in every band
         self.hash_tables = [{} for _ in range(self.num_bands)]
+
+    def _cluster_verified(self, dataset, minhashes, uids):
+        cutoff = self._verify_jaccard
+        p, q = cutoff.numerator, cutoff.denominator
+        tables = [{} for _ in range(self.num_bands)]
+        groups = UnionFind()
+        if self.text_key in dataset.column_names:
+            # The Arrow projection preserves the logical row order of a selected
+            # dataset without decoding every document into a Python string.
+            texts = dataset.select_columns([self.text_key]).with_format("arrow")[:].column(0)
+
+            def text_at(index):
+                return texts[index].as_py()
+
+        else:
+
+            def text_at(index):
+                return dataset[index][self.text_key]
+
+        cache = OrderedDict()
+        usage = 0
+        checked = 0
+        accepted = 0
+
+        def get_shingles(index, text):
+            nonlocal usage
+            if index in cache:
+                cache.move_to_end(index)
+                return cache[index][0]
+
+            shingles = set(self._iter_shingles(self._normalize_text(text)))
+            size = getsizeof(shingles) + sum(getsizeof(shingle) for shingle in shingles)
+            if size <= _VERIFY_SHINGLE_CACHE_BYTES:
+                while usage + size > _VERIFY_SHINGLE_CACHE_BYTES:
+                    _, (_, removed_size) = cache.popitem(last=False)
+                    usage -= removed_size
+                cache[index] = (shingles, size)
+                usage += size
+            return shingles
+
+        for start in range(0, len(minhashes), 10000):
+            for row, bands in enumerate(minhashes[start : start + 10000], start):
+                candidates = set()
+                for key, table in zip(bands, tables):
+                    bucket = table.get(key)
+                    if bucket is None:
+                        table[key] = row
+                    elif isinstance(bucket, int):
+                        candidates.add(bucket)
+                        table[key] = [bucket, row]
+                    else:
+                        candidates.update(bucket)
+                        bucket.append(row)
+                label = uids[row]
+                current = None
+                current_text = None
+                for previous in sorted(candidates):
+                    other = uids[previous]
+                    if groups.find(label) == groups.find(other):
+                        continue
+                    checked += 1
+                    if current_text is None:
+                        current_text = text_at(row)
+                    prior_text = text_at(previous)
+                    if current_text == prior_text:
+                        groups.union(label, other)
+                        accepted += 1
+                        continue
+                    if current is None:
+                        current = get_shingles(row, current_text)
+                    prior = get_shingles(previous, prior_text)
+                    if q * min(len(current), len(prior)) < p * max(len(current), len(prior)):
+                        continue
+                    overlap = len(current & prior)
+                    if q * overlap >= p * (len(current) + len(prior) - overlap):
+                        groups.union(label, other)
+                        accepted += 1
+        logger.info(f"MinHash exact verification checked {checked} candidate pairs and merged {accepted}.")
+        return groups
 
     def _representative_score_path(self, dataset):
         field = self.representative_score_key
@@ -408,17 +500,20 @@ class DocumentMinhashDeduplicator(Deduplicator):
         # shares one of its band hashes. Roots are the smallest index of
         # each cluster, as UnionFind.union always keeps the minimum.
         logger.info(f"Start clustering for {len(dataset)} samples...")
-        union_find = UnionFind()
-        batch_size = 10000
-        for i in tqdm(
-            range(0, len(minhashes), batch_size), dynamic_ncols=True, desc="Iterating MinHashes of samples..."
-        ):
-            batch = minhashes[i : i + batch_size]
-            for idx, hs in enumerate(batch, start=i):
-                for h, hashtable in zip(hs, self.hash_tables):
-                    first = hashtable.setdefault(h, idx)
-                    if first != idx:
-                        union_find.union(idx, first)
+        if self._verify_jaccard is not None:
+            union_find = self._cluster_verified(dataset, minhashes, range(len(dataset)))
+        else:
+            union_find = UnionFind()
+            batch_size = 10000
+            for i in tqdm(
+                range(0, len(minhashes), batch_size), dynamic_ncols=True, desc="Iterating MinHashes of samples..."
+            ):
+                batch = minhashes[i : i + batch_size]
+                for idx, hs in enumerate(batch, start=i):
+                    for h, hashtable in zip(hs, self.hash_tables):
+                        first = hashtable.setdefault(h, idx)
+                        if first != idx:
+                            union_find.union(idx, first)
         logger.info(
             f"There are {len(set(union_find.parent.values()))} "
             f"clusters that includes multiple near-duplicate samples."
@@ -504,18 +599,21 @@ class DocumentMinhashDeduplicatorWithUid(DocumentMinhashDeduplicator):
         # shares one of its band hashes. Roots are the smallest uid of each
         # cluster, as UnionFind.union always keeps the minimum.
         logger.info(f"Start clustering for {len(dataset)} samples...")
-        union_find = UnionFind()
-        batch_size = 10000
-        for i in tqdm(
-            range(0, len(minhashes), batch_size), dynamic_ncols=True, desc="Iterating MinHashes of samples..."
-        ):
-            batch = minhashes[i : i + batch_size]
-            batch_uid = uids[i : i + batch_size]
-            for uid, hs in zip(batch_uid, batch):
-                for h, hashtable in zip(hs, self.hash_tables):
-                    first = hashtable.setdefault(h, uid)
-                    if first != uid:
-                        union_find.union(uid, first)
+        if self._verify_jaccard is not None:
+            union_find = self._cluster_verified(dataset, minhashes, list(iter_column(dataset, HashKeys.uid)))
+        else:
+            union_find = UnionFind()
+            batch_size = 10000
+            for i in tqdm(
+                range(0, len(minhashes), batch_size), dynamic_ncols=True, desc="Iterating MinHashes of samples..."
+            ):
+                batch = minhashes[i : i + batch_size]
+                batch_uid = uids[i : i + batch_size]
+                for uid, hs in zip(batch_uid, batch):
+                    for h, hashtable in zip(hs, self.hash_tables):
+                        first = hashtable.setdefault(h, uid)
+                        if first != uid:
+                            union_find.union(uid, first)
         logger.info(
             f"There are {len(set(union_find.parent.values()))} "
             f"clusters that includes multiple near-duplicate samples."
