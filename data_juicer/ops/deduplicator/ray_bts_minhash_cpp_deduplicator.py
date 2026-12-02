@@ -22,6 +22,7 @@ ray = LazyLoader("ray")
 
 BATCH_SIZE = 2048
 SHINGLE_BATCH_TARGET_BYTES = 8 << 20
+CHARACTER_STREAMING_MIN_CODEPOINTS = 1 << 17
 MAX_DATA_NUM = 2**63
 
 
@@ -358,7 +359,7 @@ class MinhashCalculator:
         self.empty_hash_table_id = int(MAX_HASH % self.union_find_parallel_num)
 
     def calc_minhash(self, text_list: pa.Array, uid_begin: int, thread_num: int = 4) -> pa.Table:
-        from .minhash import calc_minhash_batch_c
+        from .minhash import calc_character_minhash_c, calc_minhash_batch_c
         from .tokenize import n_grams
 
         pairs = []
@@ -381,8 +382,27 @@ class MinhashCalculator:
             )
             tokens.clear()
 
-        for uid, text in enumerate(text_list, uid_begin):
-            shingles = n_grams(self.tokenization_func(text.as_py()), self.window_size)
+        for uid, scalar in enumerate(text_list, uid_begin):
+            text = scalar.as_py()
+            if self.tokenization == "character" and len(text) >= CHARACTER_STREAMING_MIN_CODEPOINTS:
+                if tokens:
+                    flush_shingles()
+                pairs.extend(
+                    calc_character_minhash_c(
+                        text,
+                        self.window_size,
+                        uid,
+                        self.perm_a,
+                        self.perm_b,
+                        self.empty_hash_value,
+                        self.hash_ranges,
+                        self.union_find_parallel_num,
+                    )
+                )
+                first_uid = uid + 1
+                pending_bytes = 0
+                continue
+            shingles = n_grams(self.tokenization_func(text), self.window_size)
             # Include an allowance for Python token objects and native string entries.
             # A single document can exceed the target and is hashed in full.
             size = sum(map(len, shingles)) + 64 * len(shingles)

@@ -71,6 +71,44 @@ std::vector<std::tuple<uint32_t, py::bytes, uint64_t>> calc_minhash_c(
     return pairs;
 }
 
+using NativeBand = std::tuple<uint32_t, std::string, uint64_t>;
+
+static void append_bands(
+    std::vector<NativeBand>& pairs,
+    const std::vector<uint32_t>& minima,
+    const std::vector<std::pair<size_t, size_t>>& ranges,
+    uint32_t partitions,
+    uint64_t uid)
+{
+    for (size_t band = 0; band < ranges.size(); ++band) {
+        const auto& [start, end] = ranges[band];
+        std::string key(reinterpret_cast<const char*>(&band), sizeof(uint32_t));
+        key.append(reinterpret_cast<const char*>(&minima[start]), (end - start) * sizeof(uint32_t));
+        pairs.emplace_back(minima[start] % partitions, std::move(key), uid);
+    }
+}
+
+static void update_minima(
+    uint32_t hash,
+    const std::vector<uint64_t>& perm_a,
+    const std::vector<uint64_t>& perm_b,
+    std::vector<uint32_t>& minima)
+{
+    for (size_t i = 0; i < minima.size(); ++i) {
+        uint32_t permuted = (static_cast<uint64_t>(hash) * perm_a[i] + perm_b[i]) >> 32;
+        minima[i] = std::min(minima[i], permuted);
+    }
+}
+
+static py::list encode_bands(const std::vector<NativeBand>& pairs)
+{
+    py::list result;
+    for (const auto& [partition, key, uid] : pairs) {
+        result.append(py::make_tuple(partition, py::bytes(key), uid));
+    }
+    return result;
+}
+
 py::list calc_minhash_batch_c(
     const std::vector<std::vector<std::string>>& tokens_list,
     const uint64_t uid_begin,
@@ -106,21 +144,9 @@ py::list calc_minhash_batch_c(
 
             std::fill(hash_values.begin(), hash_values.end(), MAX_HASH);
             for (const auto& token : tokens) {
-                uint32_t h = simple_hash(token);
-                for (size_t i = 0; i < num_permutation; ++i) {
-                    uint32_t phv = (static_cast<uint64_t>(h) * perm_a[i] + perm_b[i]) >> 32;
-                    hash_values[i] = std::min(hash_values[i], phv);
-                }
+                update_minima(simple_hash(token), perm_a, perm_b, hash_values);
             }
-
-            for (size_t i = 0; i < hash_ranges.size(); ++i) {
-                const auto& [start, end] = hash_ranges[i];
-                std::string hash_value(reinterpret_cast<char*>(&i), sizeof(uint32_t));
-                hash_value.append(reinterpret_cast<char*>(&hash_values[start]), (end - start) * sizeof(uint32_t));
-
-                uint32_t hash_table_id = hash_values[start] % union_find_parallel_num;
-                local_pairs.emplace_back(hash_table_id, std::move(hash_value), uid);
-            }
+            append_bands(local_pairs, hash_values, hash_ranges, union_find_parallel_num, uid);
         }
 
         #pragma omp critical
@@ -128,14 +154,70 @@ py::list calc_minhash_batch_c(
             intermediate_pairs.insert(intermediate_pairs.end(), local_pairs.begin(), local_pairs.end());
         }
     }
-    py::list result;
-    for (const auto& item : intermediate_pairs) {
-        uint32_t first = std::get<0>(item);
-        py::bytes second = py::bytes(std::get<1>(item));
-        uint64_t third = std::get<2>(item);
-        result.append(py::make_tuple(first, second, third));
+    return encode_bands(intermediate_pairs);
+}
+
+py::list calc_character_minhash_c(
+    const std::string& utf8,
+    size_t window_size,
+    uint64_t uid,
+    const std::vector<uint64_t>& perm_a,
+    const std::vector<uint64_t>& perm_b,
+    const std::string& empty_hash_value,
+    const std::vector<std::pair<size_t, size_t>>& hash_ranges,
+    uint32_t partitions)
+{
+    if (window_size == 0) {
+        throw py::value_error("window_size must be positive");
     }
-    return result;
+
+    size_t begin = 0;
+    size_t end = 0;
+    uint32_t polynomial = 0;
+    uint32_t factor = 1;
+    // Unsigned arithmetic implements the same modulo-2^32 DJB2 hash as simple_hash.
+    constexpr uint32_t inverse_33 = 1041204193;
+    const auto byte = [&](size_t offset) { return static_cast<uint8_t>(utf8[offset]); };
+    const auto continuation = [&](size_t offset) {
+        return offset < utf8.size() && (byte(offset) & 0xC0) == 0x80;
+    };
+    const auto append_character = [&]() {
+        do {
+            polynomial = 33 * polynomial + byte(end++);
+            factor *= 33;
+        } while (continuation(end));
+    };
+    for (size_t n = 0; n < window_size && end < utf8.size(); ++n) {
+        append_character();
+    }
+    if (end == utf8.size()) {
+        return encode_bands({{MAX_HASH % partitions, empty_hash_value, uid}});
+    }
+
+    std::vector<uint32_t> minima(perm_a.size(), MAX_HASH);
+    // Cache only hashes that have already contributed to these minima. Slot
+    // collisions can repeat a computation but cannot skip a new hash.
+    constexpr size_t cache_size = 1 << 16;
+    std::vector<uint64_t> seen(cache_size);
+    // Match tokenize.n_grams: its last complete window is excluded.
+    while (end < utf8.size()) {
+        const uint32_t hash = 5381 * factor + polynomial;
+        const size_t slot = (hash ^ (hash >> 16)) & (cache_size - 1);
+        const uint64_t marker = static_cast<uint64_t>(hash) + 1;
+        if (seen[slot] != marker) {
+            update_minima(hash, perm_a, perm_b, minima);
+            seen[slot] = marker;
+        }
+        do {
+            factor *= inverse_33;
+            polynomial -= static_cast<uint32_t>(byte(begin++)) * factor;
+        } while (continuation(begin));
+        append_character();
+    }
+
+    std::vector<NativeBand> pairs;
+    append_bands(pairs, minima, hash_ranges, partitions, uid);
+    return encode_bands(pairs);
 }
 
 std::vector<std::tuple<uint32_t, py::bytes>> calc_simple_minhash_c(
@@ -192,4 +274,5 @@ PYBIND11_MODULE(minhash, m) {
     m.def("calc_minhash_c", &calc_minhash_c, "C++ implementation of calc_minhash");
     m.def("calc_simple_minhash_c", &calc_simple_minhash_c, "C++ implementation of calc_simple_minhash");
     m.def("calc_minhash_batch_c", &calc_minhash_batch_c, "C++ implementation of calc_minhash (batch version)");
+    m.def("calc_character_minhash_c", &calc_character_minhash_c, "Streaming UTF-8 character MinHash");
 }

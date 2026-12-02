@@ -7,6 +7,35 @@ from data_juicer.utils.unittest_utils import TEST_TAG as op_test_tag
 
 
 class RayBTSMinhashCppDeduplicatorTest(unittest.TestCase):
+    def test_streamed_character_windows_match_existing_native_bands(self):
+        import random
+
+        from data_juicer.ops.deduplicator.minhash import (
+            calc_character_minhash_c,
+            calc_minhash_batch_c,
+        )
+        from data_juicer.ops.deduplicator.tokenize import n_grams
+
+        rng = random.Random(42)
+        alphabet = ("a", "\x00", "z", "符", "语", "é", "\u0301", "🙂", "\n")
+        fixtures = ["", "abc", "多语言", "世界🙂" * 1000, "a" * 2000]
+        fixtures += ["".join(rng.choices(alphabet, k=length)) for length in range(1, 64)]
+        params = (
+            [1, 3, 99194853094755497, 9223372036854775807],
+            [0, 7, 11, 17],
+            b"empty",
+            [(0, 2), (2, 4)],
+            4,
+        )
+        uid = (1 << 62) + 1
+        for text in fixtures:
+            for window in (1, 3, 13, 64):
+                with self.subTest(length=len(text), window=window):
+                    shingles = n_grams([c.encode("utf-8") for c in text], window)
+                    expected = calc_minhash_batch_c([shingles], uid, *params, 1)
+                    actual = calc_character_minhash_c(text, window, uid, *params)
+                    self.assertCountEqual(actual, expected)
+
     def test_shingle_chunks_preserve_all_bands_and_contiguous_uids(self):
         import pyarrow as pa
 
