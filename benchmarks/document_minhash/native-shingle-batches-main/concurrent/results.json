@@ -1,0 +1,476 @@
+{
+  "runs": {
+    "before": [
+      {
+        "input_rows": 1024,
+        "retained": 511,
+        "rows_sha256": "c19264201cc9e52292de88d585985379fbca9ef50781db469e06071e89f77665",
+        "ordered_sha256": "395f4f5f6f87c200498ab008bf35a1e6ab64ee47eca580c0a9b2dbbe4e3d090c",
+        "recipe_seconds": 8.467309399999067,
+        "session_seconds": 11.047230600001058,
+        "peak_tree_rss_bytes": 3905568768,
+        "rss_samples": 230,
+        "source_sha256": "22a10c07caf6c3873bb96f5fb60e241789bbd8e4d218fa3a738543ef4f3cf928",
+        "long_documents": 128,
+        "text_characters": 9711677,
+        "ray": "2.52.0",
+        "pyarrow": "26.0.1",
+        "actor_count": 4,
+        "max_concurrent_hash_calls": 4,
+        "peak_actor_bytes": 438763520,
+        "actor_calls": [
+          {
+            "pid": 25768,
+            "rows": 128,
+            "start": 13445.3061103,
+            "peak_worker_bytes": 431067136,
+            "seconds": 0.833342600000833
+          },
+          {
+            "pid": 11424,
+            "rows": 128,
+            "start": 13444.9565945,
+            "peak_worker_bytes": 415617024,
+            "seconds": 0.7492184000002453
+          },
+          {
+            "pid": 11424,
+            "rows": 128,
+            "start": 13445.7161519,
+            "peak_worker_bytes": 425771008,
+            "seconds": 0.6821853000001283
+          },
+          {
+            "pid": 11424,
+            "rows": 128,
+            "start": 13446.4068599,
+            "peak_worker_bytes": 434798592,
+            "seconds": 0.6500931999999011
+          },
+          {
+            "pid": 27840,
+            "rows": 128,
+            "start": 13444.9567755,
+            "peak_worker_bytes": 438763520,
+            "seconds": 0.7894660999991174
+          },
+          {
+            "pid": 27840,
+            "rows": 128,
+            "start": 13445.7540436,
+            "peak_worker_bytes": 438763520,
+            "seconds": 0.6865933999997651
+          },
+          {
+            "pid": 27840,
+            "rows": 128,
+            "start": 13446.4483277,
+            "peak_worker_bytes": 438763520,
+            "seconds": 0.6362367000001541
+          },
+          {
+            "pid": 25800,
+            "rows": 128,
+            "start": 13445.3061139,
+            "peak_worker_bytes": 422551552,
+            "seconds": 0.7671996999997646
+          }
+        ]
+      },
+      {
+        "input_rows": 1024,
+        "retained": 511,
+        "rows_sha256": "c19264201cc9e52292de88d585985379fbca9ef50781db469e06071e89f77665",
+        "ordered_sha256": "395f4f5f6f87c200498ab008bf35a1e6ab64ee47eca580c0a9b2dbbe4e3d090c",
+        "recipe_seconds": 8.532524599999306,
+        "session_seconds": 11.120784599999752,
+        "peak_tree_rss_bytes": 3884412928,
+        "rss_samples": 240,
+        "source_sha256": "22a10c07caf6c3873bb96f5fb60e241789bbd8e4d218fa3a738543ef4f3cf928",
+        "long_documents": 128,
+        "text_characters": 9711677,
+        "ray": "2.52.0",
+        "pyarrow": "26.0.1",
+        "actor_count": 4,
+        "max_concurrent_hash_calls": 4,
+        "peak_actor_bytes": 442560512,
+        "actor_calls": [
+          {
+            "pid": 63620,
+            "rows": 128,
+            "start": 13483.2060416,
+            "peak_worker_bytes": 421531648,
+            "seconds": 0.8059288999993441
+          },
+          {
+            "pid": 63620,
+            "rows": 128,
+            "start": 13484.0200195,
+            "peak_worker_bytes": 430469120,
+            "seconds": 0.7413493000003655
+          },
+          {
+            "pid": 37496,
+            "rows": 128,
+            "start": 13483.091583,
+            "peak_worker_bytes": 415223808,
+            "seconds": 0.7790223000010883
+          },
+          {
+            "pid": 37496,
+            "rows": 128,
+            "start": 13483.8800087,
+            "peak_worker_bytes": 442560512,
+            "seconds": 0.775972699999329
+          },
+          {
+            "pid": 37496,
+            "rows": 128,
+            "start": 13484.6661156,
+            "peak_worker_bytes": 442560512,
+            "seconds": 0.6937414000003628
+          },
+          {
+            "pid": 54316,
+            "rows": 128,
+            "start": 13483.555461,
+            "peak_worker_bytes": 424423424,
+            "seconds": 0.7769267999992735
+          },
+          {
+            "pid": 40636,
+            "rows": 128,
+            "start": 13483.5554965,
+            "peak_worker_bytes": 434360320,
+            "seconds": 0.8211253000008583
+          },
+          {
+            "pid": 40636,
+            "rows": 128,
+            "start": 13484.3849311,
+            "peak_worker_bytes": 434360320,
+            "seconds": 0.7237726000003022
+          }
+        ]
+      },
+      {
+        "input_rows": 1024,
+        "retained": 511,
+        "rows_sha256": "c19264201cc9e52292de88d585985379fbca9ef50781db469e06071e89f77665",
+        "ordered_sha256": "395f4f5f6f87c200498ab008bf35a1e6ab64ee47eca580c0a9b2dbbe4e3d090c",
+        "recipe_seconds": 8.693150799999785,
+        "session_seconds": 11.305122499999925,
+        "peak_tree_rss_bytes": 3848556544,
+        "rss_samples": 242,
+        "source_sha256": "22a10c07caf6c3873bb96f5fb60e241789bbd8e4d218fa3a738543ef4f3cf928",
+        "long_documents": 128,
+        "text_characters": 9711677,
+        "ray": "2.52.0",
+        "pyarrow": "26.0.1",
+        "actor_count": 4,
+        "max_concurrent_hash_calls": 4,
+        "peak_actor_bytes": 442863616,
+        "actor_calls": [
+          {
+            "pid": 52304,
+            "rows": 128,
+            "start": 13496.3724884,
+            "peak_worker_bytes": 430952448,
+            "seconds": 0.8149238000005425
+          },
+          {
+            "pid": 39864,
+            "rows": 128,
+            "start": 13495.9073449,
+            "peak_worker_bytes": 415412224,
+            "seconds": 0.7355036999997537
+          },
+          {
+            "pid": 39864,
+            "rows": 128,
+            "start": 13496.6512887,
+            "peak_worker_bytes": 442863616,
+            "seconds": 0.8077235000000655
+          },
+          {
+            "pid": 39864,
+            "rows": 128,
+            "start": 13497.4727811,
+            "peak_worker_bytes": 442863616,
+            "seconds": 0.6981223000002501
+          },
+          {
+            "pid": 56252,
+            "rows": 128,
+            "start": 13496.2547845,
+            "peak_worker_bytes": 421928960,
+            "seconds": 0.8436969999984285
+          },
+          {
+            "pid": 56252,
+            "rows": 128,
+            "start": 13497.1062198,
+            "peak_worker_bytes": 434728960,
+            "seconds": 0.7699766000005184
+          },
+          {
+            "pid": 5744,
+            "rows": 128,
+            "start": 13496.0254305,
+            "peak_worker_bytes": 421732352,
+            "seconds": 0.7462570000006963
+          },
+          {
+            "pid": 5744,
+            "rows": 128,
+            "start": 13496.782137,
+            "peak_worker_bytes": 430657536,
+            "seconds": 0.7468380999998772
+          }
+        ]
+      }
+    ],
+    "after": [
+      {
+        "input_rows": 1024,
+        "retained": 511,
+        "rows_sha256": "c19264201cc9e52292de88d585985379fbca9ef50781db469e06071e89f77665",
+        "ordered_sha256": "395f4f5f6f87c200498ab008bf35a1e6ab64ee47eca580c0a9b2dbbe4e3d090c",
+        "recipe_seconds": 8.31114129999878,
+        "session_seconds": 10.76564370000051,
+        "peak_tree_rss_bytes": 3781906432,
+        "rss_samples": 229,
+        "source_sha256": "22a10c07caf6c3873bb96f5fb60e241789bbd8e4d218fa3a738543ef4f3cf928",
+        "long_documents": 128,
+        "text_characters": 9711677,
+        "ray": "2.52.0",
+        "pyarrow": "26.0.1",
+        "actor_count": 4,
+        "max_concurrent_hash_calls": 4,
+        "peak_actor_bytes": 244203520,
+        "actor_calls": [
+          {
+            "pid": 64476,
+            "rows": 128,
+            "start": 13457.8451857,
+            "peak_worker_bytes": 236228608,
+            "seconds": 0.7543041999997513
+          },
+          {
+            "pid": 50500,
+            "rows": 128,
+            "start": 13457.8452261,
+            "peak_worker_bytes": 243019776,
+            "seconds": 0.8244135000004462
+          },
+          {
+            "pid": 50500,
+            "rows": 128,
+            "start": 13458.6775059,
+            "peak_worker_bytes": 243019776,
+            "seconds": 0.7154801000015141
+          },
+          {
+            "pid": 50780,
+            "rows": 128,
+            "start": 13457.5037913,
+            "peak_worker_bytes": 236969984,
+            "seconds": 0.7491662000011274
+          },
+          {
+            "pid": 50780,
+            "rows": 128,
+            "start": 13458.2611335,
+            "peak_worker_bytes": 242024448,
+            "seconds": 0.7318567999991501
+          },
+          {
+            "pid": 50780,
+            "rows": 128,
+            "start": 13459.0011134,
+            "peak_worker_bytes": 244203520,
+            "seconds": 0.702871800000139
+          },
+          {
+            "pid": 39580,
+            "rows": 128,
+            "start": 13457.5128159,
+            "peak_worker_bytes": 237875200,
+            "seconds": 0.795784800000547
+          },
+          {
+            "pid": 39580,
+            "rows": 128,
+            "start": 13458.3162276,
+            "peak_worker_bytes": 242413568,
+            "seconds": 0.7400864999999612
+          }
+        ]
+      },
+      {
+        "input_rows": 1024,
+        "retained": 511,
+        "rows_sha256": "c19264201cc9e52292de88d585985379fbca9ef50781db469e06071e89f77665",
+        "ordered_sha256": "395f4f5f6f87c200498ab008bf35a1e6ab64ee47eca580c0a9b2dbbe4e3d090c",
+        "recipe_seconds": 8.634601699999621,
+        "session_seconds": 11.442157299999963,
+        "peak_tree_rss_bytes": 3786584064,
+        "rss_samples": 247,
+        "source_sha256": "22a10c07caf6c3873bb96f5fb60e241789bbd8e4d218fa3a738543ef4f3cf928",
+        "long_documents": 128,
+        "text_characters": 9711677,
+        "ray": "2.52.0",
+        "pyarrow": "26.0.1",
+        "actor_count": 4,
+        "max_concurrent_hash_calls": 4,
+        "peak_actor_bytes": 244326400,
+        "actor_calls": [
+          {
+            "pid": 46512,
+            "rows": 128,
+            "start": 13470.3138284,
+            "peak_worker_bytes": 237219840,
+            "seconds": 0.7840821999998298
+          },
+          {
+            "pid": 40972,
+            "rows": 128,
+            "start": 13470.0834232,
+            "peak_worker_bytes": 238997504,
+            "seconds": 0.8016387999996368
+          },
+          {
+            "pid": 40972,
+            "rows": 128,
+            "start": 13470.8933937,
+            "peak_worker_bytes": 241467392,
+            "seconds": 0.7581644999991113
+          },
+          {
+            "pid": 20092,
+            "rows": 128,
+            "start": 13470.0833231,
+            "peak_worker_bytes": 236642304,
+            "seconds": 0.767300499999692
+          },
+          {
+            "pid": 20092,
+            "rows": 128,
+            "start": 13470.8577825,
+            "peak_worker_bytes": 240177152,
+            "seconds": 0.7279331000008824
+          },
+          {
+            "pid": 20092,
+            "rows": 128,
+            "start": 13471.5937889,
+            "peak_worker_bytes": 244326400,
+            "seconds": 0.7123740000006364
+          },
+          {
+            "pid": 14340,
+            "rows": 128,
+            "start": 13470.3137413,
+            "peak_worker_bytes": 241778688,
+            "seconds": 0.8243734999996377
+          },
+          {
+            "pid": 14340,
+            "rows": 128,
+            "start": 13471.1461136,
+            "peak_worker_bytes": 241778688,
+            "seconds": 0.761917199999516
+          }
+        ]
+      },
+      {
+        "input_rows": 1024,
+        "retained": 511,
+        "rows_sha256": "c19264201cc9e52292de88d585985379fbca9ef50781db469e06071e89f77665",
+        "ordered_sha256": "395f4f5f6f87c200498ab008bf35a1e6ab64ee47eca580c0a9b2dbbe4e3d090c",
+        "recipe_seconds": 9.174730099999579,
+        "session_seconds": 11.970952399999078,
+        "peak_tree_rss_bytes": 3814830080,
+        "rss_samples": 254,
+        "source_sha256": "22a10c07caf6c3873bb96f5fb60e241789bbd8e4d218fa3a738543ef4f3cf928",
+        "long_documents": 128,
+        "text_characters": 9711677,
+        "ray": "2.52.0",
+        "pyarrow": "26.0.1",
+        "actor_count": 4,
+        "max_concurrent_hash_calls": 4,
+        "peak_actor_bytes": 243449856,
+        "actor_calls": [
+          {
+            "pid": 62032,
+            "rows": 128,
+            "start": 13509.1381565,
+            "peak_worker_bytes": 239792128,
+            "seconds": 0.8756403000006685
+          },
+          {
+            "pid": 62032,
+            "rows": 128,
+            "start": 13510.0217372,
+            "peak_worker_bytes": 242135040,
+            "seconds": 0.7660344999985682
+          },
+          {
+            "pid": 50980,
+            "rows": 128,
+            "start": 13509.3543245,
+            "peak_worker_bytes": 242302976,
+            "seconds": 0.8540792000003421
+          },
+          {
+            "pid": 50980,
+            "rows": 128,
+            "start": 13510.2178269,
+            "peak_worker_bytes": 242302976,
+            "seconds": 0.7424449999998615
+          },
+          {
+            "pid": 63712,
+            "rows": 128,
+            "start": 13509.1381428,
+            "peak_worker_bytes": 238415872,
+            "seconds": 0.8065398999988247
+          },
+          {
+            "pid": 63712,
+            "rows": 128,
+            "start": 13509.9523392,
+            "peak_worker_bytes": 241721344,
+            "seconds": 0.7559344000001147
+          },
+          {
+            "pid": 63712,
+            "rows": 128,
+            "start": 13510.7170499,
+            "peak_worker_bytes": 243449856,
+            "seconds": 0.7247991000003822
+          },
+          {
+            "pid": 38760,
+            "rows": 128,
+            "start": 13509.4644789,
+            "peak_worker_bytes": 237629440,
+            "seconds": 0.8118150000009337
+          }
+        ]
+      }
+    ]
+  },
+  "medians": {
+    "before": {
+      "peak_actor_mib": 422.05859375,
+      "peak_process_tree_mib": 3704.46484375,
+      "rows_per_second": 92.07983400739754
+    },
+    "after": {
+      "peak_actor_mib": 232.890625,
+      "peak_process_tree_mib": 3611.16796875,
+      "rows_per_second": 89.49361323672795
+    }
+  }
+}
