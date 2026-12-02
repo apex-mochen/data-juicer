@@ -8,7 +8,7 @@ The full grid compares the production functions at main `3ce7b12` and candidate 
 
 ## End-to-end results
 
-Each recipe begins from the same 512 public CC-News documents and 32 appended copies from those documents. The derived input SHA-256 is `d9ec436e5220de356bd2d800d972c36021ce3436450861ff37bfa99d13a71ec2`. Runs use a Jaccard threshold of 0.7, two workers, character-independent space tokenization and five-token shingles. Three pairs for each permutation count alternated launch order. The timer includes interpreter startup, Parquet read, layout selection, hashing, grouping, tracing, output and process exit. Windows, Python 3.12.14, Datasets 4.7.0 and SciPy 1.14.1.
+Each recipe begins from the same 512 public CC-News documents and 32 appended copies from those documents. The derived input SHA-256 is `d9ec436e5220de356bd2d800d972c36021ce3436450861ff37bfa99d13a71ec2`. Runs use a Jaccard threshold of 0.7, two workers, space tokenization and five-token shingles. Three pairs for each permutation count alternated launch order. The timer includes interpreter startup, Parquet read, layout selection, hashing, grouping, tracing, output and process exit. Windows, Python 3.12.14, Datasets 4.7.0 and SciPy 1.14.1.
 
 | Permutations | Chosen bands × rows | CLI median seconds, before / after | Median input rows/s, before / after |
 | ---: | ---: | ---: | ---: |
@@ -16,7 +16,7 @@ Each recipe begins from the same 512 public CC-News documents and 32 appended co
 | 1,024 | 73 × 14 | 7.067 / 6.784 | 76.98 / 80.19 (+4.2%) |
 | 4,096 | 240 × 17 | 11.098 / 9.687 | 49.02 / 56.16 (+14.6%) |
 
-For each configuration, all retained Parquet and trace files were byte-identical between revisions. This experiment emphasizes startup for short CPU batches. It does not estimate throughput for a continuously running Ray cluster or a large hashing-bound job. [Raw CLI timings, sampled memory and output hashes](cli-results.json)
+For each configuration, all retained Parquet and trace files were byte-identical between revisions. The throughput figures apply to short CPU batches that start a new Python process for each recipe. [Raw CLI timings, sampled memory and output hashes](cli-results.json)
 
 The standalone runner passed 12 MinHash tests. On Datasets 5.1.0, 20 MinHash and permutation tests passed.
 
