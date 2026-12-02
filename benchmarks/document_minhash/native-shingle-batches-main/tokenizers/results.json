@@ -1,0 +1,516 @@
+{
+  "base": "00191e72e41b3e9ad58698d8ae563b9078c32dfc",
+  "candidate": "91d698516f7423e8119bf550d6af105a8cfe1a22",
+  "fixture_sha256": {
+    "fineweb-0.parquet": "76b008ed94d9188a340ab9beab6e64400e68302fc45e0698f14302b55e09ebf3",
+    "fineweb-1.parquet": "76b008ed94d9188a340ab9beab6e64400e68302fc45e0698f14302b55e09ebf3"
+  },
+  "full": {
+    "punctuation": {
+      "runs": [
+        {
+          "input_rows": 256,
+          "retained": 128,
+          "rows_sha256": "7fe3680b86ce28746a3debdb2d4fad293bb415ffe5bd8a3368a0eee141de6afd",
+          "ordered_sha256": "7fe3680b86ce28746a3debdb2d4fad293bb415ffe5bd8a3368a0eee141de6afd",
+          "recipe_seconds": 7.047894200004521,
+          "session_seconds": 10.989942899999733,
+          "source_sha256": "22a10c07caf6c3873bb96f5fb60e241789bbd8e4d218fa3a738543ef4f3cf928",
+          "workload": "long",
+          "tokenizer": "punctuation",
+          "text_characters": 8388608,
+          "ray": "2.51.0",
+          "pyarrow": "26.0.1",
+          "actors": [
+            {
+              "pid": 64856,
+              "rows": 128,
+              "peak_worker_bytes": 381915136,
+              "seconds": 0.21774839999852702
+            },
+            {
+              "pid": 64856,
+              "rows": 128,
+              "peak_worker_bytes": 414728192,
+              "seconds": 0.18528459999652114
+            }
+          ],
+          "peak_worker_bytes": 414728192,
+          "rows_per_second": 23.294024575869837,
+          "arm": "before",
+          "pair": 1
+        },
+        {
+          "input_rows": 256,
+          "retained": 128,
+          "rows_sha256": "7fe3680b86ce28746a3debdb2d4fad293bb415ffe5bd8a3368a0eee141de6afd",
+          "ordered_sha256": "7fe3680b86ce28746a3debdb2d4fad293bb415ffe5bd8a3368a0eee141de6afd",
+          "recipe_seconds": 7.000599600003625,
+          "session_seconds": 10.754160900003626,
+          "source_sha256": "22a10c07caf6c3873bb96f5fb60e241789bbd8e4d218fa3a738543ef4f3cf928",
+          "workload": "long",
+          "tokenizer": "punctuation",
+          "text_characters": 8388608,
+          "ray": "2.51.0",
+          "pyarrow": "26.0.1",
+          "actors": [
+            {
+              "pid": 14976,
+              "rows": 128,
+              "peak_worker_bytes": 290734080,
+              "seconds": 0.2130267000029562
+            },
+            {
+              "pid": 14976,
+              "rows": 128,
+              "peak_worker_bytes": 322809856,
+              "seconds": 0.1814844999971683
+            }
+          ],
+          "peak_worker_bytes": 322809856,
+          "rows_per_second": 23.804739614776796,
+          "arm": "after",
+          "pair": 1
+        },
+        {
+          "input_rows": 256,
+          "retained": 128,
+          "rows_sha256": "7fe3680b86ce28746a3debdb2d4fad293bb415ffe5bd8a3368a0eee141de6afd",
+          "ordered_sha256": "7fe3680b86ce28746a3debdb2d4fad293bb415ffe5bd8a3368a0eee141de6afd",
+          "recipe_seconds": 7.178751999999804,
+          "session_seconds": 11.27608699999837,
+          "source_sha256": "22a10c07caf6c3873bb96f5fb60e241789bbd8e4d218fa3a738543ef4f3cf928",
+          "workload": "long",
+          "tokenizer": "punctuation",
+          "text_characters": 8388608,
+          "ray": "2.51.0",
+          "pyarrow": "26.0.1",
+          "actors": [
+            {
+              "pid": 15384,
+              "rows": 128,
+              "peak_worker_bytes": 290992128,
+              "seconds": 0.21273769999970682
+            },
+            {
+              "pid": 15384,
+              "rows": 128,
+              "peak_worker_bytes": 322850816,
+              "seconds": 0.18527049999829615
+            }
+          ],
+          "peak_worker_bytes": 322850816,
+          "rows_per_second": 22.702911036429306,
+          "arm": "after",
+          "pair": 2
+        },
+        {
+          "input_rows": 256,
+          "retained": 128,
+          "rows_sha256": "7fe3680b86ce28746a3debdb2d4fad293bb415ffe5bd8a3368a0eee141de6afd",
+          "ordered_sha256": "7fe3680b86ce28746a3debdb2d4fad293bb415ffe5bd8a3368a0eee141de6afd",
+          "recipe_seconds": 7.455854399995587,
+          "session_seconds": 11.511767700001656,
+          "source_sha256": "22a10c07caf6c3873bb96f5fb60e241789bbd8e4d218fa3a738543ef4f3cf928",
+          "workload": "long",
+          "tokenizer": "punctuation",
+          "text_characters": 8388608,
+          "ray": "2.51.0",
+          "pyarrow": "26.0.1",
+          "actors": [
+            {
+              "pid": 59420,
+              "rows": 128,
+              "peak_worker_bytes": 382115840,
+              "seconds": 0.2289055000001099
+            },
+            {
+              "pid": 59420,
+              "rows": 128,
+              "peak_worker_bytes": 415059968,
+              "seconds": 0.21316980000119656
+            }
+          ],
+          "peak_worker_bytes": 415059968,
+          "rows_per_second": 22.2381137868134,
+          "arm": "before",
+          "pair": 2
+        },
+        {
+          "input_rows": 256,
+          "retained": 128,
+          "rows_sha256": "7fe3680b86ce28746a3debdb2d4fad293bb415ffe5bd8a3368a0eee141de6afd",
+          "ordered_sha256": "7fe3680b86ce28746a3debdb2d4fad293bb415ffe5bd8a3368a0eee141de6afd",
+          "recipe_seconds": 7.001103399998101,
+          "session_seconds": 10.705447000000277,
+          "source_sha256": "22a10c07caf6c3873bb96f5fb60e241789bbd8e4d218fa3a738543ef4f3cf928",
+          "workload": "long",
+          "tokenizer": "punctuation",
+          "text_characters": 8388608,
+          "ray": "2.51.0",
+          "pyarrow": "26.0.1",
+          "actors": [
+            {
+              "pid": 33824,
+              "rows": 128,
+              "peak_worker_bytes": 381169664,
+              "seconds": 0.21477710000181105
+            },
+            {
+              "pid": 33824,
+              "rows": 128,
+              "peak_worker_bytes": 413138944,
+              "seconds": 0.18527940000058152
+            }
+          ],
+          "peak_worker_bytes": 413138944,
+          "rows_per_second": 23.913060332744013,
+          "arm": "before",
+          "pair": 3
+        },
+        {
+          "input_rows": 256,
+          "retained": 128,
+          "rows_sha256": "7fe3680b86ce28746a3debdb2d4fad293bb415ffe5bd8a3368a0eee141de6afd",
+          "ordered_sha256": "7fe3680b86ce28746a3debdb2d4fad293bb415ffe5bd8a3368a0eee141de6afd",
+          "recipe_seconds": 7.2172519999949145,
+          "session_seconds": 11.009972699997888,
+          "source_sha256": "22a10c07caf6c3873bb96f5fb60e241789bbd8e4d218fa3a738543ef4f3cf928",
+          "workload": "long",
+          "tokenizer": "punctuation",
+          "text_characters": 8388608,
+          "ray": "2.51.0",
+          "pyarrow": "26.0.1",
+          "actors": [
+            {
+              "pid": 39660,
+              "rows": 128,
+              "peak_worker_bytes": 291254272,
+              "seconds": 0.20682120000128634
+            },
+            {
+              "pid": 39660,
+              "rows": 128,
+              "peak_worker_bytes": 323526656,
+              "seconds": 0.1831093000000692
+            }
+          ],
+          "peak_worker_bytes": 323526656,
+          "rows_per_second": 23.25164711807588,
+          "arm": "after",
+          "pair": 3
+        }
+      ],
+      "median": {
+        "before": {
+          "peak_worker_bytes": 414728192,
+          "rows_per_second": 23.294024575869837,
+          "session_seconds": 10.989942899999733
+        },
+        "after": {
+          "peak_worker_bytes": 322850816,
+          "rows_per_second": 23.25164711807588,
+          "session_seconds": 11.009972699997888
+        }
+      }
+    },
+    "space": {
+      "runs": [
+        {
+          "input_rows": 256,
+          "retained": 128,
+          "rows_sha256": "7fe3680b86ce28746a3debdb2d4fad293bb415ffe5bd8a3368a0eee141de6afd",
+          "ordered_sha256": "7fe3680b86ce28746a3debdb2d4fad293bb415ffe5bd8a3368a0eee141de6afd",
+          "recipe_seconds": 7.1969685000003665,
+          "session_seconds": 11.014533399997163,
+          "source_sha256": "22a10c07caf6c3873bb96f5fb60e241789bbd8e4d218fa3a738543ef4f3cf928",
+          "workload": "long",
+          "tokenizer": "space",
+          "text_characters": 8388608,
+          "ray": "2.51.0",
+          "pyarrow": "26.0.1",
+          "actors": [
+            {
+              "pid": 61628,
+              "rows": 128,
+              "peak_worker_bytes": 474091520,
+              "seconds": 0.41209629999502795
+            },
+            {
+              "pid": 61628,
+              "rows": 128,
+              "peak_worker_bytes": 507387904,
+              "seconds": 0.3724194000023999
+            }
+          ],
+          "peak_worker_bytes": 507387904,
+          "rows_per_second": 23.242019493995627,
+          "arm": "before",
+          "pair": 1
+        },
+        {
+          "input_rows": 256,
+          "retained": 128,
+          "rows_sha256": "7fe3680b86ce28746a3debdb2d4fad293bb415ffe5bd8a3368a0eee141de6afd",
+          "ordered_sha256": "7fe3680b86ce28746a3debdb2d4fad293bb415ffe5bd8a3368a0eee141de6afd",
+          "recipe_seconds": 7.872081399997114,
+          "session_seconds": 11.833825100002286,
+          "source_sha256": "22a10c07caf6c3873bb96f5fb60e241789bbd8e4d218fa3a738543ef4f3cf928",
+          "workload": "long",
+          "tokenizer": "space",
+          "text_characters": 8388608,
+          "ray": "2.51.0",
+          "pyarrow": "26.0.1",
+          "actors": [
+            {
+              "pid": 48836,
+              "rows": 128,
+              "peak_worker_bytes": 288395264,
+              "seconds": 0.36270560000411933
+            },
+            {
+              "pid": 48836,
+              "rows": 128,
+              "peak_worker_bytes": 320790528,
+              "seconds": 0.3257597999981954
+            }
+          ],
+          "peak_worker_bytes": 320790528,
+          "rows_per_second": 21.632903802165416,
+          "arm": "after",
+          "pair": 1
+        },
+        {
+          "input_rows": 256,
+          "retained": 128,
+          "rows_sha256": "7fe3680b86ce28746a3debdb2d4fad293bb415ffe5bd8a3368a0eee141de6afd",
+          "ordered_sha256": "7fe3680b86ce28746a3debdb2d4fad293bb415ffe5bd8a3368a0eee141de6afd",
+          "recipe_seconds": 7.248160299997835,
+          "session_seconds": 11.268847799998184,
+          "source_sha256": "22a10c07caf6c3873bb96f5fb60e241789bbd8e4d218fa3a738543ef4f3cf928",
+          "workload": "long",
+          "tokenizer": "space",
+          "text_characters": 8388608,
+          "ray": "2.51.0",
+          "pyarrow": "26.0.1",
+          "actors": [
+            {
+              "pid": 32336,
+              "rows": 128,
+              "peak_worker_bytes": 287776768,
+              "seconds": 0.36354149999533547
+            },
+            {
+              "pid": 32336,
+              "rows": 128,
+              "peak_worker_bytes": 319950848,
+              "seconds": 0.33598479999636766
+            }
+          ],
+          "peak_worker_bytes": 319950848,
+          "rows_per_second": 22.71749557217742,
+          "arm": "after",
+          "pair": 2
+        },
+        {
+          "input_rows": 256,
+          "retained": 128,
+          "rows_sha256": "7fe3680b86ce28746a3debdb2d4fad293bb415ffe5bd8a3368a0eee141de6afd",
+          "ordered_sha256": "7fe3680b86ce28746a3debdb2d4fad293bb415ffe5bd8a3368a0eee141de6afd",
+          "recipe_seconds": 7.30007850000402,
+          "session_seconds": 11.046476499999699,
+          "source_sha256": "22a10c07caf6c3873bb96f5fb60e241789bbd8e4d218fa3a738543ef4f3cf928",
+          "workload": "long",
+          "tokenizer": "space",
+          "text_characters": 8388608,
+          "ray": "2.51.0",
+          "pyarrow": "26.0.1",
+          "actors": [
+            {
+              "pid": 44664,
+              "rows": 128,
+              "peak_worker_bytes": 473866240,
+              "seconds": 0.39938270000129705
+            },
+            {
+              "pid": 44664,
+              "rows": 128,
+              "peak_worker_bytes": 506593280,
+              "seconds": 0.3517617999968934
+            }
+          ],
+          "peak_worker_bytes": 506593280,
+          "rows_per_second": 23.174810538003406,
+          "arm": "before",
+          "pair": 2
+        },
+        {
+          "input_rows": 256,
+          "retained": 128,
+          "rows_sha256": "7fe3680b86ce28746a3debdb2d4fad293bb415ffe5bd8a3368a0eee141de6afd",
+          "ordered_sha256": "7fe3680b86ce28746a3debdb2d4fad293bb415ffe5bd8a3368a0eee141de6afd",
+          "recipe_seconds": 7.320294700002705,
+          "session_seconds": 11.255346899997676,
+          "source_sha256": "22a10c07caf6c3873bb96f5fb60e241789bbd8e4d218fa3a738543ef4f3cf928",
+          "workload": "long",
+          "tokenizer": "space",
+          "text_characters": 8388608,
+          "ray": "2.51.0",
+          "pyarrow": "26.0.1",
+          "actors": [
+            {
+              "pid": 59264,
+              "rows": 128,
+              "peak_worker_bytes": 475148288,
+              "seconds": 0.389225400002033
+            },
+            {
+              "pid": 59264,
+              "rows": 128,
+              "peak_worker_bytes": 506949632,
+              "seconds": 0.34993970000505215
+            }
+          ],
+          "peak_worker_bytes": 506949632,
+          "rows_per_second": 22.744745432950882,
+          "arm": "before",
+          "pair": 3
+        },
+        {
+          "input_rows": 256,
+          "retained": 128,
+          "rows_sha256": "7fe3680b86ce28746a3debdb2d4fad293bb415ffe5bd8a3368a0eee141de6afd",
+          "ordered_sha256": "7fe3680b86ce28746a3debdb2d4fad293bb415ffe5bd8a3368a0eee141de6afd",
+          "recipe_seconds": 7.186632199998712,
+          "session_seconds": 11.199917199999618,
+          "source_sha256": "22a10c07caf6c3873bb96f5fb60e241789bbd8e4d218fa3a738543ef4f3cf928",
+          "workload": "long",
+          "tokenizer": "space",
+          "text_characters": 8388608,
+          "ray": "2.51.0",
+          "pyarrow": "26.0.1",
+          "actors": [
+            {
+              "pid": 45160,
+              "rows": 128,
+              "peak_worker_bytes": 288366592,
+              "seconds": 0.361199699997087
+            },
+            {
+              "pid": 45160,
+              "rows": 128,
+              "peak_worker_bytes": 321671168,
+              "seconds": 0.334256699999969
+            }
+          ],
+          "peak_worker_bytes": 321671168,
+          "rows_per_second": 22.857311837984724,
+          "arm": "after",
+          "pair": 3
+        }
+      ],
+      "median": {
+        "before": {
+          "peak_worker_bytes": 506949632,
+          "rows_per_second": 23.174810538003406,
+          "session_seconds": 11.046476499999699
+        },
+        "after": {
+          "peak_worker_bytes": 320790528,
+          "rows_per_second": 22.71749557217742,
+          "session_seconds": 11.268847799998184
+        }
+      }
+    }
+  },
+  "isolated": {
+    "punctuation": {
+      "runs": [
+        {
+          "input_documents": 128,
+          "bands": 1024,
+          "sha256": "4f87889b6fe158aba61fb9fcaa0808af1bab444335d691eab5d9921ecfe0d379",
+          "peak_worker_bytes": 395182080,
+          "seconds": 0.19033779999881517,
+          "source_sha256": "22a10c07caf6c3873bb96f5fb60e241789bbd8e4d218fa3a738543ef4f3cf928",
+          "workload": "long",
+          "tokenizer": "punctuation",
+          "text_characters": 8388608,
+          "ray": "2.51.0",
+          "pyarrow": "26.0.1",
+          "arm": "before",
+          "pair": 1
+        },
+        {
+          "input_documents": 128,
+          "bands": 1024,
+          "sha256": "4f87889b6fe158aba61fb9fcaa0808af1bab444335d691eab5d9921ecfe0d379",
+          "peak_worker_bytes": 302473216,
+          "seconds": 0.18400110000220593,
+          "source_sha256": "22a10c07caf6c3873bb96f5fb60e241789bbd8e4d218fa3a738543ef4f3cf928",
+          "workload": "long",
+          "tokenizer": "punctuation",
+          "text_characters": 8388608,
+          "ray": "2.51.0",
+          "pyarrow": "26.0.1",
+          "arm": "after",
+          "pair": 1
+        }
+      ],
+      "median": {
+        "before": {
+          "peak_worker_bytes": 395182080,
+          "seconds": 0.19033779999881517
+        },
+        "after": {
+          "peak_worker_bytes": 302473216,
+          "seconds": 0.18400110000220593
+        }
+      }
+    },
+    "space": {
+      "runs": [
+        {
+          "input_documents": 128,
+          "bands": 1024,
+          "sha256": "7bf693f02098f5485564bc6ae373ea6afdcf1dd46cbbf0278cd9ceda16a0f98f",
+          "peak_worker_bytes": 487444480,
+          "seconds": 0.39161809999495745,
+          "source_sha256": "22a10c07caf6c3873bb96f5fb60e241789bbd8e4d218fa3a738543ef4f3cf928",
+          "workload": "long",
+          "tokenizer": "space",
+          "text_characters": 8388608,
+          "ray": "2.51.0",
+          "pyarrow": "26.0.1",
+          "arm": "before",
+          "pair": 1
+        },
+        {
+          "input_documents": 128,
+          "bands": 1024,
+          "sha256": "7bf693f02098f5485564bc6ae373ea6afdcf1dd46cbbf0278cd9ceda16a0f98f",
+          "peak_worker_bytes": 300646400,
+          "seconds": 0.33556400000088615,
+          "source_sha256": "22a10c07caf6c3873bb96f5fb60e241789bbd8e4d218fa3a738543ef4f3cf928",
+          "workload": "long",
+          "tokenizer": "space",
+          "text_characters": 8388608,
+          "ray": "2.51.0",
+          "pyarrow": "26.0.1",
+          "arm": "after",
+          "pair": 1
+        }
+      ],
+      "median": {
+        "before": {
+          "peak_worker_bytes": 487444480,
+          "seconds": 0.39161809999495745
+        },
+        "after": {
+          "peak_worker_bytes": 300646400,
+          "seconds": 0.33556400000088615
+        }
+      }
+    }
+  }
+}

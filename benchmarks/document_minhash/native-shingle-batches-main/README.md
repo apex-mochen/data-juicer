@@ -54,3 +54,7 @@ python "$scripts/collect.py" $output "$output/results.json"
 ```
 
 Codex ran the benchmark and tests. The peak is per hashing worker and the measurements cover the character tokenizer on a single Windows host.
+
+## Word-tokenizer checks
+
+The same long FineWeb workload extends to both native punctuation and whitespace tokenization. [Paired end-to-end results and band parity](tokenizers/README.md).
