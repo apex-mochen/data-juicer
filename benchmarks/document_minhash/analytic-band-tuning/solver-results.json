@@ -1,0 +1,6599 @@
+{
+  "cases": [
+    {
+      "num_perm": 1,
+      "threshold": 0.0,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.0,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.0,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.01,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.01,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.01,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.05,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.05,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.05,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.125,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.125,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.125,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.2,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.2,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.2,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.3333333333333333,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.3333333333333333,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.3333333333333333,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.45,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.45,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.45,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.5,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.5,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.5,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.69,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.69,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.69,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.7,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.7,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.7,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.8,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.8,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.8,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.9,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.9,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.9,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.95,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.95,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.95,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.98,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.98,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.98,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.99,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.99,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 0.99,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 1.0,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 1.0,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 1,
+      "threshold": 1.0,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.0,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        8,
+        1
+      ],
+      "candidate": [
+        8,
+        1
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.0,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        8,
+        1
+      ],
+      "candidate": [
+        8,
+        1
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.0,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        8,
+        1
+      ],
+      "candidate": [
+        8,
+        1
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.01,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        8,
+        1
+      ],
+      "candidate": [
+        8,
+        1
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.01,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        8,
+        1
+      ],
+      "candidate": [
+        8,
+        1
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.01,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        8,
+        1
+      ],
+      "candidate": [
+        8,
+        1
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.05,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        8,
+        1
+      ],
+      "candidate": [
+        8,
+        1
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.05,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        8,
+        1
+      ],
+      "candidate": [
+        8,
+        1
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.05,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        8,
+        1
+      ],
+      "candidate": [
+        8,
+        1
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.125,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        8,
+        1
+      ],
+      "candidate": [
+        8,
+        1
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.125,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        8,
+        1
+      ],
+      "candidate": [
+        8,
+        1
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.125,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        5,
+        1
+      ],
+      "candidate": [
+        5,
+        1
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.2,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        7,
+        1
+      ],
+      "candidate": [
+        7,
+        1
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.2,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        8,
+        1
+      ],
+      "candidate": [
+        8,
+        1
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.2,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        4,
+        2
+      ],
+      "candidate": [
+        4,
+        2
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.3333333333333333,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        4,
+        2
+      ],
+      "candidate": [
+        4,
+        2
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.3333333333333333,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        6,
+        1
+      ],
+      "candidate": [
+        6,
+        1
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.3333333333333333,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        4,
+        2
+      ],
+      "candidate": [
+        4,
+        2
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.45,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        4,
+        2
+      ],
+      "candidate": [
+        4,
+        2
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.45,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        4,
+        1
+      ],
+      "candidate": [
+        4,
+        1
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.45,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        2,
+        3
+      ],
+      "candidate": [
+        2,
+        3
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.5,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        3,
+        2
+      ],
+      "candidate": [
+        3,
+        2
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.5,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        4,
+        2
+      ],
+      "candidate": [
+        4,
+        2
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.5,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        2,
+        4
+      ],
+      "candidate": [
+        2,
+        4
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.69,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        2,
+        4
+      ],
+      "candidate": [
+        2,
+        4
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.69,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        3,
+        2
+      ],
+      "candidate": [
+        3,
+        2
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.69,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        7
+      ],
+      "candidate": [
+        1,
+        7
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.7,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        2,
+        4
+      ],
+      "candidate": [
+        2,
+        4
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.7,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        3,
+        2
+      ],
+      "candidate": [
+        3,
+        2
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.7,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        7
+      ],
+      "candidate": [
+        1,
+        7
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.8,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        7
+      ],
+      "candidate": [
+        1,
+        7
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.8,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        2,
+        4
+      ],
+      "candidate": [
+        2,
+        4
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.8,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        8
+      ],
+      "candidate": [
+        1,
+        8
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.9,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        8
+      ],
+      "candidate": [
+        1,
+        8
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.9,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        7
+      ],
+      "candidate": [
+        1,
+        7
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.9,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        8
+      ],
+      "candidate": [
+        1,
+        8
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.95,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        8
+      ],
+      "candidate": [
+        1,
+        8
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.95,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        8
+      ],
+      "candidate": [
+        1,
+        8
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.95,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        8
+      ],
+      "candidate": [
+        1,
+        8
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.98,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        8
+      ],
+      "candidate": [
+        1,
+        8
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.98,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        8
+      ],
+      "candidate": [
+        1,
+        8
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.98,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        8
+      ],
+      "candidate": [
+        1,
+        8
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.99,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        8
+      ],
+      "candidate": [
+        1,
+        8
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.99,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        8
+      ],
+      "candidate": [
+        1,
+        8
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 0.99,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        8
+      ],
+      "candidate": [
+        1,
+        8
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 1.0,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        8
+      ],
+      "candidate": [
+        1,
+        8
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 1.0,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        8
+      ],
+      "candidate": [
+        1,
+        8
+      ]
+    },
+    {
+      "num_perm": 8,
+      "threshold": 1.0,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        8
+      ],
+      "candidate": [
+        1,
+        8
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.0,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        16,
+        1
+      ],
+      "candidate": [
+        16,
+        1
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.0,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        16,
+        1
+      ],
+      "candidate": [
+        16,
+        1
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.0,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        16,
+        1
+      ],
+      "candidate": [
+        16,
+        1
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.01,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        16,
+        1
+      ],
+      "candidate": [
+        16,
+        1
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.01,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        16,
+        1
+      ],
+      "candidate": [
+        16,
+        1
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.01,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        16,
+        1
+      ],
+      "candidate": [
+        16,
+        1
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.05,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        16,
+        1
+      ],
+      "candidate": [
+        16,
+        1
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.05,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        16,
+        1
+      ],
+      "candidate": [
+        16,
+        1
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.05,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        15,
+        1
+      ],
+      "candidate": [
+        15,
+        1
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.125,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        12,
+        1
+      ],
+      "candidate": [
+        12,
+        1
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.125,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        16,
+        1
+      ],
+      "candidate": [
+        16,
+        1
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.125,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        8,
+        2
+      ],
+      "candidate": [
+        8,
+        2
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.2,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        7,
+        1
+      ],
+      "candidate": [
+        7,
+        1
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.2,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        12,
+        1
+      ],
+      "candidate": [
+        12,
+        1
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.2,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        8,
+        2
+      ],
+      "candidate": [
+        8,
+        2
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.3333333333333333,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        8,
+        2
+      ],
+      "candidate": [
+        8,
+        2
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.3333333333333333,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        6,
+        1
+      ],
+      "candidate": [
+        6,
+        1
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.3333333333333333,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        5,
+        3
+      ],
+      "candidate": [
+        5,
+        3
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.45,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        5,
+        3
+      ],
+      "candidate": [
+        5,
+        3
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.45,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        8,
+        2
+      ],
+      "candidate": [
+        8,
+        2
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.45,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        4,
+        4
+      ],
+      "candidate": [
+        4,
+        4
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.5,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        5,
+        3
+      ],
+      "candidate": [
+        5,
+        3
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.5,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        7,
+        2
+      ],
+      "candidate": [
+        7,
+        2
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.5,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        4,
+        4
+      ],
+      "candidate": [
+        4,
+        4
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.69,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        3,
+        5
+      ],
+      "candidate": [
+        3,
+        5
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.69,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        4,
+        4
+      ],
+      "candidate": [
+        4,
+        4
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.69,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        2,
+        8
+      ],
+      "candidate": [
+        2,
+        8
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.7,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        3,
+        5
+      ],
+      "candidate": [
+        3,
+        5
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.7,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        4,
+        4
+      ],
+      "candidate": [
+        4,
+        4
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.7,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        2,
+        8
+      ],
+      "candidate": [
+        2,
+        8
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.8,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        2,
+        8
+      ],
+      "candidate": [
+        2,
+        8
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.8,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        3,
+        5
+      ],
+      "candidate": [
+        3,
+        5
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.8,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        12
+      ],
+      "candidate": [
+        1,
+        12
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.9,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        15
+      ],
+      "candidate": [
+        1,
+        15
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.9,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        2,
+        8
+      ],
+      "candidate": [
+        2,
+        8
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.9,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        16
+      ],
+      "candidate": [
+        1,
+        16
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.95,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        16
+      ],
+      "candidate": [
+        1,
+        16
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.95,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        15
+      ],
+      "candidate": [
+        1,
+        15
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.95,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        16
+      ],
+      "candidate": [
+        1,
+        16
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.98,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        16
+      ],
+      "candidate": [
+        1,
+        16
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.98,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        16
+      ],
+      "candidate": [
+        1,
+        16
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.98,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        16
+      ],
+      "candidate": [
+        1,
+        16
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.99,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        16
+      ],
+      "candidate": [
+        1,
+        16
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.99,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        16
+      ],
+      "candidate": [
+        1,
+        16
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 0.99,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        16
+      ],
+      "candidate": [
+        1,
+        16
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 1.0,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        16
+      ],
+      "candidate": [
+        1,
+        16
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 1.0,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        16
+      ],
+      "candidate": [
+        1,
+        16
+      ]
+    },
+    {
+      "num_perm": 16,
+      "threshold": 1.0,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        16
+      ],
+      "candidate": [
+        1,
+        16
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.0,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        32,
+        1
+      ],
+      "candidate": [
+        32,
+        1
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.0,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        32,
+        1
+      ],
+      "candidate": [
+        32,
+        1
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.0,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        32,
+        1
+      ],
+      "candidate": [
+        32,
+        1
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.01,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        32,
+        1
+      ],
+      "candidate": [
+        32,
+        1
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.01,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        32,
+        1
+      ],
+      "candidate": [
+        32,
+        1
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.01,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        32,
+        1
+      ],
+      "candidate": [
+        32,
+        1
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.05,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        32,
+        1
+      ],
+      "candidate": [
+        32,
+        1
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.05,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        32,
+        1
+      ],
+      "candidate": [
+        32,
+        1
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.05,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        15,
+        1
+      ],
+      "candidate": [
+        15,
+        1
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.125,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        12,
+        1
+      ],
+      "candidate": [
+        12,
+        1
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.125,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        21,
+        1
+      ],
+      "candidate": [
+        21,
+        1
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.125,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        16,
+        2
+      ],
+      "candidate": [
+        16,
+        2
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.2,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        16,
+        2
+      ],
+      "candidate": [
+        16,
+        2
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.2,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        12,
+        1
+      ],
+      "candidate": [
+        12,
+        1
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.2,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        12,
+        2
+      ],
+      "candidate": [
+        12,
+        2
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.3333333333333333,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        9,
+        2
+      ],
+      "candidate": [
+        9,
+        2
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.3333333333333333,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        16,
+        2
+      ],
+      "candidate": [
+        16,
+        2
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.3333333333333333,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        10,
+        3
+      ],
+      "candidate": [
+        10,
+        3
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.45,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        10,
+        3
+      ],
+      "candidate": [
+        10,
+        3
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.45,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        10,
+        2
+      ],
+      "candidate": [
+        10,
+        2
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.45,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        8,
+        4
+      ],
+      "candidate": [
+        8,
+        4
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.5,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        8,
+        4
+      ],
+      "candidate": [
+        8,
+        4
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.5,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        10,
+        3
+      ],
+      "candidate": [
+        10,
+        3
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.5,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        6,
+        5
+      ],
+      "candidate": [
+        6,
+        5
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.69,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        5,
+        6
+      ],
+      "candidate": [
+        5,
+        6
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.69,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        7,
+        4
+      ],
+      "candidate": [
+        7,
+        4
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.69,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        4,
+        8
+      ],
+      "candidate": [
+        4,
+        8
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.7,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        5,
+        6
+      ],
+      "candidate": [
+        5,
+        6
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.7,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        6,
+        5
+      ],
+      "candidate": [
+        6,
+        5
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.7,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        3,
+        9
+      ],
+      "candidate": [
+        3,
+        9
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.8,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        3,
+        10
+      ],
+      "candidate": [
+        3,
+        10
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.8,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        5,
+        6
+      ],
+      "candidate": [
+        5,
+        6
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.8,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        2,
+        14
+      ],
+      "candidate": [
+        2,
+        14
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.9,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        2,
+        16
+      ],
+      "candidate": [
+        2,
+        16
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.9,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        3,
+        10
+      ],
+      "candidate": [
+        3,
+        10
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.9,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        27
+      ],
+      "candidate": [
+        1,
+        27
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.95,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        32
+      ],
+      "candidate": [
+        1,
+        32
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.95,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        2,
+        16
+      ],
+      "candidate": [
+        2,
+        16
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.95,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        32
+      ],
+      "candidate": [
+        1,
+        32
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.98,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        32
+      ],
+      "candidate": [
+        1,
+        32
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.98,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        32
+      ],
+      "candidate": [
+        1,
+        32
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.98,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        32
+      ],
+      "candidate": [
+        1,
+        32
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.99,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        32
+      ],
+      "candidate": [
+        1,
+        32
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.99,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        32
+      ],
+      "candidate": [
+        1,
+        32
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.99,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        32
+      ],
+      "candidate": [
+        1,
+        32
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 1.0,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        32
+      ],
+      "candidate": [
+        1,
+        32
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 1.0,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        32
+      ],
+      "candidate": [
+        1,
+        32
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 1.0,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        32
+      ],
+      "candidate": [
+        1,
+        32
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.0,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        64,
+        1
+      ],
+      "candidate": [
+        64,
+        1
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.0,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        64,
+        1
+      ],
+      "candidate": [
+        64,
+        1
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.0,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        64,
+        1
+      ],
+      "candidate": [
+        64,
+        1
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.01,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        64,
+        1
+      ],
+      "candidate": [
+        64,
+        1
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.01,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        64,
+        1
+      ],
+      "candidate": [
+        64,
+        1
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.01,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        64,
+        1
+      ],
+      "candidate": [
+        64,
+        1
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.05,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        32,
+        1
+      ],
+      "candidate": [
+        32,
+        1
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.05,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        57,
+        1
+      ],
+      "candidate": [
+        57,
+        1
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.05,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        15,
+        1
+      ],
+      "candidate": [
+        15,
+        1
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.125,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        32,
+        2
+      ],
+      "candidate": [
+        32,
+        2
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.125,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        21,
+        1
+      ],
+      "candidate": [
+        21,
+        1
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.125,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        31,
+        2
+      ],
+      "candidate": [
+        31,
+        2
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.2,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        28,
+        2
+      ],
+      "candidate": [
+        28,
+        2
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.2,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        32,
+        2
+      ],
+      "candidate": [
+        32,
+        2
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.2,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        21,
+        3
+      ],
+      "candidate": [
+        21,
+        3
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.3333333333333333,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        21,
+        3
+      ],
+      "candidate": [
+        21,
+        3
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.3333333333333333,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        19,
+        2
+      ],
+      "candidate": [
+        19,
+        2
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.3333333333333333,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        16,
+        4
+      ],
+      "candidate": [
+        16,
+        4
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.45,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        16,
+        4
+      ],
+      "candidate": [
+        16,
+        4
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.45,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        21,
+        3
+      ],
+      "candidate": [
+        21,
+        3
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.45,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        12,
+        5
+      ],
+      "candidate": [
+        12,
+        5
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.5,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        14,
+        4
+      ],
+      "candidate": [
+        14,
+        4
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.5,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        15,
+        3
+      ],
+      "candidate": [
+        15,
+        3
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.5,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        10,
+        6
+      ],
+      "candidate": [
+        10,
+        6
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.69,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        9,
+        7
+      ],
+      "candidate": [
+        9,
+        7
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.69,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        10,
+        6
+      ],
+      "candidate": [
+        10,
+        6
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.69,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        6,
+        10
+      ],
+      "candidate": [
+        6,
+        10
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.7,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        8,
+        8
+      ],
+      "candidate": [
+        8,
+        8
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.7,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        10,
+        6
+      ],
+      "candidate": [
+        10,
+        6
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.7,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        6,
+        10
+      ],
+      "candidate": [
+        6,
+        10
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.8,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        5,
+        11
+      ],
+      "candidate": [
+        5,
+        11
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.8,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        8,
+        8
+      ],
+      "candidate": [
+        8,
+        8
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.8,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        4,
+        16
+      ],
+      "candidate": [
+        4,
+        16
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.9,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        3,
+        21
+      ],
+      "candidate": [
+        3,
+        21
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.9,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        4,
+        14
+      ],
+      "candidate": [
+        4,
+        14
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.9,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        2,
+        31
+      ],
+      "candidate": [
+        2,
+        31
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.95,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        2,
+        32
+      ],
+      "candidate": [
+        2,
+        32
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.95,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        3,
+        21
+      ],
+      "candidate": [
+        3,
+        21
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.95,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        57
+      ],
+      "candidate": [
+        1,
+        57
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.98,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        64
+      ],
+      "candidate": [
+        1,
+        64
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.98,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        2,
+        32
+      ],
+      "candidate": [
+        2,
+        32
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.98,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        64
+      ],
+      "candidate": [
+        1,
+        64
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.99,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        64
+      ],
+      "candidate": [
+        1,
+        64
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.99,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        64
+      ],
+      "candidate": [
+        1,
+        64
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 0.99,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        64
+      ],
+      "candidate": [
+        1,
+        64
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 1.0,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        64
+      ],
+      "candidate": [
+        1,
+        64
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 1.0,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        64
+      ],
+      "candidate": [
+        1,
+        64
+      ]
+    },
+    {
+      "num_perm": 64,
+      "threshold": 1.0,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        64
+      ],
+      "candidate": [
+        1,
+        64
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.0,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        128,
+        1
+      ],
+      "candidate": [
+        128,
+        1
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.0,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        128,
+        1
+      ],
+      "candidate": [
+        128,
+        1
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.0,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        128,
+        1
+      ],
+      "candidate": [
+        128,
+        1
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.01,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        128,
+        1
+      ],
+      "candidate": [
+        128,
+        1
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.01,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        128,
+        1
+      ],
+      "candidate": [
+        128,
+        1
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.01,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        81,
+        1
+      ],
+      "candidate": [
+        81,
+        1
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.05,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        32,
+        1
+      ],
+      "candidate": [
+        32,
+        1
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.05,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        57,
+        1
+      ],
+      "candidate": [
+        57,
+        1
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.05,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        64,
+        2
+      ],
+      "candidate": [
+        64,
+        2
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.125,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        64,
+        2
+      ],
+      "candidate": [
+        64,
+        2
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.125,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        21,
+        1
+      ],
+      "candidate": [
+        21,
+        1
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.125,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        31,
+        2
+      ],
+      "candidate": [
+        31,
+        2
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.2,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        28,
+        2
+      ],
+      "candidate": [
+        28,
+        2
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.2,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        56,
+        2
+      ],
+      "candidate": [
+        56,
+        2
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.2,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        42,
+        3
+      ],
+      "candidate": [
+        42,
+        3
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.3333333333333333,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        26,
+        3
+      ],
+      "candidate": [
+        26,
+        3
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.3333333333333333,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        42,
+        3
+      ],
+      "candidate": [
+        42,
+        3
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.3333333333333333,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        28,
+        4
+      ],
+      "candidate": [
+        28,
+        4
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.45,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        25,
+        5
+      ],
+      "candidate": [
+        25,
+        5
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.45,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        32,
+        4
+      ],
+      "candidate": [
+        32,
+        4
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.45,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        21,
+        6
+      ],
+      "candidate": [
+        21,
+        6
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.5,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        25,
+        5
+      ],
+      "candidate": [
+        25,
+        5
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.5,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        30,
+        4
+      ],
+      "candidate": [
+        30,
+        4
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.5,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        18,
+        7
+      ],
+      "candidate": [
+        18,
+        7
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.69,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        14,
+        9
+      ],
+      "candidate": [
+        14,
+        9
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.69,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        18,
+        7
+      ],
+      "candidate": [
+        18,
+        7
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.69,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        11,
+        11
+      ],
+      "candidate": [
+        11,
+        11
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.7,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        14,
+        9
+      ],
+      "candidate": [
+        14,
+        9
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.7,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        18,
+        7
+      ],
+      "candidate": [
+        18,
+        7
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.7,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        10,
+        12
+      ],
+      "candidate": [
+        10,
+        12
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.8,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        9,
+        13
+      ],
+      "candidate": [
+        9,
+        13
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.8,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        12,
+        10
+      ],
+      "candidate": [
+        12,
+        10
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.8,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        7,
+        18
+      ],
+      "candidate": [
+        7,
+        18
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.9,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        5,
+        25
+      ],
+      "candidate": [
+        5,
+        25
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.9,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        7,
+        18
+      ],
+      "candidate": [
+        7,
+        18
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.9,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        4,
+        32
+      ],
+      "candidate": [
+        4,
+        32
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.95,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        3,
+        42
+      ],
+      "candidate": [
+        3,
+        42
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.95,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        4,
+        30
+      ],
+      "candidate": [
+        4,
+        30
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.95,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        2,
+        64
+      ],
+      "candidate": [
+        2,
+        64
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.98,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        2,
+        64
+      ],
+      "candidate": [
+        2,
+        64
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.98,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        2,
+        56
+      ],
+      "candidate": [
+        2,
+        56
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.98,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        128
+      ],
+      "candidate": [
+        1,
+        128
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.99,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        128
+      ],
+      "candidate": [
+        1,
+        128
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.99,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        2,
+        64
+      ],
+      "candidate": [
+        2,
+        64
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 0.99,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        128
+      ],
+      "candidate": [
+        1,
+        128
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 1.0,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        128
+      ],
+      "candidate": [
+        1,
+        128
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 1.0,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        128
+      ],
+      "candidate": [
+        1,
+        128
+      ]
+    },
+    {
+      "num_perm": 128,
+      "threshold": 1.0,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        128
+      ],
+      "candidate": [
+        1,
+        128
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.0,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        256,
+        1
+      ],
+      "candidate": [
+        256,
+        1
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.0,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        256,
+        1
+      ],
+      "candidate": [
+        256,
+        1
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.0,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        256,
+        1
+      ],
+      "candidate": [
+        256,
+        1
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.01,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        166,
+        1
+      ],
+      "candidate": [
+        166,
+        1
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.01,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        256,
+        1
+      ],
+      "candidate": [
+        256,
+        1
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.01,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        81,
+        1
+      ],
+      "candidate": [
+        81,
+        1
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.05,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        32,
+        1
+      ],
+      "candidate": [
+        32,
+        1
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.05,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        57,
+        1
+      ],
+      "candidate": [
+        57,
+        1
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.05,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        128,
+        2
+      ],
+      "candidate": [
+        128,
+        2
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.125,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        74,
+        2
+      ],
+      "candidate": [
+        74,
+        2
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.125,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        128,
+        2
+      ],
+      "candidate": [
+        128,
+        2
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.125,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        85,
+        3
+      ],
+      "candidate": [
+        85,
+        3
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.2,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        85,
+        3
+      ],
+      "candidate": [
+        85,
+        3
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.2,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        56,
+        2
+      ],
+      "candidate": [
+        56,
+        2
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.2,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        50,
+        3
+      ],
+      "candidate": [
+        50,
+        3
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.3333333333333333,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        64,
+        4
+      ],
+      "candidate": [
+        64,
+        4
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.3333333333333333,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        55,
+        3
+      ],
+      "candidate": [
+        55,
+        3
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.3333333333333333,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        51,
+        5
+      ],
+      "candidate": [
+        51,
+        5
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.45,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        47,
+        5
+      ],
+      "candidate": [
+        47,
+        5
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.45,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        46,
+        4
+      ],
+      "candidate": [
+        46,
+        4
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.45,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        36,
+        7
+      ],
+      "candidate": [
+        36,
+        7
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.5,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        42,
+        6
+      ],
+      "candidate": [
+        42,
+        6
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.5,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        51,
+        5
+      ],
+      "candidate": [
+        51,
+        5
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.5,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        36,
+        7
+      ],
+      "candidate": [
+        36,
+        7
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.69,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        25,
+        10
+      ],
+      "candidate": [
+        25,
+        10
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.69,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        32,
+        8
+      ],
+      "candidate": [
+        32,
+        8
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.69,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        19,
+        13
+      ],
+      "candidate": [
+        19,
+        13
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.7,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        25,
+        10
+      ],
+      "candidate": [
+        25,
+        10
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.7,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        28,
+        9
+      ],
+      "candidate": [
+        28,
+        9
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.7,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        19,
+        13
+      ],
+      "candidate": [
+        19,
+        13
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.8,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        17,
+        15
+      ],
+      "candidate": [
+        17,
+        15
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.8,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        21,
+        12
+      ],
+      "candidate": [
+        21,
+        12
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.8,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        12,
+        20
+      ],
+      "candidate": [
+        12,
+        20
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.9,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        9,
+        28
+      ],
+      "candidate": [
+        9,
+        28
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.9,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        12,
+        21
+      ],
+      "candidate": [
+        12,
+        21
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.9,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        7,
+        36
+      ],
+      "candidate": [
+        7,
+        36
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.95,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        5,
+        51
+      ],
+      "candidate": [
+        5,
+        51
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.95,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        7,
+        36
+      ],
+      "candidate": [
+        7,
+        36
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.95,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        4,
+        64
+      ],
+      "candidate": [
+        4,
+        64
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.98,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        3,
+        85
+      ],
+      "candidate": [
+        3,
+        85
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.98,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        4,
+        64
+      ],
+      "candidate": [
+        4,
+        64
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.98,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        2,
+        128
+      ],
+      "candidate": [
+        2,
+        128
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.99,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        166
+      ],
+      "candidate": [
+        1,
+        166
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.99,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        2,
+        113
+      ],
+      "candidate": [
+        2,
+        113
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 0.99,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        256
+      ],
+      "candidate": [
+        1,
+        256
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 1.0,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        256
+      ],
+      "candidate": [
+        1,
+        256
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 1.0,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        256
+      ],
+      "candidate": [
+        1,
+        256
+      ]
+    },
+    {
+      "num_perm": 256,
+      "threshold": 1.0,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        256
+      ],
+      "candidate": [
+        1,
+        256
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.0,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        512,
+        1
+      ],
+      "candidate": [
+        512,
+        1
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.0,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        512,
+        1
+      ],
+      "candidate": [
+        512,
+        1
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.0,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        512,
+        1
+      ],
+      "candidate": [
+        512,
+        1
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.01,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        166,
+        1
+      ],
+      "candidate": [
+        166,
+        1
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.01,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        297,
+        1
+      ],
+      "candidate": [
+        297,
+        1
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.01,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        81,
+        1
+      ],
+      "candidate": [
+        81,
+        1
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.05,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        256,
+        2
+      ],
+      "candidate": [
+        256,
+        2
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.05,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        57,
+        1
+      ],
+      "candidate": [
+        57,
+        1
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.05,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        200,
+        2
+      ],
+      "candidate": [
+        200,
+        2
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.125,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        74,
+        2
+      ],
+      "candidate": [
+        74,
+        2
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.125,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        147,
+        2
+      ],
+      "candidate": [
+        147,
+        2
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.125,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        170,
+        3
+      ],
+      "candidate": [
+        170,
+        3
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.2,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        126,
+        3
+      ],
+      "candidate": [
+        126,
+        3
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.2,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        170,
+        3
+      ],
+      "candidate": [
+        170,
+        3
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.2,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        128,
+        4
+      ],
+      "candidate": [
+        128,
+        4
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.3333333333333333,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        75,
+        4
+      ],
+      "candidate": [
+        75,
+        4
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.3333333333333333,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        128,
+        4
+      ],
+      "candidate": [
+        128,
+        4
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.3333333333333333,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        79,
+        5
+      ],
+      "candidate": [
+        79,
+        5
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.45,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        85,
+        6
+      ],
+      "candidate": [
+        85,
+        6
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.45,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        101,
+        5
+      ],
+      "candidate": [
+        101,
+        5
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.45,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        73,
+        7
+      ],
+      "candidate": [
+        73,
+        7
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.5,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        73,
+        7
+      ],
+      "candidate": [
+        73,
+        7
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.5,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        85,
+        6
+      ],
+      "candidate": [
+        85,
+        6
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.5,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        64,
+        8
+      ],
+      "candidate": [
+        64,
+        8
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.69,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        42,
+        12
+      ],
+      "candidate": [
+        42,
+        12
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.69,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        51,
+        10
+      ],
+      "candidate": [
+        51,
+        10
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.69,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        36,
+        14
+      ],
+      "candidate": [
+        36,
+        14
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.7,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        42,
+        12
+      ],
+      "candidate": [
+        42,
+        12
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.7,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        51,
+        10
+      ],
+      "candidate": [
+        51,
+        10
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.7,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        34,
+        15
+      ],
+      "candidate": [
+        34,
+        15
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.8,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        28,
+        18
+      ],
+      "candidate": [
+        28,
+        18
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.8,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        34,
+        15
+      ],
+      "candidate": [
+        34,
+        15
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.8,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        23,
+        22
+      ],
+      "candidate": [
+        23,
+        22
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.9,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        16,
+        32
+      ],
+      "candidate": [
+        16,
+        32
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.9,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        19,
+        26
+      ],
+      "candidate": [
+        19,
+        26
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.9,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        12,
+        42
+      ],
+      "candidate": [
+        12,
+        42
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.95,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        9,
+        56
+      ],
+      "candidate": [
+        9,
+        56
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.95,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        11,
+        45
+      ],
+      "candidate": [
+        11,
+        45
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.95,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        7,
+        73
+      ],
+      "candidate": [
+        7,
+        73
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.98,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        4,
+        122
+      ],
+      "candidate": [
+        4,
+        122
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.98,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        6,
+        85
+      ],
+      "candidate": [
+        6,
+        85
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.98,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        3,
+        170
+      ],
+      "candidate": [
+        3,
+        170
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.99,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        3,
+        170
+      ],
+      "candidate": [
+        3,
+        170
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.99,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        4,
+        128
+      ],
+      "candidate": [
+        4,
+        128
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 0.99,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        2,
+        256
+      ],
+      "candidate": [
+        2,
+        256
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 1.0,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        512
+      ],
+      "candidate": [
+        1,
+        512
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 1.0,
+      "weights": [
+        0.2,
+        0.8
+      ],
+      "baseline": [
+        1,
+        512
+      ],
+      "candidate": [
+        1,
+        512
+      ]
+    },
+    {
+      "num_perm": 512,
+      "threshold": 1.0,
+      "weights": [
+        0.8,
+        0.2
+      ],
+      "baseline": [
+        1,
+        512
+      ],
+      "candidate": [
+        1,
+        512
+      ]
+    },
+    {
+      "num_perm": 1024,
+      "threshold": 0.25,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        239,
+        4
+      ],
+      "candidate": [
+        239,
+        4
+      ]
+    },
+    {
+      "num_perm": 1024,
+      "threshold": 0.7,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        73,
+        14
+      ],
+      "candidate": [
+        73,
+        14
+      ]
+    },
+    {
+      "num_perm": 1024,
+      "threshold": 0.95,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        15,
+        68
+      ],
+      "candidate": [
+        15,
+        68
+      ]
+    },
+    {
+      "num_perm": 1024,
+      "threshold": 0.99,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        4,
+        247
+      ],
+      "candidate": [
+        4,
+        247
+      ]
+    },
+    {
+      "num_perm": 4096,
+      "threshold": 0.25,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        819,
+        5
+      ],
+      "candidate": [
+        819,
+        5
+      ]
+    },
+    {
+      "num_perm": 4096,
+      "threshold": 0.7,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        240,
+        17
+      ],
+      "candidate": [
+        240,
+        17
+      ]
+    },
+    {
+      "num_perm": 4096,
+      "threshold": 0.95,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        47,
+        87
+      ],
+      "candidate": [
+        47,
+        87
+      ]
+    },
+    {
+      "num_perm": 4096,
+      "threshold": 0.99,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        13,
+        315
+      ],
+      "candidate": [
+        13,
+        315
+      ]
+    },
+    {
+      "num_perm": 2,
+      "threshold": 0.0,
+      "weights": [
+        0.0,
+        1.0
+      ],
+      "baseline": [
+        2,
+        1
+      ],
+      "candidate": [
+        2,
+        1
+      ]
+    },
+    {
+      "num_perm": 2,
+      "threshold": 0.0,
+      "weights": [
+        1.0,
+        0.0
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 2,
+      "threshold": 0.7,
+      "weights": [
+        0.0,
+        1.0
+      ],
+      "baseline": [
+        2,
+        1
+      ],
+      "candidate": [
+        2,
+        1
+      ]
+    },
+    {
+      "num_perm": 2,
+      "threshold": 0.7,
+      "weights": [
+        1.0,
+        0.0
+      ],
+      "baseline": [
+        1,
+        2
+      ],
+      "candidate": [
+        1,
+        2
+      ]
+    },
+    {
+      "num_perm": 2,
+      "threshold": 1.0,
+      "weights": [
+        0.0,
+        1.0
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 2,
+      "threshold": 1.0,
+      "weights": [
+        1.0,
+        0.0
+      ],
+      "baseline": [
+        1,
+        2
+      ],
+      "candidate": [
+        1,
+        2
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.0,
+      "weights": [
+        0.0,
+        1.0
+      ],
+      "baseline": [
+        32,
+        1
+      ],
+      "candidate": [
+        32,
+        1
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.0,
+      "weights": [
+        1.0,
+        0.0
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.7,
+      "weights": [
+        0.0,
+        1.0
+      ],
+      "baseline": [
+        32,
+        1
+      ],
+      "candidate": [
+        32,
+        1
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 0.7,
+      "weights": [
+        1.0,
+        0.0
+      ],
+      "baseline": [
+        1,
+        32
+      ],
+      "candidate": [
+        1,
+        32
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 1.0,
+      "weights": [
+        0.0,
+        1.0
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 32,
+      "threshold": 1.0,
+      "weights": [
+        1.0,
+        0.0
+      ],
+      "baseline": [
+        1,
+        32
+      ],
+      "candidate": [
+        1,
+        32
+      ]
+    },
+    {
+      "num_perm": 2,
+      "threshold": 0.4999999999,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        2,
+        1
+      ],
+      "candidate": [
+        2,
+        1
+      ]
+    },
+    {
+      "num_perm": 2,
+      "threshold": 0.5,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        1
+      ],
+      "candidate": [
+        1,
+        1
+      ]
+    },
+    {
+      "num_perm": 2,
+      "threshold": 0.5000000001,
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "baseline": [
+        1,
+        2
+      ],
+      "candidate": [
+        1,
+        2
+      ]
+    }
+  ],
+  "mismatches": [],
+  "timing_seconds": {
+    "128": {
+      "baseline": [
+        0.009617100000468781,
+        0.010041499997896608,
+        0.00988359999973909,
+        0.010108799997397,
+        0.010167899999942165
+      ],
+      "candidate": [
+        0.0009726999996928498,
+        0.0009991000006266404,
+        0.0010861999980988912,
+        0.0009681999981694389,
+        0.0010108000024047215
+      ],
+      "median": {
+        "baseline": 0.010041499997896608,
+        "candidate": 0.0009991000006266404
+      }
+    },
+    "256": {
+      "baseline": [
+        0.03328160000091884,
+        0.03124240000033751,
+        0.03409779999856255,
+        0.02839980000135256,
+        0.035030099999858066
+      ],
+      "candidate": [
+        0.0023868999996921048,
+        0.0029357999992498662,
+        0.0023146000021370128,
+        0.002000399999815272,
+        0.0022748000010324176
+      ],
+      "median": {
+        "baseline": 0.03328160000091884,
+        "candidate": 0.0023146000021370128
+      }
+    },
+    "1024": {
+      "baseline": [
+        0.2223812000011094,
+        0.23415550000208896,
+        0.22594269999899552,
+        0.213808100001188,
+        0.21710080000048038
+      ],
+      "candidate": [
+        0.008362399999896297,
+        0.009012099999381462,
+        0.00835930000175722,
+        0.009029299999383511,
+        0.009879599998384947
+      ],
+      "median": {
+        "baseline": 0.2223812000011094,
+        "candidate": 0.009012099999381462
+      }
+    },
+    "4096": {
+      "baseline": [
+        1.4154268000020238,
+        1.5120631999998295,
+        1.4071474999982456,
+        1.4287240999983624,
+        1.459316000000399
+      ],
+      "candidate": [
+        0.0382186000024376,
+        0.03857559999960358,
+        0.035553499998059124,
+        0.04375540000182809,
+        0.03506740000011632
+      ],
+      "median": {
+        "baseline": 1.4287240999983624,
+        "candidate": 0.0382186000024376
+      }
+    }
+  }
+}
