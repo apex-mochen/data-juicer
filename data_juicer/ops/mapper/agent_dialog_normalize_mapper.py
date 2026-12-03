@@ -8,6 +8,10 @@ import json
 import re
 from typing import Any, List, Optional, Sequence, Tuple
 
+from datasets import Features
+from datasets import List as FeatureList
+from datasets import Value
+
 from data_juicer.ops.base_op import OPERATORS, TAGGING_OPS, Mapper
 from data_juicer.utils.constant import Fields, MetaKeys
 
@@ -453,6 +457,51 @@ class AgentDialogNormalizeMapper(Mapper):
         self.history_compress_head_ratio = history_compress_head_ratio
         self.emit_turn_source_indices = emit_turn_source_indices
 
+    def _output_features(self, dataset):
+        # Arrow cannot infer the element type when a worker sees an empty
+        # history first. Declare all columns produced by this mapper up front.
+        features = Features(dataset.features)
+        features[self.text_key] = Value("string")
+        features[self.history_key] = FeatureList(FeatureList(Value("string")))
+        features[self.query_key] = Value("string")
+        features[self.response_key] = Value("string")
+
+        # The base operator seeds an empty metadata struct before the map.
+        # Keep its existing fields and declare the tags this mapper adds.
+        metadata = features.get(Fields.meta)
+        if isinstance(metadata, dict):
+            metadata = metadata.copy()
+        elif metadata is None or metadata == Value("null"):
+            metadata = {}
+        else:
+            # Newer datasets versions may already use an extensible JSON feature.
+            return features
+        metadata.update(
+            {
+                MetaKeys.agent_dialog_history_compressed: Value("bool"),
+                MetaKeys.agent_turn_count: Value("int64"),
+                MetaKeys.agent_last_user_msg_idx: Value("int64"),
+                MetaKeys.agent_last_assistant_msg_idx: Value("int64"),
+            }
+        )
+        if self.emit_turn_source_indices:
+            metadata[MetaKeys.agent_turn_source_indices] = Value("string")
+        if self.extract_tool_skill_tags:
+            metadata[MetaKeys.agent_tool_types] = FeatureList(Value("string"))
+            metadata[MetaKeys.agent_skill_types] = FeatureList(Value("string"))
+        if self.copy_request_id and any(key in features for key in self.request_id_keys):
+            metadata[MetaKeys.agent_request_id] = Value("string")
+        if self.copy_lineage_fields:
+            for source, destination in (
+                ("request_model", MetaKeys.agent_request_model),
+                ("pt", MetaKeys.agent_pt),
+                ("total_cost_time", MetaKeys.agent_total_cost_time_ms),
+            ):
+                if source in features and features[source] != Value("null"):
+                    metadata[destination] = features[source]
+        features[Fields.meta] = metadata
+        return features
+
     def process_single(self, sample):
         messages = sample.get(self.messages_key) or []
         choices = sample.get(self.choices_key) or []
@@ -487,7 +536,7 @@ class AgentDialogNormalizeMapper(Mapper):
         sample[self.query_key] = last_query
         sample[self.response_key] = last_response
 
-        if Fields.meta not in sample:
+        if sample.get(Fields.meta) is None:
             sample[Fields.meta] = {}
         meta = sample[Fields.meta]
         # Always set bool so HF Arrow struct schema matches across rows (num_proc>1)

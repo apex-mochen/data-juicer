@@ -68,6 +68,24 @@ class AgentDialogNormalizeMapperTest(DataJuicerTestCaseBase):
             [[[0]], [], [[0, 1]], []],
         )
 
+    def test_empty_history_before_populated_history_in_worker(self):
+        rows = [
+            {"messages": [{"role": "user", "content": "First"}]},
+            {"messages": []},
+            {"messages": []},
+            {"messages": [{"role": "user", "content": "Last"}, {"role": "tool", "content": "Done"}]},
+        ]
+        options = dict(text_key="normalized.text", history_key="normalized.history", query_key="prompt")
+        dataset = NestedDataset.from_list(rows)
+        serial = AgentDialogNormalizeMapper(num_proc=1, **options).run(dataset)
+        parallel = AgentDialogNormalizeMapper(num_proc=2, **options).run(dataset)
+
+        self.assertEqual(parallel.to_list(), serial.to_list())
+        self.assertEqual(
+            list(parallel["normalized.history"]),
+            [[["First", ""]], [], [], [["Last", "[Tool result]\nDone"]]],
+        )
+
     def test_content_to_text_handles_multimodal_nested_and_reasoning_blocks(self):
         content = [
             {"type": "text", "text": {"value": " hello "}},
