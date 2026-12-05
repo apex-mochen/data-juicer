@@ -1,0 +1,18 @@
+diff --git a/data_juicer/ops/filter/code_structure_filter.py b/data_juicer/ops/filter/code_structure_filter.py
+index 8610970..0c98554 100644
+--- a/data_juicer/ops/filter/code_structure_filter.py
++++ b/data_juicer/ops/filter/code_structure_filter.py
+@@ -10,0 +11,6 @@ SUPPORTED_LANGUAGES = ("python",)
++CODE_STATS_KEYS = (
++    StatsKeys.code_parse_ok,
++    StatsKeys.code_comment_ratio,
++    StatsKeys.code_avg_function_length,
++    StatsKeys.code_docstring_ratio,
++)
+@@ -120,2 +126,4 @@ class CodeStructureFilter(Filter):
+-        stats = sample.setdefault(Fields.stats, {})
+-        if StatsKeys.code_parse_ok in stats:
++        stats = sample.get(Fields.stats)
++        if stats is None:
++            stats = sample[Fields.stats] = {}
++        if all(stats.get(key) is not None for key in CODE_STATS_KEYS):

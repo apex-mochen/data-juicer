@@ -1,0 +1,58 @@
+{
+  "pr_head": {
+    "fresh": {
+      "exit": 0,
+      "input_rows": 62,
+      "has_export": true,
+      "output_rows": 61,
+      "stats_arrow_type": "extension<arrow.json>",
+      "decoded_ordered_rows_sha256": "8537a41641589abb34e7aa3867a37e00455dd15031e9d864c3f52a81c5bd2009",
+      "ordered_ids_match": true,
+      "observed_stats_errors": []
+    },
+    "partial": {
+      "exit": 0,
+      "input_rows": 62,
+      "has_export": true,
+      "output_rows": 1,
+      "stats_arrow_type": "struct<code_parse_ok: bool>",
+      "decoded_ordered_rows_sha256": "f4fe6a8c09102243019c7d53514a16e461f8c3334dd26dbb39fd2d03138c24bb",
+      "ordered_ids_match": false,
+      "observed_stats_errors": [
+        "KeyError: 'code_comment_ratio'",
+        "TypeError: argument of type 'NoneType' is not iterable"
+      ]
+    }
+  },
+  "local_fix": {
+    "fresh": {
+      "exit": 0,
+      "input_rows": 62,
+      "has_export": true,
+      "output_rows": 61,
+      "stats_arrow_type": "extension<arrow.json>",
+      "decoded_ordered_rows_sha256": "8537a41641589abb34e7aa3867a37e00455dd15031e9d864c3f52a81c5bd2009",
+      "ordered_ids_match": true,
+      "observed_stats_errors": []
+    },
+    "partial": {
+      "exit": 0,
+      "input_rows": 62,
+      "has_export": true,
+      "output_rows": 61,
+      "stats_arrow_type": "struct<code_parse_ok: bool, code_comment_ratio: double, code_avg_function_length: double, code_docstring_ratio: double>",
+      "decoded_ordered_rows_sha256": "3ebc2068a99317964c9202307cb386b74ce85daf10e9f6dfea32777b103abeb3",
+      "ordered_ids_match": true,
+      "observed_stats_errors": []
+    }
+  },
+  "comparison": {
+    "matched_ordered_ids_and_texts": 61,
+    "matched_parse_flags": 61,
+    "max_absolute_error": {
+      "code_avg_function_length": 4.545341880657361E-11,
+      "code_comment_ratio": 4.848484808084308E-11,
+      "code_docstring_ratio": 4.5454529029598234E-11
+    }
+  }
+}
