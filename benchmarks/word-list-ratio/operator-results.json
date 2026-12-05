@@ -1,0 +1,224 @@
+{
+  "long-12m": {
+    "runs": {
+      "main": [
+        {
+          "scores": {
+            "stopwords_ratio": 0.42740709844374786,
+            "flagged_words_ratio": 0.00036706864233148527
+          },
+          "seconds": 2.9295401999988826,
+          "start_rss_mib": 262.52734375,
+          "peak_rss_mib": 536.1015625
+        },
+        {
+          "scores": {
+            "stopwords_ratio": 0.42740709844374786,
+            "flagged_words_ratio": 0.00036706864233148527
+          },
+          "seconds": 2.6971831999981077,
+          "start_rss_mib": 262.16015625,
+          "peak_rss_mib": 536.50390625
+        },
+        {
+          "scores": {
+            "stopwords_ratio": 0.42740709844374786,
+            "flagged_words_ratio": 0.00036706864233148527
+          },
+          "seconds": 2.8197767000019667,
+          "start_rss_mib": 262.77734375,
+          "peak_rss_mib": 536.12109375
+        }
+      ],
+      "optimized": [
+        {
+          "scores": {
+            "stopwords_ratio": 0.42740709844374786,
+            "flagged_words_ratio": 0.00036706864233148527
+          },
+          "seconds": 1.7254048000031617,
+          "start_rss_mib": 262.51953125,
+          "peak_rss_mib": 265.1328125
+        },
+        {
+          "scores": {
+            "stopwords_ratio": 0.42740709844374786,
+            "flagged_words_ratio": 0.00036706864233148527
+          },
+          "seconds": 1.6138092999972287,
+          "start_rss_mib": 262.94921875,
+          "peak_rss_mib": 265.39453125
+        },
+        {
+          "scores": {
+            "stopwords_ratio": 0.42740709844374786,
+            "flagged_words_ratio": 0.00036706864233148527
+          },
+          "seconds": 1.5635935999962385,
+          "start_rss_mib": 262.44921875,
+          "peak_rss_mib": 265.12109375
+        }
+      ]
+    },
+    "median": {
+      "main": {
+        "start_rss_mib": 262.52734375,
+        "peak_rss_mib": 536.12109375,
+        "seconds": 2.8197767000019667
+      },
+      "optimized": {
+        "start_rss_mib": 262.51953125,
+        "peak_rss_mib": 265.1328125,
+        "seconds": 1.6138092999972287
+      }
+    }
+  },
+  "long-1m": {
+    "runs": {
+      "main": [
+        {
+          "scores": {
+            "stopwords_ratio": 0.42705769024938456,
+            "flagged_words_ratio": 0.0003627195642608251
+          },
+          "seconds": 0.22399479999876348,
+          "start_rss_mib": 189.4609375,
+          "peak_rss_mib": 214.1953125
+        },
+        {
+          "scores": {
+            "stopwords_ratio": 0.42705769024938456,
+            "flagged_words_ratio": 0.0003627195642608251
+          },
+          "seconds": 0.21193660000426462,
+          "start_rss_mib": 189.30078125,
+          "peak_rss_mib": 213.328125
+        },
+        {
+          "scores": {
+            "stopwords_ratio": 0.42705769024938456,
+            "flagged_words_ratio": 0.0003627195642608251
+          },
+          "seconds": 0.21099559999856865,
+          "start_rss_mib": 189.46484375,
+          "peak_rss_mib": 214.1640625
+        }
+      ],
+      "optimized": [
+        {
+          "scores": {
+            "stopwords_ratio": 0.42705769024938456,
+            "flagged_words_ratio": 0.0003627195642608251
+          },
+          "seconds": 0.13339869999617804,
+          "start_rss_mib": 189.35546875,
+          "peak_rss_mib": 191.8671875
+        },
+        {
+          "scores": {
+            "stopwords_ratio": 0.42705769024938456,
+            "flagged_words_ratio": 0.0003627195642608251
+          },
+          "seconds": 0.13844289999542525,
+          "start_rss_mib": 189.984375,
+          "peak_rss_mib": 192.1328125
+        },
+        {
+          "scores": {
+            "stopwords_ratio": 0.42705769024938456,
+            "flagged_words_ratio": 0.0003627195642608251
+          },
+          "seconds": 0.15122580000024755,
+          "start_rss_mib": 189.0703125,
+          "peak_rss_mib": 191.453125
+        }
+      ]
+    },
+    "median": {
+      "main": {
+        "start_rss_mib": 189.4609375,
+        "peak_rss_mib": 214.1640625,
+        "seconds": 0.21193660000426462
+      },
+      "optimized": {
+        "start_rss_mib": 189.35546875,
+        "peak_rss_mib": 191.8671875,
+        "seconds": 0.13844289999542525
+      }
+    }
+  },
+  "long-4m": {
+    "runs": {
+      "main": [
+        {
+          "scores": {
+            "stopwords_ratio": 0.4273593696359386,
+            "flagged_words_ratio": 0.00036856442669654815
+          },
+          "seconds": 0.9706489000018337,
+          "start_rss_mib": 208.171875,
+          "peak_rss_mib": 300.59765625
+        },
+        {
+          "scores": {
+            "stopwords_ratio": 0.4273593696359386,
+            "flagged_words_ratio": 0.00036856442669654815
+          },
+          "seconds": 0.9922784000009415,
+          "start_rss_mib": 208.5,
+          "peak_rss_mib": 301.76171875
+        },
+        {
+          "scores": {
+            "stopwords_ratio": 0.4273593696359386,
+            "flagged_words_ratio": 0.00036856442669654815
+          },
+          "seconds": 0.9778101000047172,
+          "start_rss_mib": 208.3359375,
+          "peak_rss_mib": 301.7421875
+        }
+      ],
+      "optimized": [
+        {
+          "scores": {
+            "stopwords_ratio": 0.4273593696359386,
+            "flagged_words_ratio": 0.00036856442669654815
+          },
+          "seconds": 0.5873294999983045,
+          "start_rss_mib": 208.5390625,
+          "peak_rss_mib": 210.86328125
+        },
+        {
+          "scores": {
+            "stopwords_ratio": 0.4273593696359386,
+            "flagged_words_ratio": 0.00036856442669654815
+          },
+          "seconds": 0.5462235000013607,
+          "start_rss_mib": 208.26171875,
+          "peak_rss_mib": 210.73828125
+        },
+        {
+          "scores": {
+            "stopwords_ratio": 0.4273593696359386,
+            "flagged_words_ratio": 0.00036856442669654815
+          },
+          "seconds": 0.5749075999992783,
+          "start_rss_mib": 208.46484375,
+          "peak_rss_mib": 210.90234375
+        }
+      ]
+    },
+    "median": {
+      "main": {
+        "start_rss_mib": 208.3359375,
+        "peak_rss_mib": 301.7421875,
+        "seconds": 0.9778101000047172
+      },
+      "optimized": {
+        "start_rss_mib": 208.46484375,
+        "peak_rss_mib": 210.86328125,
+        "seconds": 0.5749075999992783
+      }
+    }
+  }
+}

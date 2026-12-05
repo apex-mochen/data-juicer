@@ -1,0 +1,242 @@
+{
+  "natural": {
+    "rows": 8192,
+    "chars": 20257967,
+    "runs": {
+      "main": [
+        {
+          "seconds": 17.57351760000165,
+          "peak_mib": 280.44140625,
+          "retained": 8183,
+          "rows_sha256": "dad8b0541fce01540fe898dcf54a55b85c414ca14be7e570550e34b14511c3cf"
+        },
+        {
+          "seconds": 22.442204999999376,
+          "peak_mib": 254.6484375,
+          "retained": 8183,
+          "rows_sha256": "dad8b0541fce01540fe898dcf54a55b85c414ca14be7e570550e34b14511c3cf"
+        },
+        {
+          "seconds": 20.34869769999932,
+          "peak_mib": 254.49609375,
+          "retained": 8183,
+          "rows_sha256": "dad8b0541fce01540fe898dcf54a55b85c414ca14be7e570550e34b14511c3cf"
+        }
+      ],
+      "optimized": [
+        {
+          "seconds": 17.895047799996973,
+          "peak_mib": 254.8203125,
+          "retained": 8183,
+          "rows_sha256": "dad8b0541fce01540fe898dcf54a55b85c414ca14be7e570550e34b14511c3cf"
+        },
+        {
+          "seconds": 19.748365499995998,
+          "peak_mib": 254.921875,
+          "retained": 8183,
+          "rows_sha256": "dad8b0541fce01540fe898dcf54a55b85c414ca14be7e570550e34b14511c3cf"
+        },
+        {
+          "seconds": 19.432228600002418,
+          "peak_mib": 254.984375,
+          "retained": 8183,
+          "rows_sha256": "dad8b0541fce01540fe898dcf54a55b85c414ca14be7e570550e34b14511c3cf"
+        }
+      ]
+    },
+    "median": {
+      "main": {
+        "seconds": 20.34869769999932,
+        "chars_per_second": 995541.2036024634,
+        "rows_per_second": 402.58104576393964,
+        "peak_mib": 254.6484375
+      },
+      "optimized": {
+        "seconds": 19.432228600002418,
+        "chars_per_second": 1042493.2423858723,
+        "rows_per_second": 421.5677042827183,
+        "peak_mib": 254.921875
+      }
+    }
+  },
+  "long-1m": {
+    "rows": 24,
+    "chars": 1115661,
+    "runs": {
+      "main": [
+        {
+          "seconds": 16.54409619999933,
+          "peak_mib": 216.02734375,
+          "retained": 24,
+          "rows_sha256": "3c06e0622eb655db7f1ec7a7dde7b61f2a496f3a34aabc5a213d34cd8ac02c82"
+        },
+        {
+          "seconds": 16.19946869999694,
+          "peak_mib": 212.125,
+          "retained": 24,
+          "rows_sha256": "3c06e0622eb655db7f1ec7a7dde7b61f2a496f3a34aabc5a213d34cd8ac02c82"
+        },
+        {
+          "seconds": 14.897263300001214,
+          "peak_mib": 212.39453125,
+          "retained": 24,
+          "rows_sha256": "3c06e0622eb655db7f1ec7a7dde7b61f2a496f3a34aabc5a213d34cd8ac02c82"
+        }
+      ],
+      "optimized": [
+        {
+          "seconds": 15.197606399997312,
+          "peak_mib": 211.99609375,
+          "retained": 24,
+          "rows_sha256": "3c06e0622eb655db7f1ec7a7dde7b61f2a496f3a34aabc5a213d34cd8ac02c82"
+        },
+        {
+          "seconds": 14.886716799999704,
+          "peak_mib": 211.75,
+          "retained": 24,
+          "rows_sha256": "3c06e0622eb655db7f1ec7a7dde7b61f2a496f3a34aabc5a213d34cd8ac02c82"
+        },
+        {
+          "seconds": 13.65771020000102,
+          "peak_mib": 211.8203125,
+          "retained": 24,
+          "rows_sha256": "3c06e0622eb655db7f1ec7a7dde7b61f2a496f3a34aabc5a213d34cd8ac02c82"
+        }
+      ]
+    },
+    "median": {
+      "main": {
+        "seconds": 16.19946869999694,
+        "chars_per_second": 68870.22165117123,
+        "rows_per_second": 1.4815300701809146,
+        "peak_mib": 212.39453125
+      },
+      "optimized": {
+        "seconds": 14.886716799999704,
+        "chars_per_second": 74943.38845755582,
+        "rows_per_second": 1.612175493255872,
+        "peak_mib": 211.8203125
+      }
+    }
+  },
+  "long-4m": {
+    "rows": 24,
+    "chars": 4261389,
+    "runs": {
+      "main": [
+        {
+          "seconds": 13.770277399999031,
+          "peak_mib": 242.66015625,
+          "retained": 24,
+          "rows_sha256": "d3966c1e604aaa7a2d43c992b231839e8745914b1c6a0e00ba3485fd2a6715fe"
+        },
+        {
+          "seconds": 13.61411660000158,
+          "peak_mib": 239.2265625,
+          "retained": 24,
+          "rows_sha256": "d3966c1e604aaa7a2d43c992b231839e8745914b1c6a0e00ba3485fd2a6715fe"
+        },
+        {
+          "seconds": 13.242499799998768,
+          "peak_mib": 239.1953125,
+          "retained": 24,
+          "rows_sha256": "d3966c1e604aaa7a2d43c992b231839e8745914b1c6a0e00ba3485fd2a6715fe"
+        }
+      ],
+      "optimized": [
+        {
+          "seconds": 13.0595977999983,
+          "peak_mib": 239.4921875,
+          "retained": 24,
+          "rows_sha256": "d3966c1e604aaa7a2d43c992b231839e8745914b1c6a0e00ba3485fd2a6715fe"
+        },
+        {
+          "seconds": 13.221869400003925,
+          "peak_mib": 239.45703125,
+          "retained": 24,
+          "rows_sha256": "d3966c1e604aaa7a2d43c992b231839e8745914b1c6a0e00ba3485fd2a6715fe"
+        },
+        {
+          "seconds": 12.537044500000775,
+          "peak_mib": 239.1171875,
+          "retained": 24,
+          "rows_sha256": "d3966c1e604aaa7a2d43c992b231839e8745914b1c6a0e00ba3485fd2a6715fe"
+        }
+      ]
+    },
+    "median": {
+      "main": {
+        "seconds": 13.61411660000158,
+        "chars_per_second": 313012.5240736887,
+        "rows_per_second": 1.7628760429448074,
+        "peak_mib": 239.2265625
+      },
+      "optimized": {
+        "seconds": 13.0595977999983,
+        "chars_per_second": 326303.23423900193,
+        "rows_per_second": 1.8377288770717826,
+        "peak_mib": 239.45703125
+      }
+    }
+  },
+  "long-12m": {
+    "rows": 24,
+    "chars": 12649997,
+    "runs": {
+      "main": [
+        {
+          "seconds": 14.26303409999673,
+          "peak_mib": 316.7578125,
+          "retained": 24,
+          "rows_sha256": "78944a92f49dc31611044e8b970390eb869d734bee6fd1fa6a055b2930eef3cd"
+        },
+        {
+          "seconds": 15.140407999999297,
+          "peak_mib": 312.7734375,
+          "retained": 24,
+          "rows_sha256": "78944a92f49dc31611044e8b970390eb869d734bee6fd1fa6a055b2930eef3cd"
+        },
+        {
+          "seconds": 16.147840700003144,
+          "peak_mib": 312.33203125,
+          "retained": 24,
+          "rows_sha256": "78944a92f49dc31611044e8b970390eb869d734bee6fd1fa6a055b2930eef3cd"
+        }
+      ],
+      "optimized": [
+        {
+          "seconds": 12.680610499999602,
+          "peak_mib": 312.734375,
+          "retained": 24,
+          "rows_sha256": "78944a92f49dc31611044e8b970390eb869d734bee6fd1fa6a055b2930eef3cd"
+        },
+        {
+          "seconds": 13.639186000000336,
+          "peak_mib": 312.57421875,
+          "retained": 24,
+          "rows_sha256": "78944a92f49dc31611044e8b970390eb869d734bee6fd1fa6a055b2930eef3cd"
+        },
+        {
+          "seconds": 14.690135599994392,
+          "peak_mib": 312.9140625,
+          "retained": 24,
+          "rows_sha256": "78944a92f49dc31611044e8b970390eb869d734bee6fd1fa6a055b2930eef3cd"
+        }
+      ]
+    },
+    "median": {
+      "main": {
+        "seconds": 15.140407999999297,
+        "chars_per_second": 835512.2926674491,
+        "rows_per_second": 1.585162037905525,
+        "peak_mib": 312.7734375
+      },
+      "optimized": {
+        "seconds": 13.639186000000336,
+        "chars_per_second": 927474.4841810713,
+        "rows_per_second": 1.7596358023124994,
+        "peak_mib": 312.734375
+      }
+    }
+  }
+}
