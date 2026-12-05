@@ -1,0 +1,22 @@
+{
+  "mixed-0.5m": {
+    "rows": 32,
+    "sha256": "d1d414da9ec7f49a4eda0001d94e52d305bc48b115ed124d9c7ed2ca4b31a577"
+  },
+  "mixed-12m": {
+    "rows": 32,
+    "sha256": "d1d414da9ec7f49a4eda0001d94e52d305bc48b115ed124d9c7ed2ca4b31a577"
+  },
+  "mixed-2m": {
+    "rows": 32,
+    "sha256": "d1d414da9ec7f49a4eda0001d94e52d305bc48b115ed124d9c7ed2ca4b31a577"
+  },
+  "mixed-6m": {
+    "rows": 32,
+    "sha256": "d1d414da9ec7f49a4eda0001d94e52d305bc48b115ed124d9c7ed2ca4b31a577"
+  },
+  "natural": {
+    "rows": 8087,
+    "sha256": "8e7f8aedb92d4f3b4c3dc5f3889726472d1a406a60844d8d00b6afb861166875"
+  }
+}

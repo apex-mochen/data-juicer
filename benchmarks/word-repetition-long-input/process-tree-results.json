@@ -1,0 +1,107 @@
+{
+    "mixed-12m": {
+        "candidate": [
+            {
+                "cli": {
+                    "peak_mib": 200.8125,
+                    "rows": 32,
+                    "seconds": 13.480171300005168,
+                    "sha256": "f0d694ae2ff1306b1c41113aaab8e35b9f904b9e756001c238fea534334c38c1",
+                    "tree_peak_mib": 706.71484375
+                },
+                "kernel": {
+                    "all_scores_sha256": "7050558586222d6fc32d29d875d920da29a5189886f22326f3489fa86f30c06f",
+                    "peak_mib": 411.578125,
+                    "rows": 32,
+                    "seconds": 2.2886430000071414,
+                    "sha256": "f0d694ae2ff1306b1c41113aaab8e35b9f904b9e756001c238fea534334c38c1"
+                }
+            },
+            {
+                "cli": {
+                    "peak_mib": 201.33203125,
+                    "rows": 32,
+                    "seconds": 12.928683099977206,
+                    "sha256": "f0d694ae2ff1306b1c41113aaab8e35b9f904b9e756001c238fea534334c38c1",
+                    "tree_peak_mib": 705.90625
+                },
+                "kernel": {
+                    "all_scores_sha256": "7050558586222d6fc32d29d875d920da29a5189886f22326f3489fa86f30c06f",
+                    "peak_mib": 411.0703125,
+                    "rows": 32,
+                    "seconds": 2.145467299997108,
+                    "sha256": "f0d694ae2ff1306b1c41113aaab8e35b9f904b9e756001c238fea534334c38c1"
+                }
+            },
+            {
+                "cli": {
+                    "peak_mib": 200.94140625,
+                    "rows": 32,
+                    "seconds": 10.471773899975233,
+                    "sha256": "f0d694ae2ff1306b1c41113aaab8e35b9f904b9e756001c238fea534334c38c1",
+                    "tree_peak_mib": 715.53515625
+                },
+                "kernel": {
+                    "all_scores_sha256": "7050558586222d6fc32d29d875d920da29a5189886f22326f3489fa86f30c06f",
+                    "peak_mib": 411.01953125,
+                    "rows": 32,
+                    "seconds": 2.097620599990478,
+                    "sha256": "f0d694ae2ff1306b1c41113aaab8e35b9f904b9e756001c238fea534334c38c1"
+                }
+            }
+        ],
+        "input_chars": 12689887,
+        "input_rows": 34,
+        "input_sha256": "27bf489c53e3b35bfb10ce4528cfc0a160c42bfb898c303ef22b5cdd2d336c9e",
+        "main": [
+            {
+                "cli": {
+                    "peak_mib": 252.01171875,
+                    "rows": 32,
+                    "seconds": 14.311772399989422,
+                    "sha256": "f0d694ae2ff1306b1c41113aaab8e35b9f904b9e756001c238fea534334c38c1",
+                    "tree_peak_mib": 898.0078125
+                },
+                "kernel": {
+                    "all_scores_sha256": "7050558586222d6fc32d29d875d920da29a5189886f22326f3489fa86f30c06f",
+                    "peak_mib": 555.625,
+                    "rows": 32,
+                    "seconds": 2.8027957000012975,
+                    "sha256": "f0d694ae2ff1306b1c41113aaab8e35b9f904b9e756001c238fea534334c38c1"
+                }
+            },
+            {
+                "cli": {
+                    "peak_mib": 200.75,
+                    "rows": 32,
+                    "seconds": 13.339128799998434,
+                    "sha256": "f0d694ae2ff1306b1c41113aaab8e35b9f904b9e756001c238fea534334c38c1",
+                    "tree_peak_mib": 844.7890625
+                },
+                "kernel": {
+                    "all_scores_sha256": "7050558586222d6fc32d29d875d920da29a5189886f22326f3489fa86f30c06f",
+                    "peak_mib": 555.25,
+                    "rows": 32,
+                    "seconds": 2.889141899999231,
+                    "sha256": "f0d694ae2ff1306b1c41113aaab8e35b9f904b9e756001c238fea534334c38c1"
+                }
+            },
+            {
+                "cli": {
+                    "peak_mib": 200.9453125,
+                    "rows": 32,
+                    "seconds": 13.76974610000616,
+                    "sha256": "f0d694ae2ff1306b1c41113aaab8e35b9f904b9e756001c238fea534334c38c1",
+                    "tree_peak_mib": 844.4453125
+                },
+                "kernel": {
+                    "all_scores_sha256": "7050558586222d6fc32d29d875d920da29a5189886f22326f3489fa86f30c06f",
+                    "peak_mib": 554.953125,
+                    "rows": 32,
+                    "seconds": 2.891148599999724,
+                    "sha256": "f0d694ae2ff1306b1c41113aaab8e35b9f904b9e756001c238fea534334c38c1"
+                }
+            }
+        ]
+    }
+}
