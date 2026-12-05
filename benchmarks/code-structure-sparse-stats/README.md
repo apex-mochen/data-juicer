@@ -17,3 +17,40 @@ Run the script with a checkout of the pinned PR head. Apply `optional-fix.patch`
 python replay.py ./pr-head ./baseline-run
 python replay.py ./patched-head ./candidate-run --fixtures ./baseline-run/fresh/input.jsonl
 ```
+
+## Author revision and typed cache
+
+The author revision `653c89337d08135cfff23d224aba22b5fe4a0ee0` exports all
+61 valid source files in the original JSONL replay. The original malformed
+control is filtered. A second input stores the same rows in Parquet with a
+typed stats struct. It includes one complete cache row, one row with two
+missing numeric fields, one row with a null parse flag, and absent caches on
+the other rows.
+
+| Revision | JSONL partial cache | Typed Parquet partial cache |
+| --- | ---: | ---: |
+| `a9526ef` | 1 | — |
+| `653c893` | 61 | 60 |
+| `653c893` with [typed-cache.patch](typed-cache.patch) | — | 61 |
+
+The typed struct exposes keys for null fields. At `653c893` this bypasses
+recomputation. The filter logs a comparison with `None` and exports 60 rows
+with exit code 0. The suggested patch treats null fields as missing and
+preserves complete cached values, including zero. The recovered rows match
+the original clean export in IDs, text, order, and parse flags. The maximum
+absolute score difference is `4.848484808084308e-11`. All 15 filter tests
+passed with the patch. The new regression errors at `653c893`.
+
+The runs use the standalone CLI on Windows with Python 3.12.14,
+datasets 4.8.4, and PyArrow 26.0.1. To replay from the original and author
+checkouts, use a fresh working directory for `proof` and leave each checkout's
+committed fixture files unchanged.
+
+```sh
+mkdir proof
+python replay.py ./original-head ./proof/original
+python replay.py ./author-head ./proof/author --fixtures ./proof/original/fresh/input.jsonl
+python typed_cache.py ./author-head ./proof author-typed
+git -C ./author-head apply --unidiff-zero /absolute/path/to/typed-cache.patch
+python typed_cache.py ./author-head ./proof candidate-typed
+```

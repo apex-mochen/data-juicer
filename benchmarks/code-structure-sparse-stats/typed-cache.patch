@@ -1,0 +1,39 @@
+diff --git a/data_juicer/ops/filter/code_structure_filter.py b/data_juicer/ops/filter/code_structure_filter.py
+index ad65e0f..c47292d 100644
+--- a/data_juicer/ops/filter/code_structure_filter.py
++++ b/data_juicer/ops/filter/code_structure_filter.py
+@@ -131,4 +131,2 @@ class CodeStructureFilter(Filter):
+-        # A sample can arrive with a partially cached stats dict (for example
+-        # code_parse_ok from an earlier op); recompute unless all four values
+-        # are present, otherwise process_single would read missing keys.
+-        if all(key in stats for key in _STATS_KEYS):
++        # Arrow structs represent missing cached scores as null values.
++        if all(stats.get(key) is not None for key in _STATS_KEYS):
+diff --git a/tests/ops/filter/test_code_structure_filter.py b/tests/ops/filter/test_code_structure_filter.py
+index a945ccb..6f4fbe8 100644
+--- a/tests/ops/filter/test_code_structure_filter.py
++++ b/tests/ops/filter/test_code_structure_filter.py
+@@ -150,0 +151,23 @@ class CodeStructureFilterTest(DataJuicerTestCaseBase):
++    def test_null_scores_in_arrow_stats_struct_are_recomputed(self):
++        op = CodeStructureFilter(min_docstring_ratio=0.5)
++        complete = {
++            StatsKeys.code_parse_ok: True,
++            StatsKeys.code_comment_ratio: 0.0,
++            StatsKeys.code_avg_function_length: 3.0,
++            StatsKeys.code_docstring_ratio: 1.0,
++        }
++        partial = {StatsKeys.code_parse_ok: True, StatsKeys.code_comment_ratio: 0.0}
++        dataset = Dataset.from_list(
++            [
++                {"id": "cached", "text": CODE_WITH_DOCS, Fields.stats: complete},
++                {"id": "partial", "text": CODE_WITH_DOCS, Fields.stats: partial},
++            ]
++        )
++        self.assertIsNone(dataset.to_list()[1][Fields.stats][StatsKeys.code_docstring_ratio])
++        scored = dataset.map(op.compute_stats)
++        rows = scored.filter(op.process).to_list()
++        self.assertEqual([row["id"] for row in rows], ["cached", "partial"])
++        self.assertEqual(rows[0][Fields.stats], complete)
++        self.assertEqual(rows[1][Fields.stats][StatsKeys.code_comment_ratio], 0.25)
++        self.assertEqual(rows[1][Fields.stats][StatsKeys.code_docstring_ratio], 1.0)
++
