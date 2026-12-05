@@ -1,0 +1,61 @@
+{
+    "source_sha256": "25a8423348a37120e52e3f933e0eedcb1a4946b1ba41bce539b42e1182685d1c",
+    "workloads": {
+        "long-payload": {
+            "assistant_cap": 0,
+            "input_content_chars": 5051940,
+            "max_messages": 6145,
+            "messages": 49160,
+            "runs": [
+                {
+                    "baseline": {
+                        "rows": 8,
+                        "rows_per_second": 1.078036807113832,
+                        "sampled_process_tree_working_set_mib": 562.81640625,
+                        "seconds": 7.420896900002845,
+                        "sha256": "244f4dd6294a5ac829648d94db99ee23ad158e2af8ab397a63afe06b5fbbadcb"
+                    },
+                    "candidate": {
+                        "rows": 8,
+                        "rows_per_second": 1.2263200849024514,
+                        "sampled_process_tree_working_set_mib": 544.15625,
+                        "seconds": 6.523582299996633,
+                        "sha256": "244f4dd6294a5ac829648d94db99ee23ad158e2af8ab397a63afe06b5fbbadcb"
+                    }
+                },
+                {
+                    "baseline": {
+                        "rows": 8,
+                        "rows_per_second": 1.1149742801888367,
+                        "sampled_process_tree_working_set_mib": 547.03515625,
+                        "seconds": 7.175053400016623,
+                        "sha256": "244f4dd6294a5ac829648d94db99ee23ad158e2af8ab397a63afe06b5fbbadcb"
+                    },
+                    "candidate": {
+                        "rows": 8,
+                        "rows_per_second": 1.2211874185307643,
+                        "sampled_process_tree_working_set_mib": 543.78125,
+                        "seconds": 6.551001000014367,
+                        "sha256": "244f4dd6294a5ac829648d94db99ee23ad158e2af8ab397a63afe06b5fbbadcb"
+                    }
+                },
+                {
+                    "baseline": {
+                        "rows": 8,
+                        "rows_per_second": 1.1171971668127791,
+                        "sampled_process_tree_working_set_mib": 544.78125,
+                        "seconds": 7.160777199984295,
+                        "sha256": "244f4dd6294a5ac829648d94db99ee23ad158e2af8ab397a63afe06b5fbbadcb"
+                    },
+                    "candidate": {
+                        "rows": 8,
+                        "rows_per_second": 1.2230427990046795,
+                        "sampled_process_tree_working_set_mib": 541.01171875,
+                        "seconds": 6.541063000011491,
+                        "sha256": "244f4dd6294a5ac829648d94db99ee23ad158e2af8ab397a63afe06b5fbbadcb"
+                    }
+                }
+            ]
+        }
+    }
+}
